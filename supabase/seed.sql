@@ -1,0 +1,2 @@
+-- Synthetic local/test fixtures will be added in Chunk 0/1.
+-- Do not place real personal data or production credentials in seed files.
