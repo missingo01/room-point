@@ -8,9 +8,10 @@ Room Point is a student-focused rental discovery marketplace prototype. It is de
 
 Implemented:
 - Home page at `/`.
-- Rental discovery page at `/listings`.
-- Browse filters for accommodation type, locality, maximum rent, meals, and sorting.
-- Synthetic sample listing cards and responsive page styling.
+- Explore Listings page at `/listings` with locality search, PG / private room / apartment category, minimum and maximum monthly rent, meals availability, recent / price sorting, clear filters, and pagination.
+- Filter and pagination state is serialized into the URL so a copied link or refresh restores the selected search.
+- Listing cards include cover photography, category, locality, monthly rent, description, availability label, and an in-page details preview.
+- Responsive page styling and local image assets.
 
 Not yet implemented:
 - Real user accounts, authentication, authorization, or production database.
@@ -19,7 +20,7 @@ Not yet implemented:
 - Student enquiry submission and owner replies.
 - Real property verification, live availability, or notifications.
 
-**Demo data notice:** All six rental listings currently shown are fictional synthetic fixtures for a Meerut / IIMT University-area demonstration. They are not real properties and must not be used to arrange an actual rental. The prototype does not accept real user onboarding or property submissions.
+**Demo data notice:** All eight rental listings currently shown are fictional synthetic fixtures for a Meerut / IIMT University-area demonstration. The interior photographs are illustrative Unsplash stock imagery stored locally in the repository; they do not depict the listed properties. The listings are not real properties and must not be used to arrange an actual rental. Availability labels are sample content. The prototype does not accept real user onboarding or property submissions.
 
 ## Product boundaries
 
