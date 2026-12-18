@@ -4,8 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import styles from "./home.module.css";
 
-const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
-const withBasePath = (path: string) => `${basePath}${path}`;
+const withBasePath = (path: string) => path;
 
 const featured = [
   {
@@ -88,14 +87,14 @@ export default function HomePage() {
   return (
     <main className={styles.home}>
       <header className={styles.header}>
-        <Link className={styles.brand} href="/" aria-label="Room Point home">
+        <Link className={styles.brand} href="/" aria-label="Roommx home">
           <span className={styles.brandMark} aria-hidden="true"><i /><i /><i /></span>
-          <span>room<span>point</span></span>
+          <span>room<span>mx</span></span>
         </Link>
         <nav className={styles.nav} aria-label="Main navigation">
           <a href={withBasePath("/listings")}>Find a stay</a>
           <a href="#how-it-works">How it works</a>
-          <a href="#why-room-point">Why Room Point</a>
+          <a href="#why-roommx">Why Roommx</a>
         </nav>
         <div className={styles.headerActions}>
           <a className={styles.ownerLink} href={withBasePath("/owner/listings")}>List your property</a>
@@ -120,7 +119,7 @@ export default function HomePage() {
           <div className={styles.floatingCard}><span className={styles.floatingIcon}>⌂</span><span><strong>Find your kind of stay</strong><small>PGs · Rooms · Apartments</small></span></div>
           <span className={styles.visualDot} />
         </div>
-        <div className={styles.heroBottom}>ROOM POINT <span>·</span> MADE FOR STUDENT LIVING</div>
+        <div className={styles.heroBottom}>ROOMMX <span>·</span> MADE FOR STUDENT LIVING</div>
       </section>
 
       <section className={styles.searchSection} aria-labelledby="search-title">
@@ -130,7 +129,7 @@ export default function HomePage() {
 
       <section className={styles.featuredSection} aria-labelledby="featured-title">
         <div className={styles.sectionHead}>
-          <div><p className={styles.eyebrow}>A FEW PLACES TO EXPLORE</p><h2 id="featured-title">Featured stays<span>.</span></h2><p>Explore a sample of the kinds of stays you can discover on Room Point.</p></div>
+          <div><p className={styles.eyebrow}>A FEW PLACES TO EXPLORE</p><h2 id="featured-title">Featured stays<span>.</span></h2><p>Explore a sample of the kinds of stays you can discover on Roommx.</p></div>
           <a className={styles.arrowLink} href={withBasePath("/listings")}>Explore all stays <span aria-hidden="true">↗</span></a>
         </div>
         <div className={styles.featuredGrid}>
@@ -167,7 +166,7 @@ export default function HomePage() {
       </section>
 
       <section className={styles.howSection} id="how-it-works" aria-labelledby="how-title">
-        <div className={styles.howIntro}><p className={styles.eyebrow}>SIMPLE BY DESIGN</p><h2 id="how-title">A clearer path<br />to your next stay.</h2><p>Room Point brings discovery and enquiries into one straightforward journey.</p><a className={styles.arrowLink} href={withBasePath("/listings")}>Start exploring <span aria-hidden="true">↗</span></a></div>
+        <div className={styles.howIntro}><p className={styles.eyebrow}>SIMPLE BY DESIGN</p><h2 id="how-title">A clearer path<br />to your next stay.</h2><p>Roommx brings discovery and enquiries into one straightforward journey.</p><a className={styles.arrowLink} href={withBasePath("/listings")}>Start exploring <span aria-hidden="true">↗</span></a></div>
         <div className={styles.steps}>
           <article><span>01</span><div><h3>Discover</h3><p>Browse PGs, private rooms and apartments. Narrow your search by locality, rent and stay type.</p></div></article>
           <article><span>02</span><div><h3>Find your fit</h3><p>Open a listing to review its details and decide whether it suits your needs.</p></div></article>
@@ -175,8 +174,8 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className={styles.whySection} id="why-room-point" aria-labelledby="why-title">
-        <div className={styles.whyHeading}><p className={styles.eyebrow}>WHY ROOM POINT</p><h2>Less searching.<br /><em>More certainty.</em></h2></div>
+      <section className={styles.whySection} id="why-roommx" aria-labelledby="why-title">
+        <div className={styles.whyHeading}><p className={styles.eyebrow}>WHY ROOMMX</p><h2>Less searching.<br /><em>More certainty.</em></h2></div>
         <div className={styles.whyGrid}>
           <article><span>01</span><h3>Made for campus life</h3><p>Begin with student-relevant localities around the IIMT University area.</p></article>
           <article><span>02</span><h3>Choices that make sense</h3><p>Compare PGs, private rooms and whole apartments in one place.</p></article>
@@ -193,11 +192,11 @@ export default function HomePage() {
 
       <footer className={styles.footer}>
         <div className={styles.footerTop}>
-          <Link className={styles.brand} href="/" aria-label="Room Point home"><span className={styles.brandMark}><i /><i /><i /></span><span>room<span>point</span></span></Link>
+          <Link className={styles.brand} href="/" aria-label="Roommx home"><span className={styles.brandMark}><i /><i /><i /></span><span>room<span>mx</span></span></Link>
           <p>Find your place. Make it yours.</p>
           <a className={styles.footerExplore} href={withBasePath("/listings")}>Explore stays ↗</a>
         </div>
-        <div className={styles.footerBottom}><span>© Room Point · Prototype</span><nav aria-label="Footer navigation"><a href={withBasePath("/listings")}>Find a stay</a><a href={withBasePath("/owner/listings")}>List property</a><a href={withBasePath("/sign-in")}>Sign in</a></nav><span>Meerut, Uttar Pradesh</span></div>
+        <div className={styles.footerBottom}><span>© Roommx · Prototype</span><nav aria-label="Footer navigation"><a href={withBasePath("/listings")}>Find a stay</a><a href={withBasePath("/owner/listings")}>List property</a><a href={withBasePath("/sign-in")}>Sign in</a></nav><span>Meerut, Uttar Pradesh</span></div>
         <p className={styles.footerNote}>Demonstration prototype only. Sample listings are fictional. No rental availability, ownership or property details have been verified.</p>
       </footer>
     </main>

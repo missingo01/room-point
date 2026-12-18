@@ -5,8 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import styles from "./listings.module.css";
 
-const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
-const withBasePath = (path: string) => `${basePath}${path}`;
+const withBasePath = (path: string) => path;
 
 type Category = "PG" | "Room" | "Apartment";
 type MealsFilter = "any" | "yes" | "no";
@@ -193,9 +192,9 @@ function ListingsContent() {
   return (
     <main className={styles.page}>
       <header className={styles.header}>
-        <a className={styles.brand} href={withBasePath("/")} aria-label="Room Point home">
+        <a className={styles.brand} href={withBasePath("/")} aria-label="Roommx home">
           <span className={styles.brandMark}>r.</span>
-          <span>room<span className={styles.brandAccent}>point</span></span>
+          <span>room<span className={styles.brandAccent}>mx</span></span>
         </a>
         <nav className={styles.nav} aria-label="Main navigation">
           <a className={styles.navActive} href={withBasePath("/listings")}>Explore stays</a>
@@ -206,7 +205,7 @@ function ListingsContent() {
 
       <section className={styles.hero}>
         <div className={styles.heroInner}>
-          <p className={styles.eyebrow}><span /> ROOM POINT <i /> MEERUT</p>
+          <p className={styles.eyebrow}><span /> ROOMMX <i /> MEERUT</p>
           <h1>Find a place<br /><em>that feels right.</em></h1>
           <p className={styles.heroCopy}>
             Explore student-friendly PGs, private rooms and apartments around IIMT University.
@@ -241,13 +240,13 @@ function ListingsContent() {
           <label className={styles.localityField}>
             <span>Search locality</span>
             <input
-              list="room-point-localities"
+              list="roommx-localities"
               value={locality}
               onChange={(event) => { setLocality(event.target.value); resetPage(); }}
               placeholder="e.g. Shastri Nagar"
               aria-label="Search locality"
             />
-            <datalist id="room-point-localities">
+            <datalist id="roommx-localities">
               {localities.map((item) => <option value={item} key={item} />)}
             </datalist>
           </label>
@@ -357,9 +356,9 @@ function ListingsContent() {
       </section>
 
       <footer className={styles.footer}>
-        <a className={styles.brand} href={withBasePath("/")}><span className={styles.brandMark}>r.</span><span>room<span className={styles.brandAccent}>point</span></span></a>
+        <a className={styles.brand} href={withBasePath("/")}><span className={styles.brandMark}>r.</span><span>room<span className={styles.brandAccent}>mx</span></span></a>
         <span>Find your place. Make it yours.</span>
-        <span>© Room Point · Prototype</span>
+        <span>© Roommx · Prototype</span>
       </footer>
 
       {selectedListing && (

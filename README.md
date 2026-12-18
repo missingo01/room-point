@@ -1,6 +1,6 @@
 # Room Point
 
-Room Point is a student-focused rental discovery marketplace prototype. It is designed around a simple journey: an owner submits a rental listing, a moderator reviews it, a student discovers it and sends an enquiry, and the owner replies.
+Room Point is a student-focused rental discovery marketplace prototype. It is designed around a simple journey: an authorized owner submits a rental listing, a moderator reviews it, a student discovers it and sends an enquiry, and the owner replies.
 
 ## Current project status
 
@@ -20,7 +20,7 @@ Not yet implemented:
 - Student enquiry submission and owner replies.
 - Real property verification, live availability, or notifications.
 
-**Demo data notice:** All eight rental listings currently shown are fictional synthetic fixtures for a Meerut / IIMT University-area demonstration. The interior photographs are illustrative Unsplash stock imagery stored locally in the repository; they do not depict the listed properties. The listings are not real properties and must not be used to arrange an actual rental. Availability labels are sample content. The prototype does not accept real user onboarding or property submissions.
+**Demo data notice:** All eight rental listings currently shown are fictional synthetic fixtures for a Meerut / IIMT University-area demonstration. Interior photographs are illustrative stock imagery and do not depict the listed properties. Listings are not real properties and must not be used to arrange an actual rental. Availability labels are sample content. The prototype does not accept real user onboarding or property submissions.
 
 ## Product boundaries
 
@@ -28,19 +28,20 @@ The approved prototype scope covers PGs, private rooms, and whole flats/apartmen
 
 Approval for publication in a future moderation workflow would not, by itself, constitute proof of property ownership.
 
-## Technology
+## Technology and deployment
 
-- Next.js App Router
-- React and TypeScript
-- Semantic HTML and CSS modules
-- Synthetic local fixture data
-- GitHub Actions for checks and GitHub Pages static hosting of the current frontend prototype
+- Next.js App Router on the Node.js runtime.
+- React and TypeScript, semantic HTML and CSS Modules.
+- Node.js 24 and npm 11.6.0 are pinned by the project runtime contract.
+- GitHub is the source repository and GitHub Actions runs CI validation.
+- Vercel is the intended preview and web deployment platform.
+- Supabase is the planned managed PostgreSQL, authentication, and private object-storage provider; it is not yet connected.
 
-The longer-term architecture described in the blueprint anticipates Supabase for PostgreSQL, authentication, and private media storage, with Vercel as a suitable option for a future server-backed deployment. Those services are not configured in this prototype.
+The application uses standard Next.js routing and build output. There is no GitHub Pages base path, static-export setting, Python runtime, or Python backend.
 
 ## Run locally
 
-Requirements: Node.js 24 or a compatible current LTS release, and npm.
+Requirements: Node.js 24 and npm 11.6.0.
 
 ```bash
 npm ci
@@ -57,9 +58,11 @@ npm run typecheck
 npm run build
 ```
 
-## GitHub Pages
+GitHub Actions runs these checks on pull requests and pushes to `main`. Vercel deployment should be connected to the GitHub repository so Vercel owns preview and production builds. Do not deploy from GitHub Pages.
 
-The GitHub Actions deployment workflow creates a static export for the repository path `/room-point`. GitHub Pages can host the public frontend prototype only. Server-backed functionality must not be represented as working until a backend is implemented and deployed separately.
+## Environment configuration
+
+Copy `.env.example` to `.env.local` for local development. The Supabase values are placeholders until a Supabase project is deliberately provisioned. Never commit real credentials. Production and preview secrets must be configured in their respective Vercel environments; service-role or database credentials must remain server-only.
 
 ## Source of truth and documentation
 
@@ -72,3 +75,5 @@ Architecture and planning documents:
 - `docs/architecture/decisions-to-lock.md`
 - `docs/roadmap.md`
 - `docs/runbooks/README.md`
+
+This repository currently contains the public synthetic-data frontend only. Real-user onboarding, production data, paid services, and a real-world pilot are not authorized by this prototype specification.

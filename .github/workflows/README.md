@@ -1,9 +1,9 @@
 # GitHub Actions workflows
 
-Planned workflows from the blueprint:
+The repository CI workflow validates the Next.js application. Vercel is the web deployment platform and should be connected directly to the GitHub repository.
 
-- `ci.yml`: lint, format, typecheck, unit tests, disposable database reset/seed, migrations, integration/RLS tests, build and Playwright checks.
-- `deploy-preview.yml`: trusted internal PR preview only after CI succeeds; isolated preview configuration and hosted smoke tests.
-- `release.yml`: approved dispatch from a validated main SHA, protected migration/deployment, smoke tests and rollback decision.
+- `ci.yml`: Node.js 24 / npm 11.6.0 install, lint, type-check and production build on pull requests and pushes to `main`.
+- Future `deploy-preview.yml`: only after trusted CI, isolated preview configuration, and hosted smoke tests are implemented.
+- Future `release.yml`: only after protected environments, migration controls, smoke tests and rollback procedures are implemented.
 
-Workflow YAML is intentionally not enabled until runtime, package manager, scripts, secrets and environment protections are selected.
+GitHub Actions must not deploy the website to GitHub Pages. Do not add database migrations, Supabase secrets, or production release jobs until the corresponding blueprint gates and environment protections are in place.
