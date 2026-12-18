@@ -1,3 +1,80 @@
 import Link from "next/link";
 import styles from "../about/info.module.css";
-export default function ContactPage(){return <main className={styles.page}><header className={styles.header}><Link className={styles.brand} href="/">r. <span>roommx</span></Link><nav><Link href="/listings">Explore stays</Link><Link href="/about">About</Link></nav><Link className={styles.signIn} href="/sign-in">Sign in &#8599;</Link></header><section className={styles.hero}><p className={styles.kicker}>CONTACT &amp; SUPPORT</p><h1>We&apos;re building a<br/><em>better way to find a stay.</em></h1><p>Roommx is currently a prototype. For feedback about the website or to report a technical issue, use the project&apos;s public issue tracker.</p><a className={styles.button} href="https://github.com/missingo01/room-point/issues" target="_blank" rel="noreferrer">Open project support &#8599;</a><p className={styles.note}>The issue tracker is for prototype and technical feedback. Do not post private information, exact home addresses, identity documents or personal contact details.</p></section><section className={styles.body}><article><span>PROPERTY QUESTIONS</span><h2>Listings are sample content.</h2><p>Property availability, ownership, rent and contact information are not verified or provided through this prototype. Do not travel to or make payments for a sample listing.</p></article><article><span>SAFETY &amp; PRIVACY</span><h2>Keep sensitive details private.</h2><p>Never share passwords, one-time codes, identity documents, payment details or precise residential addresses in public feedback.</p></article></section><footer className={styles.footer}><Link href="/">roommx</Link><nav><Link href="/listings">Explore stays</Link><Link href="/about">About</Link></nav><span>&#169; Roommx &middot; Prototype</span></footer></main>}
+
+const supportUrl = "https://github.com/missingo01/room-point/issues/new";
+
+export default function ContactPage() {
+  return (
+    <main className={styles.page}>
+      <header className={styles.header}>
+        <Link className={styles.brand} href="/">r. <span>roommx</span></Link>
+        <nav aria-label="Main navigation">
+          <Link href="/listings">Explore stays</Link>
+          <Link href="/about">About</Link>
+        </nav>
+        <Link className={styles.signIn} href="/sign-in">Sign in &#8599;</Link>
+      </header>
+
+      <section className={styles.hero}>
+        <p className={styles.kicker}>CONTACT THE ROOM POINT TEAM</p>
+        <h1>Need help or want<br /><em>to share feedback?</em></h1>
+        <p>
+          Room Point / Roommx is currently a prototype. The project maintainers
+          can be contacted through the official public GitHub issue tracker.
+          Choose a clear title and describe the website issue or feedback.
+        </p>
+        <a className={styles.button} href={supportUrl} target="_blank" rel="noopener noreferrer">
+          Contact the project team &#8599;
+        </a>
+        <p className={styles.note}>
+          The issue tracker is public. Do not include passwords, one-time codes,
+          identity documents, payment details, personal phone numbers, exact
+          residential addresses or other private information.
+        </p>
+      </section>
+
+      <section className={styles.body}>
+        <article>
+          <span>01 / WEBSITE SUPPORT</span>
+          <h2>Report a bug or share feedback.</h2>
+          <p>
+            Use the issue tracker for website errors, accessibility problems,
+            broken links, suggestions or questions about the prototype. Include
+            the page address and steps to reproduce a technical problem, but
+            leave out private or identifying information.
+          </p>
+          <p><a href={supportUrl} target="_blank" rel="noopener noreferrer">Open a support request &#8599;</a></p>
+        </article>
+        <article>
+          <span>02 / PROPERTY ENQUIRIES</span>
+          <h2>Sample listings are not available to rent.</h2>
+          <p>
+            All property cards and details are fictional demonstration content.
+            They do not represent real homes or verified owners. The prototype
+            cannot confirm availability, arrange visits, accept applications
+            or process payments.
+          </p>
+        </article>
+        <article>
+          <span>03 / CONTACT CHANNEL</span>
+          <h2>Public project support.</h2>
+          <p>
+            The GitHub issue tracker is the currently published contact route
+            for the project team. A dedicated customer-support email address
+            or telephone number is not currently published.
+          </p>
+          <p><a href="https://github.com/missingo01/room-point" target="_blank" rel="noopener noreferrer">View the Room Point project repository &#8599;</a></p>
+        </article>
+      </section>
+
+      <footer className={styles.footer}>
+        <Link href="/">roommx</Link>
+        <nav aria-label="Footer navigation">
+          <Link href="/listings">Explore stays</Link>
+          <Link href="/about">About</Link>
+        </nav>
+        <span>&#169; Room Point · Roommx prototype</span>
+      </footer>
+    </main>
+  );
+}
