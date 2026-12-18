@@ -1,79 +1,88 @@
 # Room Point
 
-Room Point is a student-focused rental discovery marketplace prototype. It is designed around a simple journey: an authorized owner submits a rental listing, a moderator reviews it, a student discovers it and sends an enquiry, and the owner replies.
+Room Point (Roommx) is a student-focused rental discovery marketplace prototype for PGs, private rooms, and whole flats/apartments. The demonstration is based on synthetic Meerut / IIMT-area fixtures.
 
-## Current project status
+## Current status
 
-**Frontend prototype — not a live rental marketplace.**
+**Frontend prototype deployed on GitHub Pages. This is not a live rental marketplace or production-ready full-stack system.**
 
-Implemented:
-- Home page at `/`.
-- Explore Listings page at `/listings` with locality search, PG / private room / apartment category, minimum and maximum monthly rent, meals availability, recent / price sorting, clear filters, and pagination.
-- Filter and pagination state is serialized into the URL so a copied link or refresh restores the selected search.
-- Listing cards include cover photography, category, locality, monthly rent, description, availability label, and an in-page details preview.
-- Responsive page styling and local image assets.
+Implemented frontend surfaces:
+- Public home, browse, listing details, About and Contact pages.
+- Listing filters for locality, rental type, monthly rent and meals, sorting, pagination, and URL-persisted search state.
+- Owner dashboard, listing list, create/edit/preview UI, submission states, enquiries inbox and reply screens.
+- Moderator overview, pending listing queue, listing decisions, reports queue, report resolution and audit-history UI.
+- Student overview, enquiry list/details, owner reply display, enquiry close action and listing report form.
+- Authentication interface routes: sign-in, student registration, owner registration, forgot password and reset password.
+- Responsive layouts and shared navigation across the implemented surfaces.
 
-Not yet implemented:
-- Real user accounts, authentication, authorization, or production database.
-- Owner listing submission and editing workflows.
-- Moderation and reporting workflows.
-- Student enquiry submission and owner replies.
-- Real property verification, live availability, or notifications.
+## Prototype behavior and limitations
 
-**Demo data notice:** All eight rental listings currently shown are fictional synthetic fixtures for a Meerut / IIMT University-area demonstration. Interior photographs are illustrative stock imagery and do not depict the listed properties. Listings are not real properties and must not be used to arrange an actual rental. Availability labels are sample content. The prototype does not accept real user onboarding or property submissions.
+- Listings, owners, students, enquiries, reports and moderation activity use synthetic fixtures and browser-local storage.
+- Demo actions can update the local browser state; they do not write to a server or shared database.
+- Authentication forms are interface-only. They do not create accounts, authenticate users, send recovery email, establish sessions, or enforce roles.
+- There is no production database, API, server-side authorization, private media service, persistent audit log, real identity verification, live availability, or real enquiry delivery.
+- Local browser state is not a privacy or security boundary. Do not enter real personal information, credentials, or property data.
+- GitHub Pages serves a static export. New listing routes approved inside local demo state require a new static build and deployment before a public page can exist.
+- Only the explicitly allowlisted published sample listing pages are generated for public discovery.
+
+**Demo data notice:** All sample listings and interactions are fictional. Images are illustrative and do not prove the condition or identity of any property. Listings must not be used to arrange an actual rental. “Approved for publication” is not proof of ownership.
 
 ## Product boundaries
 
-The approved prototype scope covers PGs, private rooms, and whole flats/apartments. It excludes payments, subscriptions, real-time chat, booking or visit scheduling, OTP, saved lists, comparison tools, reviews, GPS/radius search, native apps, and external notifications.
-
-Approval for publication in a future moderation workflow would not, by itself, constitute proof of property ownership.
+The prototype scope excludes payments, subscriptions, real-time chat, bookings, visit scheduling, OTP workflows, saved lists, comparisons, reviews, GPS/radius search, native apps, and external notifications. A real-user pilot requires a separate implementation and approval.
 
 ## Technology and deployment
 
-- Next.js App Router on the Node.js runtime.
-- React and TypeScript, semantic HTML and CSS Modules.
-- Node.js 24 and npm 11.6.0 are pinned by the project runtime contract.
-- GitHub is the source repository and GitHub Actions runs CI validation.
-- Vercel is the intended preview and web deployment platform.
-- Supabase is the planned managed PostgreSQL, authentication, and private object-storage provider; it is not yet connected.
+- Next.js App Router, React, TypeScript and CSS Modules.
+- Node.js 24 and npm 11.6.0.
+- GitHub repository: https://github.com/missingo01/room-point
+- Current hosting: GitHub Pages at https://missingo01.github.io/room-point/
+- GitHub Actions runs lint, type-check, standard Next.js build and the static Pages deployment build.
 
-The application uses standard Next.js routing and build output. There is no GitHub Pages base path, static-export setting, Python runtime, or Python backend.
+The original \`Room_Point_Prototype_Build_Blueprint.md\` is retained unchanged as the product/architecture source of truth. Its full-stack requirements (authentication, database, APIs, authorization/RLS, media processing, integration tests and release controls) are not satisfied by this static frontend prototype.
 
 ## Run locally
 
 Requirements: Node.js 24 and npm 11.6.0.
 
-```bash
+\`\`\`bash
 npm ci
 npm run dev
-```
+\`\`\`
 
 Open http://localhost:3000.
 
 ## Quality checks
 
-```bash
+\`\`\`bash
 npm run lint
 npm run typecheck
 npm run build
-```
+\`\`\`
 
-GitHub Actions runs these checks on pull requests and pushes to `main`. Vercel deployment should be connected to the GitHub repository so Vercel owns preview and production builds. Do not deploy from GitHub Pages.
+For the GitHub Pages static export:
+
+\`\`\`powershell
+$env:GITHUB_PAGES="true"
+npm run build
+\`\`\`
 
 ## Environment configuration
 
-Copy `.env.example` to `.env.local` for local development. The Supabase values are placeholders until a Supabase project is deliberately provisioned. Never commit real credentials. Production and preview secrets must be configured in their respective Vercel environments; service-role or database credentials must remain server-only.
+\`.env.example\` contains placeholders only. No live Supabase credentials or production backend are configured. Never add secrets to client-side variables or commit credentials.
 
-## Source of truth and documentation
+## Project documentation
 
-The approved product blueprint is `Room_Point_Prototype_Build_Blueprint.md` (kept as the original source; do not silently modify it).
+- \`docs/architecture/system-overview.md\`
+- \`docs/architecture/repository-map.md\`
+- \`docs/architecture/feature-boundaries.md\`
+- \`docs/architecture/decisions-to-lock.md\`
+- \`docs/roadmap.md\`
+- \`docs/runbooks/README.md\`
+- \`app/(auth)/README.md\`
+- \`app/(owner)/owner/listings/README.md\`
+- \`app/(owner)/owner/enquiries/README.md\`
+- \`app/(staff)/moderation/README.md\`
+- \`app/(student)/student/README.md\`
 
-Architecture and planning documents:
-- `docs/architecture/system-overview.md`
-- `docs/architecture/repository-map.md`
-- `docs/architecture/feature-boundaries.md`
-- `docs/architecture/decisions-to-lock.md`
-- `docs/roadmap.md`
-- `docs/runbooks/README.md`
-
-This repository currently contains the public synthetic-data frontend only. Real-user onboarding, production data, paid services, and a real-world pilot are not authorized by this prototype specification.
+Completion of this prototype is not a security certification, production launch approval, or authorization to onboard real renters or property owners.
