@@ -133,7 +133,6 @@ function ListingsContent() {
         : "recent",
   );
   const [page, setPage] = useState(Math.max(1, Number(searchParams.get("page") ?? "1") || 1));
-  const [selectedListing, setSelectedListing] = useState<Listing | null>(null);
   const firstSync = useRef(true);
 
   const filteredListings = useMemo(() => {
@@ -200,6 +199,7 @@ function ListingsContent() {
         <nav className={styles.nav} aria-label="Main navigation">
           <a className={styles.navActive} href={withBasePath("/listings")}>Explore stays</a>
           <a href={withBasePath("/")}>How it works</a>
+          <a href={withBasePath("/about")}>About</a>
         </nav>
         <a className={styles.signIn} href={withBasePath("/sign-in")}>Sign in <span aria-hidden="true">↗</span></a>
       </header>
@@ -326,9 +326,9 @@ function ListingsContent() {
                     <div><strong>{money(listing.rent)}</strong><span> / month</span></div>
                     <span className={styles.deposit}>Deposit {money(listing.deposit)}</span>
                   </div>
-                  <button type="button" className={styles.viewButton} onClick={() => setSelectedListing(listing)}>
+                  <a className={styles.viewButton} href={withBasePath("/listings/" + listing.slug)}>
                     View details <span aria-hidden="true">↗</span>
-                  </button>
+                  </a>
                 </div>
               </article>
             ))}
@@ -359,31 +359,10 @@ function ListingsContent() {
       <footer className={styles.footer}>
         <a className={styles.brand} href={withBasePath("/")}><span className={styles.brandMark}>r.</span><span>room<span className={styles.brandAccent}>mx</span></span></a>
         <span>Find your place. Make it yours.</span>
+        <nav className={styles.footerLinks} aria-label="Footer navigation"><a href={withBasePath("/about")}>About</a><a href={withBasePath("/contact")}>Contact / support</a></nav>
         <span>© Roommx · Prototype</span>
       </footer>
 
-      {selectedListing && (
-        <div className={styles.modalBackdrop} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelectedListing(null); }}>
-          <section className={styles.detailModal} role="dialog" aria-modal="true" aria-labelledby="detail-title">
-            <button type="button" className={styles.modalClose} onClick={() => setSelectedListing(null)} aria-label="Close details">×</button>
-            <Image src={withBasePath(selectedListing.image)} alt={selectedListing.imageAlt} width={900} height={560} />
-            <div className={styles.modalContent}>
-              <p className={styles.sectionKicker}>DEMO LISTING · {selectedListing.category.toUpperCase()}</p>
-              <h2 id="detail-title">{selectedListing.title}</h2>
-              <p className={styles.modalLocality}>⌖ {selectedListing.locality}, Meerut</p>
-              <p>{selectedListing.description}</p>
-              <div className={styles.modalFacts}>
-                <span><small>Monthly rent</small><strong>{money(selectedListing.rent)}</strong></span>
-                <span><small>Deposit</small><strong>{money(selectedListing.deposit)}</strong></span>
-                <span><small>Furnishing</small><strong>{selectedListing.furnishing}</strong></span>
-                <span><small>Meals</small><strong>{selectedListing.meals ? "Available" : "Not included"}</strong></span>
-              </div>
-              <p className={styles.modalDisclaimer}>This is fictional demonstration content. Availability, ownership and property details have not been verified. Enquiries are not enabled in this prototype.</p>
-              <button type="button" className={styles.viewButton} onClick={() => setSelectedListing(null)}>Close details</button>
-            </div>
-          </section>
-        </div>
-      )}
     </main>
   );
 }

@@ -197,7 +197,7 @@ export default function HomePage() {
           <p>Find your place. Make it yours.</p>
           <a className={styles.footerExplore} href={withBasePath("/listings")}>Explore stays ↗</a>
         </div>
-        <div className={styles.footerBottom}><span>© Roommx · Prototype</span><nav aria-label="Footer navigation"><a href={withBasePath("/listings")}>Find a stay</a><a href={withBasePath("/owner/listings")}>List property</a><a href={withBasePath("/sign-in")}>Sign in</a></nav><span>Meerut, Uttar Pradesh</span></div>
+        <div className={styles.footerBottom}><span>© Roommx · Prototype</span><nav aria-label="Footer navigation"><a href={withBasePath("/listings")}>Find a stay</a><a href={withBasePath("/about")}>About Roommx</a><a href={withBasePath("/contact")}>Contact / support</a><a href={withBasePath("/owner/listings")}>List property</a><a href={withBasePath("/sign-in")}>Sign in</a></nav><span>Meerut, Uttar Pradesh</span></div>
         <p className={styles.footerNote}>Demonstration prototype only. Sample listings are fictional. No rental availability, ownership or property details have been verified.</p>
       </footer>
     </main>
