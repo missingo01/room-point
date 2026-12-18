@@ -1,12 +1,10 @@
-# Authentication interface
+# Account and authentication interface prototype
 
 Routes:
-- `/sign-in`
-- `/register/student`
-- `/register/owner`
-- `/forgot-password`
-- `/reset-password`
+- `/account` — choose Users, Sellers or Admin.
+- `/sign-in` — shared user/seller sign-in interface.
+- `/register/student` — student registration interface.
+- `/register/owner` — seller/owner registration interface.
+- `/forgot-password` and `/reset-password` — recovery interface previews.
 
-These routes complete the authentication **interface** for the static prototype. They include labeled inputs, browser validation, password confirmation feedback, navigation between account types, responsive layout, visible focus, and a clear prototype notice.
-
-No credentials are transmitted or stored. Submitting any form only displays a local prototype notice. There is no account creation, session, password reset email, authentication provider, role authorization, or staff provisioning. Those require the separately approved backend and must not be represented as working authentication.
+The forms are frontend-only and do not create accounts, authenticate users, send recovery emails, or establish sessions. Do not enter real credentials. Student and seller authentication must be connected to the backend before real use. Admin registration is intentionally absent; administrators are provisioned separately by the backend.

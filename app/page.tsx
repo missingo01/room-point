@@ -100,8 +100,8 @@ export default function HomePage() {
           <a href="#why-roommx">Why Roommx</a>
         </nav>
         <div className={styles.headerActions}>
-          <a className={styles.ownerLink} href={withBasePath("/owner/listings")}>List your property</a>
-          <a className={styles.signIn} href={withBasePath("/sign-in")}>Sign in</a>
+          <a className={styles.ownerLink} href={withBasePath("/account")}>List your property</a>
+          <a className={styles.signIn} href={withBasePath("/account")}>Account</a>
         </div>
       </header>
 
@@ -189,7 +189,7 @@ export default function HomePage() {
 
       <section className={styles.ownerSection} id="owner">
         <div><p className={styles.eyebrow}>HAVE A SPACE TO SHARE?</p><h2>Put your property<br /><em>in the right place.</em></h2><p>List a PG, private room, apartment or commercial shop in its own rental category.</p></div>
-        <a className={styles.ownerButton} href={withBasePath("/owner/listings")}>List your property <span aria-hidden="true">↗</span></a>
+        <a className={styles.ownerButton} href={withBasePath("/account")}>List your property <span aria-hidden="true">↗</span></a>
         <span className={styles.ownerDecoration} aria-hidden="true">r.</span>
       </section>
 
@@ -199,7 +199,7 @@ export default function HomePage() {
           <p data-site-tagline>Find your place. Make it yours.</p>
           <a className={styles.footerExplore} href={withBasePath("/listings")}>Explore stays ↗</a>
         </div>
-        <div className={styles.footerBottom}><span>© Roommx · Prototype</span><nav aria-label="Footer navigation"><a href={withBasePath("/listings")}>Rooms for rent</a><a href={withBasePath("/shops")}>Shops for rent</a><a href={withBasePath("/about")}>About Roommx</a><a href={withBasePath("/contact")}>Contact / support</a><a href={withBasePath("/owner/listings")}>List property</a><a href={withBasePath("/sign-in")}>Sign in</a></nav><span>Meerut, Uttar Pradesh</span></div>
+        <div className={styles.footerBottom}><span>© Roommx · Prototype</span><nav aria-label="Footer navigation"><a href={withBasePath("/listings")}>Rooms for rent</a><a href={withBasePath("/shops")}>Shops for rent</a><a href={withBasePath("/about")}>About Roommx</a><a href={withBasePath("/contact")}>Contact / support</a><a href={withBasePath("/owner/listings")}>List property</a><a href={withBasePath("/account")}>Account</a></nav><span>Meerut, Uttar Pradesh</span></div>
         <p className={styles.footerNote}>Demonstration prototype only. Sample listings are fictional. No rental availability, ownership or property details have been verified.</p>
       </footer>
     </main>

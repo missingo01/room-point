@@ -87,16 +87,18 @@ npm run build
 
 Completion of this prototype is not a security certification, production launch approval, or authorization to onboard real renters or property owners.
 
-## Commercial shop rentals and admin console (prototype extension)
+## Commercial shop rentals and account access
 
-New routes:
-- \`/shops\` — separate commercial rental discovery page with locality, monthly rent and commercial-space type filters.
-- \`/owner/listings/new?type=Shop\` — owner listing wizard preselected for a shop / commercial space, with usable area, frontage/floor, commercial use, fit-out and commercial facilities.
-- \`/admin/sign-in\` — administrator entry-point preview.
-- \`/admin\` — website branding preview, demo seller approvals, and owner-submitted listing approvals/rejections.
+- /shops is the separate commercial rental discovery page.
+- /owner/listings/new?type=Shop opens the commercial listing wizard.
+- /account provides three entry points: Users, Sellers and Admin.
+- /register/student and /register/owner are separate user and seller registration previews.
+- /admin/sign-in and /admin are intentionally inactive until backend authentication is implemented.
 
-Residential discovery remains at \`/listings\`; commercial discovery is separated at \`/shops\`. Shop listings created in the owner wizard are stored in the same browser-local demo store and appear in the commercial directory only when their status is Published. Admin listing decisions update that same local store.
+Residential discovery remains at /listings; commercial discovery is separated at /shops.
 
-The admin entry page is **not a secure login**. It only opens a demo interface and accepts no credentials. Admin seller records are synthetic fixtures. Website name, logo URL, tagline and accent settings are stored locally in the current browser; the site branding preview applies to marked public brand elements after saving. Logo upload, shared cross-user configuration, and maintenance-mode enforcement are not implemented.
+### Admin access policy
 
-Real administrator authentication, role authorization, seller onboarding/identity checks, persistent shared settings, audit trails, and database-backed commercial listing workflows remain backend requirements. Never use this demo console to make real seller or listing decisions.
+There is no public admin registration route or self-service admin signup. The approved Google identity will be provisioned directly in the backend with an admin/staff membership. Every admin page and API must validate the server session and active membership; public user/seller forms must never assign or modify admin roles.
+
+The current GitHub Pages site is static and has no authentication backend configured. User and seller forms remain visual previews and do not create real accounts. The former browser-local admin demo console has been disabled. Admin access remains unavailable until server-side authentication, provisioning, authorization, persistent storage and audit logging are implemented.
