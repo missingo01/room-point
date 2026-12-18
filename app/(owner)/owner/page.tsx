@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
 import styles from "./owner.module.css";
 
 type ListingStatus = "Published" | "Pending review" | "Rejected" | "Unavailable";
@@ -9,6 +8,7 @@ type ListingStatus = "Published" | "Pending review" | "Rejected" | "Unavailable"
 const listingSummary: { name: string; locality: string; type: string; rent: string; status: ListingStatus }[] = [
   { name: "Sunrise Girls PG", locality: "Shastri Nagar", type: "PG", rent: "₹6,500", status: "Published" },
   { name: "Bright private room", locality: "Pallavpuram", type: "Private room", rent: "₹4,800", status: "Published" },
+  { name: "Green View PG", locality: "Modipuram", type: "PG", rent: "₹5,900", status: "Published" },
   { name: "2 BHK near campus", locality: "Modipuram", type: "Apartment", rent: "₹10,500", status: "Pending review" },
   { name: "Campus Corner PG", locality: "Daurli", type: "PG", rent: "₹7,200", status: "Rejected" },
   { name: "Quiet room for students", locality: "Shastri Nagar", type: "Private room", rent: "₹5,500", status: "Unavailable" },
@@ -22,10 +22,11 @@ const enquiries = [
 
 const stats = [
   { label: "Total listings", value: "8", detail: "Across all statuses", icon: "▦", tone: "green" },
-  { label: "Published", value: "4", detail: "Visible in the demo", icon: "↗", tone: "blue" },
+  { label: "Published", value: "3", detail: "Visible in the demo", icon: "↗", tone: "blue" },
   { label: "Pending review", value: "1", detail: "Awaiting a decision", icon: "◷", tone: "amber" },
   { label: "Rejected", value: "1", detail: "Needs owner revision", icon: "!", tone: "rose" },
-  { label: "Unavailable", value: "2", detail: "Not currently available", icon: "—", tone: "slate" },
+  { label: "Unavailable", value: "2", detail: "Paused or hidden", icon: "—", tone: "slate" },
+  { label: "Draft", value: "1", detail: "Not yet submitted", icon: "✎", tone: "green" },
 ] as const;
 
 function StatusPill({ status }: { status: ListingStatus }) {
@@ -36,8 +37,6 @@ function StatusPill({ status }: { status: ListingStatus }) {
 }
 
 export default function OwnerDashboardPage() {
-  const [createInfoOpen, setCreateInfoOpen] = useState(false);
-
   return (
     <main className={styles.dashboard}>
       <aside className={styles.sidebar}>
@@ -47,8 +46,8 @@ export default function OwnerDashboardPage() {
         <div className={styles.workspaceLabel}>OWNER WORKSPACE</div>
         <nav className={styles.sideNav} aria-label="Owner navigation">
           <a className={styles.navActive} href="#overview"><span>⌂</span> Overview</a>
-          <a href="#listings"><span>▤</span> My listings <small>8</small></a>
-          <a href="#enquiries"><span>✉</span> Enquiries <small>3</small></a>
+          <Link href="/owner/listings"><span>▤</span> My listings <small>8</small></Link>
+          <Link href="/owner/enquiries"><span>✉</span> Enquiries <small>3</small></Link>
         </nav>
         <div className={styles.sideBottom}>
           <div className={styles.helpCard}>
@@ -81,9 +80,9 @@ export default function OwnerDashboardPage() {
               <h1>Good evening, Demo Owner <span>✳</span></h1>
               <p className={styles.subtitle}>Here&apos;s what&apos;s happening with your rental listings.</p>
             </div>
-            <button className={styles.createButton} onClick={() => setCreateInfoOpen(true)}>
+            <Link className={styles.createButton} href="/owner/listings/new">
               <span>＋</span> Create a listing
-            </button>
+            </Link>
           </div>
 
           <div className={styles.notice} role="note">
@@ -122,7 +121,7 @@ export default function OwnerDashboardPage() {
                   </tbody>
                 </table>
               </div>
-              <p className={styles.tableFoot}>Showing 5 sample listings from a synthetic portfolio of 8.</p>
+              <p className={styles.tableFoot}>Showing 6 sample listings from a synthetic portfolio of 8.</p>
             </section>
 
             <section className={styles.panel} id="enquiries">
@@ -153,20 +152,6 @@ export default function OwnerDashboardPage() {
         </div>
       </section>
 
-      {createInfoOpen && (
-        <div className={styles.modalBackdrop} role="presentation" onMouseDown={(event) => {
-          if (event.target === event.currentTarget) setCreateInfoOpen(false);
-        }}>
-          <section className={styles.modal} role="dialog" aria-modal="true" aria-labelledby="create-title">
-            <button className={styles.modalClose} onClick={() => setCreateInfoOpen(false)} aria-label="Close dialog">×</button>
-            <span className={styles.modalIcon}>＋</span>
-            <p className={styles.eyebrow}>OWNER LISTINGS</p>
-            <h2 id="create-title">Create a new listing</h2>
-            <p>The listing creation workflow is the next owner-dashboard step. This overview is a frontend demo, so no property details are collected or saved here.</p>
-            <button className={styles.createButton} onClick={() => setCreateInfoOpen(false)}>Got it</button>
-          </section>
-        </div>
-      )}
     </main>
   );
 }
