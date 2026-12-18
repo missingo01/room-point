@@ -7,18 +7,20 @@ import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import styles from "./listings.module.css";
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
-const withBasePath = (path: string) => basePath + path;
+const withBasePath = (path: string) => path.startsWith("data:") || path.startsWith("http://") || path.startsWith("https://") ? path : basePath + path;
 
 type Category = "PG" | "Room" | "Apartment";
 type MealsFilter = "any" | "yes" | "no";
 type SortMode = "recent" | "price-asc" | "price-desc";
 
 type Listing = {
-  id: number;
+  id: number | string;
+  ownerId?: string;
   slug: string;
   title: string;
   category: Category;
   locality: string;
+  city?: string;
   rent: number;
   deposit: number;
   image: string;
@@ -29,6 +31,13 @@ type Listing = {
   furnishing: string;
   availability: string;
   recentRank: number;
+};
+
+type OwnerListing = {
+  id: string; title: string; type: string; locality: string; city: string;
+  rent: string; deposit: string; photo: string; description: string;
+  amenities: string; meals: string; furnishing: string; availability: string; status: string;
+  revisionPending?: boolean; publishedSnapshot?: OwnerListing;
 };
 
 const listings: Listing[] = [
@@ -109,6 +118,13 @@ const money = (amount: number) =>
     maximumFractionDigits: 0,
   }).format(amount);
 
+function listingDetailHref(listing: Listing) {
+  const ownerId = listing.ownerId || ownerIdBySlug[listing.slug];
+  return ownerId
+    ? withBasePath("/listings/view?id=" + encodeURIComponent(ownerId))
+    : withBasePath("/listings/" + listing.slug);
+}
+
 function readCategory(params: URLSearchParams): Category | "All" {
   const value = params.get("category") ?? params.get("type") ?? "All";
   if (value === "PG") return "PG";
@@ -135,29 +151,66 @@ function ListingsContent() {
         : "recent",
   );
   const [page, setPage] = useState(Math.max(1, Number(searchParams.get("page") ?? "1") || 1));
-  const [publishedIds,setPublishedIds]=useState<string[]>(["rmx-101","rmx-102","rmx-107"]);
+  const [publishedIds,setPublishedIds]=useState<string[]>(["rmx-101","rmx-102","rmx-103","rmx-107"]);
+  const [ownerListings,setOwnerListings]=useState<OwnerListing[]>([]);
   const firstSync = useRef(true);
-  useEffect(()=>{try{const data=JSON.parse(localStorage.getItem("roommx-owner-prototype-v1")||"{}");if(Array.isArray(data.listings)){setPublishedIds(data.listings.filter((x:{status:string})=>x.status==="Published").map((x:{id:string})=>x.id));}}catch{}},[]);
+  useEffect(()=>{try{const data=JSON.parse(localStorage.getItem("roommx-owner-prototype-v1")||"{}");if(Array.isArray(data.listings)){setOwnerListings(data.listings);setPublishedIds(data.listings.filter((x:{status:string})=>x.status==="Published").map((x:{id:string})=>x.id));}}catch{}},[]);
+  const dynamicListings=useMemo<Listing[]>(()=>ownerListings
+    .filter(item=>item.status==="Published"&&item.type!=="Shop"&&!["rmx-101","rmx-102","rmx-103","rmx-107"].includes(item.id))
+    .flatMap((item,index)=>{
+      const source=item.revisionPending&&item.publishedSnapshot?item.publishedSnapshot:item;
+      const category:Category|undefined=source.type==="PG"?"PG":source.type==="Private room"?"Room":source.type==="Whole apartment"||source.type==="Apartment"?"Apartment":undefined;
+      if(!category)return [];
+      const mealsText=(source.meals||"").toLowerCase();
+      return [{id:item.id,ownerId:item.id,slug:item.id,title:source.title,category,locality:source.locality,city:source.city,rent:Number(source.rent)||0,deposit:Number(source.deposit)||0,image:source.photo||"/images/room-pg-photo.jpg",imageAlt:source.title+" property photograph",description:source.description||"Owner-submitted demonstration listing.",features:(source.amenities||"").split(",").map(value=>value.trim()).filter(Boolean).slice(0,2),meals:!mealsText.includes("not included")&&(mealsText.includes("included")||mealsText.includes("available")),furnishing:source.furnishing||"Not specified",availability:source.availability||"Availability not specified",recentRank:-index-1}];
+    }),[ownerListings]);
 
   const filteredListings = useMemo(() => {
     const normalizedLocality = locality.trim().toLowerCase();
     const min = minRent.trim() === "" ? 0 : Number(minRent);
     const max = maxRent.trim() === "" ? Number.POSITIVE_INFINITY : Number(maxRent);
-    const result = listings.filter((listing) => {
-      const matchesLocality = !normalizedLocality || listing.locality.toLowerCase().includes(normalizedLocality);
+    const seedListings = listings.flatMap((listing) => {
+      const ownerId = ownerIdBySlug[listing.slug];
+      const saved = ownerListings.find((item) => item.id === ownerId);
+      if (!saved) return [{ ...listing, ownerId }];
+      const source = saved.revisionPending && saved.publishedSnapshot ? saved.publishedSnapshot : saved;
+      const category: Category | undefined = source.type === "PG" ? "PG" : source.type === "Private room" ? "Room" : source.type === "Whole apartment" || source.type === "Apartment" ? "Apartment" : undefined;
+      if (!category) return [];
+      const mealsText = (source.meals || "").toLowerCase();
+      return [{
+        ...listing,
+        ownerId,
+        title: source.title,
+        category,
+        locality: source.locality,
+        city: source.city,
+        rent: Number(source.rent) || listing.rent,
+        deposit: Number(source.deposit) || listing.deposit,
+        image: source.photo || listing.image,
+        imageAlt: source.title + " property photograph",
+        description: source.description || listing.description,
+        features: (source.amenities || "").split(",").map((value) => value.trim()).filter(Boolean).slice(0, 2),
+        meals: !mealsText.includes("not included") && (mealsText.includes("included") || mealsText.includes("available")),
+        furnishing: source.furnishing || listing.furnishing,
+        availability: source.availability || listing.availability,
+      }];
+    });
+    const result = [...seedListings,...dynamicListings].filter((listing) => {
+      const normalized = listing.locality.toLowerCase();
+      const matchesLocality = !normalizedLocality || normalized.includes(normalizedLocality);
       const matchesCategory = category === "All" || listing.category === category;
       const matchesMin = Number.isFinite(min) ? listing.rent >= min : true;
       const matchesMax = Number.isFinite(max) ? listing.rent <= max : true;
       const matchesMeals = meals === "any" || (meals === "yes" ? listing.meals : !listing.meals);
-      const isInStaticPublicBuild = ["rmx-101","rmx-102","rmx-107"].includes(ownerIdBySlug[listing.slug]);
-      const isPublished = isInStaticPublicBuild && publishedIds.includes(ownerIdBySlug[listing.slug]);
+      const ownerId = listing.ownerId || ownerIdBySlug[listing.slug];
+      const isPublished = Boolean(ownerId && publishedIds.includes(ownerId));
       return isPublished && matchesLocality && matchesCategory && matchesMin && matchesMax && matchesMeals;
     });
-    if (sort === "price-asc") result.sort((a, b) => a.rent - b.rent || a.id - b.id);
-    else if (sort === "price-desc") result.sort((a, b) => b.rent - a.rent || a.id - b.id);
+    if (sort === "price-asc") result.sort((a, b) => a.rent - b.rent || String(a.id).localeCompare(String(b.id)));
+    else if (sort === "price-desc") result.sort((a, b) => b.rent - a.rent || String(a.id).localeCompare(String(b.id)));
     else result.sort((a, b) => b.recentRank - a.recentRank);
     return result;
-  }, [locality, category, minRent, maxRent, meals, sort, publishedIds]);
+  }, [locality, category, minRent, maxRent, meals, sort, publishedIds, ownerListings, dynamicListings]);
 
   const totalPages = Math.max(1, Math.ceil(filteredListings.length / pageSize));
   const currentPage = Math.min(page, totalPages);
@@ -319,7 +372,7 @@ function ListingsContent() {
                 </div>
                 <div className={styles.cardBody}>
                   <div className={styles.cardTopline}>
-                    <span className={styles.locality}><span aria-hidden="true">⌖</span> {listing.locality}, Meerut</span>
+                    <span className={styles.locality}><span aria-hidden="true">⌖</span> {listing.locality}, {listing.city || "Meerut"}</span>
                     <span className={styles.availability}><i /> {listing.availability}</span>
                   </div>
                   <h3>{listing.title}</h3>
@@ -332,7 +385,7 @@ function ListingsContent() {
                     <div><strong>{money(listing.rent)}</strong><span> / month</span></div>
                     <span className={styles.deposit}>Deposit {money(listing.deposit)}</span>
                   </div>
-                  <a className={styles.viewButton} href={withBasePath("/listings/" + listing.slug)}>
+                  <a className={styles.viewButton} href={listingDetailHref(listing)}>
                     View details <span aria-hidden="true">↗</span>
                   </a>
                 </div>

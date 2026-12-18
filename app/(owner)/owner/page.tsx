@@ -9,7 +9,7 @@ const listingSummary: { name: string; locality: string; type: string; rent: stri
   { name: "Sunrise Girls PG", locality: "Shastri Nagar", type: "PG", rent: "₹6,500", status: "Published" },
   { name: "Bright private room", locality: "Pallavpuram", type: "Private room", rent: "₹4,800", status: "Published" },
   { name: "Green View PG", locality: "Modipuram", type: "PG", rent: "₹5,900", status: "Published" },
-  { name: "2 BHK near campus", locality: "Modipuram", type: "Apartment", rent: "₹10,500", status: "Pending review" },
+  { name: "2 BHK near campus", locality: "Modipuram", type: "Apartment", rent: "₹10,500", status: "Published" },
   { name: "Campus Corner PG", locality: "Daurli", type: "PG", rent: "₹7,200", status: "Rejected" },
   { name: "Quiet room for students", locality: "Shastri Nagar", type: "Private room", rent: "₹5,500", status: "Unavailable" },
 ];
@@ -22,8 +22,8 @@ const enquiries = [
 
 const stats = [
   { label: "Total listings", value: "8", detail: "Across all statuses", icon: "▦", tone: "green" },
-  { label: "Published", value: "3", detail: "Visible in the demo", icon: "↗", tone: "blue" },
-  { label: "Pending review", value: "1", detail: "Awaiting a decision", icon: "◷", tone: "amber" },
+  { label: "Published", value: "4", detail: "Visible in the demo", icon: "↗", tone: "blue" },
+  { label: "Pending review", value: "0", detail: "Awaiting a decision", icon: "◷", tone: "amber" },
   { label: "Rejected", value: "1", detail: "Needs owner revision", icon: "!", tone: "rose" },
   { label: "Unavailable", value: "2", detail: "Paused or hidden", icon: "—", tone: "slate" },
   { label: "Draft", value: "1", detail: "Not yet submitted", icon: "✎", tone: "green" },

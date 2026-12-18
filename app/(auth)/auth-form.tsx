@@ -31,6 +31,32 @@ export default function AuthForm({ mode }: { mode: Mode }) {
     setNotice("Frontend preview only: no account was created, no email was sent, and no password was changed. Authentication requires the separately configured backend.");
   }
 
+  function handleDemoSignIn() {
+    const params = new URLSearchParams(window.location.search);
+    const isSeller = params.get("role") === "seller";
+    const role = isSeller ? "owner" : "student";
+    const session = {
+      role,
+      name: isSeller ? "Demo Seller" : "Demo Student",
+      email: isSeller ? "demo-seller@example.test" : "demo-student@example.test",
+    };
+    localStorage.setItem("roommx-demo-session-v1", JSON.stringify(session));
+    const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+    let destination = basePath + (isSeller ? "/owner" : "/student");
+    const requested = params.get("returnTo");
+    if (requested) {
+      try {
+        const target = new URL(requested, window.location.origin);
+        if (target.origin === window.location.origin && target.pathname.startsWith(basePath + "/")) {
+          destination = target.pathname + target.search + target.hash;
+        }
+      } catch {
+        // Ignore unsafe or malformed return destinations.
+      }
+    }
+    window.location.assign(destination);
+  }
+
   return (
     <main className={styles.page}>
       <header className={styles.topbar}>
@@ -57,6 +83,10 @@ export default function AuthForm({ mode }: { mode: Mode }) {
             {isRegistration && <label className={styles.check}><input type="checkbox" required /> I agree to use Roommx responsibly and provide accurate information.</label>}
             <button type="submit">{config.submit}<span aria-hidden="true"> →</span></button>
           </form>
+          {mode === "sign-in" && <div className={styles.demoAccess}>
+            <p>Want to explore the prototype? Use a local-only demo session. The Users link opens a demo student; the Sellers link opens a demo seller.</p>
+            <button className={styles.demoButton} type="button" onClick={handleDemoSignIn}>Continue as demo account</button>
+          </div>}
           {notice && <p className={styles.notice} role="status">{notice}</p>}
           {mode === "sign-in" && <p className={styles.switch}>New to Roommx? <Link href="/register/student">Create a student account</Link> or <Link href="/register/owner">register as an owner</Link>.</p>}
           {mode === "student" && <p className={styles.switch}>Listing a property? <Link href="/register/owner">Create an owner account</Link>.</p>}
