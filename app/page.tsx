@@ -4,7 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import styles from "./home.module.css";
 
-const withBasePath = (path: string) => path;
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+const withBasePath = (path: string) => basePath + path;
 
 const featured = [
   {

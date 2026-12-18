@@ -5,7 +5,8 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import styles from "./listings.module.css";
 
-const withBasePath = (path: string) => path;
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+const withBasePath = (path: string) => basePath + path;
 
 type Category = "PG" | "Room" | "Apartment";
 type MealsFilter = "any" | "yes" | "no";
