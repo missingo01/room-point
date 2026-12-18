@@ -24,7 +24,8 @@ const listings: ListingDetail[] = [
   { slug:"corner-suite-daurli", title:"Corner suite", type:"Private room", locality:"Daurli", rent:6800, deposit:3500, description:"A private-room sample with extra floor space and a quiet corner for study or downtime.", occupancy:"1 person", bedrooms:"1 private room", meals:"Meals available (sample option)", furnishing:"Fully furnished", amenities:["Large wardrobe","Study desk","Wi-Fi","Natural light"], rules:["No smoking indoors","Respect quiet hours","Keep the room tidy"], availability:"Sample status: available now", updated:"18 December 2026", images:[{src:"/images/room-private-photo.jpg",alt:"Comfortable private bedroom with natural light"},{src:"/images/room-pg-photo.jpg",alt:"Sample furnished room"},{src:"/images/room-apartment-photo.jpg",alt:"Sample living space"}]},
 ];
 
-export function generateStaticParams() { return listings.map(({slug}) => ({slug})); }
+const approvedPublicSlugs=["sunrise-girls-pg-shastri-nagar","bright-private-room-pallavpuram","green-view-pg-modipuram"];
+export function generateStaticParams() { return listings.filter(({slug})=>approvedPublicSlugs.includes(slug)).map(({slug}) => ({slug})); }
 function money(value:number) { return new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:0}).format(value); }
 
 export default async function ListingDetailPage({params}:{params:Promise<{slug:string}>}) {

@@ -149,7 +149,8 @@ function ListingsContent() {
       const matchesMin = Number.isFinite(min) ? listing.rent >= min : true;
       const matchesMax = Number.isFinite(max) ? listing.rent <= max : true;
       const matchesMeals = meals === "any" || (meals === "yes" ? listing.meals : !listing.meals);
-      const isPublished = publishedIds.includes(ownerIdBySlug[listing.slug]);
+      const isInStaticPublicBuild = ["rmx-101","rmx-102","rmx-107"].includes(ownerIdBySlug[listing.slug]);
+      const isPublished = isInStaticPublicBuild && publishedIds.includes(ownerIdBySlug[listing.slug]);
       return isPublished && matchesLocality && matchesCategory && matchesMin && matchesMax && matchesMeals;
     });
     if (sort === "price-asc") result.sort((a, b) => a.rent - b.rent || a.id - b.id);
