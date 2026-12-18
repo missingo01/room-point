@@ -1,6 +1,8 @@
 import Link from "next/link";
 import Gallery from "./gallery";
 import styles from "./detail.module.css";
+import { ReportListing } from "../../../(student)/student/student-workflows";
+import ListingVisibilityGuard from "../visibility-guard";
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const withBasePath = (path: string) => basePath + path;
@@ -30,7 +32,8 @@ export default async function ListingDetailPage({params}:{params:Promise<{slug:s
   const listing = listings.find(item => item.slug === slug);
   if (!listing) return <main className={styles.page}><h1>Stay not found</h1><Link href="/listings">Back to explore stays</Link></main>;
   const returnPath = withBasePath("/listings/" + listing.slug);
-  return <main className={styles.page}>
+  const ownerIdBySlug:Record<string,string>={"sunrise-girls-pg-shastri-nagar":"rmx-101","bright-private-room-pallavpuram":"rmx-102","two-bedroom-flat-modipuram":"rmx-103","campus-corner-pg-daurli":"rmx-104","quiet-room-shastri-nagar":"rmx-105","family-flat-pallavpuram":"rmx-106","green-view-pg-modipuram":"rmx-107","corner-suite-daurli":"rmx-108"};
+  return <ListingVisibilityGuard listingId={ownerIdBySlug[slug]||slug}><main className={styles.page}>
     <header className={styles.header}>
       <Link className={styles.brand} href="/"><span className={styles.brandMark}>r.</span><span>room<span className={styles.brandAccent}>mx</span></span></Link>
       <nav className={styles.nav} aria-label="Main navigation"><Link href="/listings">Explore stays</Link><Link href="/about">About</Link></nav>
@@ -47,10 +50,10 @@ export default async function ListingDetailPage({params}:{params:Promise<{slug:s
           <section className={styles.panel}><p className={styles.kicker}>GOOD TO KNOW</p><h2>Property rules</h2><ul className={styles.rules}>{listing.rules.map(item=><li key={item}>{item}</li>)}</ul></section>
           <section className={styles.panel}><p className={styles.kicker}>LISTING INFORMATION</p><h2>Availability &amp; updates</h2><p className={styles.description}>{listing.availability}</p><p className={styles.updated}>Last updated: {listing.updated}</p></section>
         </div>
-        <aside className={styles.aside}><div className={styles.priceCard}><p className={styles.kicker}>MONTHLY RENT</p><strong className={styles.rent}>{money(listing.rent)}</strong><span className={styles.perMonth}>per month</span><div className={styles.deposit}><span>Security deposit</span><strong>{money(listing.deposit)}</strong></div><p className={styles.priceNote}>Confirm all charges and terms with the property operator before making a decision.</p><Link className={styles.enquire} href={"/sign-in?returnTo="+encodeURIComponent(returnPath)}>Sign in to enquire <span>&#8599;</span></Link><p className={styles.loginNote}>An account is required. Signing in will not send an enquiry; you can review and submit it separately later.</p></div><div className={styles.privacy}><strong>Privacy by design</strong><p>Exact home address and personal contact details are not displayed on public listing pages.</p></div></aside>
+        <aside className={styles.aside}><div className={styles.priceCard}><p className={styles.kicker}>MONTHLY RENT</p><strong className={styles.rent}>{money(listing.rent)}</strong><span className={styles.perMonth}>per month</span><div className={styles.deposit}><span>Security deposit</span><strong>{money(listing.deposit)}</strong></div><p className={styles.priceNote}>Confirm all charges and terms with the property operator before making a decision.</p><Link className={styles.enquire} href={"/sign-in?returnTo="+encodeURIComponent(returnPath)}>Sign in to enquire <span>&#8599;</span></Link><p className={styles.loginNote}>An account is required. Signing in will not send an enquiry; you can review and submit it separately later.</p><div className={styles.reportAction}><ReportListing listingId={listing.slug} title={listing.title}/></div></div><div className={styles.privacy}><strong>Privacy by design</strong><p>Exact home address and personal contact details are not displayed on public listing pages.</p></div></aside>
       </div>
       <p className={styles.disclaimer}>Prototype preview &middot; This property, its photographs, rent, deposit, amenities, rules and availability are fictional demonstration content and have not been verified. No booking or payment is available.</p>
     </section>
     <footer className={styles.footer}><Link href="/">room<span>mx</span></Link><nav><Link href="/about">About</Link><Link href="/contact">Contact / support</Link><Link href="/listings">Explore stays</Link></nav><span>&#169; Roommx &middot; Prototype</span></footer>
-  </main>;
+  </main></ListingVisibilityGuard>;
 }

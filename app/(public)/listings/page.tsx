@@ -1,4 +1,5 @@
 "use client";
+/* eslint-disable react-hooks/set-state-in-effect -- Hydrate approved listing visibility from local demo storage. */
 
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
@@ -99,6 +100,7 @@ const listings: Listing[] = [
 
 const localities = ["Shastri Nagar", "Pallavpuram", "Modipuram", "Daurli"];
 const pageSize = 4;
+const ownerIdBySlug:Record<string,string>={"sunrise-girls-pg-shastri-nagar":"rmx-101","bright-private-room-pallavpuram":"rmx-102","two-bedroom-flat-modipuram":"rmx-103","campus-corner-pg-daurli":"rmx-104","quiet-room-shastri-nagar":"rmx-105","family-flat-pallavpuram":"rmx-106","green-view-pg-modipuram":"rmx-107","corner-suite-daurli":"rmx-108"};
 
 const money = (amount: number) =>
   new Intl.NumberFormat("en-IN", {
@@ -133,7 +135,9 @@ function ListingsContent() {
         : "recent",
   );
   const [page, setPage] = useState(Math.max(1, Number(searchParams.get("page") ?? "1") || 1));
+  const [publishedIds,setPublishedIds]=useState<string[]>(["rmx-101","rmx-102","rmx-107"]);
   const firstSync = useRef(true);
+  useEffect(()=>{try{const data=JSON.parse(localStorage.getItem("roommx-owner-prototype-v1")||"{}");if(Array.isArray(data.listings)){setPublishedIds(data.listings.filter((x:{status:string})=>x.status==="Published").map((x:{id:string})=>x.id));}}catch{}},[]);
 
   const filteredListings = useMemo(() => {
     const normalizedLocality = locality.trim().toLowerCase();
@@ -145,13 +149,14 @@ function ListingsContent() {
       const matchesMin = Number.isFinite(min) ? listing.rent >= min : true;
       const matchesMax = Number.isFinite(max) ? listing.rent <= max : true;
       const matchesMeals = meals === "any" || (meals === "yes" ? listing.meals : !listing.meals);
-      return matchesLocality && matchesCategory && matchesMin && matchesMax && matchesMeals;
+      const isPublished = publishedIds.includes(ownerIdBySlug[listing.slug]);
+      return isPublished && matchesLocality && matchesCategory && matchesMin && matchesMax && matchesMeals;
     });
     if (sort === "price-asc") result.sort((a, b) => a.rent - b.rent || a.id - b.id);
     else if (sort === "price-desc") result.sort((a, b) => b.rent - a.rent || a.id - b.id);
     else result.sort((a, b) => b.recentRank - a.recentRank);
     return result;
-  }, [locality, category, minRent, maxRent, meals, sort]);
+  }, [locality, category, minRent, maxRent, meals, sort, publishedIds]);
 
   const totalPages = Math.max(1, Math.ceil(filteredListings.length / pageSize));
   const currentPage = Math.min(page, totalPages);
