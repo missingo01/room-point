@@ -1,9 +1,10 @@
 name: Deploy GitHub Pages
 
 on:
-  push:
+  workflow_run:
+    workflows: ["Room Point CI"]
+    types: [completed]
     branches: [main]
-  workflow_dispatch:
 
 permissions:
   actions: read
@@ -17,14 +18,17 @@ concurrency:
 
 jobs:
   build:
+    if: github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Check out source
+      - name: Check out the exact CI-tested commit
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -43,6 +47,17 @@ jobs:
         env:
           GITHUB_PAGES: "true"
           NEXT_PUBLIC_BASE_PATH: "/room-point"
+
+      - name: Verify required static routes
+        run: |
+          test -f out/index.html
+          test -f out/listings/index.html
+          test -f out/listings/view/index.html
+          test -f out/moderation/listings/review/index.html
+          test -f out/owner/enquiries/view/index.html
+          test -f out/student/enquiries/view/index.html
+          test -f out/admin/index.html
+          test -f out/admin/sign-in/index.html
 
       - name: Configure Pages
         uses: actions/configure-pages@v5

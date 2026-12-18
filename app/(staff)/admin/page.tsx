@@ -1,5 +1,5 @@
-import { AdminDashboard } from "./admin-portal";
+import { AdminUnavailable } from "./admin-portal";
 
 export default function AdminPage() {
-  return <AdminDashboard />;
+  return <AdminUnavailable />;
 }

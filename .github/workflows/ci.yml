@@ -16,9 +16,9 @@ concurrency:
 
 jobs:
   validate:
-    name: Lint, type-check and production build
+    name: Lint, type-check, build and browser acceptance
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -41,5 +41,11 @@ jobs:
       - name: Type-check
         run: npm run typecheck
 
-      - name: Build for Vercel Next.js runtime
+      - name: Build production Next.js runtime
         run: npm run build
+
+      - name: Install Chromium for browser tests
+        run: npx playwright install --with-deps chromium
+
+      - name: Run browser acceptance tests
+        run: npm run test:e2e

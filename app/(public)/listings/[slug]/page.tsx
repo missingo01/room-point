@@ -2,6 +2,7 @@ import Link from "next/link";
 import Gallery from "./gallery";
 import styles from "./detail.module.css";
 import { ReportListing } from "../../../(student)/student/student-workflows";
+import EnquiryComposer from "../../../(student)/student/enquiry-composer";
 import ListingVisibilityGuard from "../visibility-guard";
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
@@ -24,7 +25,7 @@ const listings: ListingDetail[] = [
   { slug:"corner-suite-daurli", title:"Corner suite", type:"Private room", locality:"Daurli", rent:6800, deposit:3500, description:"A private-room sample with extra floor space and a quiet corner for study or downtime.", occupancy:"1 person", bedrooms:"1 private room", meals:"Meals available (sample option)", furnishing:"Fully furnished", amenities:["Large wardrobe","Study desk","Wi-Fi","Natural light"], rules:["No smoking indoors","Respect quiet hours","Keep the room tidy"], availability:"Sample status: available now", updated:"18 December 2026", images:[{src:"/images/room-private-photo.jpg",alt:"Comfortable private bedroom with natural light"},{src:"/images/room-pg-photo.jpg",alt:"Sample furnished room"},{src:"/images/room-apartment-photo.jpg",alt:"Sample living space"}]},
 ];
 
-const approvedPublicSlugs=["sunrise-girls-pg-shastri-nagar","bright-private-room-pallavpuram","green-view-pg-modipuram"];
+const approvedPublicSlugs=["sunrise-girls-pg-shastri-nagar","bright-private-room-pallavpuram","two-bedroom-flat-modipuram","green-view-pg-modipuram"];
 export function generateStaticParams() { return listings.filter(({slug})=>approvedPublicSlugs.includes(slug)).map(({slug}) => ({slug})); }
 function money(value:number) { return new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:0}).format(value); }
 
@@ -51,7 +52,7 @@ export default async function ListingDetailPage({params}:{params:Promise<{slug:s
           <section className={styles.panel}><p className={styles.kicker}>GOOD TO KNOW</p><h2>Property rules</h2><ul className={styles.rules}>{listing.rules.map(item=><li key={item}>{item}</li>)}</ul></section>
           <section className={styles.panel}><p className={styles.kicker}>LISTING INFORMATION</p><h2>Availability &amp; updates</h2><p className={styles.description}>{listing.availability}</p><p className={styles.updated}>Last updated: {listing.updated}</p></section>
         </div>
-        <aside className={styles.aside}><div className={styles.priceCard}><p className={styles.kicker}>MONTHLY RENT</p><strong className={styles.rent}>{money(listing.rent)}</strong><span className={styles.perMonth}>per month</span><div className={styles.deposit}><span>Security deposit</span><strong>{money(listing.deposit)}</strong></div><p className={styles.priceNote}>Confirm all charges and terms with the property operator before making a decision.</p><Link className={styles.enquire} href={"/sign-in?returnTo="+encodeURIComponent(returnPath)}>Sign in to enquire <span>&#8599;</span></Link><p className={styles.loginNote}>An account is required. Signing in will not send an enquiry; you can review and submit it separately later.</p><div className={styles.reportAction}><ReportListing listingId={listing.slug} title={listing.title}/></div></div><div className={styles.privacy}><strong>Privacy by design</strong><p>Exact home address and personal contact details are not displayed on public listing pages.</p></div></aside>
+        <aside className={styles.aside}><div className={styles.priceCard}><p className={styles.kicker}>MONTHLY RENT</p><strong className={styles.rent}>{money(listing.rent)}</strong><span className={styles.perMonth}>per month</span><div className={styles.deposit}><span>Security deposit</span><strong>{money(listing.deposit)}</strong></div><p className={styles.priceNote}>Confirm all charges and terms with the property operator before making a decision.</p><EnquiryComposer listingId={ownerIdBySlug[slug] || slug} title={listing.title} returnTo={returnPath} /><div className={styles.reportAction}><ReportListing listingId={ownerIdBySlug[slug] || slug} title={listing.title} returnTo={returnPath}/></div></div><div className={styles.privacy}><strong>Privacy by design</strong><p>Exact home address and personal contact details are not displayed on public listing pages.</p></div></aside>
       </div>
       <p className={styles.disclaimer}>Prototype preview &middot; This property, its photographs, rent, deposit, amenities, rules and availability are fictional demonstration content and have not been verified. No booking or payment is available.</p>
     </section>
