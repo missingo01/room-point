@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import "./globals.css";
+import SiteConfigPreview from "./site-config-preview";
 
 export const metadata = {
   title: "Roommx",
@@ -9,7 +10,7 @@ export const metadata = {
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body><SiteConfigPreview />{children}</body>
     </html>
   );
 }

@@ -86,3 +86,17 @@ npm run build
 - \`app/(student)/student/README.md\`
 
 Completion of this prototype is not a security certification, production launch approval, or authorization to onboard real renters or property owners.
+
+## Commercial shop rentals and admin console (prototype extension)
+
+New routes:
+- \`/shops\` — separate commercial rental discovery page with locality, monthly rent and commercial-space type filters.
+- \`/owner/listings/new?type=Shop\` — owner listing wizard preselected for a shop / commercial space, with usable area, frontage/floor, commercial use, fit-out and commercial facilities.
+- \`/admin/sign-in\` — administrator entry-point preview.
+- \`/admin\` — website branding preview, demo seller approvals, and owner-submitted listing approvals/rejections.
+
+Residential discovery remains at \`/listings\`; commercial discovery is separated at \`/shops\`. Shop listings created in the owner wizard are stored in the same browser-local demo store and appear in the commercial directory only when their status is Published. Admin listing decisions update that same local store.
+
+The admin entry page is **not a secure login**. It only opens a demo interface and accepts no credentials. Admin seller records are synthetic fixtures. Website name, logo URL, tagline and accent settings are stored locally in the current browser; the site branding preview applies to marked public brand elements after saving. Logo upload, shared cross-user configuration, and maintenance-mode enforcement are not implemented.
+
+Real administrator authentication, role authorization, seller onboarding/identity checks, persistent shared settings, audit trails, and database-backed commercial listing workflows remain backend requirements. Never use this demo console to make real seller or listing decisions.

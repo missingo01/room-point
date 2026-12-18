@@ -44,6 +44,7 @@ const categories = [
   { type: "PG", title: "Paying guest", copy: "A convenient stay with essentials close to campus.", image: "/images/room-pg.svg", alt: "PG bedroom illustration" },
   { type: "Private room", title: "Private rooms", copy: "Your own room, with the flexibility you need.", image: "/images/room-private.svg", alt: "Private room illustration" },
   { type: "Apartment", title: "Flats & apartments", copy: "More space for shared or independent living.", image: "/images/room-apartment.svg", alt: "Apartment illustration" },
+  { type: "Shop", title: "Shops & commercial spaces", copy: "Find a storefront, commercial unit or workspace for your business.", image: "/images/shop-front.svg", alt: "Illustrative commercial shop frontage" },
 ];
 
 function SearchForm() {
@@ -89,11 +90,12 @@ export default function HomePage() {
     <main className={styles.home}>
       <header className={styles.header}>
         <Link className={styles.brand} href="/" aria-label="Roommx home">
-          <span className={styles.brandMark} aria-hidden="true"><i /><i /><i /></span>
-          <span>room<span>mx</span></span>
+          <span className={styles.brandMark} data-site-logo aria-hidden="true"><i /><i /><i /></span>
+          <span data-site-name>Roommx</span>
         </Link>
         <nav className={styles.nav} aria-label="Main navigation">
-          <a href={withBasePath("/listings")}>Find a stay</a>
+          <a href={withBasePath("/listings")}>Rooms for rent</a>
+          <a href={withBasePath("/shops")}>Shops for rent</a>
           <a href="#how-it-works">How it works</a>
           <a href="#why-roommx">Why Roommx</a>
         </nav>
@@ -154,13 +156,13 @@ export default function HomePage() {
 
       <section className={styles.categorySection} aria-labelledby="category-title">
         <div className={styles.sectionHead}>
-          <div><p className={styles.eyebrow}>CHOOSE YOUR KIND OF STAY</p><h2 id="category-title">Room for every plan<span>.</span></h2><p>Start with the accommodation type that works for you.</p></div>
+          <div><p className={styles.eyebrow}>CHOOSE YOUR KIND OF STAY</p><h2 id="category-title">Space for every plan<span>.</span></h2><p>Find residential accommodation or a separate commercial space for your business.</p></div>
         </div>
         <div className={styles.categoryGrid}>
           {categories.map((item, index) => (
-            <a className={styles.categoryCard} href={withBasePath("/listings?type=" + encodeURIComponent(item.type))} key={item.type}>
+            <a className={styles.categoryCard} href={withBasePath(item.type === "Shop" ? "/shops" : "/listings?type=" + encodeURIComponent(item.type))} key={item.type}>
               <div className={styles.categoryImage}><Image src={withBasePath(item.image)} alt={item.alt} width={720} height={440} /></div>
-              <div className={styles.categoryText}><span>0{index + 1} / ACCOMMODATION</span><h3>{item.title}</h3><p>{item.copy}</p><b>Explore {item.type === "Apartment" ? "apartments" : item.type.toLowerCase()} <i aria-hidden="true">↗</i></b></div>
+              <div className={styles.categoryText}><span>0{index + 1} / ACCOMMODATION</span><h3>{item.title}</h3><p>{item.copy}</p><b>Explore {item.type === "Apartment" ? "apartments" : item.type === "Shop" ? "commercial spaces" : item.type.toLowerCase()} <i aria-hidden="true">↗</i></b></div>
             </a>
           ))}
         </div>
@@ -186,7 +188,7 @@ export default function HomePage() {
       </section>
 
       <section className={styles.ownerSection} id="owner">
-        <div><p className={styles.eyebrow}>HAVE A SPACE TO SHARE?</p><h2>Put your property<br /><em>in the right place.</em></h2><p>Reach people looking for a PG, private room or apartment around their campus.</p></div>
+        <div><p className={styles.eyebrow}>HAVE A SPACE TO SHARE?</p><h2>Put your property<br /><em>in the right place.</em></h2><p>List a PG, private room, apartment or commercial shop in its own rental category.</p></div>
         <a className={styles.ownerButton} href={withBasePath("/owner/listings")}>List your property <span aria-hidden="true">↗</span></a>
         <span className={styles.ownerDecoration} aria-hidden="true">r.</span>
       </section>
@@ -194,10 +196,10 @@ export default function HomePage() {
       <footer className={styles.footer}>
         <div className={styles.footerTop}>
           <Link className={styles.brand} href="/" aria-label="Roommx home"><span className={styles.brandMark}><i /><i /><i /></span><span>room<span>mx</span></span></Link>
-          <p>Find your place. Make it yours.</p>
+          <p data-site-tagline>Find your place. Make it yours.</p>
           <a className={styles.footerExplore} href={withBasePath("/listings")}>Explore stays ↗</a>
         </div>
-        <div className={styles.footerBottom}><span>© Roommx · Prototype</span><nav aria-label="Footer navigation"><a href={withBasePath("/listings")}>Find a stay</a><a href={withBasePath("/about")}>About Roommx</a><a href={withBasePath("/contact")}>Contact / support</a><a href={withBasePath("/owner/listings")}>List property</a><a href={withBasePath("/sign-in")}>Sign in</a></nav><span>Meerut, Uttar Pradesh</span></div>
+        <div className={styles.footerBottom}><span>© Roommx · Prototype</span><nav aria-label="Footer navigation"><a href={withBasePath("/listings")}>Rooms for rent</a><a href={withBasePath("/shops")}>Shops for rent</a><a href={withBasePath("/about")}>About Roommx</a><a href={withBasePath("/contact")}>Contact / support</a><a href={withBasePath("/owner/listings")}>List property</a><a href={withBasePath("/sign-in")}>Sign in</a></nav><span>Meerut, Uttar Pradesh</span></div>
         <p className={styles.footerNote}>Demonstration prototype only. Sample listings are fictional. No rental availability, ownership or property details have been verified.</p>
       </footer>
     </main>
