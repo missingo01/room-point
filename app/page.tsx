@@ -107,14 +107,12 @@ export default function HomePage() {
 
       <section className={styles.hero}>
         <div className={styles.heroCopy}>
-          <p className={styles.eyebrow}><span /> A BETTER WAY TO FIND YOUR STAY · MEERUT</p>
-          <h1>Your next place<br />starts <em>right here.</em></h1>
-          <p className={styles.intro}>Discover student-friendly PGs, private rooms and apartments around IIMT University. Find a place that fits your life and your monthly budget.</p>
+          <h1>Find a place to live<br />near campus.</h1>
+          <p className={styles.intro}>Roommx helps students compare PGs, private rooms and apartments around IIMT University, then send an enquiry to the owner.</p>
           <div className={styles.heroActions}>
             <a className={styles.primaryButton} href={withBasePath("/listings")}>Explore rooms <span aria-hidden="true">↗</span></a>
             <a className={styles.textButton} href="#how-it-works">See how it works <span aria-hidden="true">↓</span></a>
           </div>
-          <div className={styles.trustLine}><span>01</span> Campus-first discovery <b /> <span>02</span> Clear monthly rents <b /> <span>03</span> Moderated listings</div>
         </div>
         <div className={styles.heroVisual} aria-label="Illustration of a welcoming rental room">
           <div className={styles.visualLabel}>A PLACE TO CALL YOUR OWN</div>
@@ -178,7 +176,7 @@ export default function HomePage() {
       </section>
 
       <section className={styles.whySection} id="why-roommx" aria-labelledby="why-title">
-        <div className={styles.whyHeading}><p className={styles.eyebrow}>WHY ROOMMX</p><h2>Less searching.<br /><em>More certainty.</em></h2></div>
+        <div className={styles.whyHeading}><p className={styles.eyebrow}>WHY ROOMMX</p><h2>Less searching.<br /><span>More certainty.</span></h2></div>
         <div className={styles.whyGrid}>
           <article><span>01</span><h3>Made for campus life</h3><p>Begin with student-relevant localities around the IIMT University area.</p></article>
           <article><span>02</span><h3>Choices that make sense</h3><p>Compare PGs, private rooms and whole apartments in one place.</p></article>
@@ -188,7 +186,7 @@ export default function HomePage() {
       </section>
 
       <section className={styles.ownerSection} id="owner">
-        <div><p className={styles.eyebrow}>HAVE A SPACE TO SHARE?</p><h2>Put your property<br /><em>in the right place.</em></h2><p>List a PG, private room, apartment or commercial shop in its own rental category.</p></div>
+        <div><p className={styles.eyebrow}>HAVE A SPACE TO SHARE?</p><h2>Put your property<br /><span>in the right place.</span></h2><p>List a PG, private room, apartment or commercial shop in its own rental category.</p></div>
         <a className={styles.ownerButton} href={withBasePath("/account")}>List your property <span aria-hidden="true">↗</span></a>
         <span className={styles.ownerDecoration} aria-hidden="true">r.</span>
       </section>
