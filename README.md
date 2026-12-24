@@ -20,7 +20,7 @@ Implemented frontend surfaces:
 - Listings, owners, students, enquiries, reports and moderation activity use synthetic fixtures and browser-local storage.
 - Demo actions can update the local browser state; they do not write to a server or shared database.
 - Authentication forms are interface-only. They do not create accounts, authenticate users, send recovery email, establish authenticated server sessions, or enforce roles. The demo shortcut only writes a clearly labelled local browser session.
-- There is no production database, API, server-side authorization, private media service, persistent audit log, real identity verification, live availability, or real enquiry delivery.
+- There is no deployed or verified production schema/API, server-side authorization, private media service, persistent audit log, real identity verification, live availability, or real enquiry delivery yet; the Free production project itself is provisioned and the repository baseline is ready for Phase 1 application.
 - Local browser state is not a privacy or security boundary. Do not enter real personal information, credentials, or property data.
 - GitHub Pages serves a static export. Owner-created demo listings can appear in the same browser after moderation through a generic client-side detail route; they are not shared with other visitors or indexed as independent static pages.
 - The four published sample listings have pre-generated detail pages. All local demo state is isolated to the current browser.
@@ -70,7 +70,7 @@ npm run build
 
 ## Environment configuration
 
-\`.env.example\` contains placeholders only. No live Supabase credentials or production backend are configured. Never add secrets to client-side variables or commit credentials.
+\`.env.example\` contains placeholders only. Free Supabase staging and production projects are provisioned, but no live keys are committed and the hosted migration/Edge Functions are not yet deployed. Never add secrets to client-side variables or commit credentials.
 
 ## Project documentation
 
@@ -103,4 +103,4 @@ Residential discovery remains at /listings; commercial discovery is separated at
 
 There is no public admin registration route or self-service admin signup. The approved Google identity will be provisioned directly in the backend with an admin/staff membership. Every admin page and API must validate the server session and active membership; public user/seller forms must never assign or modify admin roles.
 
-The current GitHub Pages site is static and has no authentication backend configured. User and seller forms remain visual previews and do not create real accounts. The former browser-local admin demo console has been disabled. Admin access remains unavailable until server-side authentication, provisioning, authorization, persistent storage and audit logging are implemented.
+The current GitHub Pages site is static and its real backend mode remains disabled until the provisioned projects receive their Phase 1 Auth, migration, function, and environment configuration. User and seller forms remain visual previews in mock mode and do not create real accounts. The former browser-local admin demo console has been disabled. Admin access remains unavailable until server-side authentication, provisioning, authorization, persistent storage and audit logging are implemented.

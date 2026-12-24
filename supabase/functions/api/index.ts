@@ -1,0 +1,301 @@
+import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.57.4";
+
+const jsonHeaders = { "Content-Type": "application/json; charset=utf-8", "Vary": "Origin" };
+const apiVersion = "v1";
+const bucket = Deno.env.get("SUPABASE_PRIVATE_PHOTO_BUCKET") || "listing-media";
+const allowedOrigins = new Set((Deno.env.get("CORS_ALLOWED_ORIGINS") || "http://localhost:3000,http://127.0.0.1:3000,https://missingo01.github.io").split(",").map((value) => value.trim()).filter(Boolean));
+
+type User = { id: string; email?: string | null };
+function requestOrigin(request: Request) {
+  const origin = request.headers.get("origin");
+  return origin && allowedOrigins.has(origin) ? origin : null;
+}
+
+function responseHeaders(request: Request, extra?: HeadersInit) {
+  const headers = new Headers(jsonHeaders);
+  const origin = requestOrigin(request);
+  if (origin) {
+    headers.set("Access-Control-Allow-Origin", origin);
+    headers.set("Access-Control-Allow-Headers", "authorization, apikey, content-type, idempotency-key, x-request-id");
+    headers.set("Access-Control-Allow-Methods", "GET,POST,PATCH,OPTIONS");
+    headers.set("Access-Control-Max-Age", "600");
+  }
+  new Headers(extra).forEach((value, key) => headers.set(key, value));
+  return headers;
+}
+
+function ok(request: Request, data: unknown, status = 200, extra?: HeadersInit, metadata: Record<string, unknown> = {}) {
+  return new Response(JSON.stringify({ data, meta: { request_id: request.headers.get("x-request-id") || crypto.randomUUID(), version: apiVersion, ...metadata } }), { status, headers: responseHeaders(request, extra) });
+}
+
+function fail(request: Request, status: number, code: string, message: string, details: Record<string, unknown> = {}, extra?: HeadersInit) {
+  const requestId = request.headers.get("x-request-id") || crypto.randomUUID();
+  return new Response(JSON.stringify({ error: { code, message, details, request_id: requestId } }), { status, headers: responseHeaders(request, extra) });
+}
+
+function clients() {
+  const url = Deno.env.get("SUPABASE_URL")!;
+  const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+  return { admin: createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } }) };
+}
+
+async function authenticated(request: Request, admin: SupabaseClient, required = true): Promise<User | null | Response> {
+  const token = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "").trim();
+  if (!token) return required ? fail(request, 401, "AUTHENTICATION_REQUIRED", "Sign in is required for this action.") : null;
+  const { data, error } = await admin.auth.getUser(token);
+  if (error || !data.user) return fail(request, 401, "SESSION_EXPIRED", "Your session has expired. Please sign in again.");
+  return { id: data.user.id, email: data.user.email };
+}
+
+async function profileRole(admin: SupabaseClient, userId: string) {
+  const { data } = await admin.from("profiles").select("role,deleted_at").eq("id", userId).maybeSingle();
+  return data as { role: "student" | "owner"; deleted_at: string | null } | null;
+}
+
+async function checkRateLimit(request: Request, admin: SupabaseClient, userId?: string) {
+  const address = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  const bucketKey = `${userId || "anon"}:${address}:${new URL(request.url).pathname}`.slice(0, 240);
+  const { data, error } = await admin.rpc("consume_rate_limit", { p_bucket_key: bucketKey, p_limit: userId ? 60 : 120, p_window_seconds: 60 }).maybeSingle();
+  if (error || !data) return null;
+  const result = data as { allowed: boolean; retry_after_seconds: number };
+  return result.allowed ? null : fail(request, 429, "RATE_LIMITED", "Too many requests. Please try again shortly.", {}, { "Retry-After": String(result.retry_after_seconds) });
+}
+
+async function body(request: Request) {
+  try {
+    const value = await request.json();
+    return value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : null;
+  } catch {
+    return null;
+  }
+}
+
+function stringField(value: unknown, min: number, max: number) {
+  return typeof value === "string" && value.trim().length >= min && value.trim().length <= max ? value.trim() : null;
+}
+
+async function hash(value: unknown) {
+  const bytes = new TextEncoder().encode(JSON.stringify(value));
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest)).map((byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+function cursorDecode(value: string | null) {
+  if (!value) return null;
+  try {
+    const decoded = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(value), (char) => char.charCodeAt(0))));
+    return typeof decoded?.updated_at === "string" && typeof decoded?.id === "string" ? decoded as { updated_at: string; id: string } : null;
+  } catch { return null; }
+}
+
+function cursorEncode(value: { updated_at: string; id: string } | null) {
+  return value ? btoa(JSON.stringify(value)) : null;
+}
+
+function mapListing(row: Record<string, unknown>) {
+  const city = Array.isArray(row.cities) ? row.cities[0] : row.cities;
+  const locality = Array.isArray(row.localities) ? row.localities[0] : row.localities;
+  return {
+    id: row.id,
+    slug: row.slug,
+    kind: row.kind,
+    category: row.category,
+    title: row.title,
+    city: (city as Record<string, unknown> | null)?.name || "Meerut",
+    locality: (locality as Record<string, unknown> | null)?.name || "",
+    broad_landmark: row.broad_landmark,
+    rent: row.monthly_rent,
+    deposit: row.security_deposit,
+    occupancy: row.occupancy,
+    bedrooms: row.bedrooms,
+    meals: row.meals,
+    furnishing: row.furnishing,
+    amenities: row.amenities,
+    house_rules: row.house_rules,
+    availability: row.availability,
+    available_from: row.available_from,
+    description: row.description,
+    shop_category: row.shop_category,
+    business_hours: row.business_hours,
+    reviewed_for_publication: Boolean(row.reviewed_at),
+    updated_at: row.updated_at,
+  };
+}
+
+async function publicListings(request: Request, admin: SupabaseClient) {
+  const url = new URL(request.url);
+  const rawLimit = Number(url.searchParams.get("limit") || 20);
+  const limit = Number.isFinite(rawLimit) ? Math.min(50, Math.max(1, Math.floor(rawLimit))) : 20;
+  const cursor = cursorDecode(url.searchParams.get("cursor"));
+  let query = admin.from("listings").select("id,slug,kind,category,title,city_id,locality_id,broad_landmark,monthly_rent,security_deposit,occupancy,bedrooms,meals,furnishing,amenities,house_rules,availability,available_from,description,shop_category,business_hours,reviewed_at,updated_at,cities(name),localities(name)").eq("status", "published").is("deleted_at", null).order("updated_at", { ascending: false }).order("id", { ascending: false }).limit(limit + 1);
+  const category = url.searchParams.get("category");
+  if (["pg", "private_room", "whole_apartment", "shop"].includes(category || "")) query = query.eq("category", category!);
+  const locality = url.searchParams.get("locality");
+  if (locality) {
+    const { data: localityRows } = await admin.from("localities").select("id").ilike("name", `%${locality}%`).eq("active", true);
+    const localityIds = (localityRows || []).map((row) => row.id as string);
+    if (!localityIds.length) return ok(request, [], 200, undefined, { limit, has_more: false, next_cursor: null });
+    query = query.in("locality_id", localityIds);
+  }
+  if (cursor) query = query.or(`updated_at.lt.${cursor.updated_at},and(updated_at.eq.${cursor.updated_at},id.lt.${cursor.id})`);
+  const { data, error } = await query;
+  if (error) return fail(request, 500, "LISTINGS_UNAVAILABLE", "Listings are temporarily unavailable.");
+  const rows = (data || []) as Record<string, unknown>[];
+  const hasMore = rows.length > limit;
+  const visible = rows.slice(0, limit);
+  const next = hasMore ? visible[visible.length - 1] : null;
+  return ok(request, visible.map(mapListing), 200, undefined, { limit, has_more: hasMore, next_cursor: next ? cursorEncode({ updated_at: String(next.updated_at), id: String(next.id) }) : null });
+}
+
+async function listingBySlug(request: Request, admin: SupabaseClient, slug: string) {
+  const { data, error } = await admin.from("listings").select("id,slug,kind,category,title,city_id,locality_id,broad_landmark,monthly_rent,security_deposit,occupancy,bedrooms,meals,furnishing,amenities,house_rules,availability,available_from,description,shop_category,business_hours,reviewed_at,updated_at,cities(name),localities(name)").eq("slug", slug).eq("status", "published").is("deleted_at", null).maybeSingle();
+  if (error || !data) return fail(request, 404, "LISTING_NOT_FOUND", "The listing could not be found.");
+  return ok(request, mapListing(data as Record<string, unknown>));
+}
+
+async function requireRole(request: Request, admin: SupabaseClient, user: User, role: "student" | "owner") {
+  const profile = await profileRole(admin, user.id);
+  return profile?.role === role && !profile.deleted_at ? null : fail(request, 403, "ROLE_NOT_ALLOWED", "This account cannot perform that action.");
+}
+
+async function createEnquiry(request: Request, admin: SupabaseClient, user: User, listingId: string) {
+  const roleError = await requireRole(request, admin, user, "student");
+  if (roleError) return roleError;
+  const limited = await checkRateLimit(request, admin, user.id);
+  if (limited) return limited;
+  const input = await body(request);
+  const message = stringField(input?.message, 1, 1200);
+  const idempotencyKey = request.headers.get("idempotency-key") || stringField(input?.idempotency_key, 8, 160);
+  if (!message || !idempotencyKey) return fail(request, 400, "VALIDATION_ERROR", "A message and idempotency key are required.");
+  const requestHash = await hash({ listingId, message });
+  const { data, error } = await admin.rpc("create_enquiry", { p_listing_id: listingId, p_student_id: user.id, p_message: message, p_idempotency_key: idempotencyKey, p_request_hash: requestHash });
+  if (error) return databaseError(request, error);
+  const result = data as { status: number; data: unknown; replayed: boolean };
+  await admin.from("audit_events").insert({ actor_id: user.id, action: "enquiry.created", target_type: "enquiry", target_id: (result.data as Record<string, unknown>)?.id, request_id: request.headers.get("x-request-id") || crypto.randomUUID(), metadata: { replayed: result.replayed } });
+  return ok(request, result.data, result.status || 201);
+}
+
+async function listMyEnquiries(request: Request, admin: SupabaseClient, user: User) {
+  const limited = await checkRateLimit(request, admin, user.id);
+  if (limited) return limited;
+  const { data, error } = await admin.from("enquiries").select("id,listing_id,owner_id,message,state,created_at,updated_at,closed_at,listings(title,slug),enquiry_replies(id,message,created_at)").eq("student_id", user.id).order("created_at", { ascending: false }).limit(50);
+  if (error) return fail(request, 500, "ENQUIRIES_UNAVAILABLE", "Enquiries are temporarily unavailable.");
+  return ok(request, data || []);
+}
+
+async function enquiryDetail(request: Request, admin: SupabaseClient, user: User, id: string) {
+  const { data, error } = await admin.from("enquiries").select("id,listing_id,student_id,owner_id,message,state,created_at,updated_at,closed_at,listings(title,slug),enquiry_replies(id,message,created_at)").eq("id", id).or(`student_id.eq.${user.id},owner_id.eq.${user.id}`).maybeSingle();
+  if (error || !data) return fail(request, 404, "ENQUIRY_NOT_FOUND", "The enquiry could not be found.");
+  return ok(request, data);
+}
+
+async function closeEnquiry(request: Request, admin: SupabaseClient, user: User, id: string) {
+  const roleError = await requireRole(request, admin, user, "student");
+  if (roleError) return roleError;
+  const { data, error } = await admin.rpc("close_enquiry", { p_enquiry_id: id, p_student_id: user.id });
+  if (error) return databaseError(request, error);
+  await admin.from("audit_events").insert({ actor_id: user.id, action: "enquiry.closed", target_type: "enquiry", target_id: id, request_id: request.headers.get("x-request-id") || crypto.randomUUID() });
+  return ok(request, data);
+}
+
+async function ownerEnquiries(request: Request, admin: SupabaseClient, user: User) {
+  const roleError = await requireRole(request, admin, user, "owner");
+  if (roleError) return roleError;
+  const { data, error } = await admin.from("enquiries").select("id,listing_id,student_id,message,state,created_at,updated_at,closed_at,listings(title,slug),enquiry_replies(id,message,created_at)").eq("owner_id", user.id).order("created_at", { ascending: false }).limit(50);
+  if (error) return fail(request, 500, "ENQUIRIES_UNAVAILABLE", "Enquiries are temporarily unavailable.");
+  return ok(request, data || []);
+}
+
+async function ownerReply(request: Request, admin: SupabaseClient, user: User, id: string) {
+  const roleError = await requireRole(request, admin, user, "owner");
+  if (roleError) return roleError;
+  const input = await body(request);
+  const message = stringField(input?.message, 1, 1200);
+  if (!message) return fail(request, 400, "VALIDATION_ERROR", "A reply of 1–1,200 characters is required.");
+  const { data, error } = await admin.rpc("reply_to_enquiry", { p_enquiry_id: id, p_owner_id: user.id, p_message: message });
+  if (error) return databaseError(request, error);
+  await admin.from("audit_events").insert({ actor_id: user.id, action: "enquiry.replied", target_type: "enquiry", target_id: id, request_id: request.headers.get("x-request-id") || crypto.randomUUID() });
+  return ok(request, data, 201);
+}
+
+async function createReport(request: Request, admin: SupabaseClient, user: User, listingId: string) {
+  const roleError = await requireRole(request, admin, user, "student");
+  if (roleError) return roleError;
+  const input = await body(request);
+  const category = stringField(input?.category, 3, 80);
+  const explanation = input?.explanation === undefined ? "" : stringField(input.explanation, 0, 500);
+  const idempotencyKey = request.headers.get("idempotency-key") || stringField(input?.idempotency_key, 8, 160);
+  if (!category || !idempotencyKey) return fail(request, 400, "VALIDATION_ERROR", "A report category and idempotency key are required.");
+  const requestHash = await hash({ listingId, category, explanation });
+  const { data, error } = await admin.rpc("create_listing_report", { p_listing_id: listingId, p_reporter_id: user.id, p_category: category, p_explanation: explanation || "", p_idempotency_key: idempotencyKey, p_request_hash: requestHash });
+  if (error) return databaseError(request, error);
+  const result = data as { status: number; data: unknown };
+  await admin.from("audit_events").insert({ actor_id: user.id, action: "listing.reported", target_type: "listing", target_id: listingId, request_id: request.headers.get("x-request-id") || crypto.randomUUID(), metadata: { category } });
+  return ok(request, result.data, result.status || 201);
+}
+
+async function signedMedia(request: Request, admin: SupabaseClient, user: User | null, mediaId: string) {
+  const { data: media } = await admin.from("listing_media").select("id,storage_path,listing_id,approved,listings(status,owner_id)").eq("id", mediaId).maybeSingle();
+  const listing = (media?.listings as Record<string, unknown> | null) || null;
+  const canRead = Boolean(media && listing && media.approved && listing.status === "published") || Boolean(user && media && listing && listing.owner_id === user.id);
+  if (!canRead || !media) return fail(request, 404, "MEDIA_NOT_FOUND", "The media item could not be found.");
+  const { data, error } = await admin.storage.from(bucket).createSignedUrl(media.storage_path as string, 60);
+  if (error || !data?.signedUrl) return fail(request, 503, "MEDIA_UNAVAILABLE", "The media item is temporarily unavailable.");
+  return ok(request, { url: data.signedUrl, expires_in: 60 });
+}
+
+async function requireStaff(request: Request, admin: SupabaseClient, user: User) {
+  const { data } = await admin.from("staff_members").select("role").eq("user_id", user.id).eq("active", true).maybeSingle();
+  return data ? null : fail(request, 403, "STAFF_REQUIRED", "Staff authorization is required for this action.");
+}
+
+function databaseError(request: Request, error: { message?: string; code?: string }) {
+  const code = error.message || "";
+  if (code.includes("LISTING_NOT_FOUND")) return fail(request, 404, "LISTING_NOT_FOUND", "The listing could not be found.");
+  if (code.includes("ACTIVE_ENQUIRY_EXISTS")) return fail(request, 409, "ACTIVE_ENQUIRY_EXISTS", "You already have an active enquiry for this listing.");
+  if (code.includes("OPEN_REPORT_EXISTS")) return fail(request, 409, "OPEN_REPORT_EXISTS", "You already reported this listing.");
+  if (code.includes("IDEMPOTENCY_KEY_REUSED")) return fail(request, 409, "IDEMPOTENCY_KEY_REUSED", "This idempotency key was already used for another request.");
+  if (code.includes("OWNER_REPLY_ALREADY_SENT")) return fail(request, 409, "OWNER_REPLY_ALREADY_SENT", "The owner response has already been sent.");
+  if (code.includes("OWNER_CANNOT_ENQUIRE")) return fail(request, 422, "OWNER_CANNOT_ENQUIRE", "Owners cannot enquire about their own listing.");
+  if (code.includes("ENQUIRY_NOT_AVAILABLE")) return fail(request, 409, "ENQUIRY_NOT_AVAILABLE", "This enquiry is no longer available for that action.");
+  return fail(request, 422, "BUSINESS_RULE_FAILED", "The request could not be completed.");
+}
+
+serve(async (request) => {
+  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: responseHeaders(request) });
+  const url = new URL(request.url);
+  const path = url.pathname.replace(/^\/api/, "").replace(/\/$/, "") || "/";
+  const { admin } = clients();
+  if (path === `/${apiVersion}/health` && request.method === "GET") return ok(request, { status: "ok", service: "room-point-api" });
+  try {
+    const maybeUser = await authenticated(request, admin, false);
+    if (maybeUser instanceof Response) return maybeUser;
+    if (path === `/${apiVersion}/listings` && request.method === "GET") return publicListings(request, admin);
+    if (path.startsWith(`/${apiVersion}/listings/`) && request.method === "GET" && !path.endsWith("/enquiries") && !path.endsWith("/reports")) return listingBySlug(request, admin, decodeURIComponent(path.split("/")[3] || ""));
+    if (path.startsWith(`/${apiVersion}/media/`) && request.method === "GET") return signedMedia(request, admin, maybeUser, path.split("/")[3] || "");
+    const protectedUser = maybeUser || await authenticated(request, admin, true);
+    if (protectedUser instanceof Response) return protectedUser;
+    if (!protectedUser) return fail(request, 401, "AUTHENTICATION_REQUIRED", "Sign in is required for this action.");
+    if (path === `/${apiVersion}/me/enquiries` && request.method === "GET") return listMyEnquiries(request, admin, protectedUser);
+    if (path.startsWith(`/${apiVersion}/me/enquiries/`) && request.method === "GET") return enquiryDetail(request, admin, protectedUser, path.split("/")[4] || "");
+    if (path.startsWith(`/${apiVersion}/me/enquiries/`) && path.endsWith("/close") && request.method === "POST") return closeEnquiry(request, admin, protectedUser, path.split("/")[4] || "");
+    if (path.startsWith(`/${apiVersion}/listings/`) && path.endsWith("/enquiries") && request.method === "POST") return createEnquiry(request, admin, protectedUser, path.split("/")[3] || "");
+    if (path.startsWith(`/${apiVersion}/listings/`) && path.endsWith("/reports") && request.method === "POST") return createReport(request, admin, protectedUser, path.split("/")[3] || "");
+    if (path === `/${apiVersion}/owner/enquiries` && request.method === "GET") return ownerEnquiries(request, admin, protectedUser);
+    if (path.startsWith(`/${apiVersion}/owner/enquiries/`) && path.endsWith("/reply") && request.method === "POST") return ownerReply(request, admin, protectedUser, path.split("/")[4] || "");
+    if (path.startsWith(`/${apiVersion}/moderation/`)) {
+      const staffError = await requireStaff(request, admin, protectedUser);
+      if (staffError) return staffError;
+      if (path === `/${apiVersion}/moderation/listings` && request.method === "GET") {
+        const { data, error } = await admin.from("listings").select("*").in("status", ["pending_review", "rejected", "published"]).order("updated_at", { ascending: false }).limit(50);
+        if (error) return fail(request, 500, "MODERATION_UNAVAILABLE", "Moderation data is temporarily unavailable.");
+        return ok(request, data || []);
+      }
+    }
+    return fail(request, 404, "NOT_FOUND", "The requested API resource was not found.");
+  } catch (error) {
+    console.error("room-point-api", { error, path });
+    return fail(request, 500, "INTERNAL_ERROR", "The backend could not complete the request.");
+  }
+});
+

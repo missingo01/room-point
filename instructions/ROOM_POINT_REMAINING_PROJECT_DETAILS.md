@@ -1,5 +1,7 @@
 # ROOM POINT — REMAINING PROJECT DETAILS & COMPLETE HANDOVER DOCUMENTATION
 
+> **Status reconciliation (23 December 2026):** This document contains historical prototype and pre-provisioning notes. Current Phase 0 decisions and hosted status are authoritative in [`ROOM_POINT_PHASE_0_BACKEND_HANDOFF.md`](ROOM_POINT_PHASE_0_BACKEND_HANDOFF.md) and [`ROOM_POINT_PHASE_0_HOSTED_STATE_VERIFICATION.md`](ROOM_POINT_PHASE_0_HOSTED_STATE_VERIFICATION.md). Shops are included in backend v1 as a separate domain; Supabase Free staging/production projects are provisioned, while remote migrations/functions remain pending.
+
 **Document name:** `ROOM_POINT_REMAINING_PROJECT_DETAILS.md`  
 **Recommended location:** `C:\PiJi\instructions\ROOM_POINT_REMAINING_PROJECT_DETAILS.md`  
 **Project:** Room Point  
@@ -105,7 +107,7 @@ A residential listing should eventually support:
 - Availability status.
 - City.
 - Locality.
-- Full address, subject to privacy settings.
+- Full address, subject to privacy settings, as a future backend field only. The current frontend collects city and locality, and explicitly instructs users not to enter exact street addresses or personal contact details.
 - Nearby landmarks.
 - Property owner information.
 
@@ -294,7 +296,7 @@ Potential responsibilities:
 - Manage subscription or monetization configuration.
 - Review audit records.
 
-**Current implementation status:** Admin routes are disabled. There is no verified production administrator system or secure admin provisioning mechanism.
+**Current implementation status:** `/admin` and `/admin/sign-in` route shells exist, but they render an explicit unavailable/lockout screen. The browser-local admin dashboard is not exposed, and there is no verified production administrator system or secure admin provisioning mechanism.
 
 Administrator functionality must not be considered operational until authentication, authorization, and backend management features are implemented.
 
@@ -424,6 +426,8 @@ A possible production lifecycle:
 The exact state transitions must be approved before implementation.
 
 Do not assume every state is currently implemented in the backend.
+
+In the current frontend prototype, the owner-facing label for the moderation state is **Pending review**. The backend design may use `pending_review` as its canonical state; **Pending moderation** above is conceptual product language, not the current UI label.
 
 ## 5.2 Listing creation
 
@@ -839,7 +843,7 @@ Do not invent endpoint URLs or claim that a REST API is operational.
 
 ## 10.3 Supabase status
 
-Supabase is not configured according to the latest recorded project status.
+Supabase project resources are provisioned according to the Phase 0 hosted-state verification. The repository example environment remains intentionally blank for secrets and publishable keys until each environment is configured.
 
 The following configuration values were previously blank:
 
@@ -1760,11 +1764,12 @@ The documentation directory is:
 
 `C:\PiJi\instructions`
 
-The three intended master documents are:
+The four intended master documents are:
 
 1. `ROOM_POINT_FRONTEND_MASTER_DOCUMENTATION.md`
 2. `ROOM_POINT_BACKEND_MASTER_DOCUMENTATION.md`
 3. `ROOM_POINT_REMAINING_PROJECT_DETAILS.md`
+4. `ROOM_POINT_BACKEND_DATABASE_DEVELOPMENT_PLAN.md`
 
 ## 22.1 Frontend master documentation
 
@@ -1813,38 +1818,49 @@ This document serves as the broader product and handover reference for:
 - Future implementation priorities.
 - Cross-document references.
 
-The three documents should be maintained consistently.
+The four documents should be maintained consistently.
 
 If a feature changes, update the appropriate master document and record any cross-document implications.
 
+## 22.4 Backend and database development plan
+
+`ROOM_POINT_BACKEND_DATABASE_DEVELOPMENT_PLAN.md` is the execution plan for:
+
+- GitHub Pages-compatible backend architecture.
+- Environment and provider decisions.
+- Database migrations and schema stages.
+- Authentication and authorization.
+- Listing, media, moderation, enquiry, and reporting implementation.
+- Static-frontend API integration.
+- CI, security, operations, release, rollback, and production-readiness gates.
+
 ---
 
-# PART 23 — OPEN DECISIONS AND ITEMS REQUIRING VERIFICATION
+# PART 23 — PHASE 0 DECISIONS AND PHASE 1 EXECUTION ITEMS
 
-The following items should be checked before production development.
+The Phase 0 decision set is complete and is recorded in:
 
-| Item | Current understanding | Required action |
+`instructions/ROOM_POINT_PHASE_0_BACKEND_HANDOFF.md`
+
+That handoff freezes the hosting boundary, Supabase provider/region/plan, Auth/OAuth method, RLS and private Storage requirements, residential and separate-shop backend v1 scope, launch geography, address/contact/privacy policy, verification language, enquiry/reply/report behavior, retention/deletion, monetization, and the external API contract.
+
+The remaining items below are implementation or production-readiness work. They are not unresolved Phase 0 choices.
+
+| Item | Frozen Phase 0 position | Phase 1 or launch action |
 |---|---|---|
-| Final product name | Room Point / Roommx | Finalize branding |
-| Initial launch geography | Meerut demonstration context | Finalize launch coverage |
-| Commercial listing rules | Separate directory | Confirm required fields |
-| Subscription model | Discussed | Finalize pricing and plans |
-| Authentication provider | Not configured | Select and implement |
-| Production database | PostgreSQL direction | Configure and migrate |
-| Storage provider | Supabase Storage considered | Confirm provider |
-| Hosting | GitHub Pages recorded | Choose production architecture |
-| Vercel | Future possibility | Verify compatibility and deployment |
-| Admin system | Disabled | Design secure provisioning |
-| API endpoints | README placeholder | Implement and document |
-| Payment gateway | Not confirmed | Select if monetization requires it |
-| Map integration | Not confirmed | Decide if required |
-| Location verification | Not confirmed | Define process |
-| Listing verification | Not confirmed | Define policy |
-| Privacy policy | Production readiness item | Prepare and review |
-| Terms and conditions | Production readiness item | Prepare and review |
-| Account deletion | Not confirmed | Define and implement |
-| Production monitoring | Not confirmed | Configure |
-| Backup and recovery | Not confirmed | Implement and test |
+| Product name | Backend documentation uses Room Point; Roommx remains the current frontend label | Finalize public branding separately |
+| Initial launch geography | Meerut, Uttar Pradesh; IIMT-area configured localities | Seed and validate locality configuration |
+| Commercial listings | Included in backend v1 as a separate `shop` domain | Implement and test separately from residential categories/projections |
+| Monetization | Deferred; no payments/subscriptions in v1 | Revisit after product and legal review |
+| Authentication | Supabase Auth with email/password and Google OAuth | Provision clients and implement flows |
+| Database/API/storage | Supabase PostgreSQL, Edge Functions, private Storage | Provision projects, migrate, and test |
+| Hosting | Static GitHub Pages frontend plus external HTTPS backend | Keep Pages deployment green during integration |
+| Admin/staff | No public admin registration; backend provisioning required | Implement membership provisioning and revocation |
+| Location policy | City/locality only; no exact address or precise GPS | Enforce fields and public projection |
+| Verification claim | “Reviewed for publication,” never independent verification | Apply copy consistently in UI/API |
+| Account deletion/retention | Frozen in Phase 0 handoff | Implement jobs, holds, and privacy notice |
+| Monitoring/operations | Free-plan quotas, manual encrypted backups, spend cap, and recovery posture frozen | Configure alerts, restore rehearsal, and runbooks |
+| Terms/privacy | Required before real-user onboarding | Prepare and review legal copy |
 
 ---
 
@@ -2042,13 +2058,13 @@ The following is the last recorded project snapshot available in the project con
 | Listing workflows | Frontend demonstration workflows |
 | Moderation workflows | Frontend demonstration workflows |
 | Browser-local persistence | Used for demonstration workflows |
-| Production authentication | Not confirmed |
-| Production PostgreSQL | Not configured |
-| Production API | Not implemented |
-| Production object storage | Not configured |
+| Production authentication | Project provisioned; Auth configuration and environment keys pending |
+| Production PostgreSQL | Project provisioned; repository migration not yet applied |
+| Production API | Edge Function source exists; remote deployment pending |
+| Production object storage | Private bucket/policies defined in migration; remote application pending |
 | Production payment gateway | Not confirmed |
-| Frontend test suite | 43 Playwright tests historically reported |
-| Feature branch CI | Passed historically |
+| Frontend test suite | 43 Playwright tests currently present; GitHub CI passed for commit `7bb54dc` |
+| GitHub CI | Passed for current main commit `7bb54dc` |
 | GitHub repository | Created |
 | GitHub Pages | Configured and publicly hosted |
 | Vercel production deployment | Not confirmed |
@@ -2070,9 +2086,9 @@ The project must maintain a clear distinction between:
 
 1. Features already implemented in the frontend.
 2. Features simulated using browser-local state.
-3. Backend features that are documented but not implemented.
-4. Future business features that still require decisions.
-5. Production infrastructure that has not yet been configured.
+3. Backend features whose hosted deployment and verification are still pending.
+4. Future business features outside the frozen Phase 0 scope that still require decisions.
+5. Production infrastructure configuration and release work that remains for Phase 1.
 
 No developer or AI coding agent should represent planned functionality as an existing production capability.
 
@@ -2084,3 +2100,61 @@ No developer or AI coding agent should represent planned functionality as an exi
 
 **Suggested filename:** `ROOM_POINT_REMAINING_PROJECT_DETAILS.md`  
 **Save location:** `C:\PiJi\instructions\ROOM_POINT_REMAINING_PROJECT_DETAILS.md`
+
+# PART 28 — HISTORICAL FRONTEND/BACKEND ALIGNMENT AUDIT
+
+**Audit date:** 23 December 2026
+**Audited commit:** `7bb54dc` — `Refresh homepage design and add handover documentation`
+
+This audit matched the backend master documentation and this handover against the frontend under `app/`, the frontend acceptance suite, `package.json`, `.env.example`, the Next.js configuration, the repository backend baseline, Supabase dashboard evidence, and the GitHub Actions workflows. Its original findings describe the pre-provisioning snapshot at commit `7bb54dc`; the current Phase 0 status is recorded above and in the Phase 0 handoff.
+
+## 28.1 Overall verdict
+
+The backend instructions were substantively correct about the most important boundary at the time: the product was a static/browser-local frontend prototype, not a production backend. The repository now contains the Phase 0 migration, RLS scaffold, Edge Function source, private Storage rules, Auth/API adapter, and hosted-project evidence; none of those hosted services are claimed callable until Phase 1 deployment and testing finish.
+
+The following are implemented only as frontend demonstrations:
+
+- Residential discovery and listing details.
+- Separate commercial shop discovery.
+- Owner listing creation, editing, preview, submission, pause, and re-review flows.
+- Moderator listing decisions, report resolution, and audit-history screens.
+- Student enquiries, owner responses, enquiry closing, and private report submission.
+- Browser-local demo persistence using `localStorage`.
+
+These demonstrations must not be described as live backend capabilities.
+
+## 28.2 Corrections and clarifications applied to this document
+
+1. **Administrator access:** Admin route shells exist, but `/admin` and `/admin/sign-in` show an explicit backend-authentication lockout. The old browser-local admin dashboard component and local configuration reader remain as unreachable legacy source code; they are not an active admin system and must not be treated as authorization.
+2. **Listing-state terminology:** The frontend displays **Pending review**. A future backend may normalize this to `pending_review`; the phrase **Pending moderation** is conceptual documentation language only.
+3. **Address privacy:** The current owner wizard collects city and broad locality only and tells users not to enter an exact house number, street address, or personal contact details. A full-address field is a future product decision and is not part of the current frontend behavior.
+4. **Commercial scope:** Shop creation and `/shops` discovery exist in the frontend prototype. Phase 0 now includes shops as a separate backend `shop` domain; shop data must not be added to the residential category enum or residential browse projection.
+5. **Current evidence:** The repository contains 43 Playwright acceptance tests, the two Free Mumbai projects are provisioned, and the Phase 0 baseline is recorded in the hosted-state verification. Remote migrations/functions remain pending.
+
+## 28.3 Frontend behavior the backend must preserve
+
+When backend work begins, it must preserve these observed prototype invariants unless an approved product decision explicitly changes them:
+
+- Only published, visible, available residential listings appear in `/listings`; Shop records remain in `/shops`.
+- A published listing remains publicly visible through its previously approved snapshot while a new revision is pending review.
+- Rejecting a revision keeps the prior approved version public and records the rejection reason.
+- Paused, unavailable, and hidden listings are not public and must be resubmitted for review before becoming public again.
+- A student report is private to the moderation workflow and does not expose reporter identity in the public listing experience.
+- Student enquiries and owner responses are participant-scoped workflows; browser-local records are only synthetic demonstrations today.
+- Exact private addresses and personal contact details are not displayed in public listing views.
+- Admin controls remain unavailable until server-side authentication, staff provisioning, authorization, persistence, and audit logging exist.
+
+## 28.4 Items still requiring backend implementation or verification
+
+The frontend match does not reduce the backend work still listed in the backend master documentation. The following remain unimplemented or unverified:
+
+- Authenticated identity and session lifecycle.
+- Server-derived roles, owner/resource checks, and staff membership provisioning.
+- Applying and testing the PostgreSQL schema, migrations, constraints, and RLS in each environment.
+- Deploying and staging-testing the listing, revision, moderation, enquiry, report, and audit services.
+- Applying the private media bucket/rules and validating authorized delivery.
+- Enabling and testing rate limiting, concurrency controls, idempotency, telemetry, backup, restore, privacy, and retention operations.
+- Completing production hosting configuration for the external server-side functionality.
+- Implementing the already-frozen shop domain, address/contact policy, monetization deferral, maps decision, and launch geography.
+
+This audit confirms alignment of the current frontend with the backend plan; it does not certify production readiness or authorize real-user onboarding.

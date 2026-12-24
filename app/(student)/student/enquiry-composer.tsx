@@ -3,6 +3,9 @@
 
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
+import { apiFetch } from "../../../src/lib/backend/api";
+import { getSupabaseBrowserClient } from "../../../src/lib/backend/client";
+import { isRealBackend } from "../../../src/lib/backend/config";
 import styles from "./student.module.css";
 
 type DemoSession = { role: "student" | "owner"; name: string; email: string };
@@ -25,6 +28,14 @@ export default function EnquiryComposer({ listingId, title, returnTo }: { listin
   const [sent, setSent] = useState(false);
 
   useEffect(() => {
+    if (isRealBackend) {
+      getSupabaseBrowserClient().auth.getUser().then(({ data }) => {
+        const user = data.user;
+        setSession(user ? { role: user.user_metadata?.role === "owner" ? "owner" : "student", name: user.user_metadata?.full_name || user.email?.split("@")[0] || "Room Point user", email: user.email || "" } : null);
+        setReady(true);
+      }).catch(() => { setSession(null); setReady(true); });
+      return;
+    }
     try {
       const saved = JSON.parse(localStorage.getItem(SESSION_KEY) || "null") as DemoSession | null;
       setSession(saved);
@@ -34,7 +45,7 @@ export default function EnquiryComposer({ listingId, title, returnTo }: { listin
     setReady(true);
   }, []);
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const text = message.trim();
     if (!text || text.length > 1200) {
@@ -42,7 +53,23 @@ export default function EnquiryComposer({ listingId, title, returnTo }: { listin
       return;
     }
     if (!session || session.role !== "student") {
-      setError("Continue as a demo student before sending an enquiry.");
+      setError(isRealBackend ? "Sign in with a student account before sending an enquiry." : "Continue as a demo student before sending an enquiry.");
+      return;
+    }
+
+    if (isRealBackend) {
+      try {
+        await apiFetch(`/v1/listings/${encodeURIComponent(listingId)}/enquiries`, {
+          method: "POST",
+          headers: { "Idempotency-Key": typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `enquiry-${Date.now()}` },
+          body: JSON.stringify({ message: text }),
+        });
+        setSent(true);
+        setError("");
+        setMessage("");
+      } catch (error) {
+        setError(error instanceof Error ? error.message : "The enquiry could not be sent.");
+      }
       return;
     }
 
@@ -74,7 +101,7 @@ export default function EnquiryComposer({ listingId, title, returnTo }: { listin
   }
 
   if (!ready) return <p className={styles.notice}>Checking the local demo session…</p>;
-  if (sent) return <section className={styles.panel}><p className={styles.kicker}>ENQUIRY SAVED</p><h2>Message sent in the demo.</h2><p className={styles.success}>Your enquiry about {title} is now in the local student and owner workspaces. No real message was delivered.</p><Link className={styles.primary} href="/student/enquiries">View my enquiries →</Link></section>;
-  if (!session || session.role !== "student") return <section className={styles.panel}><p className={styles.kicker}>STUDENT ENQUIRY</p><h2>Interested in this stay?</h2><p className={styles.storageNote}>Sign in to enquire. For this static prototype, use the clearly labelled demo-student option; it creates only a local browser session.</p><Link className={styles.primary} href={"/sign-in?returnTo=" + encodeURIComponent(returnTo)}>Sign in to enquire →</Link></section>;
-  return <section className={styles.panel}><p className={styles.kicker}>SEND AN ENQUIRY</p><h2>Ask the owner about this stay.</h2><p className={styles.storageNote}>Continuing as {session.name} · Demo student</p><form onSubmit={submit}><label className={styles.field}>Your message<textarea rows={4} maxLength={1200} value={message} onChange={(event) => setMessage(event.target.value)} placeholder="Ask about availability, move-in dates or property details." required /></label><div className={styles.counter}>{message.length}/1200</div>{error && <p className={styles.error} role="alert">{error}</p>}<button className={styles.primary} type="submit" disabled={!message.trim()}>Send enquiry</button></form><p className={styles.storageNote}>One active enquiry per student and listing. This is local demo data, not a real delivery.</p></section>;
+  if (sent) return <section className={styles.panel}><p className={styles.kicker}>ENQUIRY SENT</p><h2>{isRealBackend ? "Message sent securely." : "Message sent in the demo."}</h2><p className={styles.success}>{isRealBackend ? `Your enquiry about ${title} was saved in the backend and is visible only to the enquiry participants.` : `Your enquiry about ${title} is now in the local student and owner workspaces. No real message was delivered.`}</p><Link className={styles.primary} href="/student/enquiries">View my enquiries →</Link></section>;
+  if (!session || session.role !== "student") return <section className={styles.panel}><p className={styles.kicker}>STUDENT ENQUIRY</p><h2>Interested in this stay?</h2><p className={styles.storageNote}>{isRealBackend ? "Sign in with a student account to send a private enquiry." : "Sign in to enquire. For this static prototype, use the clearly labelled demo-student option; it creates only a local browser session."}</p><Link className={styles.primary} href={"/sign-in?returnTo=" + encodeURIComponent(returnTo)}>Sign in to enquire →</Link></section>;
+  return <section className={styles.panel}><p className={styles.kicker}>SEND AN ENQUIRY</p><h2>Ask the owner about this stay.</h2><p className={styles.storageNote}>Continuing as {session.name}{isRealBackend ? " · authenticated student" : " · Demo student"}</p><form onSubmit={submit}><label className={styles.field}>Your message<textarea rows={4} maxLength={1200} value={message} onChange={(event) => setMessage(event.target.value)} placeholder="Ask about availability, move-in dates or property details." required /></label><div className={styles.counter}>{message.length}/1200</div>{error && <p className={styles.error} role="alert">{error}</p>}<button className={styles.primary} type="submit" disabled={!message.trim()}>Send enquiry</button></form><p className={styles.storageNote}>One active enquiry per student and listing. {isRealBackend ? "The API enforces one active enquiry, rate limits and idempotency." : "This is local demo data, not a real delivery."}</p></section>;
 }

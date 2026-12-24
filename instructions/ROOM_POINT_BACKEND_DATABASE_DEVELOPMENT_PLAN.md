@@ -1,0 +1,1704 @@
+# Room Point Backend and Database Development Plan
+
+**Document name:** ROOM_POINT_BACKEND_DATABASE_DEVELOPMENT_PLAN.md  
+**Project:** Room Point  
+**Frontend display name:** Roommx  
+**Repository:** missingo01/room-point  
+**Frontend hosting:** GitHub Pages at https://missingo01.github.io/room-point/  
+**Plan status:** Phase 0 frozen; repository backend baseline implemented; hosted projects provisioned; remote schema/function deployment remains Phase 1  
+**Scope:** Backend, database, authentication, API, media, security, operations, and static-frontend integration
+
+---
+
+> **Status reconciliation (23 December 2026):** This plan began as a pre-provisioning design document. Its older “no configured Supabase project” statements describe that historical baseline and are superseded by [`ROOM_POINT_PHASE_0_BACKEND_HANDOFF.md`](ROOM_POINT_PHASE_0_BACKEND_HANDOFF.md) and [`ROOM_POINT_PHASE_0_HOSTED_STATE_VERIFICATION.md`](ROOM_POINT_PHASE_0_HOSTED_STATE_VERIFICATION.md). The current decision is Supabase Free in Mumbai, with shops included as a separate backend `shop` domain. Remote migrations and Edge Functions are not yet deployed.
+
+# 1. Executive summary
+
+Room Point currently has a broad frontend prototype covering residential discovery, separate commercial shop discovery, student workflows, owner workflows, moderation screens, reports, and browser-local demonstration state.
+
+The next engineering objective is to add a real backend without breaking the existing GitHub Pages deployment model.
+
+The critical hosting fact is:
+
+> GitHub Pages can serve the static frontend, but it cannot execute Next.js route handlers, server actions, database code, private storage access, or server-side sessions.
+
+Therefore the target architecture is:
+
+- GitHub Pages remains the static frontend host.
+- A separate server-capable backend provides authentication validation, APIs, business rules, and privileged operations.
+- Managed PostgreSQL is the source of truth.
+- Supabase Auth, PostgreSQL, private Storage, and Edge Functions are the approved provider stack for Phase 0 and the repository baseline.
+- The browser receives only publishable configuration and short-lived user credentials.
+- Service-role keys, database credentials, storage credentials, migrations, and privileged operations stay outside the GitHub Pages artifact.
+- GitHub Actions validates the frontend and backend independently, then deploys the static frontend only after the appropriate gates pass.
+
+This plan is intentionally sequential. Each phase starts from a green commit, has a defined acceptance gate, and records residual risks before the next phase begins.
+
+No phase authorizes real-user onboarding by itself. Production onboarding requires the complete readiness gate in Part 14.
+
+---
+
+# 2. Current baseline
+
+## 2.1 What exists today
+
+The current repository contains:
+
+- Next.js App Router frontend.
+- React, TypeScript, and CSS Modules.
+- Static GitHub Pages export using base path /room-point.
+- Synthetic residential listings.
+- Separate commercial shop discovery at /shops.
+- Public listing details and filters.
+- Owner listing creation, editing, preview, mock submission, pause, and re-review flows.
+- Student enquiry, owner response, enquiry close, and report flows.
+- Moderator listing decisions, report resolution, and audit-history screens.
+- Authentication and registration interface previews.
+- Admin route shells that display an unavailable/backend-authentication lockout.
+- Browser-local state stored under Roommx prototype localStorage keys.
+- GitHub Actions CI and GitHub Pages deployment.
+- 43 Playwright browser acceptance tests.
+- No production API route handlers.
+- No remote production schema or migrations have been applied yet; the repository migration now exists.
+- Free staging and production Supabase projects are provisioned in Mumbai; their public keys remain environment-managed.
+- No server-validated sessions.
+- No persistent media service.
+- No production authorization or RLS policies.
+
+## 2.2 What must not be assumed
+
+The following are not backend features:
+
+- A browser-local listing record.
+- A local demo login.
+- A local moderation decision.
+- A local owner reply.
+- A local report.
+- A local admin configuration value.
+- A static HTML page.
+- A passing frontend build.
+- A successful GitHub Pages deployment.
+
+Every production operation must be reimplemented and enforced by the backend.
+
+## 2.3 Existing frontend behavior to preserve
+
+Unless an approved product decision changes it, backend integration must preserve these behaviors:
+
+- Published residential listings appear in residential discovery.
+- Shop records remain separate from residential discovery.
+- A published listing remains live through its previously approved snapshot while a revision is pending.
+- A rejected revision does not replace the prior approved version.
+- Paused, unavailable, and hidden listings are not publicly discoverable.
+- Reopening a paused, unavailable, or hidden listing requires review before publication.
+- Students can create enquiries only for eligible public listings.
+- Owners can read enquiries for listings they own.
+- An owner response is participant-scoped and does not expose private data publicly.
+- Student reports are private to the moderation workflow.
+- Exact private addresses and personal contact details are not displayed in public listing views.
+- Admin controls remain unavailable until secure server-side provisioning and authorization exist.
+
+---
+
+# 3. GitHub Pages compatibility rules
+
+These rules are non-negotiable while the frontend remains on GitHub Pages.
+
+## 3.1 What can remain in the Pages frontend
+
+The static frontend may contain:
+
+- Public UI components.
+- Static route files.
+- Build-time public configuration.
+- Publishable Supabase configuration.
+- An API base URL.
+- Public listing data that is intentionally safe to expose.
+- Client-side validation for usability.
+- Authenticated browser requests to the external backend.
+- Loading, empty, error, unavailable, and maintenance states.
+
+## 3.2 What must not be placed in the Pages frontend
+
+Never place any of the following in client bundles, public files, or GitHub Pages artifacts:
+
+- Database passwords.
+- Supabase service-role keys.
+- Private API tokens.
+- Storage signing credentials.
+- Migration credentials.
+- Staff provisioning credentials.
+- Admin bootstrap secrets.
+- Private user records.
+- Unpublished listing revisions.
+- Private reports.
+- Enquiry message history not authorized for the current user.
+- Long-lived privileged tokens.
+- Server-only business rules that are relied on as the security boundary.
+
+## 3.3 What GitHub Pages cannot do
+
+The GitHub Pages frontend cannot safely provide:
+
+- Next.js API route handlers.
+- Next.js server actions.
+- Server-side session cookies issued by the application.
+- Database transactions.
+- RLS bypass operations.
+- Private storage signing.
+- Trusted moderation decisions.
+- Trusted owner identifiers.
+- Server-side rate limiting.
+- Durable audit logging.
+- Webhooks that require a server runtime.
+- Background media processing.
+
+These responsibilities belong to the external backend.
+
+## 3.4 Static frontend configuration
+
+The frontend should receive only build-time public values such as:
+
+- NEXT_PUBLIC_APP_URL
+- NEXT_PUBLIC_BASE_PATH
+- NEXT_PUBLIC_API_BASE_URL
+- NEXT_PUBLIC_SUPABASE_URL, if Supabase Auth is selected
+- NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, if Supabase Auth is selected
+- NEXT_PUBLIC_BACKEND_MODE, limited to an explicit public mode such as mock, staging, or production
+
+The frontend must fail clearly when a required API configuration is missing. It must not silently fall back from a production API to synthetic data.
+
+## 3.5 CORS and origin rules
+
+The backend must allow only explicit origins:
+
+- http://localhost:3000 for local development, if needed.
+- http://127.0.0.1:3100 for Playwright, if needed.
+- The exact GitHub Pages origin: https://missingo01.github.io.
+- A future custom frontend origin only after it is approved and configured.
+
+CORS must not use a wildcard for authenticated requests.
+
+The backend must validate:
+
+- Origin.
+- Authorization header.
+- HTTP method.
+- Content type.
+- Request size.
+- CSRF strategy where cookies are used.
+- Redirect and callback URLs.
+
+The path /room-point is part of the frontend URL, but the browser origin used for CORS is https://missingo01.github.io.
+
+---
+
+# 4. Target architecture
+
+## 4.1 Recommended deployment shape
+
+The recommended initial production shape is:
+
+1. GitHub Pages
+   - Static Next.js export.
+   - Public frontend only.
+   - No secrets.
+   - No server runtime.
+
+2. Authentication provider
+   - Supabase Auth is the frozen provider choice.
+   - Email/password and Google OAuth are the frozen v1 methods; hosted client configuration remains Phase 1.
+
+3. API service
+   - Supabase Edge Functions validate identity and run application services.
+   - The API is exposed as versioned HTTPS JSON under `/functions/v1/api/v1`.
+   - A separate Node API service is not selected for v1.
+
+4. PostgreSQL
+   - Managed Supabase PostgreSQL in the provisioned Mumbai projects.
+   - Versioned migrations.
+   - RLS enabled and tested.
+   - Application invariants enforced by constraints and transactions.
+
+5. Private object storage
+   - Private bucket for listing photos.
+   - Uploads staged and validated before publication.
+   - Signed or authorized access only.
+   - No public bucket for unpublished media.
+
+6. GitHub Actions
+   - Frontend validation.
+   - Backend unit and integration validation.
+   - Migration validation.
+   - Security checks.
+   - Protected production release jobs.
+
+## 4.2 Request flow
+
+The intended request flow is:
+
+1. A visitor loads the static frontend from GitHub Pages.
+2. The frontend calls the external API over HTTPS.
+3. The API validates the supplied session or access token.
+4. The API derives the actor identity and role from trusted server-side data.
+5. The application service validates the operation and business state.
+6. The repository or approved database function executes a transaction.
+7. PostgreSQL constraints and RLS provide a second authorization boundary.
+8. The API returns an explicit, versioned response.
+9. The frontend renders success, loading, empty, error, or unavailable state.
+
+The browser must never choose its own owner ID, student ID, moderator identity, admin status, publication status, or moderation outcome.
+
+## 4.3 Recommended dependency direction
+
+Use this direction:
+
+Frontend UI or API adapter  
+→ application service  
+→ authorization and validation  
+→ repository or approved database function  
+→ PostgreSQL and private storage
+
+Do not make one feature depend directly on another feature's internal tables.
+
+Use shared contracts for:
+
+- API request and response schemas.
+- Stable enums.
+- Validation rules.
+- Error codes.
+- Public listing projections.
+- Pagination cursors.
+- Frontend state adapters.
+
+Do not expose raw database tables as the public frontend contract.
+
+---
+
+# 5. Phase 0 — Decisions, scope, and baseline freeze
+
+**Goal:** Remove ambiguity before creating schema or infrastructure.  
+**Status:** **COMPLETE — 100%**
+
+The full Phase 0 decision record, provider evidence, product/privacy freeze, API integration contract, baseline, and exit checklist are in:
+
+- `instructions/ROOM_POINT_PHASE_0_BACKEND_HANDOFF.md`
+
+The approved outcome is Supabase Auth + PostgreSQL + private Storage + Edge Functions in Mumbai (`ap-south-1`), with GitHub Pages remaining a static frontend host. Backend v1 covers residential PG, private room, whole apartment, and a separate `shop` listing domain in the Meerut/IIMT launch area. The handoff also freezes address/contact privacy, verification wording, enquiry/reply rules, report categories, retention/deletion, monetization, CORS, OAuth redirects, auth headers, error envelopes, cursor pagination, maintenance behavior, and the current repository baseline.
+
+### Phase 0 exit gate
+
+- **Passed:** no implementation depends on a Next.js server runtime executing inside GitHub Pages.
+- **Passed:** provider capabilities, cost/quotas, region, backups, RLS, private storage, API runtime, OAuth, and environment separation are recorded.
+- **Passed:** backend v1 scope includes a separate commercial-shop domain and keeps it distinct from residential projections.
+- **Passed:** privacy, retention, deletion, verification, enquiry, reply, reporting, geography, and monetization decisions are frozen.
+- **Passed:** branch, commit, routes, localStorage keys, tests, build commands, Pages workflow, URL, and known limitations are recorded.
+
+Phase 1 may begin with provider provisioning, migrations, RLS tests, Edge Function scaffolding, and client integration. Those are implementation tasks, not unresolved Phase 0 decisions.
+
+---
+
+# 6. Phase 1 — Backend foundation and environments
+
+**Goal:** Create safe environments and repeatable delivery without exposing the frontend to incomplete services.
+
+## Stage 1.1 — Create isolated environments
+
+Create at least:
+
+- Local or disposable development environment.
+- Shared staging environment.
+- Production environment.
+
+Do not use production for local tests.
+
+Separate:
+
+- Auth configuration.
+- Database.
+- Storage bucket.
+- API URL.
+- OAuth redirect URLs.
+- Secrets.
+- Logs.
+- Backups.
+- Test fixtures.
+
+Use synthetic records in development and staging.
+
+**Exit gate:**
+
+- A resettable staging environment exists.
+- Production credentials are inaccessible to ordinary development jobs.
+
+## Stage 1.2 — Define the environment contract
+
+Add documented variables for the backend and frontend.
+
+Frontend public variables:
+
+- NEXT_PUBLIC_APP_URL.
+- NEXT_PUBLIC_BASE_PATH.
+- NEXT_PUBLIC_API_BASE_URL.
+- NEXT_PUBLIC_SUPABASE_URL, if applicable.
+- NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, if applicable.
+- NEXT_PUBLIC_BACKEND_MODE.
+
+Backend-only variables:
+
+- Database URL or provider connection.
+- Service-role key.
+- Storage private credentials.
+- JWT verification configuration.
+- Migration credentials.
+- Email provider credentials, if later approved.
+- Rate-limit backing store credentials, if later approved.
+- Structured logging configuration.
+
+**Exit gate:**
+
+- The Pages build contains no backend-only variable.
+- A CI check fails if known secret names appear in client bundles.
+
+## Stage 1.3 — Establish repository structure
+
+Use a structure that keeps the static frontend and backend boundaries explicit.
+
+A possible structure:
+
+- app/ — existing frontend routes.
+- src/shared/contracts/ — API schemas, stable public types, error codes.
+- src/shared/validation/ — shared validation where safe.
+- src/server/ — server-only application services if the selected API is colocated in the repository.
+- supabase/migrations/ — versioned migrations.
+- supabase/functions/ — Edge Functions, if selected.
+- tests/unit/ — deterministic rules.
+- tests/integration/ — API, database, RLS, and migration tests.
+- tests/e2e/ — frontend and integrated browser journeys.
+- docs/runbooks/ — operations and incidents.
+
+Do not import server-only code into the static frontend bundle.
+
+**Exit gate:**
+
+- The frontend build proves that no server-only module is bundled into the Pages output.
+
+## Stage 1.4 — Add migration tooling
+
+Migrations must:
+
+- Apply to an empty database.
+- Apply from the previous supported version.
+- Be numbered and immutable after merge.
+- Have rollback or forward-fix guidance.
+- Be validated in CI.
+- Include indexes and constraints intentionally.
+- Avoid destructive data loss without an approved migration plan.
+
+Never run migrations automatically when a web request starts.
+
+**Exit gate:**
+
+- Empty-database migration passes.
+- Upgrade migration passes from the previous baseline.
+- Migration version is recorded in CI output.
+
+## Stage 1.5 — Add protected CI skeleton
+
+CI should eventually contain separate jobs for:
+
+1. Frontend lint.
+2. Frontend type-check.
+3. Frontend production build.
+4. Frontend Pages build.
+5. Backend unit tests.
+6. Database migration tests.
+7. RLS tests.
+8. API integration tests.
+9. Browser acceptance tests.
+10. Dependency and secret scans.
+
+The Pages deployment job must depend on the relevant successful checks and build the exact tested commit.
+
+**Exit gate:**
+
+- A failing backend check blocks a backend release.
+- A failing frontend check blocks a Pages release.
+- Production deployment requires protected approval.
+
+---
+
+# 7. Phase 2 — Authentication, profiles, and authorization
+
+**Goal:** Replace local demo identity with trusted server-validated identity.
+
+## Stage 2.1 — Implement authentication provider integration
+
+Implement the selected provider's:
+
+- Sign-up.
+- Sign-in.
+- Sign-out.
+- Password recovery.
+- Session refresh.
+- Email verification, if required.
+- Disabled-account behavior.
+- Session expiry.
+- Redirect validation.
+
+For GitHub Pages:
+
+- Register exact redirect URLs.
+- Include the /room-point path where required by the provider.
+- Keep local and staging redirects separate.
+- Never accept arbitrary return URLs.
+- Use HTTPS in production.
+
+## Stage 2.2 — Choose the static-site session model
+
+Because GitHub Pages cannot issue an application-owned HttpOnly cookie, explicitly choose and document the browser session model.
+
+Possible approaches:
+
+1. Provider browser SDK with short-lived access tokens and a reviewed refresh strategy.
+2. A dedicated auth/API host that manages secure cookies and is called by the static frontend.
+3. Move the frontend to a server-capable host before production authentication.
+
+The decision must address:
+
+- Token lifetime.
+- Refresh behavior.
+- Storage location.
+- XSS impact.
+- Logout invalidation.
+- Multi-tab behavior.
+- Session revocation.
+- Recovery.
+- Browser privacy modes.
+- Cross-origin requests.
+
+Do not hide this trade-off.
+
+**Exit gate:**
+
+- A security review approves the chosen model for a static frontend.
+- Long-lived privileged tokens are not stored in localStorage.
+
+## Stage 2.3 — Create profile and staff membership records
+
+Use provider identity as the primary account identity.
+
+Recommended concepts:
+
+- profiles
+  - id matching the auth user ID.
+  - account type: student or owner.
+  - display name.
+  - account status.
+  - created and updated timestamps.
+- staff_memberships
+  - user ID.
+  - staff role: moderator or admin.
+  - active status.
+  - granted by.
+  - granted at.
+  - revoked at.
+  - reason or ticket reference.
+
+Do not put staff privilege only in a browser role field or editable profile field.
+
+Admin must be provisioned by a protected operator process. There must be no public admin registration.
+
+## Stage 2.4 — Define authorization predicates
+
+Every protected operation must check:
+
+- Authenticated user.
+- Account status.
+- Account role.
+- Resource ownership.
+- Staff membership where relevant.
+- Listing state.
+- Revision state.
+- Request version or concurrency token where relevant.
+
+Examples:
+
+- Owner can edit only their own listing.
+- Student can read only their own enquiries.
+- Owner can read only enquiries for their listings.
+- Moderator can decide only with active staff membership.
+- Admin cannot grant themselves a role.
+- A student cannot submit an owner response by changing a browser field.
+- A browser-supplied owner ID is ignored.
+
+## Stage 2.5 — Test authorization before feature integration
+
+Required tests:
+
+- Anonymous access to private endpoints is rejected.
+- Student cannot read another student's enquiry.
+- Owner cannot edit another owner's listing.
+- Owner cannot approve their own listing.
+- Moderator without active membership cannot decide.
+- Admin role cannot be self-assigned.
+- Revoked staff membership loses access.
+- Direct API calls fail even when a frontend button is hidden.
+- Database direct access is restricted by RLS.
+
+**Exit gate:**
+
+- Auth, role, ownership, staff membership, and RLS tests are green.
+
+---
+
+# 8. Phase 3 — Database schema and listing domain
+
+**Goal:** Create durable listing data with safe revisions and a public approved projection.
+
+## Stage 3.1 — Core tables
+
+The initial residential schema should include, at minimum:
+
+### profiles
+
+Purpose:
+
+- Auth-linked student and owner profiles.
+- No staff privilege in this table.
+
+Key fields:
+
+- id.
+- account_type.
+- display_name.
+- status.
+- created_at.
+- updated_at.
+
+### staff_memberships
+
+Purpose:
+
+- Separately provisioned moderator and admin access.
+
+Key fields:
+
+- id.
+- user_id.
+- role.
+- status.
+- granted_by.
+- granted_at.
+- revoked_at.
+- reason.
+
+### listings
+
+Purpose:
+
+- Stable identity and current lifecycle state.
+
+Key fields:
+
+- id.
+- owner_id.
+- category.
+- city_id or city code.
+- locality_id or locality code.
+- slug.
+- lifecycle state.
+- published_revision_id.
+- version.
+- created_at.
+- updated_at.
+- paused_at.
+- hidden_at.
+- archived_at.
+
+The published_revision_id must point only to an approved revision belonging to the same listing.
+
+### listing_revisions
+
+Purpose:
+
+- Immutable or append-only submitted versions.
+
+Key fields:
+
+- id.
+- listing_id.
+- revision_number.
+- submitted_by.
+- title.
+- description.
+- category-specific fields.
+- rent.
+- deposit.
+- occupancy.
+- bedroom details.
+- meals.
+- furnishing.
+- amenities.
+- rules.
+- availability.
+- authorization attestation.
+- revision state.
+- rejection reason.
+- submitted_at.
+- approved_at.
+- rejected_at.
+
+A new revision must not overwrite the currently published revision.
+
+### listing_photos
+
+Purpose:
+
+- Photo metadata attached to a specific revision.
+
+Key fields:
+
+- id.
+- revision_id.
+- storage object path.
+- sort order.
+- processing state.
+- moderation state.
+- width and height.
+- content type.
+- byte size.
+- checksum.
+- created_at.
+- deleted_at.
+
+### cities and localities
+
+Purpose:
+
+- Avoid hardcoded location strings as the product expands.
+
+Key fields:
+
+- stable ID.
+- display name.
+- normalized name.
+- active status.
+- parent city relationship where applicable.
+
+Do not accept arbitrary location IDs without validating they are active and allowed.
+
+## Stage 3.2 — Lifecycle states
+
+The backend canonical state model should be finalized before migrations. A recommended model is:
+
+- draft.
+- pending_review.
+- published.
+- rejected.
+- paused.
+- unavailable.
+- hidden.
+- archived.
+
+The frontend label Pending review maps to pending_review.
+
+Do not create an Approved state unless it has a distinct operational meaning from Published.
+
+For each state define:
+
+- Who can enter it.
+- Who can leave it.
+- Whether it appears publicly.
+- Whether it accepts new enquiries.
+- Whether it can be edited.
+- Whether it requires a revision.
+- What audit event is recorded.
+
+## Stage 3.3 — Listing invariants
+
+Enforce these at application and database levels:
+
+1. A listing has one owner.
+2. A published listing has exactly one published revision or is not public.
+3. The published revision belongs to the same listing.
+4. A pending revision does not replace the published revision.
+5. A rejected revision does not replace the published revision.
+6. Draft and rejected revisions are not public.
+7. Hidden, paused, unavailable, and archived listings are not public.
+8. Public reads expose only approved public fields.
+9. Owner edits do not change owner_id.
+10. A listing cannot be approved without valid required fields.
+11. A listing cannot be approved with invalid or unprocessed photos.
+12. A listing cannot be reopened directly to Published without review.
+13. Category changes are treated as revision changes.
+14. A slug is unique among the appropriate visible listing scope.
+15. Updates use optimistic concurrency or an equivalent transaction check.
+
+## Stage 3.4 — Public projection
+
+Do not expose the listings table directly to anonymous clients.
+
+Create an explicit public read service or database view containing only:
+
+- Public listing ID.
+- Slug.
+- Category.
+- Title.
+- Description.
+- City and locality.
+- Rent and deposit if approved for publication.
+- Occupancy and bedroom details approved for public display.
+- Meals and furnishing.
+- Amenities.
+- Rules that are safe to publish.
+- Availability.
+- Approved photo references.
+- Last public update.
+
+Exclude:
+
+- Owner private profile data.
+- Exact private address.
+- Internal moderation notes.
+- Report data.
+- Rejected or pending revision content.
+- Internal storage paths where not appropriate.
+- Staff identities unless policy requires it.
+
+## Stage 3.5 — Indexes and query design
+
+Before production load, create and test indexes for:
+
+- Public lifecycle and category.
+- City and locality.
+- Rent range.
+- Recent update sorting.
+- Slug lookup.
+- Owner listing lookup.
+- Pending moderation queue.
+- Enquiry student lookup.
+- Enquiry owner/listing lookup.
+- Reports by status.
+- Audit events by entity and timestamp.
+
+Use query plans with representative synthetic data. Do not add indexes only because a column exists.
+
+**Exit gate:**
+
+- Migrations pass from empty and previous schema.
+- Invariant tests pass.
+- Public projection never leaks draft or private fields.
+- Listing lifecycle tests pass.
+
+---
+
+# 9. Phase 4 — Media and private storage
+
+**Goal:** Move property photos from browser previews to controlled, validated storage.
+
+## Stage 4.1 — Define media policy
+
+Decide:
+
+- Maximum photos per revision.
+- Maximum file size.
+- Allowed MIME types.
+- Allowed dimensions.
+- Whether SVG is allowed.
+- Whether animated formats are allowed.
+- Whether EXIF metadata is stripped.
+- Whether malware scanning is required.
+- Retention for abandoned uploads.
+- Retention for rejected revisions.
+- Deletion behavior for removed photos.
+- Public image transformation policy.
+
+The current frontend uses synthetic images and local data-URL previews. Those are not a production upload pipeline.
+
+## Stage 4.2 — Staged upload flow
+
+Recommended flow:
+
+1. Owner requests an upload session for a specific listing revision.
+2. API verifies ownership and revision state.
+3. API issues a short-lived upload capability for a private staging area.
+4. Browser uploads directly to private storage.
+5. Storage or worker validates content.
+6. Server re-encodes or normalizes the image.
+7. Server strips unwanted metadata.
+8. Server records the approved media metadata.
+9. Owner finalizes the revision.
+10. Moderation sees only validated media.
+11. Approved public media receives short-lived or controlled access.
+
+Never allow a browser to attach an arbitrary storage path to a listing.
+
+## Stage 4.3 — Media security tests
+
+Test:
+
+- Invalid MIME type.
+- Spoofed file extension.
+- Oversized file.
+- Malformed image.
+- SVG/script payload.
+- Unauthorized upload to another owner's revision.
+- Upload to a rejected or published immutable revision.
+- Orphan cleanup.
+- Signed URL expiration.
+- Hidden listing media access.
+- Public access to pending photos.
+- Duplicate or replayed finalization requests.
+
+## Stage 4.4 — GitHub Pages image integration
+
+The frontend must:
+
+- Request public or signed image URLs from the backend.
+- Respect the existing base path for static local assets.
+- Never assume a backend storage object is public.
+- Show a safe placeholder when an image is unavailable.
+- Avoid putting private storage URLs into build-time static HTML.
+- Avoid leaking signed URLs into logs or analytics.
+
+**Exit gate:**
+
+- A staged upload can be created, validated, finalized, displayed, and revoked in staging.
+- No private object is publicly readable without authorization.
+
+---
+
+# 10. Phase 5 — Moderation, publication, and audit
+
+**Goal:** Make publication a trusted server-side decision.
+
+## Stage 5.1 — Moderation queue
+
+Implement a staff-only queue containing:
+
+- Listing ID.
+- Revision ID.
+- Owner-safe display information.
+- Submitted time.
+- Category.
+- Locality.
+- Rent.
+- Photo processing status.
+- Current lifecycle state.
+- Queue priority if approved.
+
+The queue must not expose private reports or unnecessary personal information.
+
+## Stage 5.2 — Decisions
+
+Implement server-side operations for:
+
+- Approve.
+- Reject with reason.
+- Hide.
+- Restore or reopen through the approved workflow.
+- Resolve report.
+- Keep a listing unavailable where required.
+
+Every decision must verify:
+
+- Active staff membership.
+- Expected current state.
+- Expected revision ID.
+- Optimistic version or lock.
+- Required reason for rejection, hide, or report resolution.
+
+Do not trust a decision supplied by the browser.
+
+## Stage 5.3 — Publication transaction
+
+Approval must be atomic:
+
+1. Lock or version-check the listing.
+2. Verify the submitted revision is still pending.
+3. Verify required fields.
+4. Verify photos are valid.
+5. Write the moderation decision.
+6. Set the approved revision.
+7. Update the listing published pointer.
+8. Write an audit event.
+9. Commit.
+
+If any part fails, no partial publication is visible.
+
+## Stage 5.4 — Revision safety
+
+Required behavior:
+
+- Existing published revision remains public during pending review.
+- New revision is not public before approval.
+- Rejected revision is not public.
+- Rejection reason is visible to the authorized owner.
+- Approval switches the public pointer atomically.
+- A revision cannot be edited after approval.
+- Reopening a paused or hidden listing requires the approved review flow.
+
+## Stage 5.5 — Audit history
+
+Record append-only events for:
+
+- Listing submitted.
+- Listing approved.
+- Listing rejected.
+- Listing hidden.
+- Listing paused.
+- Listing reopened.
+- Report submitted.
+- Report resolved.
+- Staff membership granted or revoked.
+- Admin configuration changes, if such a feature is approved later.
+- Media finalized or deleted.
+
+Audit events must include:
+
+- Actor ID.
+- Actor role at the time.
+- Action.
+- Entity type and ID.
+- Revision ID where relevant.
+- Timestamp.
+- Request or correlation ID.
+- Safe metadata.
+
+Do not log:
+
+- Passwords.
+- Access tokens.
+- Signed URLs.
+- Full enquiry or report message bodies.
+- Private personal information unnecessarily.
+
+**Exit gate:**
+
+- Direct API calls cannot bypass moderation.
+- Publication and revision tests pass under concurrency.
+- Audit records are append-only and queryable by authorized staff.
+
+---
+
+# 11. Phase 6 — Public discovery integration
+
+**Goal:** Replace static/local public listing reads with the approved backend projection while preserving the GitHub Pages UX.
+
+## Stage 6.1 — Public browse API
+
+Proposed API contract:
+
+- GET /v1/listings
+- GET /v1/listings/{slug}
+- GET /v1/listings/filters or an equivalent metadata endpoint
+
+These are proposed contracts and do not exist until implemented.
+
+The browse API should support:
+
+- Category.
+- City.
+- Locality.
+- Minimum rent.
+- Maximum rent.
+- Meals.
+- Sorting.
+- Cursor or page pagination.
+- Stable ordering.
+- Empty results.
+- Safe public fields only.
+
+Do not return drafts, pending revisions, hidden listings, paused listings, unavailable listings, or private data.
+
+## Stage 6.2 — Static-site behavior
+
+Because the homepage and listing routes are statically exported:
+
+- Public data must be fetched client-side or generated during a controlled build.
+- The product must choose whether public listing pages are runtime client shells or periodically rebuilt static pages.
+- Owner-created listings cannot appear in static HTML until a new Pages build unless the route fetches at runtime.
+- Runtime API failures need visible unavailable/error states.
+- Do not ship private or pending listing data into the static build.
+
+Recommended initial integration:
+
+- Keep public route shells static.
+- Fetch current public data client-side from the API.
+- Keep only fictional fallback fixtures in an explicitly marked demo mode.
+- Use a clear production mode that never silently substitutes fixtures.
+
+## Stage 6.3 — Cache and consistency policy
+
+Define:
+
+- Public cache duration.
+- Cache invalidation after approval.
+- Behavior after hide or pause.
+- Whether a listing can be served briefly from a CDN cache after takedown.
+- Whether responses include ETag or version.
+- Whether client cache is cleared on sign-out.
+
+For safety-sensitive changes, prefer short cache lifetimes and explicit revalidation.
+
+## Stage 6.4 — Shop integration
+
+Shops are included in backend v1 as a separate `kind = shop`, `category = shop` domain. Keep `/shops` separate from residential discovery and never add `shop` to the residential category enum. The approved implementation uses separate shop fields (`shop_category`, `business_hours`), the same publication/private-media/report boundary, and explicit separation tests.
+
+**Exit gate:**
+
+- Public browse and detail responses match the approved projection.
+- Hidden and pending records do not leak.
+- Static frontend works when the API is healthy, slow, empty, or unavailable.
+- Residential and commercial data remain separate.
+
+---
+
+# 12. Phase 7 — Enquiries, responses, reports, and private workflows
+
+**Goal:** Replace localStorage conversations and reports with private, durable, transactional workflows.
+
+## Stage 7.1 — Enquiry schema
+
+Recommended tables:
+
+### enquiries
+
+Fields:
+
+- id.
+- listing_id.
+- published_revision_id at creation time.
+- student_id.
+- owner_id snapshot or derived relationship.
+- status: open, replied, closed, blocked.
+- created_at.
+- closed_at.
+- last_activity_at.
+- idempotency key where applicable.
+
+### enquiry_messages
+
+Fields:
+
+- id.
+- enquiry_id.
+- sender_id.
+- sender_role.
+- message body.
+- message type: initial or owner_reply.
+- created_at.
+- redaction status where needed.
+
+Store the original enquiry separately from the response. Do not overwrite the original message.
+
+## Stage 7.2 — Enquiry invariants
+
+Decide and enforce:
+
+- Only authenticated students can create enquiries.
+- Listing must be published, visible, and available at creation time.
+- Student can read only their enquiries.
+- Owner can read only enquiries for their listing.
+- A hidden or paused listing rejects new enquiries.
+- Historical enquiries remain available to participants according to policy.
+- Idempotent retries do not create duplicates.
+- One-active-enquiry policy, if approved.
+- Owner response policy: one response or multiple responses.
+- Closed enquiry behavior.
+- Rate limits and abuse controls.
+
+The backend must recheck listing eligibility transactionally at insert time.
+
+## Stage 7.3 — API operations
+
+Proposed contracts:
+
+- POST /v1/listings/{slug}/enquiries
+- GET /v1/student/enquiries
+- GET /v1/student/enquiries/{id}
+- POST /v1/student/enquiries/{id}/close
+- GET /v1/owner/enquiries
+- GET /v1/owner/enquiries/{id}
+- POST /v1/owner/enquiries/{id}/reply
+
+These names are proposed until implemented and documented.
+
+## Stage 7.4 — Reports
+
+Recommended report flow:
+
+1. Authenticated student submits a report against a visible listing.
+2. API validates category and message length.
+3. API stores report privately.
+4. Moderator queue shows minimum necessary information.
+5. Moderator resolves or escalates with a reason.
+6. Listing action, if any, is a separate audited operation.
+7. Reporter identity is not exposed in public listing UI.
+
+Required report controls:
+
+- Category allowlist.
+- Message length.
+- Duplicate or flood protection.
+- One-time or repeat report policy.
+- Staff-only resolution.
+- Resolution reason.
+- Audit event.
+- Retention policy.
+
+## Stage 7.5 — Abuse prevention
+
+Implement and test:
+
+- Per-student enquiry limits.
+- Per-listing report limits.
+- IP or device signals only where privacy-approved.
+- Account-based limits.
+- Duplicate submission handling.
+- Request body size limits.
+- Message length limits.
+- Suspicious activity logging without logging message content unnecessarily.
+
+**Exit gate:**
+
+- Enquiries, owner replies, closes, reports, and resolutions pass participant and staff access tests.
+- Hidden/paused/unavailable listings reject new enquiries.
+- Idempotency and rate limits are tested.
+
+---
+
+# 13. Phase 8 — Frontend migration from demo state to API
+
+**Goal:** Integrate the real backend without confusing synthetic demo state with production data.
+
+## Stage 8.1 — Add an explicit data access layer
+
+Create frontend API adapters that own:
+
+- API base URL.
+- Authorization header handling.
+- Request timeout.
+- Retry policy for safe reads.
+- Error normalization.
+- Response schema validation.
+- Correlation ID handling.
+- Abort signals.
+- Loading and unavailable state mapping.
+
+Do not scatter direct fetch calls and localStorage writes throughout route components.
+
+## Stage 8.2 — Replace flows in dependency order
+
+Recommended migration order:
+
+1. Public listing browse and detail.
+2. Authentication/session.
+3. Owner listing reads.
+4. Owner drafts and revisions.
+5. Media upload.
+6. Submission and pause.
+7. Moderator queue and decisions.
+8. Student enquiries.
+9. Owner replies.
+10. Student close/history.
+11. Reports and resolution.
+12. Admin only after secure provisioning is complete.
+
+Do not integrate student or owner actions before identity and authorization are tested.
+
+## Stage 8.3 — Demo mode policy
+
+During migration, define an explicit mode:
+
+- MOCK mode is for local synthetic demonstration only.
+- API mode is for staging and production.
+- Production must not silently fall back to MOCK mode.
+- A visible maintenance or unavailable state is safer than presenting fake success.
+- Demo localStorage keys must be namespaced and must not be treated as production data.
+- Do not migrate arbitrary browser-local records into production.
+
+## Stage 8.4 — Frontend state changes
+
+Replace localStorage-backed state with:
+
+- Server reads.
+- Optimistic UI only where rollback is safe.
+- Server-confirmed transitions.
+- Query invalidation after mutation.
+- Error recovery.
+- Session-aware route behavior.
+- Participant-scoped data.
+
+A successful button click must not display “saved” until the backend confirms the operation.
+
+## Stage 8.5 — GitHub Pages-specific frontend tests
+
+Test:
+
+- Base path /room-point for all API calls.
+- Absolute API URL handling.
+- CORS preflight.
+- OAuth redirect and return path.
+- Expired session.
+- API unavailable.
+- Slow API.
+- Empty API response.
+- Unauthorized API response.
+- Forbidden API response.
+- Maintenance response.
+- Mobile layout with API error states.
+- No secrets in built assets.
+
+**Exit gate:**
+
+- No production route depends on prototype localStorage.
+- The production build does not render synthetic success after a failed API request.
+- Static route shells remain compatible with GitHub Pages.
+
+---
+
+# 14. Phase 9 — Quality, security, and operational readiness
+
+**Goal:** Demonstrate that the system is safe to operate before any real-user pilot.
+
+## Stage 9.1 — Test layers
+
+Maintain separate test layers:
+
+### Unit tests
+
+Cover:
+
+- Validation.
+- State transitions.
+- Money formatting and bounds.
+- Slug rules.
+- Permission predicates.
+- Idempotency keys.
+- Error mapping.
+- Pagination.
+- Report categories.
+
+### Database tests
+
+Cover:
+
+- Empty migrations.
+- Upgrade migrations.
+- Constraints.
+- Unique indexes.
+- Foreign keys.
+- RLS for anonymous, student, owner, moderator, and admin.
+- Public projection leakage.
+- Transactional publication.
+- Concurrent updates.
+- Enquiry eligibility.
+
+### API integration tests
+
+Cover:
+
+- Authenticated and unauthenticated requests.
+- Invalid tokens.
+- Wrong roles.
+- Cross-account access.
+- Validation errors.
+- Rate limits.
+- Idempotency.
+- Error codes.
+- CORS.
+- Request size.
+- Storage authorization.
+
+### Browser tests
+
+Retain and expand the existing 43-test suite:
+
+- Public pages.
+- Listing filters.
+- Shop separation.
+- Auth interface.
+- Owner creation.
+- Moderation.
+- Revisions.
+- Pause/review.
+- Enquiries.
+- Replies.
+- Reports.
+- Mobile layouts.
+- API error states.
+- Signed media states.
+
+### Security tests
+
+Cover:
+
+- XSS.
+- CSRF, according to session model.
+- Broken access control.
+- IDOR.
+- Token leakage.
+- Secret leakage.
+- File upload abuse.
+- SQL injection through filters.
+- Rate-limit bypass.
+- Open redirect.
+- CORS misconfiguration.
+- Storage object enumeration.
+- Privilege escalation.
+
+## Stage 9.2 — Accessibility
+
+The frontend integration must test:
+
+- Keyboard navigation.
+- Visible focus.
+- Form labels.
+- Error announcements.
+- Loading announcements.
+- Dialog focus management.
+- Color contrast.
+- Responsive layout.
+- Reduced motion.
+- Screen-reader names.
+- No reliance on color alone.
+
+## Stage 9.3 — Observability
+
+Add:
+
+- Request correlation ID.
+- Redacted structured logs.
+- API error counters.
+- Authentication failure counters.
+- Moderation operation counters.
+- Upload failure counters.
+- Latency measurements.
+- Database error monitoring.
+- Storage failure monitoring.
+- Deployment markers.
+
+Do not log:
+
+- Passwords.
+- Tokens.
+- Signed URLs.
+- Full messages.
+- Private reports.
+- Exact addresses unless explicitly required and protected.
+
+## Stage 9.4 — Backups and restore
+
+Before pilot:
+
+- Enable managed backups.
+- Define retention.
+- Test a restore into a disposable environment.
+- Verify migrations after restore.
+- Verify storage objects and database references.
+- Record restore time.
+- Document operator steps.
+- Never restore over production without an approved incident decision.
+
+## Stage 9.5 — Runbooks
+
+Create runbooks for:
+
+- API unavailable.
+- Database unavailable.
+- Authentication outage.
+- Storage outage.
+- Listing takedown.
+- Report abuse.
+- Leaked credential.
+- Suspected unauthorized access.
+- Failed migration.
+- Bad Pages deployment.
+- Rollback to previous static frontend.
+- Backup restore.
+- Data deletion request.
+- Account suspension.
+- Staff access revocation.
+
+## Stage 9.6 — Dependency and secret scanning
+
+CI must run:
+
+- npm audit at an approved severity threshold.
+- Secret scanning.
+- Dependency review.
+- Lockfile verification.
+- Build artifact inspection.
+- Search for service-role keys in output.
+- Search for private URLs and signed URLs in output.
+
+**Exit gate:**
+
+- All required tests are green.
+- Security review is complete.
+- Restore rehearsal is documented.
+- Runbooks have an owner and last-tested date.
+
+---
+
+# 15. Phase 10 — Release and rollout under GitHub Pages
+
+**Goal:** Release the backend integration safely while keeping static hosting predictable.
+
+## Stage 10.1 — Staging integration
+
+Deploy the API and database to staging.
+
+Build the Pages frontend with:
+
+- Staging API base URL.
+- Staging Auth configuration.
+- Staging redirect URLs.
+- Synthetic seed data only.
+
+Run:
+
+- Full backend tests.
+- Full browser tests against staging.
+- Static export verification.
+- CORS checks.
+- OAuth checks.
+- Media checks.
+- RLS checks.
+
+## Stage 10.2 — Production preparation
+
+Before production deploy:
+
+- Create production provider project.
+- Apply migrations from empty database.
+- Configure production Auth.
+- Configure production Storage.
+- Configure exact CORS origins.
+- Configure secrets in backend host.
+- Configure backups.
+- Configure monitoring.
+- Configure rate limits.
+- Configure staff provisioning.
+- Configure support contacts.
+- Confirm privacy and terms.
+- Confirm data retention.
+- Confirm launch geography.
+- Confirm whether production listing data is real or synthetic.
+
+## Stage 10.3 — Protected release sequence
+
+Recommended order:
+
+1. Merge approved backend code.
+2. Run migration compatibility checks.
+3. Apply migrations in a protected backend job.
+4. Deploy backend services.
+5. Run backend smoke tests.
+6. Build the static frontend with production public configuration.
+7. Run frontend lint, type-check, build, and browser tests.
+8. Verify static route artifacts.
+9. Deploy Pages only from the exact tested commit.
+10. Run public smoke tests.
+11. Record commit, migration version, deployment URLs, and operator.
+
+Never deploy a Pages build that references a backend API version not deployed or backward-compatible.
+
+## Stage 10.4 — Backward compatibility
+
+The backend must support the frontend currently being deployed during rollout.
+
+Use one of:
+
+- Backward-compatible API additions.
+- Versioned API contracts.
+- Feature flags.
+- Staged frontend and backend rollout.
+- Dual-read or dual-write only where explicitly designed.
+
+Do not change a database field and deploy a static frontend that assumes the new field before the backend can serve it.
+
+## Stage 10.5 — Rollback
+
+Frontend rollback:
+
+- Redeploy the previous tested Pages artifact or commit.
+- Confirm API compatibility with that frontend.
+
+Backend rollback:
+
+- Prefer forward-fix migrations.
+- Avoid blindly reversing destructive migrations.
+- Disable a feature flag if available.
+- Keep old API response fields during the compatibility window.
+
+Data rollback:
+
+- Use an approved recovery plan.
+- Preserve audit evidence.
+- Do not delete evidence during an incident.
+- Record migration and release versions.
+
+**Exit gate:**
+
+- Public smoke tests pass.
+- Rollback steps have been rehearsed.
+- The release record is complete.
+- No real-user onboarding occurs until Part 16 is complete.
+
+---
+
+# 16. Production readiness gate
+
+Room Point is not production-ready until all of the following are true.
+
+## 16.1 Product and policy
+
+- Product name and branding decision finalized.
+- Launch geography finalized.
+- Residential categories finalized.
+- Shop backend scope decided.
+- Listing verification language approved.
+- Address and location policy approved.
+- Privacy policy approved.
+- Terms approved.
+- Reporting policy approved.
+- Retention policy approved.
+- Account deletion policy approved.
+- Monetization decision approved or explicitly deferred.
+
+## 16.2 Backend and database
+
+- Authenticated sessions work.
+- Profile records work.
+- Staff membership is provisioned securely.
+- Authorization is server-side.
+- RLS is enabled and tested.
+- Migrations pass from empty and upgrade paths.
+- Listing lifecycle is transactional.
+- Published projection is safe.
+- Revisions preserve prior publication.
+- Enquiries are private and idempotent.
+- Reports are private and staff-controlled.
+- Media is private, validated, and authorized.
+- Rate limits exist.
+- Audit events are durable.
+- Backup and restore are tested.
+
+## 16.3 GitHub Pages integration
+
+- Production API URL is HTTPS.
+- Exact origin is allowlisted.
+- OAuth redirect URLs are correct.
+- No secrets appear in the Pages artifact.
+- Base path works for every route and asset.
+- API failures have safe UI states.
+- Production mode never silently falls back to mock data.
+- Static deployment uses the exact tested commit.
+- Browser smoke tests pass against the deployed site.
+
+## 16.4 Operations
+
+- Monitoring is active.
+- Alert thresholds are defined.
+- Incident owner is assigned.
+- Runbooks are tested.
+- Backups are monitored.
+- Storage cleanup is monitored.
+- Staff access review is scheduled.
+- Dependency updates are owned.
+- Release records are retained.
+
+## 16.5 Safety
+
+- No real user is onboarded during development.
+- No real property data is used in fixtures.
+- No real credentials are placed in examples.
+- No public admin registration exists.
+- No private data is exposed through public listing routes.
+- No approval is treated as proof of ownership or property condition.
+
+---
+
+# 17. Recommended execution order
+
+The practical dependency order is:
+
+1. Freeze provider, privacy, shop, location, and session decisions.
+2. Create isolated backend environments.
+3. Add migrations and protected CI.
+4. Implement Auth and profile identity.
+5. Implement staff membership and authorization.
+6. Create listing schema and public projection.
+7. Implement owner drafts and revisions.
+8. Implement private media upload.
+9. Implement moderation and publication.
+10. Integrate public discovery.
+11. Implement enquiries and owner responses.
+12. Implement reports and resolution.
+13. Remove production dependence on localStorage.
+14. Add full security, accessibility, restore, and operations testing.
+15. Deploy staging integration.
+16. Complete production readiness review.
+17. Deploy production backend and Pages frontend through protected workflows.
+18. Begin a limited pilot only after explicit approval.
+
+Do not start with payments, subscriptions, maps, or commercial shop persistence before identity, authorization, listings, moderation, and privacy boundaries are working.
+
+---
+
+# 18. Definition of completion for this plan
+
+This plan is complete only when:
+
+- The backend provider and static-hosting architecture are explicitly approved.
+- The database schema is versioned and tested.
+- Authentication and authorization are server-validated.
+- RLS and application authorization agree.
+- Listing revisions and publication are transactional.
+- Media is private and validated.
+- Enquiries and reports are private, rate-limited, and auditable.
+- The GitHub Pages frontend uses the external backend without secrets.
+- CI validates both backend and static frontend.
+- Production deployment uses exact tested commits.
+- Backups, restore, monitoring, and runbooks exist.
+- The public site has been smoke-tested after deployment.
+- A responsible operator explicitly approves pilot readiness.
+
+A successful static export alone is never evidence that the backend, database, security model, or production readiness gate has passed.
+
+---
+
+# 19. Required updates to project documentation
+
+When each phase completes, update:
+
+- docs/implementation-status.md.
+- docs/roadmap.md.
+- docs/architecture/system-overview.md.
+- docs/architecture/feature-boundaries.md.
+- docs/architecture/decisions-to-lock.md.
+- instructions/ROOM_POINT_BACKEND_MASTER_DOCUMENTATION.md.
+- instructions/ROOM_POINT_REMAINING_PROJECT_DETAILS.md.
+- API contract documentation.
+- Migration notes.
+- Security and privacy notes.
+- Runbooks.
+- Test evidence.
+- Deployment records.
+
+Every update must distinguish:
+
+- Implemented.
+- Implemented only in staging.
+- Implemented only in the browser prototype.
+- Proposed.
+- Partially implemented.
+- Not started.
+- Blocked.
+- Requires verification.
+
+Never update a status table to "implemented" based only on UI screens or a passing Pages deployment.
+

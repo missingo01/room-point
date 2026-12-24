@@ -1,5 +1,5 @@
 # Supabase workspace
 
-Reserved for versioned PostgreSQL migrations, synthetic seed data, local Supabase configuration and database policy/invariant tests.
+Contains versioned PostgreSQL migrations, synthetic seed data, local Supabase configuration, Edge Function source, and database policy/invariant tests for the Phase 0 backend baseline.
 
-No schema or credentials have been created yet. Add migrations only in the planned implementation sequence. Never commit service-role or migration secrets.
+The Roommx Free staging and production projects are provisioned in Mumbai, but the repository migration, Storage rules, and Edge Functions have not yet been applied/deployed remotely. Keep all publishable keys, service-role keys, database passwords, and migration secrets in protected environment configuration; never commit credentials.

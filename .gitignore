@@ -26,3 +26,4 @@ Thumbs.db
 # Editors and operating systems
 .vscode/
 .idea/
+supabase/.temp/

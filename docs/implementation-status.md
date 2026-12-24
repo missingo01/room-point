@@ -1,6 +1,14 @@
 # Room Point implementation status
 
-Last verified: 19 December 2026
+Last verified: 23 December 2026
+
+## Completed: Phase 0 backend decisions and integration contract
+
+- Hosting boundary frozen: GitHub Pages remains a static frontend and the backend is external HTTPS.
+- Provider frozen: Supabase Auth, PostgreSQL, private Storage, and Edge Functions in Mumbai (`ap-south-1`).
+- Separate local, staging, and production environment strategy recorded.
+- Residential and shop backend v1 domains, Meerut/IIMT launch geography, privacy rules, retention/deletion, enquiry/reply/report rules, monetization scope, and API contract are frozen.
+- Full handoff: `instructions/ROOM_POINT_PHASE_0_BACKEND_HANDOFF.md`.
 
 ## Completed: static frontend prototype
 
@@ -24,24 +32,40 @@ Last verified: 19 December 2026
 - GitHub Pages static export: required route files verified.
 - CI deployment workflow: Pages deployment is gated on successful CI and uses the exact tested commit.
 
-## Not completed: full-stack / production requirements
+## Backend verification notes
 
-The current public site is a static GitHub Pages export. Demo records are stored in the current browser only. The following blueprint requirements are not implemented and must not be represented as complete:
+- `npm run typecheck`: pass.
+- `npm run lint`: pass.
+- `npm run build`: pass.
+- `npm run test:e2e`: all 43 tests reached `ok`; the Windows Playwright webserver teardown did not exit cleanly and was stopped after the passing test output.
+- `npx supabase db lint`: blocked because Docker Desktop is not running (`127.0.0.1:54322` is unavailable). The CLI itself is available through `npx supabase`.
+- Remote migration and Edge Function deployment are not claimed as complete yet; they require applying the repository migration with protected project credentials and then running the staging contract/security suite.
 
-- Real user/owner authentication and server-validated sessions.
-- Backend APIs, PostgreSQL schema, migrations and row-level security.
-- Server-side role authorization and staff membership provisioning.
-- Private object storage, validated image processing and expiring media access.
-- Persistent enquiries, reports, moderation events and audit history.
-- Server-side rate limiting, concurrency controls, idempotency and operational telemetry.
-- Production backup/restore, release migrations, real-user privacy/retention and pilot readiness.
+## Phase 0 backend implementation baseline
+
+- Free Supabase staging project provisioned in Mumbai: `ggoqxphkqmivoikxolgt`.
+- Free Supabase production project provisioned in Mumbai: `xlixjbcuvlpkdjdysqaw`.
+- Hosted evidence record: `instructions/ROOM_POINT_PHASE_0_HOSTED_STATE_VERIFICATION.md`.
+- Repository migration, RLS policies, private Storage bucket rules, policy-test scaffold, Edge Function API, retention SQL, and mock-preserving API/Auth client added.
+- Shops are represented as a separate backend listing kind rather than being frontend-only.
+- No secret, database password, service key, or OAuth client secret is committed.
+
+## Remaining operational release requirements
+
+The current public site is a static GitHub Pages export. Demo mode records remain browser-local. The following release steps are still required and must not be represented as complete:
+
+- Apply the repository migration, seed, and policy tests to local, staging, and production.
+- Inject environment keys, configure OAuth, provision staff memberships, and deploy both Edge Functions.
+- Run signed-media, API, privacy, security, and staging end-to-end tests against the deployed service.
+- Configure manual Free-plan backup exports and the retention scheduler before onboarding real users.
+- Complete the production privacy/security review and pilot readiness checklist.
 
 ## Required before full-stack completion
 
-1. Confirm the backend/hosting architecture. GitHub Pages cannot host Next.js server route handlers; the current static frontend needs a separately hosted backend or a deliberate architecture change.
-2. Provision a Supabase project (or explicitly select an alternative), then provide the project URL and publishable key through environment configuration. Never commit secrets.
-3. Confirm the authentication method and provision the administrator membership directly in the backend. Do not hardcode admin credentials or enable public admin registration.
-4. Implement and test database policies, API/service authorization, private media and operational controls against the uploaded blueprint.
+1. Apply the repository migration and policy tests to local, staging, and production using protected credentials. Never commit secrets.
+2. Register the exact Auth/OAuth clients, Site URLs, redirect URLs, CORS origins, and staff provisioning procedure.
+3. Run and verify the implemented database policies, API/service authorization, private media, rate limits, idempotency, backups, and operational controls against the uploaded blueprint.
+4. Set the real-mode frontend variables and verify API integration without weakening the existing mock/demo mode.
 5. Run a separate security/privacy review before any real student or owner onboarding.
 
 The uploaded Room_Point_Prototype_Build_Blueprint.md remains unchanged and is the full-stack source of truth. Completion of this frontend prototype is not production launch approval.

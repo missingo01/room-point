@@ -1,0 +1,107 @@
+openapi: 3.0.3
+info:
+  title: Room Point API
+  version: 1.0.0
+  description: External HTTPS API served by the Supabase api Edge Function.
+servers:
+  - url: https://{project}.supabase.co/functions/v1/api
+    variables:
+      project:
+        default: ggoqxphkqmivoikxolgt
+security:
+  - bearerAuth: []
+paths:
+  /v1/health:
+    get:
+      security: []
+      responses:
+        '200':
+          description: Readiness response
+  /v1/listings:
+    get:
+      security: []
+      parameters:
+        - {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 50, default: 20}}
+        - {name: cursor, in: query, schema: {type: string}}
+        - {name: category, in: query, schema: {type: string, enum: [pg, private_room, whole_apartment, shop]}}
+        - {name: locality, in: query, schema: {type: string}}
+      responses:
+        '200': {description: Cursor-paginated public listings}
+        '503': {description: Backend unavailable}
+  /v1/listings/{id}/enquiries:
+    post:
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+        - {name: Idempotency-Key, in: header, required: true, schema: {type: string, minLength: 8, maxLength: 160}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/MessageInput'}
+      responses:
+        '201': {description: Enquiry created}
+        '409': {description: Duplicate active enquiry or reused idempotency key}
+  /v1/me/enquiries:
+    get:
+      responses:
+        '200': {description: Private student enquiry history}
+  /v1/me/enquiries/{id}/close:
+    post:
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: Enquiry closed}
+  /v1/owner/enquiries:
+    get:
+      responses:
+        '200': {description: Owner's enquiries}
+  /v1/owner/enquiries/{id}/reply:
+    post:
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/MessageInput'}
+      responses:
+        '201': {description: Owner reply created}
+        '409': {description: Reply already sent or enquiry closed}
+  /v1/listings/{id}/reports:
+    post:
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+        - {name: Idempotency-Key, in: header, required: true, schema: {type: string, minLength: 8, maxLength: 160}}
+      responses:
+        '201': {description: Private report created}
+  /v1/media/{id}:
+    get:
+      security: []
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: Short-lived signed media URL}
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    MessageInput:
+      type: object
+      required: [message]
+      properties:
+        message: {type: string, minLength: 1, maxLength: 1200}
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message, request_id]
+          properties:
+            code: {type: string}
+            message: {type: string}
+            details: {type: object}
+            request_id: {type: string, format: uuid}

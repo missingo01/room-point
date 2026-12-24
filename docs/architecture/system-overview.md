@@ -4,17 +4,17 @@
 
 Room Point v1 is a single Next.js App Router application organized as a modular monolith. Do not split it into microservices.
 
-## Proposed runtime and services
+## Frozen runtime and services
 
-- Next.js App Router on the Node runtime.
+- Next.js App Router compiled as a static GitHub Pages export.
 - TypeScript/JavaScript, semantic HTML and CSS.
 - Supabase Auth for identity.
 - Supabase-managed PostgreSQL for relational data, policies and transactions.
 - Supabase private object storage for listing photos.
 - GitHub Actions for validation and controlled release.
-- Vercel for web previews and the proposed web deployment target.
+- Supabase Edge Functions for the external HTTPS API.
 
-Provider support, limits, and production suitability must be verified before relying on a feature.
+The Phase 0 provider decision is Supabase Free in Mumbai (`ap-south-1`) with separate staging and production projects. Hosted migrations and Edge Functions remain Phase 1 deployment work; provider limits and production suitability must still be verified during staging.
 
 ## Dependency direction
 
