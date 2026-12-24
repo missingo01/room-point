@@ -415,11 +415,11 @@ values ('listing-media', 'listing-media', false, 5242880, array['image/jpeg', 'i
 on conflict (id) do update set public = false, file_size_limit = 5242880, allowed_mime_types = excluded.allowed_mime_types;
 
 drop policy if exists listing_media_owner_insert on storage.objects;
-create policy listing_media_owner_insert on storage.objects for insert to authenticated with check (bucket_id = 'listing-media' and owner_id = auth.uid());
+create policy listing_media_owner_insert on storage.objects for insert to authenticated with check (bucket_id = 'listing-media' and owner_id = auth.uid()::text);
 drop policy if exists listing_media_owner_read on storage.objects;
-create policy listing_media_owner_read on storage.objects for select to authenticated using (bucket_id = 'listing-media' and (owner_id = auth.uid() or public.is_staff()));
+create policy listing_media_owner_read on storage.objects for select to authenticated using (bucket_id = 'listing-media' and (owner_id = auth.uid()::text or public.is_staff()));
 drop policy if exists listing_media_owner_delete on storage.objects;
-create policy listing_media_owner_delete on storage.objects for delete to authenticated using (bucket_id = 'listing-media' and (owner_id = auth.uid() or public.is_staff()));
+create policy listing_media_owner_delete on storage.objects for delete to authenticated using (bucket_id = 'listing-media' and (owner_id = auth.uid()::text or public.is_staff()));
 
 grant usage on schema public to anon, authenticated;
 grant select on public.cities, public.localities, public.listings to anon, authenticated;

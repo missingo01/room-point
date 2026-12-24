@@ -69,3 +69,12 @@ The current public site is a static GitHub Pages export. Demo mode records remai
 5. Run a separate security/privacy review before any real student or owner onboarding.
 
 The uploaded Room_Point_Prototype_Build_Blueprint.md remains unchanged and is the full-stack source of truth. Completion of this frontend prototype is not production launch approval.
+
+## Phase 1 — Stage 1.1 environment foundation
+
+- Local Supabase CLI environment is running in Docker from `supabase/config.toml`.
+- Local migration and synthetic seed apply successfully; verification found 13 public tables, 1 synthetic city, 4 synthetic localities, and private bucket `listing-media`.
+- Staging and production remain separate healthy Free Supabase projects in Mumbai (`ap-south-1`): `ggoqxphkqmivoikxolgt` and `xlixjbcuvlpkdjdysqaw`.
+- Environment-specific database/Auth/Storage/API/log/backup/test-data boundaries are recorded in `instructions/ROOM_POINT_PHASE_1_STAGE_1_1_ENVIRONMENTS.md`.
+- Environment verifier: `scripts/verify-stage1-environments.ps1`.
+- Hosted dashboards still show no remote migration, no deployed Edge Function, and no backup. Those are later Stage 1 deployment and operational-verification actions, not evidence of shared environments.
