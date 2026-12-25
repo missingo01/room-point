@@ -27,7 +27,7 @@ Strict lint covers Room Point's `public` functions. pgTAP tests cover ownership 
 ## Release and recover
 
 1. Review the CI migration output and confirm the target and version history. Back up staging, deploy to staging using the explicit project reference, and verify service and data checks before repeating the approved production rollout.
-2. Dispatch **Deploy Supabase backend** from `main`, select the environment, and enable **Apply migrations and deploy** when ready. The approved workflow supplies the matching `-Environment` and `-ProjectRef` to `scripts/deploy-supabase.ps1`. It pushes migrations before deploying Edge Functions.
+2. Dispatch **Deploy Supabase backend** from `main`, select the environment, and enable **Apply migrations and deploy** when ready. Select **Apply database migrations and skip Vault updates and Edge Function deployment** for a database-only release. The workflow passes the matching environment and project ref to the deployment script after CI and any required approval.
 3. If a rollout fails, pause deployment and inspect the database and its applied migration history. Fix an unapplied change before release if it has never been merged or applied elsewhere. For an applied version, use a reviewed forward migration. Application rollback is safe only while the database change remains compatible with the previous application.
 4. Preserve the browser-role RPC revocations when recovering schema or permissions. For a service-role regression, restore only the required grants in a new migration. If data was lost, rehearse recovery from a verified backup in an isolated database, then follow the approved recovery plan.
 

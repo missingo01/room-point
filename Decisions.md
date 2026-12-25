@@ -17,6 +17,14 @@ Do not log trivial formatting-only edits. If a decision changes a previous decis
 
 ## Decision entries
 
+### Database-only releases through protected CI
+
+- **Decision.** Add a migration-only option to the existing protected Supabase workflow. The release script applies migrations with Vault updates skipped and exits before deploying Edge Functions.
+- **Reason.** The Storage correction changes database policies. A database-only release can use a project-scoped token with migration and connection permissions.
+- **Alternatives.** Run the full backend release or push migrations from a workstation session.
+- **Trade-off.** The operator selects the migration-only option explicitly. The same CI, environment restriction, and production approval still apply.
+- **Affected systems.** `.github/workflows/deploy-backend.yml`, `scripts/deploy-supabase.ps1`, and the migration runbook.
+
 ### 2026-12-25 — Restore the Phase 0 migration and reconcile Storage ownership forward
 
 - **Decision.** Restore the exact initial migration from `ad1e81b` and add `20261225181556` for the three Storage ownership policies. The verifier permits only the known prior amended blob to return to the locked blob. A local bootstrap stages the previously deployed text casts in a temporary copy for Supabase's current text column.

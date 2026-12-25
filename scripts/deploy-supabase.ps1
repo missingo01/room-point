@@ -1,7 +1,8 @@
 #Requires -Version 7.4
 param(
   [Parameter(Mandatory = $true)][ValidateSet("staging", "production")][string]$Environment,
-  [Parameter(Mandatory = $true)][string]$ProjectRef
+  [Parameter(Mandatory = $true)][string]$ProjectRef,
+  [switch]$MigrationsOnly
 )
 
 $ErrorActionPreference = "Stop"
@@ -23,8 +24,14 @@ if (-not $env:SUPABASE_ACCESS_TOKEN) {
 }
 
 $root = Split-Path -Parent $PSScriptRoot
+$migrationFlags = @("--remote=$ProjectRef", '--yes')
+if ($MigrationsOnly) { $migrationFlags += '--skip-vault' }
 Write-Host "Pushing migrations to $Environment ($ProjectRef)"
-supabase --workdir $root db push "--remote=$ProjectRef" --yes
+supabase --workdir $root db push @migrationFlags
+if ($MigrationsOnly) {
+  Write-Host "Database migration completed for $Environment."
+  return
+}
 
 Write-Host "Deploying Edge Functions"
 supabase --workdir $root functions deploy api "--remote=$ProjectRef" --yes

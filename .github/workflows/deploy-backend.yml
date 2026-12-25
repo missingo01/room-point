@@ -12,6 +12,10 @@ on:
         description: Apply migrations and deploy. Leave off to rehearse the approval gate.
         type: boolean
         default: false
+      migrations_only:
+        description: Apply database migrations and skip Vault updates and Edge Function deployment.
+        type: boolean
+        default: false
       fail_backend_check:
         description: Intentionally fail the backend check in a rehearsal.
         type: boolean
@@ -55,15 +59,16 @@ jobs:
         with:
           version: "3.8.0"
 
-      - name: Apply migrations and deploy Edge Functions
+      - name: Apply the selected Supabase release
         if: inputs.apply
         shell: pwsh
         env:
           ROOM_POINT_RELEASE_ENVIRONMENT: ${{ inputs.environment }}
           ROOM_POINT_CI_RESULT: ${{ needs.ci.result }}
+          ROOM_POINT_MIGRATIONS_ONLY: ${{ inputs.migrations_only }}
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
         run: |
           $refs = @{ staging = 'ggoqxphkqmivoikxolgt'; production = 'xlixjbcuvlpkdjdysqaw' }
           $target = $env:ROOM_POINT_RELEASE_ENVIRONMENT
-          ./scripts/deploy-supabase.ps1 -Environment $target -ProjectRef $refs[$target]
+          ./scripts/deploy-supabase.ps1 -Environment $target -ProjectRef $refs[$target] -MigrationsOnly:($env:ROOM_POINT_MIGRATIONS_ONLY -ceq 'true')
