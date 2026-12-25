@@ -168,7 +168,7 @@ select has_table_privilege('service_role', 'public.listings', 'SELECT');
       if ($resolved -cne $workspace -or (Split-Path -Leaf $resolved) -cnotlike 'room-point-migrations-*') {
         throw 'Refusing to remove an unexpected disposable workspace path.'
       }
-      Remove-Item -LiteralPath $resolved -Recurse
+      Remove-Item -LiteralPath $resolved -Recurse -Force
     }
   }
 }

@@ -26,5 +26,6 @@ A future applied release needs a deployment token scoped to the selected environ
 - GitHub reports `main` restrictions for `github-pages`, `staging`, and `production`. The owner is the required reviewer for `github-pages` and `production`, and neither environment permits administrative bypass.
 - Hosted read-only checks verified the Room Point API and Auth gateway in staging and production and confirmed email, Google, and public signup are disabled.
 - An initial [Pages approval rehearsal](https://github.com/missingo01/room-point/actions/runs/51821586834) reached the approval queue and was canceled before publication.
+- The first [main CI run](https://github.com/missingo01/room-point/actions/runs/51822069478) passed 10 checks and failed while removing Supabase's hidden temp files on Ubuntu. The [Pages workflow](https://github.com/missingo01/room-point/actions/runs/51822262034) skipped both build and deploy. The cleanup now removes hidden files within the verified disposable path.
 
 Live workflow-run evidence is recorded here after the authorized publication and rehearsals.
