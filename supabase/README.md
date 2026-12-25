@@ -1,5 +1,5 @@
 # Supabase workspace
 
-Contains versioned PostgreSQL migrations, synthetic seed data, local Supabase configuration, Edge Function source, and database policy/invariant tests for the Phase 0 backend baseline.
+Contains versioned PostgreSQL migrations, synthetic seed data, local configuration, Edge Function source, and database policy tests.
 
-The Roommx Free staging and production projects are provisioned in Mumbai, but the repository migration, Storage rules, and Edge Functions have not yet been applied/deployed remotely. Keep all publishable keys, service-role keys, database passwords, and migration secrets in protected environment configuration; never commit credentials.
+Staging and production have separate Supabase projects and deployed baseline migrations. Use the [migration runbook](../docs/runbooks/migrations.md) for fresh and upgrade verification. The [Stage 1.2 contract](../instructions/ROOM_POINT_PHASE_1_STAGE_1_2_ENVIRONMENT_CONTRACT.md) identifies the public settings and protected credentials for each environment.

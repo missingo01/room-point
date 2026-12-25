@@ -10,7 +10,7 @@ Frozen decisions include:
 - Supabase Auth, PostgreSQL, private Storage, and Edge Functions are the backend stack.
 - Hosted environments use separate staging and production projects in Mumbai (`ap-south-1`).
 - The API is external HTTPS JSON under `/functions/v1/api/v1`.
-- Authentication uses Supabase Auth with email/password and Google OAuth; API calls use a publishable key plus a user bearer token, not a Pages-issued application cookie.
+- The current release uses demo access only. Real sign-in, registration and recovery are deferred until the owner enables Google at launch. Hosted protected API routes still require a validated user bearer token and backend roles.
 - PostgreSQL RLS, application authorization, private Storage, and staff provisioning are mandatory.
 - Backend v1 covers PG, private room, whole apartment, and separate shop listings in Meerut/IIMT-area localities only.
 - Commercial shops use the separate `shop` listing kind, with separate fields and moderation rules.

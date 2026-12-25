@@ -17,6 +17,81 @@ Do not log trivial formatting-only edits. If a decision changes a previous decis
 
 ## Decision entries
 
+### 2026-12-25 — Require passing CI and approval for releases
+
+- **Decision.** Split validation into independent jobs. Pages accepts a successful same-repository push CI run on `main`, checks the exact SHA, and requires the `github-pages` environment. Hosted backend releases call the same CI workflow and require the selected GitHub environment.
+- **Reason.** Approval is meaningful only after the release candidate passes its checks. Code from a failed run, pull request, fork, or unrelated branch must never enter the Pages deployment workflow. Backend credentials are scoped to the release environment.
+- **Alternatives.** Deploy directly through a workstation CLI, use a single validation job, or rebuild Pages from the latest branch tip.
+- **Trade-off.** The backend workflow reruns CI and an owner must explicitly approve each production or Pages deployment. A rehearsal can verify the approval and failure paths without accessing Supabase deployment credentials.
+- **Affected systems.** `.github/workflows/`, the `production`, `staging`, and `github-pages` GitHub environments, `scripts/deploy-supabase.ps1`, `supabase/tests/`, and automated API and backend tests.
+
+### 2026-12-25 — Rehearse migrations on disposable Supabase databases
+
+- **Decision.** Use the pinned Supabase CLI and a new local Postgres instance for each fresh and upgrade rehearsal. Use Git history to enforce append-only migrations and database queries to verify the applied versions, schema, and synthetic data.
+- **Reason.** The initial schema depends on Supabase's Auth and Storage schemas. The upgrade path checks preservation of existing rows and reproduces the missing service-role grant that had affected staging. Comparing against the Git base also catches a rewrite already committed on a candidate branch.
+- **Alternatives.** Replay SQL in plain Postgres, reset the developer's local stack, or use the hosted staging project for every CI run.
+- **Trade-off.** The migration job requires Docker and starts more than one database. It uses no hosted project credentials, and stopping each disposable instance leaves the normal development stack available.
+- **Affected systems.** `scripts/verify-migrations.ps1`, `tests/integration/migration-*.sql`, the migration CI job, and the [migration runbook](docs/runbooks/migrations.md).
+
+### 2026-12-25 — Verify backend boundaries from the actual Pages build
+
+- **Decision.** Keep application backend code under Supabase and public response types under `src/shared/contracts/`. Check the Turbopack graph emitted by the production Pages build and match it to the exported browser chunks before upload.
+- **Reason.** The graph identifies direct and indirect module dependencies even when the emitted JavaScript drops their source names. The existing environment scan still checks credential names and formats.
+- **Alternatives.** Scan minified filenames or text alone, lint only direct imports, or generate source maps for upload.
+- **Trade-off.** Pages builds generate local analyzer diagnostics and perform a fresh Turbopack compilation. A warm build produced an analyzer panic after a route was removed. The Pages config disables the build cache to avoid reusing that state. The verifier depends on the pinned Next.js analyzer schema and stops when that schema changes.
+- **Affected systems.** `src/shared/`, `src/lib/backend/`, `next.config.ts`, `scripts/build-pages.mjs`, `scripts/check-pages-boundary.mjs`, `tests/unit/`, and both GitHub workflows.
+
+### 2026-12-25 — Keep backend configuration out of the Pages build
+
+- **Decision.** Split public frontend configuration from Edge Function configuration. Pin Pages to mock mode through a shared build command and scan the full static output in CI and again before deployment uploads it.
+- **Reason.** Next.js can inline public variables and prerendered values into client output. A check on the finished artifact covers JavaScript, HTML, and navigation payloads. Using the same build command prevents CI and deployment from drifting.
+- **Alternatives.** Keep a combined template, scan source only, or check only the deployment build.
+- **Trade-off.** CI runs one additional static build. The scanner covers known names and formats, so changes to backend credential conventions also require updating its rules. Separate API-mode testing remains available outside the Pages build.
+- **Affected systems.** `.env.example`, `supabase/functions/.env.example`, `package.json`, `scripts/build-pages.mjs`, `scripts/check-pages-environment.mjs`, and both GitHub Actions workflows.
+
+### 2026-12-25 — Keep real login disabled until final launch
+
+- **Decision.** The owner chose browser-local demo access for the current release. Google sign-in is planned for final launch. Hosted email, Google sign-in, and public signup are disabled. Application API routes that require a user still enforce token and role checks.
+- **Reason.** The hosted foundation can be verified before the product accepts real account data or requires OAuth credentials.
+- **Alternatives.** Keep email/password for the current release or provision separate Google clients now.
+- **Trade-off.** Hosted account and participant workflows will need launch-time verification with the approved Google configuration. The callback URL stays reserved and serves a static landing page.
+- **Affected systems.** `app/(auth)/`, `src/lib/backend/client.ts`, Supabase Auth settings, and the Phase 0 and Phase 1 handoffs. This supersedes the previous callback-session behavior and login-provider decisions.
+
+### 2026-12-25 — Use separate protected artifacts and function credentials
+
+- **Decision.** Back up the exact staging and production project refs to separately named Windows-user-encrypted snapshots before migration and after deployment. Create a different random retention secret for each project and verify the saved digests. Rehearse restoring the reserved staging fixtures in place.
+- **Reason.** The Free plan requires manual backups. Separate project refs, paths, and secrets preserve isolation. Resetting the two reserved fixtures exercises the staging test baseline without clearing provider-managed services.
+- **Alternatives.** Scheduled paid backups, a shared retention token, or clearing the hosted staging database for each test refresh.
+- **Trade-off.** The first snapshots are encrypted to the current Windows account. Off-site recovery and a complete restore remain release tasks. In-place fixture recovery covers the two reserved rows and leaves unrelated staging data intact.
+- **Affected systems.** `scripts/export-stage1-database.ps1`, `scripts/configure-stage1-retention.ps1`, `scripts/restore-stage1-fixtures.ps1`, and both Supabase projects.
+
+### 2026-12-25 — Enforce API and retention authorization at their handlers
+
+- **Decision.** Configure the public `api` function for project publishable-key requests. Auth verifies bearer tokens on protected routes before business operations. `retention` requires its own project-specific secret on `POST` before executing the service-role RPC.
+- **Reason.** Public health, listings, and CORS preflight need to work without a user session in the demo release. The functions use separate credentials and explicit access rules.
+- **Alternatives.** Require the legacy gateway JWT globally, or move public endpoints to a third Edge Function.
+- **Trade-off.** The function handlers own the security checks, so smoke tests verify that requests without the required credentials are denied.
+- **Affected systems.** `supabase/config.toml`, both Edge Functions, and `scripts/verify-stage1-environments.ps1`.
+
+### 2026-12-25 — Declare the Edge Function's Postgres grants
+
+- **Decision.** Grant `service_role` the reads and audit insert the API uses in an explicit migration. Existing mutations continue through restricted RPCs.
+- **Reason.** Staging returned `LISTINGS_UNAVAILABLE`. A database check confirmed that hosted `service_role` inherited no `SELECT` privileges for listings, cities, or localities.
+- **Alternatives.** Rely on local defaults or grant all privileges on every public table.
+- **Trade-off.** API changes that need new database access also need a matching migration and live test.
+- **Affected systems.** `supabase/migrations/20261225000000_grant_edge_service_access.sql` and the hosted API database access path.
+
+### 2026-12-24 — Verify environment boundaries with service-level evidence
+
+- Use distinct GitHub Pages and production backend environments. Require the repository owner's review on `main` for production, with administrative bypass disabled. The owner can review their own deployment because no additional reviewer was provided.
+- Keep the staging and production media buckets private in their separate Supabase projects. Reuse the migration's bucket name and upload limits so a future migration can manage the same resources. Use the owner-confirmed localhost port 3001 for staging Auth and the GitHub Pages application URL for production Auth.
+- Set the approved production Edge Function CORS origin to `https://missingo01.github.io`. The origin excludes the `/room-point` path because browsers send the origin as scheme and host. Keep staging CORS scoped to `http://localhost:3001`.
+- Add a static Auth callback page because the public callback returned `404`. Let the existing Supabase browser client consume the callback URL and verify the session. Offer only fixed application links after verification, and check both Auth landing pages in the Pages build.
+- Separate static configuration checks from live HTTP probes. A gateway `401` or an API `404` is evidence of reachability with a failed application acceptance check.
+- Keep synthetic PG and shop fixtures in a separate script with a fixed staging target and an owner/slug guard. This makes ordinary fixture restoration repeatable without a full database reset and keeps demo records outside production migrations.
+- Use `Deno.serve` for both Edge Function entry points. Revoke execute privileges inherited through PostgreSQL's `PUBLIC` role in a follow-up migration to keep server-only RPCs scoped to the service role. Pin the deploy helper to the explicit project reference and stop on CLI failures.
+- The affected systems are GitHub Actions production protection, both hosted Storage projects, `scripts/`, `supabase/`, and the Stage 1.1 handoff.
+
 ### 2026-12-24 — Persist decision and flow documentation in the repository
 
 - **Decision:** Maintain this `Decisions.md` file and [`FLOW.md`](FLOW.md) as mandatory project documentation, and enforce that rule in `AGENTS.md`.

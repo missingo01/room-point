@@ -1,14 +1,12 @@
 # Room Point Edge Functions
 
-The `api` function is the external HTTPS API. The `retention` function is a protected scheduled job that invokes `public.run_retention_jobs()`.
+The `api` function is the external HTTPS API. The `retention` function accepts a protected `POST` and invokes `public.run_retention_jobs()`.
 
-Deploy after applying the migration:
+Release from the protected **Deploy Supabase backend** workflow after verifying the encrypted database export and staging checks. The workflow runs CI and invokes the deployment script for the selected project.
 
 ```powershell
-npx supabase functions deploy api --project-ref <project-ref>
-npx supabase functions deploy retention --project-ref <project-ref>
-npx supabase secrets set CORS_ALLOWED_ORIGINS=... SUPABASE_PRIVATE_PHOTO_BUCKET=listing-media RETENTION_CRON_SECRET=... --project-ref <project-ref>
+pwsh -NoProfile -File scripts/configure-stage1-retention.ps1 -Environment staging -SmokeTest
 ```
 
-The service-role key is injected by Supabase into Edge Functions and is never placed in the browser or repository. Configure the scheduler to call `retention` with `POST` and `x-retention-secret` at least daily. The job is retryable and only removes records past the documented retention windows.
+Supabase injects the server-side service-role key. The API verifies bearer tokens on protected routes. Retention requires a separate secret per project in the `x-retention-secret` header. Schedule it with the matching project secret before enabling real-user onboarding. The job is retryable and only removes records past the documented retention windows.
 

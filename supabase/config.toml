@@ -37,3 +37,8 @@ additional_redirect_urls = [
 enabled = true
 policy = "per_worker"
 
+[functions.api]
+verify_jwt = false
+
+[functions.retention]
+verify_jwt = false

@@ -2,7 +2,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.4";
 
 const expected = Deno.env.get("RETENTION_CRON_SECRET");
 
-serve(async (request) => {
+Deno.serve(async (request) => {
   const supplied = request.headers.get("x-retention-secret");
   if (request.method !== "POST" || !expected || supplied !== expected) {
     return new Response(JSON.stringify({ error: "not found" }), { status: 404, headers: { "Content-Type": "application/json" } });

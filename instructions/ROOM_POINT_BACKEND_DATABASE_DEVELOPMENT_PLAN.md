@@ -207,7 +207,7 @@ The recommended initial production shape is:
 
 2. Authentication provider
    - Supabase Auth is the frozen provider choice.
-   - Email/password and Google OAuth are the frozen v1 methods; hosted client configuration remains Phase 1.
+   - Current releases use demo access. Real login is deferred until final launch with Google.
 
 3. API service
    - Supabase Edge Functions validate identity and run application services.
@@ -360,6 +360,8 @@ Backend-only variables:
 - The Pages build contains no backend-only variable.
 - A CI check fails if known secret names appear in client bundles.
 
+The implemented variables, CI gate, and positive and negative verification are recorded in the [Stage 1.2 handoff](ROOM_POINT_PHASE_1_STAGE_1_2_ENVIRONMENT_CONTRACT.md).
+
 ## Stage 1.3 — Establish repository structure
 
 Use a structure that keeps the static frontend and backend boundaries explicit.
@@ -383,6 +385,8 @@ Do not import server-only code into the static frontend bundle.
 
 - The frontend build proves that no server-only module is bundled into the Pages output.
 
+The implemented layout, Turbopack verification, and acceptance results are recorded in the [Stage 1.3 handoff](ROOM_POINT_PHASE_1_STAGE_1_3_REPOSITORY_BOUNDARIES.md).
+
 ## Stage 1.4 — Add migration tooling
 
 Migrations must:
@@ -402,6 +406,8 @@ Never run migrations automatically when a web request starts.
 - Empty-database migration passes.
 - Upgrade migration passes from the previous baseline.
 - Migration version is recorded in CI output.
+
+The migration verifier, runbook, and acceptance evidence are recorded in the [Stage 1.4 handoff](ROOM_POINT_PHASE_1_STAGE_1_4_MIGRATIONS.md).
 
 ## Stage 1.5 — Add protected CI skeleton
 
@@ -425,6 +431,8 @@ The Pages deployment job must depend on the relevant successful checks and build
 - A failing backend check blocks a backend release.
 - A failing frontend check blocks a Pages release.
 - Production deployment requires protected approval.
+
+The CI jobs, release workflow gates, and approval evidence are recorded in the [Stage 1.5 handoff](ROOM_POINT_PHASE_1_STAGE_1_5_PROTECTED_CI.md).
 
 ---
 

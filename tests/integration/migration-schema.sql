@@ -1,0 +1,78 @@
+do $$
+begin
+  if exists (
+    select 1 from unnest(array[
+      'profiles', 'staff_members', 'cities', 'localities', 'listings',
+      'listing_revisions', 'listing_media', 'enquiries', 'enquiry_replies',
+      'listing_reports', 'audit_events', 'idempotency_keys', 'rate_limit_buckets'
+    ]) as t(name)
+    where not exists (
+      select 1 from pg_class c
+      where c.oid = to_regclass(format('public.%I', t.name)) and c.relrowsecurity
+    )
+  ) then
+    raise exception 'An application table is missing or does not enforce row-level security';
+  end if;
+
+  if not exists (
+    select 1 from storage.buckets
+    where id = 'listing-media' and public is false and file_size_limit = 5242880
+  ) then
+    raise exception 'The private 5 MiB listing-media bucket is missing';
+  end if;
+
+  if exists (
+    select 1 from (values
+      ('listings_public_idx', false), ('listings_owner_idx', false),
+      ('listing_revisions_queue_idx', false), ('listing_media_listing_idx', false),
+      ('enquiries_student_idx', false), ('enquiries_owner_idx', false),
+      ('listing_reports_queue_idx', false), ('audit_events_target_idx', false),
+      ('audit_events_created_idx', false), ('listings_owner_slug_idx', true),
+      ('one_open_enquiry_per_student_listing', true), ('one_open_report_per_student_listing', true)
+    ) as expected(name, partial_unique)
+    where not exists (
+      select 1 from pg_index i
+      where i.indexrelid = to_regclass(format('public.%I', expected.name))
+        and i.indisvalid and i.indisready
+        and (not expected.partial_unique or (i.indisunique and i.indpred is not null))
+    )
+  ) then
+    raise exception 'A required application index or partial unique index is missing or invalid';
+  end if;
+
+  if not exists (
+    select 1 from pg_constraint
+    where conrelid = 'public.listings'::regclass and conname = 'listings_owner_id_fkey'
+      and contype = 'f' and convalidated and confrelid = 'auth.users'::regclass and confdeltype = 'r'
+  ) or not exists (
+    select 1 from pg_constraint
+    where conrelid = 'public.enquiry_replies'::regclass and conname = 'enquiry_replies_enquiry_id_key'
+      and contype = 'u' and convalidated
+  ) then
+    raise exception 'The listing owner foreign key or reply uniqueness constraint is missing';
+  end if;
+
+  if exists (
+    select 1 from unnest(array[
+      'consume_rate_limit(text,integer,integer)', 'create_enquiry(uuid,uuid,text,text,text)',
+      'reply_to_enquiry(uuid,uuid,text)', 'close_enquiry(uuid,uuid)',
+      'create_listing_report(uuid,uuid,text,text,text,text)', 'run_retention_jobs()'
+    ]) as rpc(signature)
+    where to_regprocedure('public.' || rpc.signature) is null
+      or has_function_privilege('anon', 'public.' || rpc.signature, 'EXECUTE')
+      or has_function_privilege('authenticated', 'public.' || rpc.signature, 'EXECUTE')
+      or not has_function_privilege('service_role', 'public.' || rpc.signature, 'EXECUTE')
+  ) then
+    raise exception 'Server-only RPC permissions do not match the expected access boundary';
+  end if;
+
+  if not has_schema_privilege('service_role', 'public', 'USAGE') or exists (
+    select 1 from unnest(array[
+      'profiles', 'staff_members', 'cities', 'localities', 'listings', 'listing_media',
+      'enquiries', 'enquiry_replies'
+    ]) as t(name)
+    where not has_table_privilege('service_role', format('public.%I', t.name), 'SELECT')
+  ) or not has_table_privilege('service_role', 'public.audit_events', 'INSERT') then
+    raise exception 'The Edge Function service role is missing a required grant';
+  end if;
+end $$;

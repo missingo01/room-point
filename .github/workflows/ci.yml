@@ -6,46 +6,161 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      fail_backend_check:
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: room-point-ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: room-point-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
+
+env:
+  NEXT_PUBLIC_BACKEND_MODE: mock
 
 jobs:
-  validate:
-    name: Lint, type-check, build and browser acceptance
+  lint:
+    name: Frontend lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/install-frontend
+      - run: npm run lint
+
+  typecheck:
+    name: Frontend type-check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/install-frontend
+      - run: npm run typecheck
+
+  frontend_build:
+    name: Frontend production build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/install-frontend
+      - run: npm run build
+
+  pages_build:
+    name: Frontend Pages build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/install-frontend
+      - run: npm run build:pages
+      - run: npm run verify:pages
+
+  backend_unit:
+    name: Backend unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm run test:backend
+      - name: Fail this check during a release rehearsal
+        if: inputs.fail_backend_check
+        run: exit 1
+
+  migrations:
+    name: Fresh and upgrade database migrations
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - name: Check out source
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: supabase/setup-cli@v3
+        with:
+          version: "3.8.0"
+      - name: Validate append-only history and rehearse migrations
+        shell: pwsh
+        env:
+          ROOM_POINT_MIGRATION_BASE: ${{ github.event.pull_request.base.sha || github.event.before || format('refs/remotes/origin/{0}', github.event.repository.default_branch) }}
+        run: |
+          $base = $env:ROOM_POINT_MIGRATION_BASE
+          if ($base -match '^0+$') { $base = 'HEAD' }
+          ./scripts/verify-migrations.ps1 -BaseRef $base
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+  rls:
+    name: Row-level security tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: supabase/setup-cli@v3
+        with:
+          version: "3.8.0"
+      - run: supabase db start
+      - run: supabase test db
+
+  api:
+    name: Local API integration tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: supabase/setup-cli@v3
+        with:
+          version: "3.8.0"
+      - uses: actions/setup-node@v4
         with:
           node-version: 24
-          cache: npm
+      - run: supabase start --exclude realtime,imgproxy,mailpit,postgres-meta,studio,logflare,vector,supavisor
+      - run: supabase db query --file supabase/fixtures/stage1.sql
+      - run: npm run test:api
 
-      - name: Set up npm
-        run: npm install --global npm@11.6.0
+  browser:
+    name: Browser acceptance tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/install-frontend
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e -- --workers=2
 
-      - name: Install locked dependencies
-        run: npm ci
+  dependency_scan:
+    name: Dependency advisory scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/install-frontend
+      - run: npm audit --audit-level=high
 
-      - name: Lint
-        run: npm run lint
-
-      - name: Type-check
-        run: npm run typecheck
-
-      - name: Build production Next.js runtime
-        run: npm run build
-
-      - name: Install Chromium for browser tests
-        run: npx playwright install --with-deps chromium
-
-      - name: Run browser acceptance tests
-        run: npm run test:e2e
+  secret_scan:
+    name: Source secret scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Scan the checked-out source
+        run: docker run --rm -v "$GITHUB_WORKSPACE:/src:ro" ghcr.io/gitleaks/gitleaks:v8.30.0 dir /src --redact --no-banner

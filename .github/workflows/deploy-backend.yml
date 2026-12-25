@@ -1,0 +1,69 @@
+name: Deploy Supabase backend
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Supabase deployment target
+        type: choice
+        options: [staging, production]
+        required: true
+      apply:
+        description: Apply migrations and deploy. Leave off to rehearse the approval gate.
+        type: boolean
+        default: false
+      fail_backend_check:
+        description: Intentionally fail the backend check in a rehearsal.
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: room-point-backend-${{ inputs.environment }}
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    if: github.ref == 'refs/heads/main' && !(inputs.apply && inputs.fail_backend_check)
+    uses: ./.github/workflows/ci.yml
+    with:
+      fail_backend_check: ${{ inputs.fail_backend_check }}
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && needs.ci.result == 'success'
+    needs: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: ${{ inputs.environment }}
+    steps:
+      - name: Confirm approved rehearsal
+        if: inputs.apply == false
+        run: echo 'Approval rehearsal completed without provider access.'
+
+      - name: Check out the exact CI-tested commit
+        if: inputs.apply
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Install the tested Supabase CLI
+        if: inputs.apply
+        uses: supabase/setup-cli@v3
+        with:
+          version: "3.8.0"
+
+      - name: Apply migrations and deploy Edge Functions
+        if: inputs.apply
+        shell: pwsh
+        env:
+          ROOM_POINT_RELEASE_ENVIRONMENT: ${{ inputs.environment }}
+          ROOM_POINT_CI_RESULT: ${{ needs.ci.result }}
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        run: |
+          $refs = @{ staging = 'ggoqxphkqmivoikxolgt'; production = 'xlixjbcuvlpkdjdysqaw' }
+          $target = $env:ROOM_POINT_RELEASE_ENVIRONMENT
+          ./scripts/deploy-supabase.ps1 -Environment $target -ProjectRef $refs[$target]

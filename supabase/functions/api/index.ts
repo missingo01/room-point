@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.57.4";
+import { listingPageLimit, stringField } from "../_shared/validation.ts";
 
 const jsonHeaders = { "Content-Type": "application/json; charset=utf-8", "Vary": "Origin" };
 const apiVersion = "v1";
@@ -70,10 +71,6 @@ async function body(request: Request) {
   }
 }
 
-function stringField(value: unknown, min: number, max: number) {
-  return typeof value === "string" && value.trim().length >= min && value.trim().length <= max ? value.trim() : null;
-}
-
 async function hash(value: unknown) {
   const bytes = new TextEncoder().encode(JSON.stringify(value));
   const digest = await crypto.subtle.digest("SHA-256", bytes);
@@ -124,8 +121,7 @@ function mapListing(row: Record<string, unknown>) {
 
 async function publicListings(request: Request, admin: SupabaseClient) {
   const url = new URL(request.url);
-  const rawLimit = Number(url.searchParams.get("limit") || 20);
-  const limit = Number.isFinite(rawLimit) ? Math.min(50, Math.max(1, Math.floor(rawLimit))) : 20;
+  const limit = listingPageLimit(url.searchParams.get("limit"));
   const cursor = cursorDecode(url.searchParams.get("cursor"));
   let query = admin.from("listings").select("id,slug,kind,category,title,city_id,locality_id,broad_landmark,monthly_rent,security_deposit,occupancy,bedrooms,meals,furnishing,amenities,house_rules,availability,available_from,description,shop_category,business_hours,reviewed_at,updated_at,cities(name),localities(name)").eq("status", "published").is("deleted_at", null).order("updated_at", { ascending: false }).order("id", { ascending: false }).limit(limit + 1);
   const category = url.searchParams.get("category");
@@ -261,7 +257,7 @@ function databaseError(request: Request, error: { message?: string; code?: strin
   return fail(request, 422, "BUSINESS_RULE_FAILED", "The request could not be completed.");
 }
 
-serve(async (request) => {
+Deno.serve(async (request) => {
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: responseHeaders(request) });
   const url = new URL(request.url);
   const path = url.pathname.replace(/^\/api/, "").replace(/\/$/, "") || "/";

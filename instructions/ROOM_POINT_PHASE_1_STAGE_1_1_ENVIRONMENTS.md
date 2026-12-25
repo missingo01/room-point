@@ -1,71 +1,77 @@
-# Room Point Phase 1 — Stage 1.1 Environment Matrix
+# Room Point Phase 1 — Stage 1.1 environment handoff
 
-**Status:** Environment foundation complete; hosted application deployment and provider-specific credential injection are separate Stage 1 execution gates.
-**Verified:** 24 December 2026
-**Rule:** Never commit database passwords, service-role keys, OAuth client secrets, function secrets, signed URLs, or real user data.
+**Status** Stage 1.1 is 100% complete for the approved demo-only scope.
+**Evidence date** 25 December 2026
 
-## Acceptance matrix
+The current release is demo-only. The owner will connect Google sign-in when the final release is ready. Public signup, email login, and Google login are disabled in both hosted projects. Auth remains available for service health and protected-route authorization. Production holds no real user records.
 
-| Environment | Isolation | Database/Auth/Storage | API URL | OAuth redirect target | Logs | Backups | Test data |
-|---|---|---|---|---|---|---|---|
-| Local | Dedicated Supabase CLI project `room-point` running in Docker | Local PostgreSQL, local Auth, local private `listing-media` bucket | `http://127.0.0.1:54321/functions/v1/api` | `http://localhost:3000/auth/callback` and `http://localhost:3000/reset-password` plus `127.0.0.1` equivalents in `supabase/config.toml` | Local Supabase containers, Studio, and Mailpit | Disposable local database dump before destructive local resets | `supabase/seed.sql` synthetic Meerut/IIMT-area localities |
-| Staging | Separate Supabase project `ggoqxphkqmivoikxolgt` in Roommx Free organization | Separate Mumbai PostgreSQL/Auth/Storage project; intended private bucket `listing-media` | `https://ggoqxphkqmivoikxolgt.supabase.co/functions/v1/api` | Pages origin `https://missingo01.github.io/room-point` with `/auth/callback` and `/reset-password` targets | Supabase project Logs/Observability for staging | Manual encrypted export before migrations; no Free automatic backup baseline | Synthetic seed only; never import production records |
-| Production | Separate Supabase project `xlixjbcuvlpkdjdysqaw` in Roommx Free organization | Separate Mumbai PostgreSQL/Auth/Storage project; intended private bucket `listing-media` | `https://xlixjbcuvlpkdjdysqaw.supabase.co/functions/v1/api` | Pages origin `https://missingo01.github.io/room-point` with `/auth/callback` and `/reset-password` targets | Supabase project Logs/Observability for production | Manual encrypted export before migrations; no Free automatic backup baseline | No synthetic seed beyond approved locality/bootstrap data; no staging copy |
+## Environments
 
-## Provisioning evidence
+| Environment | Database, Auth, and Storage | Application API base | Reserved frontend Site URL | Data and logs |
+|---|---|---|---|---|
+| Local | Docker project `room-point`, PostgreSQL on 54322, private `listing-media` | `http://127.0.0.1:54321/functions/v1/api` | `http://localhost:3000` | Synthetic fixtures. Inspect logs through the project containers. |
+| Staging | Supabase Free project `ggoqxphkqmivoikxolgt`, Mumbai | `https://ggoqxphkqmivoikxolgt.supabase.co/functions/v1/api` | `http://localhost:3001` | One synthetic owner and two draft listings. Separate project logs and private `listing-media`. |
+| Production | Supabase Free project `xlixjbcuvlpkdjdysqaw`, Mumbai | `https://xlixjbcuvlpkdjdysqaw.supabase.co/functions/v1/api` | `https://missingo01.github.io/room-point` | Bootstrap localities only. Zero Auth users, listings, or Storage objects at database verification. Separate project logs and private `listing-media`. |
 
-- Local Docker services are running for PostgreSQL, Auth, REST, Storage, Edge Runtime, Studio, Mailpit, Realtime, Kong, and analytics.
-- Local migration `20261223000000_room_point_initial_schema.sql` applies successfully after the Storage `owner_id` text/UUID policy correction.
-- Local verification returned 13 public tables, 1 synthetic city, 4 synthetic localities, and private bucket `listing-media:false`.
-- Staging is healthy on Free/Nano/Mumbai (`ap-south-1`) with project URL `https://ggoqxphkqmivoikxolgt.supabase.co`.
-- Production is healthy on Free/Nano/Mumbai (`ap-south-1`) with project URL `https://xlixjbcuvlpkdjdysqaw.supabase.co`.
-- Each hosted project has its own database, Auth tenant, Storage namespace, project URL, project-scoped default function secrets, logs, and operational controls.
-- The hosted dashboards currently show no remote migration, no deployed Edge Function, and no backup. That is intentional evidence for the next deployment stage, not a claim that those services are already live.
+Both hosted Site URLs have exactly the callback and recovery paths on their configured frontend. Staging CORS allows `http://localhost:3001`. Production CORS allows `https://missingo01.github.io`. The Pages workflow retains mock mode and verifies that both reserved Auth paths have static export files.
 
-## Public configuration by environment
+## Database and fixture evidence
 
-The following values are safe to inject through the frontend hosting environment, but actual publishable keys remain outside Git:
+- Docker Desktop's Linux engine was restarted. The existing local Edge Runtime container needed a separate start after the CLI brought back the rest of the stack. Local Auth and Room Point API health both returned HTTP `200`.
+- Migration versions `20261223000000`, `20261224000000`, and `20261225000000` were verified locally and in both hosted projects. Each hosted database has 13 RLS-enabled application tables, a private 5 MiB media bucket, and zero browser-role execute grants for the six server-only RPCs. The Edge service role has the required listings read grant.
+- Staging exposed a difference from local defaults. Its Edge Function service role initially lacked read grants and public listings returned `500`. The third migration grants the table reads used by the API and audit insert. Staging public browse returned an empty list after the fix.
+- The hosted staging rehearsal inserted `stage1-synthetic-pg` and `stage1-synthetic-shop` as drafts. Changing only the reserved PG rent to ₹1 and rerunning the fixture script restored ₹5,000 for the PG and ₹8,500 for the shop. Both draft rows were present. Production received no fixture import.
+- A full database rebuild was rehearsed earlier on a disposable local stack at port 55322. The hosted rehearsal exercised the scoped fixture reset.
 
-```text
-# local
-NEXT_PUBLIC_BACKEND_MODE=mock|staging
-NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:54321/functions/v1/api
-NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321
+To repeat the scoped staging reset, run the following from the repository root. The SQL checks the synthetic owner and reserved slugs and applies the seed changes in one statement.
 
-# staging
-NEXT_PUBLIC_BACKEND_MODE=staging
-NEXT_PUBLIC_API_BASE_URL=https://ggoqxphkqmivoikxolgt.supabase.co/functions/v1/api
-NEXT_PUBLIC_SUPABASE_URL=https://ggoqxphkqmivoikxolgt.supabase.co
-
-# production
-NEXT_PUBLIC_BACKEND_MODE=production
-NEXT_PUBLIC_API_BASE_URL=https://xlixjbcuvlpkdjdysqaw.supabase.co/functions/v1/api
-NEXT_PUBLIC_SUPABASE_URL=https://xlixjbcuvlpkdjdysqaw.supabase.co
+```powershell
+pwsh -NoProfile -File scripts/restore-stage1-fixtures.ps1 -Environment staging
 ```
 
-## Protected configuration by environment
+## Credential isolation and functions
 
-These values are environment-specific and must be stored only in protected Supabase/CI secret storage:
+- The two publishable keys are distinct and were read for verification from their own Supabase projects. They remain outside Git. A protected deployment may inject the matching browser-safe key together with its API and project URLs. Pages currently stays in mock mode.
+- Hosted CORS and retention secret digests were verified independently. Each retention secret has a Windows-user-encrypted operator copy outside Git. Supabase injects each project's service-role credentials into its own functions.
+- Both hosted projects list `api` and `retention` as `ACTIVE`, version 1. The `api` handler validates user tokens on protected routes. The `retention` handler requires a project-specific secret on `POST` before invoking the restricted RPC. Both projects returned `404` without the retention secret and `200` with it.
+- GitHub's `production` environment allows only `main`, requires the repository owner's review, and disallows administrative bypass. The owner is the configured reviewer and can review their own deployment. The recheck found zero repository-wide and production-environment secrets. Roommx lists only its owner. Supabase Free does not provide project-scoped dashboard roles, so future development access needs a separate boundary. [Supabase access control](https://supabase.com/docs/guides/platform/access-control) · [GitHub deployment protection](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments)
 
-- Publishable Supabase key for the matching project.
-- `SUPABASE_SERVICE_ROLE_KEY` or the current project secret-key equivalent for the matching project.
-- `SUPABASE_DB_URL` for protected migration jobs only.
-- `SUPABASE_PRIVATE_PHOTO_BUCKET=listing-media`.
-- `CORS_ALLOWED_ORIGINS=https://missingo01.github.io` plus explicitly approved local/staging origins when testing.
-- A unique `RETENTION_CRON_SECRET` per deployed environment.
-- OAuth client secrets, if Google OAuth is enabled.
+## Encrypted hosted backups
 
-The Supabase platform supplies project-scoped defaults such as `SUPABASE_URL`, database URL, publishable/secret key dictionaries, JWKS, region, and execution ID. The repository never copies those values into `.env.example` or source files.
+The operator exported roles, schema, and data before migration and again after deployment and the staging fixture rehearsal. Each file was encrypted to the Windows account before writing, then decrypted to verify a byte-for-byte SHA-256 match. Files are outside the repository under `%LOCALAPPDATA%/RoomPoint/backups/`.
 
-## Isolation rules
+| Environment | Snapshot | Project and UTC path | Encrypted schema SHA-256 |
+|---|---|---|---|
+| Staging | Before migration | `staging/ggoqxphkqmivoikxolgt/20261225T060635135Z` | `AC0481015FD1BAFA3F044323BDC650331F23F689E394A3DD1F36FE6A0822FE29` |
+| Production | Before migration | `production/xlixjbcuvlpkdjdysqaw/20261225T060636888Z` | `EFB032F7FA63DDD8C0BA536B856DF3AACD3483E9DED8A553CA22A71620B2C765` |
+| Staging | Deployed baseline | `staging/ggoqxphkqmivoikxolgt/20261225T061847425Z` | `1E73AF2B7455DFBC630635864B5C91ECCD3B4FDD60CF5F784894A84518F9D1C8` |
+| Production | Deployed baseline | `production/xlixjbcuvlpkdjdysqaw/20261225T061847329Z` | `D58408FB6BF96D62B0A6447689E815B5DB9CE997442F26CC1485C769F2394902` |
 
-1. Local uses only synthetic fixtures and disposable local credentials.
-2. Staging and production never share database URLs, Auth projects, Storage objects, API URLs, OAuth client secrets, logs, or backup artifacts.
-3. Staging may use the same public Pages origin, but it has its own Supabase Auth redirect allowlist and project settings.
-4. Production data must never be copied into local or staging. Staging test accounts and listings are synthetic.
-5. A missing real-mode public variable fails clearly; it never silently switches a staging/production build to mock writes.
+Each snapshot contains `roles.sql.dpapi`, `schema.sql.dpapi`, and `data.sql.dpapi`. An independent in-memory check found the deployed listings schema in both baseline exports and the two synthetic listings only in staging. The database export does not contain object bytes. Both projects held zero Storage objects. The local encrypted snapshot from 24 December is recorded separately in `backups/local`.
 
-## Stage boundary
+Repeat the export with the explicit environment. The command emits each encrypted file's checksum and records successful decryption. These exports are Windows-account-bound. Arrange portable encrypted off-site copies and a full database restore rehearsal before real-user onboarding. [Supabase backup guidance](https://supabase.com/docs/guides/platform/backups)
 
-Stage 1.1 creates and isolates the three environments. Applying the repository migration, creating the remote bucket through that migration, deploying Edge Functions, setting custom function secrets, enabling Google OAuth, and executing backup/restore rehearsals are subsequent Stage 1 deployment/verification actions. They must not be represented as complete merely because the projects exist.
+```powershell
+pwsh -NoProfile -File scripts/export-stage1-database.ps1 -Environment staging
+pwsh -NoProfile -File scripts/export-stage1-database.ps1 -Environment production
+```
 
+## Live verification
+
+| Probe | Local | Staging | Production |
+|---|---|---|---|
+| Auth gateway health | `200` | `200` | `200` |
+| Room Point API health and service identifier | `200` | `200` | `200` |
+| Public listings | — | `200`, empty list | `200`, empty list |
+| Protected enquiries without a user session | — | `401` | `401` |
+| CORS | — | Approved staging origin accepted | Approved Pages origin accepted |
+| Hosted signup, email, and Google login | — | Disabled | Disabled |
+| Retention without / with the project secret | — | `404` / `200` | `404` / `200` |
+
+The hosted CORS checks also confirmed that an unrelated origin receives no access-control allowance.
+
+Use `scripts/verify-stage1-environments.ps1 -Mode hosted` with the matching browser-safe publishable keys set as `ROOM_POINT_STAGING_HEALTH_KEY` and `ROOM_POINT_PRODUCTION_HEALTH_KEY` for that process. The verifier requires live Auth and API health, disabled hosted sign-in, empty public browse, denial on a protected route, and the environment's CORS behavior. Use `configure-stage1-retention.ps1 -Environment staging -SmokeTest` for the retention credential and invocation check. Run the production retention check only against its own project.
+
+Real login, production onboarding, and real user data remain disabled. Google integration and any activation of real frontend account flows belong to the final launch.
+
+The [Stage 1.2 handoff](ROOM_POINT_PHASE_1_STAGE_1_2_ENVIRONMENT_CONTRACT.md) records the frontend and Edge Function variable contracts and the Pages artifact checks.

@@ -1222,7 +1222,9 @@ Do not push, merge, rebase, reset, or overwrite project history without an expli
 
 ## 14.1 Recorded environment variables
 
-The following variables were recorded in `.env.example`:
+This is the original variable inventory. Use the [Stage 1.2 environment contract](ROOM_POINT_PHASE_1_STAGE_1_2_ENVIRONMENT_CONTRACT.md) and its separate frontend and Edge Function templates for current configuration.
+
+The following variables were recorded in the earlier `.env.example`:
 
 | Variable | Recorded purpose |
 |---|---|
@@ -1852,7 +1854,7 @@ The remaining items below are implementation or production-readiness work. They 
 | Initial launch geography | Meerut, Uttar Pradesh; IIMT-area configured localities | Seed and validate locality configuration |
 | Commercial listings | Included in backend v1 as a separate `shop` domain | Implement and test separately from residential categories/projections |
 | Monetization | Deferred; no payments/subscriptions in v1 | Revisit after product and legal review |
-| Authentication | Supabase Auth with email/password and Google OAuth | Provision clients and implement flows |
+| Authentication | Supabase Auth service with demo-only access in the current release | Configure Google when the final release is ready |
 | Database/API/storage | Supabase PostgreSQL, Edge Functions, private Storage | Provision projects, migrate, and test |
 | Hosting | Static GitHub Pages frontend plus external HTTPS backend | Keep Pages deployment green during integration |
 | Admin/staff | No public admin registration; backend provisioning required | Implement membership provisioning and revocation |

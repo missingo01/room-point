@@ -7,14 +7,26 @@ This file documents how code execution moves between entry points, components, a
 ### Development and build
 
 1. `npm run dev` starts the Next.js development server through `next dev`.
-2. `npm run build` compiles the Next.js application as the static GitHub Pages artifact.
+2. `npm run build` compiles the normal Next.js application. `npm run build:pages` runs `scripts/build-pages.mjs` to start Next.js with the Pages base path, mock mode, and blank API and Supabase settings. Next.js writes the static artifact to `out/`.
 3. `npm run lint`, `npm run typecheck`, and `npm run test:e2e` validate the repository through the scripts in `package.json`.
 4. The production frontend entry point is a browser-loaded static page from GitHub Pages. GitHub Pages does not execute backend code.
+
+### Pages artifact verification
+
+1. The Pages build job in `ci.yml` runs independently of browser acceptance. `build:pages` runs `next build --analyze`, producing the static export in `out/` and the module snapshot in `.next/diagnostics/analyze/`.
+2. `verify:pages` checks the required routes and runs the boundary tests, graph check, and credential scan. The graph check compares Turbopack's client chunks to the artifact before it can be uploaded.
+3. After a successful push CI run from this repository's `main`, `deploy-pages.yml` checks out the exact tested SHA, rebuilds, and reruns `verify:pages` before uploading `out/`. The separate deploy job needs that artifact and waits for approval in `github-pages`.
+
+### Backend release
+
+1. A dispatch of `deploy-backend.yml` on `main` calls the read-only `ci.yml` at the same commit. A failed, skipped, or cancelled CI result blocks the deploy job.
+2. On success the job enters the selected environment. GitHub holds production jobs for owner approval and restricts both backend environments to `main`.
+3. A rehearsal acknowledges the gate after review. An applied release checks out the same SHA and calls `deploy-supabase.ps1` with the selected project's protected credentials. The script applies migrations before deploying either Edge Function.
 
 ### Next.js page entry points
 
 - `app/(public)/listings/page.tsx` renders public listing discovery.
-- `app/(auth)/auth-form.tsx` handles sign-in, registration, password recovery, password updates, Google OAuth, and the clearly labelled local demo session.
+- `app/(auth)/auth-form.tsx` renders demo-only account previews and creates the local demo session in mock mode. Hosted API modes display the launch notice for account access.
 - `app/(student)/student/enquiry-composer.tsx` handles enquiry creation for a student and chooses real or mock behavior.
 - Other App Router pages render the student, owner, moderator, and public UI surfaces. Their backend interaction should go through shared adapters rather than direct database access.
 
@@ -26,22 +38,18 @@ This file documents how code execution moves between entry points, components, a
 4. Real mode requires `NEXT_PUBLIC_API_BASE_URL`, `NEXT_PUBLIC_SUPABASE_URL`, and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`; `assertBackendConfiguration()` throws when a required value is absent.
 5. Mock mode continues to use the existing browser-local demo workflows. Real mode must not silently fall back to mock data when the API is unavailable.
 
-## Authentication flow
+## Account access
 
 ```text
-AuthForm
-  -> src/lib/backend/auth.ts
-  -> src/lib/backend/client.ts
-  -> Supabase browser client
-  -> Supabase Auth HTTPS endpoint
-  -> persisted browser session / auth redirect
+AuthForm in mock mode
+  -> handleDemoSignIn()
+  -> roommx-demo-session-v1 in browser storage
+  -> demo owner or student page
 ```
 
-- `signInWithPassword()` calls Supabase Auth password sign-in.
-- `signUpWithPassword()` sends the full name and selected `student`/`owner` role as signup metadata and supplies the `/auth/callback` redirect.
-- `signInWithGoogle()` starts the Google OAuth redirect flow.
-- `sendPasswordReset()` supplies the `/reset-password` redirect.
-- `getSupabaseBrowserClient()` creates one browser client, persists the session, refreshes tokens, and detects sessions in the URL.
+- Demo preview form submissions stay in the browser. They do not initiate account registration, recovery, or a login request.
+- The static `/auth/callback` page shows the launch notice. The Supabase browser client skips automatic URL session handling in the current release.
+- Hosted Auth still serves project health and validates bearer tokens for protected API operations. The projects have public signup, email sign-in, and Google disabled until the launch setup.
 
 ## Public listings flow
 
@@ -55,6 +63,7 @@ ListingsPage
   -> publicListings()
   -> published listings query
   -> JSON data/meta response
+  -> apiFetch() checks the envelope with the shared JSON object guard
   -> ListingsPage filters, sorts, and renders
 ```
 
@@ -131,4 +140,20 @@ npx supabase start
 ```
 
 The local stack is disposable and uses synthetic data. Staging and production are separate Supabase projects; their public API URLs are selected through environment variables, while project keys, database URLs, OAuth secrets, function secrets, logs, and backup artifacts remain outside the repository.
+
+### Environment verification and fixture restoration
+
+1. `verify-stage1-environments.ps1` checks repository settings, then probes Auth and the API in live modes. The hosted mode checks that sign-in is disabled, public browse contains no published data, protected routes reject anonymous requests, and CORS allows the expected origin.
+2. `restore-stage1-fixtures.ps1` targets the local stack or the fixed staging project reference. Supabase sends `supabase/fixtures/stage1.sql` as one atomic database statement. It verifies the reserved fixture owner and restores the two draft records.
+3. `deploy-supabase.ps1` validates the environment against the chosen project reference, applies migrations to that explicit target, and deploys both functions only after the migration command succeeds.
+4. `export-stage1-database.ps1` captures roles, schema, and data with an explicit project ref, encrypts each dump before writing, and checks that every file decrypts to the original bytes.
+5. `configure-stage1-retention.ps1` provisions and checks a separate retention secret for each hosted project. In smoke-test mode the function rejects a request without the secret, then verifies a protected `POST` invokes the retention RPC.
+6. The Edge API's server-side client reads through explicit `service_role` table grants and writes audit rows. Protected business mutations use separately granted RPCs.
+
+### Migration verification
+
+1. The `migrations` CI job passes the Git comparison ref to `scripts/verify-migrations.ps1`. The script checks filenames, version order, and append-only history before starting Docker work.
+2. Each rehearsal creates a temporary Supabase workspace and starts a new local Postgres instance with the provider schemas. The verifier checks the empty application baseline and applies migrations with the Supabase CLI.
+3. For upgrades, the verifier applies the baseline subset, loads `supabase/fixtures/stage1.sql`, snapshots its synthetic rows, and adds the pending migrations. It queries the migration ledger, runs the schema assertions, and compares the fixture snapshot after a repeat invocation.
+4. A cleanup step stops each disposable instance and removes its temporary workspace. The CI logs carry the exact migration versions. Hosted pushes remain in the separate operator deployment script.
 

@@ -1,23 +1,34 @@
+#Requires -Version 7.4
 param(
   [Parameter(Mandatory = $true)][ValidateSet("staging", "production")][string]$Environment,
   [Parameter(Mandatory = $true)][string]$ProjectRef
 )
 
 $ErrorActionPreference = "Stop"
+$PSNativeCommandUseErrorActionPreference = $true
 
-if (-not $env:SUPABASE_ACCESS_TOKEN) {
-  throw "Set SUPABASE_ACCESS_TOKEN in the protected shell before deploying. Never commit it."
+$targets = @{ staging = 'ggoqxphkqmivoikxolgt'; production = 'xlixjbcuvlpkdjdysqaw' }
+if ($ProjectRef -cne $targets[$Environment]) {
+  throw "The project reference does not match the selected environment."
 }
 
-Write-Host "Linking $Environment project $ProjectRef"
-npx supabase link --project-ref $ProjectRef
+$expectedWorkflow = "$env:GITHUB_REPOSITORY/.github/workflows/deploy-backend.yml@refs/heads/main"
+if ($env:GITHUB_ACTIONS -cne 'true' -or $env:GITHUB_REF -cne 'refs/heads/main' -or
+    $env:GITHUB_WORKFLOW_REF -cne $expectedWorkflow -or $env:ROOM_POINT_RELEASE_ENVIRONMENT -cne $Environment -or
+    $env:ROOM_POINT_CI_RESULT -cne 'success') {
+  throw 'Hosted deployment requires successful CI from the protected Deploy Supabase backend workflow on main.'
+}
+if (-not $env:SUPABASE_ACCESS_TOKEN) {
+  throw "Set SUPABASE_ACCESS_TOKEN in the $Environment GitHub environment before applying a release."
+}
 
-Write-Host "Pushing migrations"
-npx supabase db push
+$root = Split-Path -Parent $PSScriptRoot
+Write-Host "Pushing migrations to $Environment ($ProjectRef)"
+supabase --workdir $root db push "--remote=$ProjectRef" --yes
 
 Write-Host "Deploying Edge Functions"
-npx supabase functions deploy api --project-ref $ProjectRef
-npx supabase functions deploy retention --project-ref $ProjectRef
+supabase --workdir $root functions deploy api "--remote=$ProjectRef" --yes
+supabase --workdir $root functions deploy retention "--remote=$ProjectRef" --yes
 
 Write-Host "Deployment completed for $Environment. Configure public variables and protected function secrets separately."
 

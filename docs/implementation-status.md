@@ -1,6 +1,6 @@
 # Room Point implementation status
 
-Last verified: 23 December 2026
+Last verified: 25 December 2026
 
 ## Completed: Phase 0 backend decisions and integration contract
 
@@ -39,7 +39,7 @@ Last verified: 23 December 2026
 - `npm run build`: pass.
 - `npm run test:e2e`: all 43 tests reached `ok`; the Windows Playwright webserver teardown did not exit cleanly and was stopped after the passing test output.
 - `npx supabase db lint`: blocked because Docker Desktop is not running (`127.0.0.1:54322` is unavailable). The CLI itself is available through `npx supabase`.
-- Remote migration and Edge Function deployment are not claimed as complete yet; they require applying the repository migration with protected project credentials and then running the staging contract/security suite.
+- The hosted migrations and Edge Functions were subsequently deployed and verified in Stage 1.1. The full staging contract and security suite remains a release task.
 
 ## Phase 0 backend implementation baseline
 
@@ -54,16 +54,16 @@ Last verified: 23 December 2026
 
 The current public site is a static GitHub Pages export. Demo mode records remain browser-local. The following release steps are still required and must not be represented as complete:
 
-- Apply the repository migration, seed, and policy tests to local, staging, and production.
-- Inject environment keys, configure OAuth, provision staff memberships, and deploy both Edge Functions.
+- Build out the database policy suite and run the full security and product integration tests in staging.
+- Connect Google and provision staff memberships when the owner opens the final launch setup.
 - Run signed-media, API, privacy, security, and staging end-to-end tests against the deployed service.
 - Configure manual Free-plan backup exports and the retention scheduler before onboarding real users.
 - Complete the production privacy/security review and pilot readiness checklist.
 
 ## Required before full-stack completion
 
-1. Apply the repository migration and policy tests to local, staging, and production using protected credentials. Never commit secrets.
-2. Register the exact Auth/OAuth clients, Site URLs, redirect URLs, CORS origins, and staff provisioning procedure.
+1. Continue applying versioned migrations through the isolated environments and complete policy testing with synthetic data.
+2. Configure separate Google OAuth clients and the staff provisioning procedure for the final launch.
 3. Run and verify the implemented database policies, API/service authorization, private media, rate limits, idempotency, backups, and operational controls against the uploaded blueprint.
 4. Set the real-mode frontend variables and verify API integration without weakening the existing mock/demo mode.
 5. Run a separate security/privacy review before any real student or owner onboarding.
@@ -72,9 +72,25 @@ The uploaded Room_Point_Prototype_Build_Blueprint.md remains unchanged and is th
 
 ## Phase 1 — Stage 1.1 environment foundation
 
-- Local Supabase CLI environment is running in Docker from `supabase/config.toml`.
-- Local migration and synthetic seed apply successfully; verification found 13 public tables, 1 synthetic city, 4 synthetic localities, and private bucket `listing-media`.
-- Staging and production remain separate healthy Free Supabase projects in Mumbai (`ap-south-1`): `ggoqxphkqmivoikxolgt` and `xlixjbcuvlpkdjdysqaw`.
-- Environment-specific database/Auth/Storage/API/log/backup/test-data boundaries are recorded in `instructions/ROOM_POINT_PHASE_1_STAGE_1_1_ENVIRONMENTS.md`.
-- Environment verifier: `scripts/verify-stage1-environments.ps1`.
-- Hosted dashboards still show no remote migration, no deployed Edge Function, and no backup. Those are later Stage 1 deployment and operational-verification actions, not evidence of shared environments.
+Stage 1.1 is 100% complete for the approved demo-only scope as of 25 December 2026.
+
+- Local Docker and Supabase are running. All three environments have the versioned schema and verified Auth and application API health.
+- Both hosted projects deploy `api` and `retention`. Their separate publishable keys, CORS settings, private media buckets, function secrets, and retention behavior were verified.
+- Separate staging and production exports before migration and after deployment passed decryption checks. The hosted staging fixture reset restored two synthetic drafts, and the deployed backups preserved that fixture isolation. Production has zero Auth users, listings, and stored objects.
+- Hosted login and signups remain disabled. Google is planned for the final launch. GitHub production requires owner review on `main`. See the [evidence matrix and runbook](../instructions/ROOM_POINT_PHASE_1_STAGE_1_1_ENVIRONMENTS.md).
+
+## Phase 1 Stage 1.2 environment contract
+
+Stage 1.2 is complete for the demo scope. Separate frontend and backend templates document the configuration boundary. The shared Pages build pins mock mode and both workflows check the static export for backend-only names and known credential formats. The local export passed, synthetic leak cases failed as expected, and read-only probes confirmed hosted sign-in remains disabled. [Stage 1.2 handoff](../instructions/ROOM_POINT_PHASE_1_STAGE_1_2_ENVIRONMENT_CONTRACT.md)
+
+## Phase 1 Stage 1.3 repository boundaries
+
+Stage 1.3 is complete for the demo scope. The Pages artifact matched the actual Turbopack browser chunk inventory, the module graph contained no server-only application paths, and the gate rejected a temporary transitive server import. Hosted signup and real login remain disabled. [Stage 1.3 handoff](../instructions/ROOM_POINT_PHASE_1_STAGE_1_3_REPOSITORY_BOUNDARIES.md)
+
+## Phase 1 Stage 1.4 migration verification
+
+Stage 1.4 is complete. The migration CI job verifies append-only history and runs fresh and previous-version rehearsals on disposable Supabase databases. The local rehearsals reached `20261225000000`, passed schema checks, and preserved the synthetic upgrade data. Hosted sign-in remains disabled. [Stage 1.4 handoff](../instructions/ROOM_POINT_PHASE_1_STAGE_1_4_MIGRATIONS.md)
+
+## Phase 1 Stage 1.5 protected CI
+
+The CI and release workflows are defined. The [Stage 1.5 handoff](../instructions/ROOM_POINT_PHASE_1_STAGE_1_5_PROTECTED_CI.md) records the live approval rules and rehearsal evidence.

@@ -1,7 +1,9 @@
+import type { ApiErrorShape, ApiPayload } from "@/shared/contracts/api";
+import { isJsonObject } from "@/shared/validation/json";
 import { apiBaseUrl, assertBackendConfiguration } from "./config";
 import { getSupabaseBrowserClient } from "./client";
 
-export type ApiErrorShape = { code: string; message: string; details?: Record<string, unknown>; request_id?: string };
+export type { ApiErrorShape } from "@/shared/contracts/api";
 
 export class BackendApiError extends Error {
   status: number;
@@ -32,7 +34,8 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}) {
   headers.set("x-request-id", requestId());
   if (session?.access_token) headers.set("Authorization", `Bearer ${session.access_token}`);
   const response = await fetch(`${apiBaseUrl}${path.startsWith("/") ? path : `/${path}`}`, { ...init, headers, cache: "no-store" });
-  const payload = await response.json().catch(() => ({})) as { error?: ApiErrorShape; data?: T };
+  const json: unknown = await response.json().catch(() => null);
+  const payload: ApiPayload<T> = isJsonObject(json) ? json : {};
   if (!response.ok || payload.error) {
     throw new BackendApiError(response.status, payload.error || { code: "BACKEND_ERROR", message: "The backend request failed." });
   }

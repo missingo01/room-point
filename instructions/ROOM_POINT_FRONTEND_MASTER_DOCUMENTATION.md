@@ -962,18 +962,7 @@ Student, owner and moderator demo actions update synthetic/browser-local state. 
 
 ## 21.4 Environment variables and connection configuration
 
-The current `.env.example` intentionally contains placeholders only; project URLs are recorded in the Phase 0 hosted-state verification and no publishable or secret key is committed.
-
-| Variable | Intended use | Current value/status |
-|---|---|---|
-| `NEXT_PUBLIC_APP_URL` | Public application origin | Example default: `http://localhost:3000` |
-| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL | Intentionally blank in committed example; inject per environment in Phase 1 |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase publishable client key | Intentionally blank in committed example; inject per environment in Phase 1 |
-| `TEST_DATABASE_URL` | Disposable test database connection | Intentionally blank; protected test environment value |
-| `SUPABASE_PRIVATE_PHOTO_BUCKET` | Private listing-photo bucket name | Intentionally blank in committed example; migration default is `listing-media` |
-| `PHOTO_MAX_FILES_PER_REVISION` | Planned upload count limit | Placeholder: `5` |
-| `PHOTO_MAX_FILE_SIZE_BYTES` | Planned per-file byte limit | Placeholder: `5242880` (5 MiB) |
-| `SUPABASE_DB_URL` | Protected migration connection | Intentionally blank; protected migration environment value |
+The root [`.env.example`](../.env.example) contains public frontend values. The [Stage 1.2 environment contract](ROOM_POINT_PHASE_1_STAGE_1_2_ENVIRONMENT_CONTRACT.md) documents each variable, the approved project URLs, and where to store backend credentials.
 
 ### Environment setup
 
@@ -993,11 +982,11 @@ Do not invent Supabase project URLs or keys. The Free staging and production pro
 
 ### GitHub Pages build variables
 
-The Pages workflow builds with:
+The Pages workflow uses the shared mock build and artifact check:
 
-```text
-GITHUB_PAGES=true
-NEXT_PUBLIC_BASE_PATH=/room-point
+```sh
+npm run build:pages
+npm run check:pages-env
 ```
 
 The Next.js configuration uses:

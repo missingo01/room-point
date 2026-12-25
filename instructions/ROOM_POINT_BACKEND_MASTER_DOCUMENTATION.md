@@ -210,20 +210,7 @@ The exact folder names are architectural scaffolding. Do not claim that their RE
 
 ## 9. Current environment variable inventory
 
-The checked .env.example contains placeholders only:
-
-| Variable | Intended purpose | Current state |
-|---|---|---|
-| NEXT_PUBLIC_APP_URL | Application origin | Example value http://localhost:3000 |
-| NEXT_PUBLIC_SUPABASE_URL | Supabase project URL | Intentionally blank in committed example; inject per environment |
-| NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY | Browser-safe Supabase publishable key | Intentionally blank in committed example; inject per environment |
-| TEST_DATABASE_URL | Disposable test database connection | Blank |
-| SUPABASE_PRIVATE_PHOTO_BUCKET | Private listing-photo bucket name | Intentionally blank in committed example; migration default is listing-media |
-| PHOTO_MAX_FILES_PER_REVISION | Maximum photos per revision | Placeholder value 5 |
-| PHOTO_MAX_FILE_SIZE_BYTES | Maximum bytes per file | Placeholder value 5242880 (5 MiB) |
-| SUPABASE_DB_URL | Protected migration connection | Intentionally blank; protected migration environment value |
-
-There are no real Supabase connection details or credentials in the checked example file. Do not invent project URLs, project references, keys, database passwords, service-role keys, or bucket names.
+The root [`.env.example`](../.env.example) contains public frontend settings. The [Edge Function template](../supabase/functions/.env.example) contains local function settings. The [Stage 1.2 environment contract](ROOM_POINT_PHASE_1_STAGE_1_2_ENVIRONMENT_CONTRACT.md) lists the provider-injected runtime variables, protected operator credentials, and Pages artifact checks.
 
 ### Secret-handling rules
 
@@ -2425,7 +2412,7 @@ Any future coding agent working in this repository must:
 The previously open Phase 0 decisions are frozen in `instructions/ROOM_POINT_PHASE_0_BACKEND_HANDOFF.md` and linked from `docs/architecture/decisions-to-lock.md`. They are no longer implementation blockers:
 
 1. The initial launch area is Meerut, Uttar Pradesh, focused on the IIMT University area and configured localities.
-2. Authentication is Supabase Auth with email/password and Google OAuth; staff is provisioned separately.
+2. Supabase Auth remains the backend service. Phase 1 deferred real login and plans Google integration for final launch. Staff is provisioned separately.
 3. GitHub Pages remains the static frontend host; Supabase Edge Functions provide the external API.
 4. Supabase Free Mumbai (`ap-south-1`) is selected for the initial launch, with manual backup/recovery controls and documented Free quotas.
 5. Backend v1 supports PG, private room, whole apartment, and shops as a separate `shop` domain.

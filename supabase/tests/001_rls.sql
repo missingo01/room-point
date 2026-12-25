@@ -1,24 +1,45 @@
--- Run with `supabase test db` after the local stack is available.
+-- Run with supabase test db on a disposable local stack.
 begin;
-select plan(8);
+create extension if not exists pgtap with schema extensions;
+set local search_path = public, extensions;
+select plan(9);
 
-select tests.create_supabase_user('student@example.test', 'student-password-123', '{}') as student_id \gset
-select tests.create_supabase_user('owner@example.test', 'owner-password-123', '{"full_name":"Local Owner","role":"owner"}') as owner_id \gset
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('e1150000-0000-4000-8000-000000000001', 'ci-owner@example.test', '{"role":"owner"}'),
+  ('e1150000-0000-4000-8000-000000000002', 'ci-student@example.test', '{"role":"student"}');
 
-select tests.authenticate_as('anon');
-select is((select count(*) from public.listings where status <> 'published'), 0::bigint, 'anonymous users cannot see unpublished listings');
-select ok((select exists(select 1 from public.cities where name = 'Meerut')), 'seeded city is public');
+insert into public.listings (owner_id, slug, category, title, city_id, locality_id, monthly_rent, description, status)
+select 'e1150000-0000-4000-8000-000000000001', f.slug, 'pg', 'Synthetic CI listing', c.id, l.id, 5000,
+  'This fixture exists solely for access policy tests.', f.status
+from public.cities c join public.localities l on l.city_id = c.id
+cross join (values ('ci-rls-public', 'published'), ('ci-rls-draft', 'draft')) as f(slug, status)
+where c.name = 'Meerut' and l.name = 'Daurli';
 
-select tests.authenticate_as('student@example.test');
-select ok((select auth.uid() = :'student_id'::uuid), 'student identity is active');
-select throws_ok($$insert into public.listings(owner_id, slug, category, title, city_id, locality_id, monthly_rent, description) values (auth.uid(), 'blocked', 'pg', 'Blocked listing', (select id from public.cities limit 1), (select id from public.localities limit 1), 5000, 'This must be blocked by RLS')$$, '42501', null, 'student cannot insert an owner listing');
+set local role anon;
+select is((select count(*) from public.listings where slug in ('ci-rls-public', 'ci-rls-draft')), 1::bigint,
+  'anonymous access includes the published fixture and excludes the draft');
+select is((select count(*) from public.listings where slug = 'ci-rls-draft'), 0::bigint,
+  'anonymous access cannot read a draft by slug');
+select ok(not has_function_privilege(current_user, 'public.run_retention_jobs()', 'EXECUTE'),
+  'anonymous access cannot invoke retention');
 
-select tests.authenticate_as('owner@example.test');
-select ok((select auth.uid() = :'owner_id'::uuid), 'owner identity is active');
-select throws_ok($$insert into public.listing_reports(listing_id, reporter_id, category) values (gen_random_uuid(), (select id from auth.users where email = 'owner@example.test'), 'other_concern')$$, '42501', null, 'owner cannot submit a report through direct table access');
+set local role authenticated;
+set local request.jwt.claim.sub = 'e1150000-0000-4000-8000-000000000002';
+select is((select count(*) from public.profiles where id in (
+  'e1150000-0000-4000-8000-000000000001', 'e1150000-0000-4000-8000-000000000002'
+)), 1::bigint, 'student access sees only the student profile');
+select is((select count(*) from public.listings where slug = 'ci-rls-draft'), 0::bigint,
+  'student access cannot read an owner draft');
+select throws_ok(
+  $$update public.profiles set role = 'owner' where id = auth.uid()$$,
+  '42501', 'PROFILE_ROLE_CHANGE_FORBIDDEN', 'a student cannot change their own profile role');
 
-select tests.authenticate_as('anon');
-select ok((select not exists(select 1 from public.staff_members where user_id = auth.uid())), 'anonymous user is never staff');
+set local request.jwt.claim.sub = 'e1150000-0000-4000-8000-000000000001';
+select is((select count(*) from public.listings where slug = 'ci-rls-draft'), 1::bigint,
+  'owner access can read its own draft');
+select is((select count(*) from public.profiles where id = 'e1150000-0000-4000-8000-000000000002'), 0::bigint,
+  'owner access cannot read the student profile');
+select ok(not public.is_staff(), 'an ordinary owner cannot assume a staff role');
+
 select * from finish();
 rollback;
-

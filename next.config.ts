@@ -10,6 +10,7 @@ const nextConfig: NextConfig = {
         basePath: "/room-point",
         trailingSlash: true,
         images: { unoptimized: true },
+        experimental: { turbopackFileSystemCacheForBuild: false },
       }
     : {}),
 };

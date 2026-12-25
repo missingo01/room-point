@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { backendMode, isRealBackend } from "../../src/lib/backend/config";
-import { sendPasswordReset, signInWithGoogle, signInWithPassword, signUpWithPassword, updatePassword } from "../../src/lib/backend/auth";
 import styles from "./auth.module.css";
 
 type Mode = "sign-in" | "student" | "owner" | "forgot" | "reset";
@@ -19,70 +18,18 @@ const copy: Record<Mode, { eyebrow: string; title: string; description: string; 
 
 export default function AuthForm({ mode }: { mode: Mode }) {
   const [notice, setNotice] = useState("");
-  const [busy, setBusy] = useState(false);
   const config = copy[mode];
   const isRegistration = mode === "student" || mode === "owner";
   const isRecovery = mode === "forgot" || mode === "reset";
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const values = new FormData(event.currentTarget);
     if (mode === "reset" && values.get("password") !== values.get("confirmPassword")) {
       setNotice("The passwords do not match. Please check both fields.");
       return;
     }
-    if (!isRealBackend) {
-      setNotice("Mock mode is active: no account was created, no email was sent, and no password was changed.");
-      return;
-    }
-    setBusy(true);
-    setNotice("");
-    try {
-      const email = String(values.get("email") || "").trim();
-      const password = String(values.get("password") || "");
-      if (mode === "sign-in") {
-        const { error } = await signInWithPassword(email, password);
-        if (error) throw error;
-        const params = new URLSearchParams(window.location.search);
-        const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
-        let destination = basePath + "/account";
-        const requested = params.get("returnTo");
-        if (requested) {
-          try {
-            const target = new URL(requested, window.location.origin);
-            if (target.origin === window.location.origin && target.pathname.startsWith(basePath + "/")) destination = target.pathname + target.search + target.hash;
-          } catch { /* keep the safe account destination */ }
-        }
-        window.location.assign(destination);
-      } else if (mode === "student" || mode === "owner") {
-        const { data, error } = await signUpWithPassword(email, password, String(values.get("name") || "").trim(), mode);
-        if (error) throw error;
-        setNotice(data.session ? "Your account is ready. You can continue." : "Account created. Check your email to confirm the account before signing in.");
-      } else if (mode === "forgot") {
-        const { error } = await sendPasswordReset(email);
-        if (error) throw error;
-        setNotice("If that email is registered, reset instructions have been sent.");
-      } else {
-        const { error } = await updatePassword(password);
-        if (error) throw error;
-        setNotice("Password updated. You can return to sign in.");
-      }
-    } catch (error) {
-      setNotice(error instanceof Error ? error.message : "The authentication request could not be completed.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function handleGoogleSignIn() {
-    if (!isRealBackend) {
-      setNotice("Mock mode is active: Google sign-in is disabled.");
-      return;
-    }
-    setBusy(true);
-    const { error } = await signInWithGoogle();
-    if (error) setNotice(error.message);
-    setBusy(false);
+    setNotice("Mock mode is active: no account was created, no email was sent, and no password was changed.");
   }
 
   function handleDemoSignIn() {
@@ -128,26 +75,25 @@ export default function AuthForm({ mode }: { mode: Mode }) {
           <p className={styles.eyebrow}>{config.eyebrow}</p>
           <h2 id="auth-title">{config.title}</h2>
           <p className={styles.description}>{config.description}</p>
-          <form className={styles.form} onSubmit={handleSubmit}>
+          {isRealBackend ? <p className={styles.notice} role="status">Account access opens at launch.</p> : <form className={styles.form} onSubmit={handleSubmit}>
             {isRegistration && <label>Full name<input name="name" autoComplete="name" placeholder="Your full name" required minLength={2} /></label>}
             <label>Email address<input name="email" type="email" autoComplete="email" placeholder="you@example.com" required /></label>
             {mode !== "forgot" && <label>Password<input name="password" type="password" autoComplete={mode === "sign-in" ? "current-password" : "new-password"} placeholder={mode === "reset" ? "New password (8+ characters)" : "Enter your password"} required minLength={8} /></label>}
             {mode === "reset" && <label>Confirm password<input name="confirmPassword" type="password" autoComplete="new-password" placeholder="Re-enter your password" required minLength={8} /></label>}
             {mode === "sign-in" && <div className={styles.formMeta}><label className={styles.check}><input type="checkbox" name="remember" /> Remember me</label><Link href="/forgot-password">Forgot password?</Link></div>}
             {isRegistration && <label className={styles.check}><input type="checkbox" required /> I agree to use Roommx responsibly and provide accurate information.</label>}
-            <button type="submit" disabled={busy}>{busy ? "Working…" : config.submit}<span aria-hidden="true"> →</span></button>
-          </form>
-          {mode === "sign-in" && <div className={styles.demoAccess}>
-            {isRealBackend && <button className={styles.demoButton} type="button" onClick={handleGoogleSignIn} disabled={busy}>Continue with Google</button>}
+            <button type="submit">{config.submit}<span aria-hidden="true"> →</span></button>
+          </form>}
+          {mode === "sign-in" && backendMode === "mock" && <div className={styles.demoAccess}>
             <p>Want to explore the prototype? Use a local-only demo session. The Users link opens a demo student; the Sellers link opens a demo seller.</p>
-            {backendMode === "mock" && <button className={styles.demoButton} type="button" onClick={handleDemoSignIn}>Continue as demo account</button>}
+            <button className={styles.demoButton} type="button" onClick={handleDemoSignIn}>Continue as demo account</button>
           </div>}
           {notice && <p className={styles.notice} role="status">{notice}</p>}
-          {mode === "sign-in" && <p className={styles.switch}>New to Roommx? <Link href="/register/student">Create a student account</Link> or <Link href="/register/owner">register as an owner</Link>.</p>}
-          {mode === "student" && <p className={styles.switch}>Listing a property? <Link href="/register/owner">Create an owner account</Link>.</p>}
-          {mode === "owner" && <p className={styles.switch}>Looking for a place? <Link href="/register/student">Create a student account</Link>.</p>}
+          {!isRealBackend && mode === "sign-in" && <p className={styles.switch}>New to Roommx? <Link href="/register/student">Create a student account</Link> or <Link href="/register/owner">register as an owner</Link>.</p>}
+          {!isRealBackend && mode === "student" && <p className={styles.switch}>Listing a property? <Link href="/register/owner">Create an owner account</Link>.</p>}
+          {!isRealBackend && mode === "owner" && <p className={styles.switch}>Looking for a place? <Link href="/register/student">Create a student account</Link>.</p>}
           {isRecovery && <p className={styles.switch}><Link href="/sign-in">Return to sign in</Link></p>}
-          <div className={styles.disclaimer}><strong>{isRealBackend ? "Backend authentication" : "Prototype notice"}</strong><span>{isRealBackend ? `Connected to ${backendMode}. Use a real account only on the configured environment.` : "Authentication is mock-only. Do not enter a real password or sensitive personal information."}</span></div>
+          {!isRealBackend && <div className={styles.disclaimer}><strong>Prototype notice</strong><span>Authentication is mock-only. Do not enter a real password or sensitive personal information.</span></div>}
         </section>
       </div>
       <footer className={styles.footer}><span>© Roommx · Prototype</span><nav><Link href="/about">About</Link><Link href="/contact">Contact</Link><Link href="/listings">Browse listings</Link></nav></footer>

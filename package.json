@@ -5,9 +5,16 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:pages": "node scripts/build-pages.mjs",
+    "check:pages-boundary": "node scripts/check-pages-boundary.mjs",
+    "check:pages-env": "node scripts/check-pages-environment.mjs",
+    "verify:pages": "node scripts/check-pages-routes.mjs && npm run test:pages-boundary && npm run check:pages-boundary && npm run check:pages-env",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
+    "test:pages-boundary": "node --test tests/unit/pages-boundary.test.mjs",
+    "test:backend": "node --test tests/unit/backend-validation.test.mjs",
+    "test:api": "node --test tests/integration/local-api.test.mjs",
     "test:e2e": "playwright test"
   },
   "dependencies": {

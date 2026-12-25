@@ -1,3 +1,6 @@
 # Shared primitives
 
-Stable cross-feature schemas, API contracts and UI primitives only. Do not use this directory as a dumping ground or expose database table structures as public contracts.
+- `contracts/` holds public API response types, including listing and error data.
+- `validation/` holds pure helpers that can run in the browser.
+
+Keep these modules independent of provider clients, credentials, database models, and server-only imports.

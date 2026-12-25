@@ -20,7 +20,7 @@ The selected backend stack is:
 | Layer | Frozen decision |
 |---|---|
 | Frontend | Next.js static export on GitHub Pages |
-| Authentication | Supabase Auth; email/password plus Google OAuth for v1 |
+| Authentication | Supabase Auth infrastructure for protected endpoints. Phase 1 deferred real login and Google integration until final launch. |
 | Database | Supabase PostgreSQL |
 | Authorization | Application service checks plus PostgreSQL RLS; staff membership is separate from public profile role |
 | API runtime | Supabase Edge Functions, exposed as a versioned HTTPS JSON API |
@@ -155,10 +155,10 @@ Reference: [Supabase Edge Function limits](https://supabase.com/docs/guides/func
 
 ### OAuth and authentication support
 
-Supabase Auth supports email/password and social providers including Google. Room Point v1 enables:
+Supabase Auth supports email/password and social providers including Google. The Phase 1 decision deferred real login in the current version. See [`Decisions.md`](../Decisions.md) for the current scope.
 
-- Email/password sign-up, sign-in, email confirmation, and password reset.
-- Google OAuth sign-in after the Google client configuration is created per environment.
+- The public prototype uses browser-local demo access.
+- The owner plans to enable Google sign-in when the final release is ready.
 - No phone OTP, WhatsApp authentication, or magic-link-only account flow in v1.
 - No public admin registration. Staff/admin identities are provisioned directly in the backend.
 
@@ -402,6 +402,8 @@ NEXT_PUBLIC_BACKEND_MODE=mock|staging|production
 
 `NEXT_PUBLIC_BACKEND_MODE=mock` is permitted only for the existing synthetic demo. `staging` and `production` must not silently fall back to browser-local writes when the API is down.
 
+See the [Stage 1.2 environment contract](ROOM_POINT_PHASE_1_STAGE_1_2_ENVIRONMENT_CONTRACT.md) for the implemented frontend and Edge Function settings.
+
 Backend-only variables are held by Supabase/CI and never shipped to GitHub Pages:
 
 ```text
@@ -424,7 +426,7 @@ Do not use `*` for authenticated requests. Do not enable credentialed CORS for a
 
 Reference: [Supabase browser CORS guidance](https://supabase.com/docs/guides/functions/cors).
 
-### OAuth redirect URLs
+### Auth redirect URLs
 
 The allowlist is exact and environment-specific:
 
@@ -514,7 +516,7 @@ List endpoints use opaque cursor pagination:
 - [x] Free plan, quota, manual-backup, spend-cap, and recovery posture recorded.
 - [x] RLS and private Storage requirements frozen.
 - [x] Edge Function runtime limits and media constraint recorded.
-- [x] Email/password and Google OAuth support selected.
+- [x] The initial Auth provider decision was recorded. Phase 1 deferred real login until the Google launch setup.
 - [x] Local, staging, and production separation defined.
 - [x] Residential categories frozen.
 - [x] Shops included as a separate backend listing kind.
@@ -535,7 +537,7 @@ Phase 1 may now continue with applying and deploying the repository foundation:
 
 1. Install/run the local Supabase CLI stack and apply the migration.
 2. Apply the migration and RLS policy tests to the two hosted projects.
-3. Register exact Auth Site URLs, redirect URLs, Google OAuth clients, CORS origins, and staff memberships.
+3. Register exact Auth Site URLs, email confirmation and recovery redirects, CORS origins, and staff memberships.
 4. Inject environment-specific public variables and protected secrets without committing them.
 5. Deploy the Edge Functions, configure the retention schedule, and run staging security/privacy/E2E tests.
 6. Keep the existing static demo mode green alongside the API mode.
