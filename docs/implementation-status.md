@@ -93,4 +93,4 @@ Stage 1.4 is complete. The migration CI job verifies append-only history and run
 
 ## Phase 1 Stage 1.5 protected CI
 
-The CI and release workflows are defined. The [Stage 1.5 handoff](../instructions/ROOM_POINT_PHASE_1_STAGE_1_5_PROTECTED_CI.md) records the live approval rules and rehearsal evidence.
+Stage 1.5 is complete. All 11 GitHub CI checks passed on the tested main commit. A failed CI run skipped Pages, and the intentional backend failure skipped the backend release. GitHub held both Pages and the production rehearsal for owner approval. Hosted sign-in stays disabled. [Stage 1.5 handoff](../instructions/ROOM_POINT_PHASE_1_STAGE_1_5_PROTECTED_CI.md)

@@ -155,5 +155,5 @@ The local stack is disposable and uses synthetic data. Staging and production ar
 1. The `migrations` CI job passes the Git comparison ref to `scripts/verify-migrations.ps1`. The script checks filenames, version order, and append-only history before starting Docker work.
 2. Each rehearsal creates a temporary Supabase workspace and starts a new local Postgres instance with the provider schemas. The verifier checks the empty application baseline and applies migrations with the Supabase CLI.
 3. For upgrades, the verifier applies the baseline subset, loads `supabase/fixtures/stage1.sql`, snapshots its synthetic rows, and adds the pending migrations. It queries the migration ledger, runs the schema assertions, and compares the fixture snapshot after a repeat invocation.
-4. A cleanup step stops each disposable instance and removes its temporary workspace. The CI logs carry the exact migration versions. Hosted pushes remain in the separate operator deployment script.
+4. A cleanup step stops each disposable instance, validates the temporary path, and removes its workspace including hidden Supabase state. The CI logs carry the exact migration versions. Hosted pushes go through the protected backend workflow and its deployment script.
 

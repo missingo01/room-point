@@ -23,6 +23,7 @@ Do not log trivial formatting-only edits. If a decision changes a previous decis
 - **Reason.** Approval is meaningful only after the release candidate passes its checks. Code from a failed run, pull request, fork, or unrelated branch must never enter the Pages deployment workflow. Backend credentials are scoped to the release environment.
 - **Alternatives.** Deploy directly through a workstation CLI, use a single validation job, or rebuild Pages from the latest branch tip.
 - **Trade-off.** The backend workflow reruns CI and an owner must explicitly approve each production or Pages deployment. A rehearsal can verify the approval and failure paths without accessing Supabase deployment credentials.
+- **CI follow-up.** The first Ubuntu runner reached the target schema but failed to remove Supabase's hidden temp data. The verifier now uses forced cleanup inside the already validated disposable path. This preserves the cleanup check and leaves the deployed SQL intact.
 - **Affected systems.** `.github/workflows/`, the `production`, `staging`, and `github-pages` GitHub environments, `scripts/deploy-supabase.ps1`, `supabase/tests/`, and automated API and backend tests.
 
 ### 2026-12-25 — Rehearse migrations on disposable Supabase databases
