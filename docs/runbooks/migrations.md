@@ -13,11 +13,16 @@ For a breaking change, add backward-compatible schema first, backfill in a separ
 Run this from the repository root with PowerShell 7.4+, Docker, and Node/npm. The script uses Supabase CLI 3.8.0 and the Postgres major version in `supabase/config.toml`. [Supabase CLI setup action](https://github.com/supabase/setup-cli)
 
 ```powershell
+pwsh -NoProfile -File scripts/start-local-supabase.ps1
 pwsh -NoProfile -File scripts/verify-migrations.ps1
 pwsh -NoProfile -File scripts/verify-migrations.ps1 -BaseRef origin/main -HistoryOnly
 ```
 
 The full command allocates a unique project for each scenario, gives it a temporary workspace and local ports, and destroys that disposable instance at the end. It needs no hosted credentials. The upgrade starts at the previous migration filename and also tests an older version from the comparison ref when it differs. Supply `-BaseRef` to match the release or pull request under review. The output lists the applied versions for each scenario.
+
+The initial file matches the locked Phase 0 blob. On a fresh local database, the startup and rehearsal scripts stage a temporary execution copy with three text casts for Supabase's Storage `owner_id` column. Version `20261225181556` then applies the lasting policy definitions. All later migrations are copied verbatim. The verifier tests both the Phase 0 version and the immediate predecessor, and makes a one-time exception only for restoring the known amended blob to its exact locked content.
+
+Strict lint covers Room Point's `public` functions. pgTAP tests cover ownership in the provider-managed Storage schema. All-schema Supabase lint currently reports provider function `extensions.apply_pg_net_grants` referencing an absent helper. Keep Supabase-managed SQL intact when investigating that report. [Supabase database lint reference](https://supabase.com/docs/reference/cli/supabase-db-lint)
 
 ## Release and recover
 

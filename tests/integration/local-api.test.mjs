@@ -4,8 +4,13 @@ import test from "node:test";
 const gateway = new URL(process.env.ROOM_POINT_TEST_GATEWAY || "http://127.0.0.1:54321");
 assert.match(gateway.origin, /^http:\/\/(?:127\.0\.0\.1|localhost):\d+$/, "Use only a disposable local gateway.");
 const version = new URL("/functions/v1/api/v1/", gateway);
-const request = (path, options) => fetch(new URL(path, version), {
-  ...options, redirect: "error", signal: AbortSignal.timeout(10000),
+const anonKey = process.env.ROOM_POINT_LOCAL_HEALTH_KEY;
+// Send the gateway key without creating a user session.
+const request = (path, method = "GET") => fetch(new URL(path, version), {
+  method,
+  headers: anonKey ? { apikey: anonKey } : undefined,
+  redirect: "error",
+  signal: AbortSignal.timeout(10000),
 });
 
 test("API health identifies the Room Point service", async () => {
@@ -35,8 +40,6 @@ test("a synthetic draft cannot be fetched by its public slug", async () => {
 });
 
 test("retention requires its private credential", async () => {
-  const response = await fetch(new URL("/functions/v1/retention", gateway), {
-    method: "POST", redirect: "error", signal: AbortSignal.timeout(10000),
-  });
+  const response = await request("/functions/v1/retention", "POST");
   assert.equal(response.status, 404);
 });

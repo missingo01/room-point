@@ -31,3 +31,5 @@ The [CI migration job](../.github/workflows/ci.yml) installs the tested CLI vers
 ```powershell
 pwsh -NoProfile -File scripts/verify-migrations.ps1
 ```
+
+The [migration history follow-up](ROOM_POINT_PHASE_1_STAGE_1_5_PROTECTED_CI.md#migration-integrity-and-lint-follow-up) records the restoration of the locked initial file, the fourth migration, and strict application lint.

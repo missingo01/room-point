@@ -111,7 +111,9 @@ jobs:
       - uses: supabase/setup-cli@v3
         with:
           version: "3.8.0"
-      - run: supabase db start
+      - name: Prepare the local database
+        shell: pwsh
+        run: ./scripts/start-local-supabase.ps1 -DatabaseOnly
       - run: supabase test db
 
   api:
@@ -128,7 +130,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: supabase start --exclude realtime,imgproxy,mailpit,postgres-meta,studio,logflare,vector,supavisor
+      - name: Start the local API stack
+        shell: pwsh
+        run: ./scripts/start-local-supabase.ps1 -Exclude realtime,imgproxy,mailpit,postgres-meta,studio,logflare,vector,supavisor
       - run: supabase db query --file supabase/fixtures/stage1.sql
       - run: npm run test:api
 

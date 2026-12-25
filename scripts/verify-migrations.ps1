@@ -8,6 +8,8 @@ param(
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
 $root = Split-Path -Parent $PSScriptRoot
+. (Join-Path $PSScriptRoot 'local-supabase-bootstrap.ps1')
+Assert-LockedInitialMigration
 $migrationPath = 'supabase/migrations'
 $migrationRoot = Join-Path $root $migrationPath
 $namePattern = '^(?<version>[0-9]{14})_[a-z0-9_]+\.sql$'
@@ -33,12 +35,20 @@ $baseFiles = @(git -C $root ls-tree -r --name-only $baseCommit -- $migrationPath
 if ($LASTEXITCODE -ne 0) { throw 'Cannot read the base migration history.' }
 $changed = @(git -C $root diff --name-only --no-renames --diff-filter=DMT --ignore-cr-at-eol $baseCommit -- $migrationPath)
 if ($LASTEXITCODE -ne 0) { throw 'Cannot compare the base migration history.' }
+$baseInitial = if ($roomPointLockedMigration -cin $baseFiles) {
+  git -C $root rev-parse --verify "${baseCommit}:$roomPointLockedMigration"
+  if ($LASTEXITCODE -ne 0) { throw 'Cannot identify the initial migration in the base commit.' }
+}
+if ($baseInitial -ceq $roomPointAmendedBlob) {
+  # Accept only restoration from the known amended blob to the verified lock.
+  $changed = @($changed | Where-Object { $_ -cne $roomPointLockedMigration })
+}
 if ($changed.Count) { throw "Add a new migration instead of changing committed migrations: $($changed -join ', ')" }
 
 $baseVersions = @(foreach ($path in $baseFiles) {
   if ((Split-Path -Leaf $path) -cmatch $namePattern) { $Matches.version }
 })
-$baselines = @($versions[-2])
+$baselines = @(@($versions[-2], '20261223000000') | Select-Object -Unique)
 if ($baseVersions.Count) {
   $baseLatest = @($baseVersions | Sort-Object)[-1]
   foreach ($version in $versions) {
@@ -53,22 +63,12 @@ Write-Host "Migration history verified against $baseCommit. Target version: $lat
 if ($HistoryOnly) { return }
 
 if ($env:SUPABASE_STACK) { throw 'Unset SUPABASE_STACK before starting disposable migration rehearsals.' }
-$cliVersion = '3.8.0'
-$supabase = Get-Command supabase -CommandType Application -ErrorAction SilentlyContinue
-$installedVersion = if ($supabase) { & $supabase.Source --version }
-$useInstalled = $installedVersion -ceq $cliVersion
 $schemaSql = Get-Content -LiteralPath (Join-Path $root 'tests/integration/migration-schema.sql') -Raw
 $fixtureSql = Get-Content -LiteralPath (Join-Path $root 'supabase/fixtures/stage1.sql') -Raw
 $snapshotSql = Get-Content -LiteralPath (Join-Path $root 'tests/integration/migration-fixture-snapshot.sql') -Raw
 $config = Get-Content -LiteralPath (Join-Path $root 'supabase/config.toml') -Raw
 $majorVersion = [regex]::Match($config, '(?m)^major_version\s*=\s*(\d+)').Groups[1].Value
 if (-not $majorVersion) { throw 'Set the local Postgres major version in supabase/config.toml.' }
-
-function Invoke-LocalSupabase([string]$Workspace, [string[]]$Arguments) {
-  if ($useInstalled) { & $supabase.Source --workdir $Workspace @Arguments }
-  else { npx --yes "supabase@$cliVersion" --workdir $Workspace @Arguments }
-  if ($LASTEXITCODE -ne 0) { throw "Supabase $($Arguments -join ' ') failed in the disposable workspace." }
-}
 
 function Get-LoopbackPort {
   $listener = [Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback, 0)
@@ -126,7 +126,7 @@ select current_setting('server_version') || '|' || (
 
     if ($Baseline) {
       $previous = @($versions | Where-Object { $_ -cle $Baseline })
-      foreach ($version in $previous) { Copy-Item -LiteralPath $migrations[$version] -Destination $scratchMigrations }
+      foreach ($version in $previous) { Copy-LocalMigration $migrations[$version] $scratchMigrations }
       Invoke-LocalSupabase $workspace @('migration', 'up')
       Assert-AppliedVersions $container $previous "Upgrade baseline $Baseline"
       Invoke-DatabaseSql $container $fixtureSql | Out-Null
@@ -144,13 +144,14 @@ select has_table_privilege('service_role', 'public.listings', 'SELECT');
 
     foreach ($version in $versions) {
       if (-not $Baseline -or $version -cgt $Baseline) {
-        Copy-Item -LiteralPath $migrations[$version] -Destination $scratchMigrations
+        Copy-LocalMigration $migrations[$version] $scratchMigrations
       }
     }
     Invoke-LocalSupabase $workspace @('migration', 'up')
     $label = if ($Baseline) { "Upgrade $Baseline to $latest" } else { 'Fresh database' }
     Assert-AppliedVersions $container $versions $label
     Invoke-DatabaseSql $container $schemaSql | Out-Null
+    Invoke-LocalSupabase $workspace @('db', 'lint', '--schema', 'public', '--level', 'warning', '--fail-on', 'warning')
     Write-Host "$label passed schema, index, constraint, and permission checks."
 
     if ($Baseline) {
@@ -164,11 +165,7 @@ select has_table_privilege('service_role', 'public.listings', 'SELECT');
     try {
       if ($startAttempted) { Invoke-LocalSupabase $workspace @('stop', '--no-backup') }
     } finally {
-      $resolved = (Resolve-Path -LiteralPath $workspace).ProviderPath
-      if ($resolved -cne $workspace -or (Split-Path -Leaf $resolved) -cnotlike 'room-point-migrations-*') {
-        throw 'Refusing to remove an unexpected disposable workspace path.'
-      }
-      Remove-Item -LiteralPath $resolved -Recurse -Force
+      Remove-LocalMigrationWorkspace $workspace
     }
   }
 }

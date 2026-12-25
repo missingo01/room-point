@@ -23,6 +23,22 @@ begin
 
   if exists (
     select 1 from (values
+      ('listing_media_owner_insert', 'INSERT'),
+      ('listing_media_owner_read', 'SELECT'),
+      ('listing_media_owner_delete', 'DELETE')
+    ) as expected(name, command)
+    where not exists (
+      select 1 from pg_policies p
+      where p.schemaname = 'storage' and p.tablename = 'objects'
+        and p.policyname = expected.name and p.cmd = expected.command
+        and p.roles = array['authenticated']::name[]
+    )
+  ) then
+    raise exception 'A required private listing-media access policy is missing';
+  end if;
+
+  if exists (
+    select 1 from (values
       ('listings_public_idx', false), ('listings_owner_idx', false),
       ('listing_revisions_queue_idx', false), ('listing_media_listing_idx', false),
       ('enquiries_student_idx', false), ('enquiries_owner_idx', false),

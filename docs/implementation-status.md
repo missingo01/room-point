@@ -38,7 +38,7 @@ Last verified: 25 December 2026
 - `npm run lint`: pass.
 - `npm run build`: pass.
 - `npm run test:e2e`: all 43 tests reached `ok`; the Windows Playwright webserver teardown did not exit cleanly and was stopped after the passing test output.
-- `npx supabase db lint`: blocked because Docker Desktop is not running (`127.0.0.1:54322` is unavailable). The CLI itself is available through `npx supabase`.
+- Strict Supabase lint for Room Point's `public` schema passes. The all-schema run reports the provider extension's `extensions.apply_pg_net_grants` missing a helper.
 - The hosted migrations and Edge Functions were subsequently deployed and verified in Stage 1.1. The full staging contract and security suite remains a release task.
 
 ## Phase 0 backend implementation baseline
@@ -94,3 +94,7 @@ Stage 1.4 is complete. The migration CI job verifies append-only history and run
 ## Phase 1 Stage 1.5 protected CI
 
 Stage 1.5 is complete. All 11 GitHub CI checks passed on the tested main commit. A failed CI run skipped Pages, and the intentional backend failure skipped the backend release. GitHub held both Pages and the production rehearsal for owner approval. Hosted sign-in stays disabled. [Stage 1.5 handoff](../instructions/ROOM_POINT_PHASE_1_STAGE_1_5_PROTECTED_CI.md)
+
+The fresh Phase 1 recheck passed the local API suite, the full fresh and upgrade migration rehearsals, and the live staging and production health probes. [Re-verification evidence](../instructions/ROOM_POINT_PHASE_1_STAGE_1_5_PROTECTED_CI.md#fresh-phase-1-re-verification--25-december-2026)
+
+The original Phase 0 migration is restored. Local and disposable rehearsals passed the new Storage policy migration `20261225181556`, and both hosted ledgers remain through `20261225000000` pending protected deployment. [Migration and lint follow-up](../instructions/ROOM_POINT_PHASE_1_STAGE_1_5_PROTECTED_CI.md#migration-integrity-and-lint-follow-up)

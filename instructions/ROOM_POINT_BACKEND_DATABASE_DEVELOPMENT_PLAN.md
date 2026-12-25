@@ -5,12 +5,13 @@
 **Frontend display name:** Roommx  
 **Repository:** missingo01/room-point  
 **Frontend hosting:** GitHub Pages at https://missingo01.github.io/room-point/  
-**Plan status:** Phase 0 frozen; repository backend baseline implemented; hosted projects provisioned; remote schema/function deployment remains Phase 1  
+**Plan status:** Phase 0 frozen. Phase 1 demo infrastructure, baseline migrations, and Edge Functions are deployed to staging and production.
+
 **Scope:** Backend, database, authentication, API, media, security, operations, and static-frontend integration
 
 ---
 
-> **Status reconciliation (23 December 2026):** This plan began as a pre-provisioning design document. Its older “no configured Supabase project” statements describe that historical baseline and are superseded by [`ROOM_POINT_PHASE_0_BACKEND_HANDOFF.md`](ROOM_POINT_PHASE_0_BACKEND_HANDOFF.md) and [`ROOM_POINT_PHASE_0_HOSTED_STATE_VERIFICATION.md`](ROOM_POINT_PHASE_0_HOSTED_STATE_VERIFICATION.md). The current decision is Supabase Free in Mumbai, with shops included as a separate backend `shop` domain. Remote migrations and Edge Functions are not yet deployed.
+> **Status reconciliation (25 December 2026).** Room Point uses separate Supabase Free projects in Mumbai for staging and production. Both are running the baseline schema and the `api` and `retention` functions. Backend v1 includes a separate `shop` domain. The [Phase 1 handoff](ROOM_POINT_PHASE_1_STAGE_1_5_PROTECTED_CI.md) records current verification, migration status, and launch boundaries.
 
 # 1. Executive summary
 

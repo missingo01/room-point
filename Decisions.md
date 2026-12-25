@@ -17,6 +17,22 @@ Do not log trivial formatting-only edits. If a decision changes a previous decis
 
 ## Decision entries
 
+### 2026-12-25 — Restore the Phase 0 migration and reconcile Storage ownership forward
+
+- **Decision.** Restore the exact initial migration from `ad1e81b` and add `20261225181556` for the three Storage ownership policies. The verifier permits only the known prior amended blob to return to the locked blob. A local bootstrap stages the previously deployed text casts in a temporary copy for Supabase's current text column.
+- **Reason.** Current Supabase cannot compare `storage.objects.owner_id` directly with a UUID. The historic SQL needs a compatible execution copy on today's provider image, while Git history and later releases need the original file and a forward-only correction.
+- **Alternatives.** Leave the historical edit in place, add a backdated migration, or alter the provider's Storage column.
+- **Trade-off.** New local and CI stacks use the compatibility bootstrap before the repository entry points start. Strict `public` lint and Storage pgTAP run separately because the all-schema lint diagnostic is in provider SQL.
+- **Affected systems.** The initial and forward migration files, local startup and verification scripts, CI database jobs, and migration and Storage tests.
+
+### 2026-12-25 — Use the local gateway key for the anonymous API suite
+
+- **Decision.** Reuse the optional process-only `ROOM_POINT_LOCAL_HEALTH_KEY` for the loopback API test via the `apikey` header. Keep bearer authorization out of those requests.
+- **Reason.** A developer gateway may require an anon key, while the integration suite still needs to verify the absence of an authenticated user session.
+- **Alternatives.** Change gateway authentication or insert a user session into the test.
+- **Trade-off.** Developers may need to supply the disposable key in their test process. Credential-free local CI keeps its existing path.
+- **Affected systems.** `tests/integration/local-api.test.mjs`, `tests/README.md`, and the Phase 1 verification handoff.
+
 ### 2026-12-25 — Require passing CI and approval for releases
 
 - **Decision.** Split validation into independent jobs. Pages accepts a successful same-repository push CI run on `main`, checks the exact SHA, and requires the `github-pages` environment. Hosted backend releases call the same CI workflow and require the selected GitHub environment.

@@ -131,11 +131,11 @@ When a code change adds or changes a call path, update the relevant flow section
 ## Environment startup flow
 
 ```text
-npx supabase start
-  -> Docker containers from supabase/config.toml
-  -> PostgreSQL/Auth/REST/Storage/Edge Runtime/Studio/Mailpit
-  -> apply versioned migrations
-  -> run supabase/seed.sql
+scripts/start-local-supabase.ps1
+  -> prepare a temporary migration workspace from supabase/config.toml
+  -> stage the compatible copy of the locked initial SQL
+  -> apply migrations and seed in local PostgreSQL
+  -> reopen the initialized volume with Supabase services from the repository
   -> local URLs on ports 54321–54324
 ```
 
@@ -149,11 +149,12 @@ The local stack is disposable and uses synthetic data. Staging and production ar
 4. `export-stage1-database.ps1` captures roles, schema, and data with an explicit project ref, encrypts each dump before writing, and checks that every file decrypts to the original bytes.
 5. `configure-stage1-retention.ps1` provisions and checks a separate retention secret for each hosted project. In smoke-test mode the function rejects a request without the secret, then verifies a protected `POST` invokes the retention RPC.
 6. The Edge API's server-side client reads through explicit `service_role` table grants and writes audit rows. Protected business mutations use separately granted RPCs.
+7. `npm run test:api` targets a loopback gateway. When `ROOM_POINT_LOCAL_HEALTH_KEY` is set, the suite sends it as `apikey` and verifies the protected route still denies requests with no user session.
 
 ### Migration verification
 
 1. The `migrations` CI job passes the Git comparison ref to `scripts/verify-migrations.ps1`. The script checks filenames, version order, and append-only history before starting Docker work.
-2. Each rehearsal creates a temporary Supabase workspace and starts a new local Postgres instance with the provider schemas. The verifier checks the empty application baseline and applies migrations with the Supabase CLI.
-3. For upgrades, the verifier applies the baseline subset, loads `supabase/fixtures/stage1.sql`, snapshots its synthetic rows, and adds the pending migrations. It queries the migration ledger, runs the schema assertions, and compares the fixture snapshot after a repeat invocation.
+2. Each rehearsal creates a temporary Supabase workspace and starts a new local Postgres instance with the provider schemas. The verifier checks the empty application baseline and applies migrations with the Supabase CLI. The local bootstrap stages the three Storage text casts in an execution copy of the locked file. The forward migration applies the final Storage policies.
+3. For upgrades, the verifier applies the baseline subset, loads `supabase/fixtures/stage1.sql`, snapshots its synthetic rows, and adds the pending migrations. It queries the migration ledger, checks the schema and strict application lint, and compares the fixture snapshot after a repeat invocation. The RLS job checks the Storage policies with synthetic object metadata.
 4. A cleanup step stops each disposable instance, validates the temporary path, and removes its workspace including hidden Supabase state. The CI logs carry the exact migration versions. Hosted pushes go through the protected backend workflow and its deployment script.
 
