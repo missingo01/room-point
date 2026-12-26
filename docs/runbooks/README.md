@@ -6,6 +6,7 @@
 - [Database migrations and recovery](migrations.md)
 - [Release gates and approval rehearsals](../../instructions/ROOM_POINT_PHASE_1_STAGE_1_5_PROTECTED_CI.md)
 - [Profiles, staff provisioning, revocation and recovery](staff-memberships.md)
+- [Authorization matrix and concurrency contract](../architecture/authorization-matrix.md)
 
 Planned runbooks: local setup, environment configuration, access loss, listing takedown, upload abuse, failed release, backup/restore rehearsal and incident ownership.
 

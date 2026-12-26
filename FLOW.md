@@ -56,7 +56,7 @@ AuthForm in mock mode
 1. The application provider entry point is `getAccountAuth()` in `src/lib/backend/auth.ts`. While the fixed gate is off, calling it raises `AUTH_DISABLED` before client creation. The current forms use their browser-only previews.
 2. The test harness starts a disposable loopback Supabase project with confirmation email enabled and injects its public and service keys into the test process. It instantiates `createAuthProvider()` with the enabled test client.
 3. Registration sends a fixed callback URL. The local mail capture yields the provider verification link, and the integration test follows it to the application callback, exchanges its PKCE code, and checks the provider user.
-4. Recovery follows the same provider exchange with a recovery event. Password updates require that event and the matching user, then sign the local session out.
+4. Recovery follows the same provider exchange with a recovery event. Password updates require that event and the matching user, then request global sign-out and clear the local session.
 5. Session reads and refreshes validate the provider user and reject expired, deleted, or banned accounts. The adapter exposes subscription events and a disposal function.
 6. The harness removes its synthetic identity, stops the disposable stack, clears its process credentials, and removes the temporary workspace.
 
@@ -113,6 +113,31 @@ Authenticated self profile update through the Data API
 
 Public forms, callback handling and the fixed `realLoginEnabled` gate remain inactive. The new migration/API/workflow are not yet a hosted release. The [operator runbook](docs/runbooks/staff-memberships.md) and [Stage 2.3 evidence](instructions/ROOM_POINT_PHASE_2_STAGE_2_3_PROFILE_STAFF_RECORDS.md) describe the rollout boundary.
 
+### Stage 2.4 authorization flow
+
+```text
+Protected external API request
+  -> bearerCredential() rejects missing/ambiguous input as appropriate
+  -> Supabase Auth getUser() verifies provider identity
+  -> service-only authorization_context(verified UUID)
+  -> active profile/provider + live staff grant
+  -> typed context bound to the same UUID
+  -> private reads: user-JWT database client -> RLS -> can_access(auth.uid(), action, row)
+  -> writes: service-only business RPC -> private.assert_authorized()
+       -> lock actor/resource/grant -> ownership/role -> versions -> lifecycle state
+       -> existing mutation implementation -> server version increment -> commit
+```
+
+1. `private.can_access()` defines action/resource/state predicates. `public.can_access()` binds direct Data API callers to their JWT UUID and defaults unknown/null decisions to denial. Account disablement, provider bans and staff revocation are read from the database.
+2. Public listing/detail handlers create an anonymous reader, whose public listing policy checks publication, availability and active owner state. Protected enquiry/detail/owner/moderation readers use the verified user's JWT rather than the service bypass. Staff membership does not confer extra enquiry/reply-text access.
+3. The API takes student/owner IDs only from verified context and canonical resource records. Shared code validates the database context and concurrency input. Authorization lookup errors produce `503`; inactive accounts produce `403`.
+4. Reply/close parse `If-Match` and/or `expected_version`, then call the versioned RPC. The private guard holds the actor/resource locks through the mutation. Update triggers increment the resource version. A competing operation sees a conflict rather than overwriting the winning transition. Old RPC signatures delegate with a missing version and cannot write.
+5. Create/report wrappers check active student identity even on idempotent replays. New requests also lock/check current listing eligibility. Existing owned responses remain cached history; callers must fetch current state before a subsequent versioned mutation.
+6. Signed-media requests call `authorized_media_path()` before Storage signing. The predicate checks deleted flags, owner/staff/public access and revision/listing binding. The existing signed URL lasts 60 seconds. Storage policies use the same predicates for reads, owner uploads and untracked-object deletion.
+7. Listing/revision writer guards check allowed state, ownership/self-review exclusion and target/parent versions. Raw writes are denied; no new editor/publication/moderation mutation endpoint is exposed by this stage. Future feature RPCs must invoke the private guard in their write transaction.
+
+The [matrix and external version contract](docs/architecture/authorization-matrix.md) and [Stage 2.4 verification](instructions/ROOM_POINT_PHASE_2_STAGE_2_4_AUTHORIZATION_PREDICATES.md) record the scope. Real login and mock frontend behavior remain unchanged; hosted rollout is separate.
+
 ## Public listings flow
 
 ```text
@@ -123,7 +148,7 @@ ListingsPage
   -> fetch(`${NEXT_PUBLIC_API_BASE_URL}/v1/listings`)
   -> Supabase Edge Function API
   -> publicListings()
-  -> published listings query
+  -> anonymous reader -> RLS public-eligibility predicate -> published/available listings query
   -> JSON data/meta response
   -> apiFetch() checks the envelope with the shared JSON object guard
   -> ListingsPage filters, sorts, and renders
@@ -135,7 +160,7 @@ In mock mode, the page uses synthetic fixtures and browser-local dynamic listing
 
 ```text
 EnquiryComposer.submit()
-  -> validate message and student session
+  -> validate message and student session (real login remains disabled)
   -> apiFetch(`/v1/listings/{id}/enquiries`)
   -> attach Supabase bearer token, publishable key, request ID, and idempotency key
   -> Edge Function authenticated()
@@ -148,7 +173,7 @@ EnquiryComposer.submit()
   -> EnquiryComposer success or error state
 ```
 
-The database RPC enforces the active-enquiry and idempotency invariants. Mock mode instead writes synthetic records to browser `localStorage` and never sends a real message.
+The database RPC checks live actor/role and listing eligibility inside the transaction, then enforces active-enquiry/idempotency invariants. Reply/close also require a current version. Mock mode instead writes synthetic records to browser `localStorage` and never sends a real message.
 
 ## Edge Function request flow
 
@@ -156,8 +181,8 @@ The database RPC enforces the active-enquiry and idempotency invariants. Mock mo
 2. `responseHeaders()` applies the allowlisted CORS response headers.
 3. `OPTIONS` requests return a 204 preflight response.
 4. The function normalizes the path by removing `/api` and trailing slashes.
-5. `clients()` creates the server-side Supabase admin client using protected function secrets.
-6. `authenticated()` validates an optional or required bearer token through Supabase Auth.
+5. `clients()` creates the server-side Supabase client for identity checks and guarded RPCs using protected function secrets. Public data readers use an anonymous client; private readers use the verified user's JWT.
+6. `authenticated()` validates an optional or required bearer token through Supabase Auth, then resolves live active-account/staff context through the service-only database RPC.
 7. The route dispatch selects public listings, listing detail, signed media, student enquiries, owner enquiries/replies, reports, health, or staff moderation behavior.
 8. Business handlers validate input, enforce role/resource rules, apply rate limits and idempotency where required, then query PostgreSQL or call approved RPCs.
 9. `ok()` returns `{ data, meta }`; `fail()` returns `{ error }` with a stable code, message, details object, and request ID.
@@ -166,8 +191,8 @@ The database RPC enforces the active-enquiry and idempotency invariants. Mock mo
 ## Storage access flow
 
 1. A client requests a media resource through the signed-media API route.
-2. The Edge Function loads the media record and related listing.
-3. It permits access only when the media is approved for a published listing or the requester owns the listing.
+2. The Edge Function calls the service-only `authorized_media_path()` RPC.
+3. The database predicate checks deletion, matching revision/listing state and eligible public, active owner or active staff access before returning a Storage path.
 4. It asks the private Storage bucket for a 60-second signed URL.
 5. The API returns the signed URL; the browser never receives a public bucket or service-role credential.
 
@@ -210,7 +235,7 @@ The local stack is disposable and uses synthetic data. Staging and production ar
 3. `deploy-supabase.ps1` validates the environment against the chosen project reference, applies migrations to that explicit target, and deploys both functions only after the migration command succeeds.
 4. `export-stage1-database.ps1` captures roles, schema, and data with an explicit project ref, encrypts each dump before writing, and checks that every file decrypts to the original bytes.
 5. `configure-stage1-retention.ps1` provisions and checks a separate retention secret for each hosted project. In smoke-test mode the function rejects a request without the secret, then verifies a protected `POST` invokes the retention RPC.
-6. The Edge API's server-side client reads through explicit `service_role` table grants and writes audit rows. Protected business mutations use separately granted RPCs.
+6. The Edge API's service client resolves identity/context, signs authorized media and writes audit rows. Private data reads use the user's JWT/RLS, and protected business mutations use separately granted, guarded RPCs.
 7. `npm run test:api` targets a loopback gateway. When `ROOM_POINT_LOCAL_HEALTH_KEY` is set, the suite sends it as `apikey` and verifies the protected route still denies requests with no user session.
 
 ### Migration verification

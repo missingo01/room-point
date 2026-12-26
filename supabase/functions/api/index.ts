@@ -1,12 +1,13 @@
 import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.57.4";
 import { listingPageLimit, stringField } from "../_shared/validation.ts";
+import { authorizationContext, bearerCredential, expectedVersion, type AuthorizationContext } from "../_shared/authorization.ts";
 
 const jsonHeaders = { "Content-Type": "application/json; charset=utf-8", "Vary": "Origin" };
 const apiVersion = "v1";
 const bucket = Deno.env.get("SUPABASE_PRIVATE_PHOTO_BUCKET") || "listing-media";
 const allowedOrigins = new Set((Deno.env.get("CORS_ALLOWED_ORIGINS") || "http://localhost:3000,http://127.0.0.1:3000,https://missingo01.github.io").split(",").map((value) => value.trim()).filter(Boolean));
 
-type User = { id: string; email?: string | null };
+type User = AuthorizationContext;
 function requestOrigin(request: Request) {
   const origin = request.headers.get("origin");
   return origin && allowedOrigins.has(origin) ? origin : null;
@@ -17,7 +18,7 @@ function responseHeaders(request: Request, extra?: HeadersInit) {
   const origin = requestOrigin(request);
   if (origin) {
     headers.set("Access-Control-Allow-Origin", origin);
-    headers.set("Access-Control-Allow-Headers", "authorization, apikey, content-type, idempotency-key, x-request-id");
+    headers.set("Access-Control-Allow-Headers", "authorization, apikey, content-type, idempotency-key, if-match, x-request-id");
     headers.set("Access-Control-Allow-Methods", "GET,POST,PATCH,OPTIONS");
     headers.set("Access-Control-Max-Age", "600");
   }
@@ -40,8 +41,18 @@ function clients() {
   return { admin: createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } }) };
 }
 
+// A verified user reads through their own JWT/RLS, never the service bypass.
+function database(request?: Request) {
+  const token = request ? bearerCredential(request.headers.get("authorization")).token : null;
+  return createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+    ...(token ? { global: { headers: { Authorization: `Bearer ${token}` } } } : {}),
+  });
+}
+
 async function authenticated(request: Request, admin: SupabaseClient, required = true): Promise<User | null | Response> {
-  const token = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "").trim();
+  const { token, malformed } = bearerCredential(request.headers.get("authorization"));
+  if (malformed) return fail(request, 401, "SESSION_EXPIRED", "Your session has expired. Please sign in again.");
   if (!token) return required ? fail(request, 401, "AUTHENTICATION_REQUIRED", "Sign in is required for this action.") : null;
   const { data, error } = await admin.auth.getUser(token);
   if (error || !data.user) return fail(request, 401, "SESSION_EXPIRED", "Your session has expired. Please sign in again.");
@@ -49,12 +60,11 @@ async function authenticated(request: Request, admin: SupabaseClient, required =
   if (account.deleted_at || (account.banned_until && Date.parse(account.banned_until) > Date.now())) {
     return fail(request, 403, "ACCOUNT_DISABLED", "This account is unavailable.");
   }
-  return { id: data.user.id, email: data.user.email };
-}
-
-async function profileRole(admin: SupabaseClient, userId: string) {
-  const { data } = await admin.from("profiles").select("account_type,status,deleted_at").eq("id", userId).maybeSingle();
-  return data ? { role: data.account_type as "student" | "owner", status: data.status as string, deleted_at: data.deleted_at as string | null } : null;
+  const resolved = await admin.rpc("authorization_context", { p_actor_id: data.user.id });
+  if (resolved.error) return fail(request, 503, "AUTHORIZATION_UNAVAILABLE", "Account authorization is temporarily unavailable.");
+  if (!resolved.data) return fail(request, 403, "ACCOUNT_DISABLED", "This account is unavailable.");
+  const context = authorizationContext(resolved.data, data.user.id);
+  return context || fail(request, 503, "AUTHORIZATION_UNAVAILABLE", "Account authorization is temporarily unavailable.");
 }
 
 async function checkRateLimit(request: Request, admin: SupabaseClient, userId?: string) {
@@ -124,6 +134,7 @@ function mapListing(row: Record<string, unknown>) {
 }
 
 async function publicListings(request: Request, admin: SupabaseClient) {
+  admin = database();
   const url = new URL(request.url);
   const limit = listingPageLimit(url.searchParams.get("limit"));
   const cursor = cursorDecode(url.searchParams.get("cursor"));
@@ -148,14 +159,14 @@ async function publicListings(request: Request, admin: SupabaseClient) {
 }
 
 async function listingBySlug(request: Request, admin: SupabaseClient, slug: string) {
+  admin = database();
   const { data, error } = await admin.from("listings").select("id,slug,kind,category,title,city_id,locality_id,broad_landmark,monthly_rent,security_deposit,occupancy,bedrooms,meals,furnishing,amenities,house_rules,availability,available_from,description,shop_category,business_hours,reviewed_at,updated_at,cities(name),localities(name)").eq("slug", slug).eq("status", "published").is("deleted_at", null).maybeSingle();
   if (error || !data) return fail(request, 404, "LISTING_NOT_FOUND", "The listing could not be found.");
   return ok(request, mapListing(data as Record<string, unknown>));
 }
 
-async function requireRole(request: Request, admin: SupabaseClient, user: User, role: "student" | "owner") {
-  const profile = await profileRole(admin, user.id);
-  return profile?.role === role && profile.status === "active" && !profile.deleted_at ? null : fail(request, 403, "ROLE_NOT_ALLOWED", "This account cannot perform that action.");
+async function requireRole(request: Request, _admin: SupabaseClient, user: User, role: "student" | "owner") {
+  return user.account_type === role ? null : fail(request, 403, "ROLE_NOT_ALLOWED", "This account cannot perform that action.");
 }
 
 async function createEnquiry(request: Request, admin: SupabaseClient, user: User, listingId: string) {
@@ -176,15 +187,17 @@ async function createEnquiry(request: Request, admin: SupabaseClient, user: User
 }
 
 async function listMyEnquiries(request: Request, admin: SupabaseClient, user: User) {
+  const roleError = await requireRole(request, admin, user, "student");
+  if (roleError) return roleError;
   const limited = await checkRateLimit(request, admin, user.id);
   if (limited) return limited;
-  const { data, error } = await admin.from("enquiries").select("id,listing_id,owner_id,message,state,created_at,updated_at,closed_at,listings(title,slug),enquiry_replies(id,message,created_at)").eq("student_id", user.id).order("created_at", { ascending: false }).limit(50);
+  const { data, error } = await database(request).from("enquiries").select("id,listing_id,owner_id,message,state,version,created_at,updated_at,closed_at,listings(title,slug),enquiry_replies(id,message,created_at)").eq("student_id", user.id).order("created_at", { ascending: false }).limit(50);
   if (error) return fail(request, 500, "ENQUIRIES_UNAVAILABLE", "Enquiries are temporarily unavailable.");
   return ok(request, data || []);
 }
 
-async function enquiryDetail(request: Request, admin: SupabaseClient, user: User, id: string) {
-  const { data, error } = await admin.from("enquiries").select("id,listing_id,student_id,owner_id,message,state,created_at,updated_at,closed_at,listings(title,slug),enquiry_replies(id,message,created_at)").eq("id", id).or(`student_id.eq.${user.id},owner_id.eq.${user.id}`).maybeSingle();
+async function enquiryDetail(request: Request, _admin: SupabaseClient, user: User, id: string) {
+  const { data, error } = await database(request).from("enquiries").select("id,listing_id,student_id,owner_id,message,state,version,created_at,updated_at,closed_at,listings(title,slug),enquiry_replies(id,message,created_at)").eq("id", id).or(`student_id.eq.${user.id},owner_id.eq.${user.id}`).maybeSingle();
   if (error || !data) return fail(request, 404, "ENQUIRY_NOT_FOUND", "The enquiry could not be found.");
   return ok(request, data);
 }
@@ -192,7 +205,10 @@ async function enquiryDetail(request: Request, admin: SupabaseClient, user: User
 async function closeEnquiry(request: Request, admin: SupabaseClient, user: User, id: string) {
   const roleError = await requireRole(request, admin, user, "student");
   if (roleError) return roleError;
-  const { data, error } = await admin.rpc("close_enquiry", { p_enquiry_id: id, p_student_id: user.id });
+  const input = await body(request);
+  const version = expectedVersion(request.headers.get("if-match"), input?.expected_version);
+  if (version === null) return fail(request, 400, "VERSION_REQUIRED", "A current enquiry version is required.");
+  const { data, error } = await admin.rpc("close_enquiry", { p_enquiry_id: id, p_student_id: user.id, p_expected_version: version });
   if (error) return databaseError(request, error);
   await admin.from("audit_events").insert({ actor_id: user.id, action: "enquiry.closed", target_type: "enquiry", target_id: id, request_id: request.headers.get("x-request-id") || crypto.randomUUID() });
   return ok(request, data);
@@ -201,7 +217,7 @@ async function closeEnquiry(request: Request, admin: SupabaseClient, user: User,
 async function ownerEnquiries(request: Request, admin: SupabaseClient, user: User) {
   const roleError = await requireRole(request, admin, user, "owner");
   if (roleError) return roleError;
-  const { data, error } = await admin.from("enquiries").select("id,listing_id,student_id,message,state,created_at,updated_at,closed_at,listings(title,slug),enquiry_replies(id,message,created_at)").eq("owner_id", user.id).order("created_at", { ascending: false }).limit(50);
+  const { data, error } = await database(request).from("enquiries").select("id,listing_id,student_id,message,state,version,created_at,updated_at,closed_at,listings(title,slug),enquiry_replies(id,message,created_at)").eq("owner_id", user.id).order("created_at", { ascending: false }).limit(50);
   if (error) return fail(request, 500, "ENQUIRIES_UNAVAILABLE", "Enquiries are temporarily unavailable.");
   return ok(request, data || []);
 }
@@ -212,7 +228,9 @@ async function ownerReply(request: Request, admin: SupabaseClient, user: User, i
   const input = await body(request);
   const message = stringField(input?.message, 1, 1200);
   if (!message) return fail(request, 400, "VALIDATION_ERROR", "A reply of 1–1,200 characters is required.");
-  const { data, error } = await admin.rpc("reply_to_enquiry", { p_enquiry_id: id, p_owner_id: user.id, p_message: message });
+  const version = expectedVersion(request.headers.get("if-match"), input?.expected_version);
+  if (version === null) return fail(request, 400, "VERSION_REQUIRED", "A current enquiry version is required.");
+  const { data, error } = await admin.rpc("reply_to_enquiry", { p_enquiry_id: id, p_owner_id: user.id, p_message: message, p_expected_version: version });
   if (error) return databaseError(request, error);
   await admin.from("audit_events").insert({ actor_id: user.id, action: "enquiry.replied", target_type: "enquiry", target_id: id, request_id: request.headers.get("x-request-id") || crypto.randomUUID() });
   return ok(request, data, 201);
@@ -235,24 +253,25 @@ async function createReport(request: Request, admin: SupabaseClient, user: User,
 }
 
 async function signedMedia(request: Request, admin: SupabaseClient, user: User | null, mediaId: string) {
-  const { data: media } = await admin.from("listing_media").select("id,storage_path,listing_id,approved,listings(status,owner_id)").eq("id", mediaId).maybeSingle();
-  const listing = (media?.listings as Record<string, unknown> | null) || null;
-  const canRead = Boolean(media && listing && media.approved && listing.status === "published") || Boolean(user && media && listing && listing.owner_id === user.id);
-  if (!canRead || !media) return fail(request, 404, "MEDIA_NOT_FOUND", "The media item could not be found.");
-  const { data, error } = await admin.storage.from(bucket).createSignedUrl(media.storage_path as string, 60);
+  const { data: path, error: accessError } = await admin.rpc("authorized_media_path", { p_actor_id: user?.id || null, p_media_id: mediaId });
+  if (accessError) return fail(request, 503, "MEDIA_UNAVAILABLE", "The media item is temporarily unavailable.");
+  if (!path) return fail(request, 404, "MEDIA_NOT_FOUND", "The media item could not be found.");
+  const { data, error } = await admin.storage.from(bucket).createSignedUrl(path as string, 60);
   if (error || !data?.signedUrl) return fail(request, 503, "MEDIA_UNAVAILABLE", "The media item is temporarily unavailable.");
   return ok(request, { url: data.signedUrl, expires_in: 60 });
 }
 
-async function requireStaff(request: Request, admin: SupabaseClient, user: User) {
-  const profile = await profileRole(admin, user.id);
-  const { data } = await admin.from("staff_memberships").select("role").eq("user_id", user.id).eq("active", true).is("revoked_at", null).maybeSingle();
-  return profile?.status === "active" && !profile.deleted_at && data && ["moderator", "admin"].includes(data.role)
+async function requireStaff(request: Request, _admin: SupabaseClient, user: User) {
+  return user.staff_role
     ? null : fail(request, 403, "STAFF_REQUIRED", "Staff authorization is required for this action.");
 }
 
 function databaseError(request: Request, error: { message?: string; code?: string }) {
   const code = error.message || "";
+  if (error.code === "42501") return fail(request, 403, "AUTHORIZATION_DENIED", "This account cannot perform that action.");
+  if (error.code === "40001") return fail(request, 409, "VERSION_CONFLICT", "This record changed. Reload it before trying again.");
+  if (code.includes("REQUEST_VERSION_REQUIRED")) return fail(request, 400, "VERSION_REQUIRED", "A current record version is required.");
+  if (code.includes("STATE_NOT_ALLOWED")) return fail(request, 409, "STATE_NOT_ALLOWED", "This record no longer allows that action.");
   if (code.includes("LISTING_NOT_FOUND")) return fail(request, 404, "LISTING_NOT_FOUND", "The listing could not be found.");
   if (code.includes("ACTIVE_ENQUIRY_EXISTS")) return fail(request, 409, "ACTIVE_ENQUIRY_EXISTS", "You already have an active enquiry for this listing.");
   if (code.includes("OPEN_REPORT_EXISTS")) return fail(request, 409, "OPEN_REPORT_EXISTS", "You already reported this listing.");
@@ -289,7 +308,7 @@ Deno.serve(async (request) => {
       const staffError = await requireStaff(request, admin, protectedUser);
       if (staffError) return staffError;
       if (path === `/${apiVersion}/moderation/listings` && request.method === "GET") {
-        const { data, error } = await admin.from("listings").select("*").in("status", ["pending_review", "rejected", "published"]).order("updated_at", { ascending: false }).limit(50);
+        const { data, error } = await database(request).from("listings").select("*").in("status", ["pending_review", "rejected", "published"]).order("updated_at", { ascending: false }).limit(50);
         if (error) return fail(request, 500, "MODERATION_UNAVAILABLE", "Moderation data is temporarily unavailable.");
         return ok(request, data || []);
       }

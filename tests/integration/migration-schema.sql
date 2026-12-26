@@ -44,6 +44,23 @@ begin
     raise exception 'The private 5 MiB listing-media bucket is missing';
   end if;
 
+  if exists(select 1 from unnest(array['listings', 'listing_revisions', 'enquiries']) t(name)
+    where not exists(select 1 from pg_attribute where attrelid = to_regclass('public.' || t.name)
+      and attname = 'version' and attnotnull)) or
+    has_table_privilege('authenticated', 'public.listings', 'UPDATE') or
+    has_table_privilege('service_role', 'public.enquiries', 'UPDATE') or
+    has_function_privilege('authenticated', 'public.authorization_context(uuid)', 'EXECUTE') or
+    not has_function_privilege('service_role', 'public.reply_to_enquiry(uuid,uuid,text,bigint)', 'EXECUTE') then
+    raise exception 'Authorization version or mutation privilege boundaries are missing';
+  end if;
+  if exists(select 1 from public.enquiries where id = 'e1249000-0000-4000-8000-000000000002') then
+    if public.create_enquiry((select listing_id from public.enquiries where id = 'e1249000-0000-4000-8000-000000000002'),
+      'e1249000-0000-4000-8000-000000000001', 'Synthetic historical enquiry for upgrade verification.',
+      'upgrade-authz-replay', 'synthetic-upgrade-hash')->>'replayed' <> 'true' then
+      raise exception 'Existing owned idempotency replay was not preserved across authorization upgrade';
+    end if;
+  end if;
+
   if exists (
     select 1 from (values
       ('listing_media_owner_insert', 'INSERT'),

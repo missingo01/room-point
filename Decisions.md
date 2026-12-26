@@ -17,6 +17,38 @@ Do not log trivial formatting-only edits. If a decision changes a previous decis
 
 ## Decision entries
 
+### 2026-12-26 — Centralize resource authorization in PostgreSQL and retain RLS for API reads
+
+- **Decision.** Use private active-account/staff/resource predicates as the authority. Resolve the provider-verified UUID through a service-only context RPC, deny failed/malformed resolution, and perform private reads with the user's JWT/RLS. Public listing reads use an anonymous client. Editable metadata/body IDs never supply authority.
+- **Reason.** Scattered API checks and privileged reads could disagree with direct Data API rules. Some baseline private reads omitted account status, and staff could read enquiry text contrary to the frozen product scope.
+- **Alternatives.** Duplicate policy logic in every handler, trust cached JWT/browser roles, or continue using the service bypass for all reads.
+- **Trade-off.** A protected request makes a live context lookup and fails closed during authorization outages. Active staff retain legitimate listing/profile review visibility but gain no extra private enquiry access. A provider anon key is used only to establish the server-side user-scoped reader.
+- **Affected systems.** Migration `20261226125804`, API identity/read handlers, `_shared/authorization.ts`, RLS, the [authorization matrix](docs/architecture/authorization-matrix.md) and SQL/real-API tests.
+
+### 2026-12-26 — Serialize integration suites that change authorization permissions
+
+- **Decision.** Run Auth/profile/authorization integration files serially in one disposable stack; retain simultaneous requests inside the explicit reply/close race case.
+- **Reason.** The fail-closed test temporarily removes a service RPC permission. Parallel lifecycle files could observe that deliberate outage and fail for unrelated reasons.
+- **Alternatives.** Start a separate Docker stack per file or omit the permission-failure test.
+- **Trade-off.** Slightly longer sequential client tests avoid extra Docker resources and preserve deterministic failure coverage. The stack remains synthetic, loopback-bound and removed after the run.
+- **Affected systems.** `test:auth:integration`, `tests/integration/authorization.test.mjs`, the full Auth verifier and CI's existing Auth job.
+
+### 2026-12-26 — Require atomic version checks and deny unsupported mutation paths
+
+- **Decision.** Add server-incremented listing/revision/enquiry versions and a private transaction-only actor/resource/state/version guard. Integrate it into current enquiry/report RPCs. Reply/close require a strong quoted If-Match or matching positive integer body version. Raw application table writes are revoked, including from the Edge role; unimplemented listing/revision writers remain unavailable.
+- **Reason.** An authorization preflight followed by an independent write can race with state changes. A stale reply/close or review decision must not overwrite another transition. Future revision decisions need both revision and parent versions and cannot be self-reviewed by an owner/admin.
+- **Alternatives.** Unversioned writes, client capability flags, direct table mutations, or a separate permission RPC before a later write.
+- **Trade-off.** Older unversioned reply/close clients fail closed and must fetch/send a current version. Listing/moderation feature APIs remain later work and must invoke the guard in their write transaction. Protected database operators remain trusted.
+- **Affected systems.** Version columns/triggers, private assertion helper, RPC compatibility delegates, API CORS/error/version handling, migration upgrade fixtures and the reply/close race test.
+
+### 2026-12-26 — Bind visibility to current listing, owner and revision state
+
+- **Decision.** Hide unavailable listings and listings whose owner is inactive/banned from public eligibility. Public media needs a matching approved revision when linked; deleted and cross-listing media fail closed. Storage owners cannot directly remove tracked media. Preserve legitimate participant history and owned idempotent results after delisting.
+- **Reason.** A published/approved flag alone is insufficient when account, parent or revision state has changed. Moderator membership is not permission to read unrelated private messages.
+- **Alternatives.** Check only a published/media flag, trust uploader/submitter IDs, or give staff a blanket resource override.
+- **Trade-off.** Existing issued 60-second media URLs can outlive a state change. New writes require fresh eligibility, while cached creation results remain historical and do not authorize later actions. The complete publication/media workflows are still later phases.
+- **Affected systems.** Resource/Storage RLS, public anonymous reads, authorized-media path RPC, idempotency wrappers and the [Stage 2.4 handoff](instructions/ROOM_POINT_PHASE_2_STAGE_2_4_AUTHORIZATION_PREDICATES.md).
+
 ### 2026-12-26 — Complete Auth-linked profiles with a compatible account-type field
 
 - **Decision.** Add profile status and a generated `account_type` over the existing constrained student/owner `role`. Create/backfill profiles from provider UUIDs through a hardened trigger. Grant clients only self display-name/city updates; identity, account choice/status and timestamps remain protected.

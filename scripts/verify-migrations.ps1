@@ -67,6 +67,7 @@ $schemaSql = Get-Content -LiteralPath (Join-Path $root 'tests/integration/migrat
 $fixtureSql = Get-Content -LiteralPath (Join-Path $root 'supabase/fixtures/stage1.sql') -Raw
 $snapshotSql = Get-Content -LiteralPath (Join-Path $root 'tests/integration/migration-fixture-snapshot.sql') -Raw
 $profileStaffFixture = Get-Content -LiteralPath (Join-Path $root 'tests/integration/profile-staff-upgrade-fixture.sql') -Raw
+$authorizationFixture = Get-Content -LiteralPath (Join-Path $root 'tests/integration/authorization-upgrade-fixture.sql') -Raw
 $config = Get-Content -LiteralPath (Join-Path $root 'supabase/config.toml') -Raw
 $majorVersion = [regex]::Match($config, '(?m)^major_version\s*=\s*(\d+)').Groups[1].Value
 if (-not $majorVersion) { throw 'Set the local Postgres major version in supabase/config.toml.' }
@@ -132,6 +133,7 @@ select current_setting('server_version') || '|' || (
       Assert-AppliedVersions $container $previous "Upgrade baseline $Baseline"
       Invoke-DatabaseSql $container $fixtureSql | Out-Null
       Invoke-DatabaseSql $container $profileStaffFixture | Out-Null
+      Invoke-DatabaseSql $container $authorizationFixture | Out-Null
       $before = Invoke-DatabaseSql $container $snapshotSql
 
       if ($Baseline -clt '20261225000000') {

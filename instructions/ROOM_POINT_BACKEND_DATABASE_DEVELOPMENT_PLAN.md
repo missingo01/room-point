@@ -547,6 +547,8 @@ Examples:
 - A student cannot submit an owner response by changing a browser field.
 - A browser-supplied owner ID is ignored.
 
+Stage 2.4 implementation and local acceptance are complete for the disabled-login foundation. The [authorization matrix](../docs/architecture/authorization-matrix.md) and [Stage 2.4 handoff](ROOM_POINT_PHASE_2_STAGE_2_4_AUTHORIZATION_PREDICATES.md) record the predicates, RLS/RPC enforcement, version contract and verified evidence. Listing/revision feature writers remain denied until later implementation uses the transaction guard. The migration and matching API still require a protected hosted rollout.
+
 ## Stage 2.5 — Test authorization before feature integration
 
 Required tests:

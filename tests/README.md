@@ -8,5 +8,6 @@
 - `e2e/`: browser journeys using disposable synthetic accounts and fixtures.
 - Auth adapter unit tests run with `npm run test:auth`. The full provider lifecycle runs with `pwsh -NoProfile -File scripts/verify-stage2-auth.ps1` and its disposable local mail service.
 - Stage 2.3 acceptance uses `pwsh -NoProfile -File scripts/verify-stage2-auth.ps1 -VerifyDatabasePolicies`. It also runs all pgTAP policies, the actual staff operator grant/revoke rehearsal, profile Data API checks and the real local Edge staff-access test. `npm run test:backend` includes six negative hosted-operator gate cases. The [operator runbook](../docs/runbooks/staff-memberships.md) records the protected workflow and rollout boundary.
+- Stage 2.4 adds the authorization matrix, account/ownership/staff/state/version pgTAP checks and real Edge negative/race tests to that full harness. Integration files run serially in the isolated stack; the reply/close race itself uses simultaneous requests. The authorization Edge suite requires the full-harness workspace and is explicitly skipped by the smaller Auth-only mode. See the [Stage 2.4 handoff](../instructions/ROOM_POINT_PHASE_2_STAGE_2_4_AUTHORIZATION_PREDICATES.md).
 
 Required positive journey: owner submits → moderator approves → student discovers → student enquires → owner replies → student reads reply.
