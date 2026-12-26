@@ -1,6 +1,6 @@
 #Requires -Version 7.4
 [CmdletBinding()]
-param()
+param([switch]$VerifyDatabasePolicies)
 
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
@@ -22,9 +22,10 @@ $oldGateway = $env:ROOM_POINT_AUTH_TEST_GATEWAY
 $oldAnon = $env:ROOM_POINT_AUTH_TEST_ANON_KEY
 $oldService = $env:ROOM_POINT_AUTH_TEST_SERVICE_KEY
 $oldMail = $env:ROOM_POINT_AUTH_TEST_MAIL
+$oldWorkspace = $env:ROOM_POINT_AUTH_TEST_WORKSPACE
 try {
   New-Item -ItemType Directory -Path $configDir | Out-Null
-  foreach ($name in @('migrations', 'seed.sql')) {
+  foreach ($name in @('migrations', 'seed.sql', 'tests', 'functions')) {
     Copy-Item -LiteralPath (Join-Path $root "supabase/$name") -Destination $configDir -Recurse
   }
   @"
@@ -50,9 +51,16 @@ enable_signup = true
 enabled = true
 enable_confirmations = true
 max_frequency = "0s"
+[edge_runtime]
+enabled = $($VerifyDatabasePolicies.IsPresent.ToString().ToLowerInvariant())
+policy = "per_worker"
+[functions.api]
+verify_jwt = false
 "@ | Set-Content -LiteralPath (Join-Path $configDir 'config.toml')
 
-  & (Join-Path $PSScriptRoot 'start-local-supabase.ps1') -Workspace $workspace -Exclude realtime,storage-api,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+  $rpExcluded = @('realtime', 'storage-api', 'imgproxy', 'postgres-meta', 'studio', 'logflare', 'vector', 'supavisor')
+  if (-not $VerifyDatabasePolicies) { $rpExcluded += 'edge-runtime' }
+  & (Join-Path $PSScriptRoot 'start-local-supabase.ps1') -Workspace $workspace -Exclude $rpExcluded
   $statusLines = npx --yes supabase@3.8.0 --workdir $workspace status --output env
   $status = @{}
   foreach ($line in $statusLines) {
@@ -63,6 +71,38 @@ max_frequency = "0s"
   $env:ROOM_POINT_AUTH_TEST_MAIL = "http://127.0.0.1:$($ports[3])"
   $env:ROOM_POINT_AUTH_TEST_ANON_KEY = $status.ANON_KEY
   $env:ROOM_POINT_AUTH_TEST_SERVICE_KEY = $status.SERVICE_ROLE_KEY
+  $env:ROOM_POINT_AUTH_TEST_WORKSPACE = if ($VerifyDatabasePolicies) { $workspace } else { $null }
+  if ($VerifyDatabasePolicies) {
+    npx --yes supabase@3.8.0 --workdir $workspace test db
+    $rpOperatorUser = 'e1238000-0000-4000-8000-000000000001'
+    $rpDatabase = "supabase_db_$project"
+    @"
+insert into auth.users(id, email, email_confirmed_at, raw_user_meta_data)
+values ('$rpOperatorUser', 'operator-rehearsal@example.test', now(), '{"full_name":"Operator Rehearsal"}');
+"@ | docker exec -i $rpDatabase psql -XqAt -U postgres -d postgres -v ON_ERROR_STOP=1
+    $rpGrant = @(& (Join-Path $PSScriptRoot 'manage-staff-membership.ps1') -Environment local -Workspace $workspace `
+      -Action grant -UserId $rpOperatorUser -StaffRole moderator -Reason "Synthetic operator's rehearsal; select 'safe';" -OperatorReference 'TEST-OPERATOR')
+    $rpMembership = [guid]::Parse([string]$rpGrant[-1])
+    & (Join-Path $PSScriptRoot 'manage-staff-membership.ps1') -Environment local -Workspace $workspace `
+      -Action revoke -MembershipId $rpMembership -Reason 'Synthetic rehearsal finished' -OperatorReference 'TEST-OPERATOR-REVOKE' | Out-Null
+    & (Join-Path $PSScriptRoot 'manage-staff-membership.ps1') -Environment local -Workspace $workspace `
+      -Action revoke -MembershipId $rpMembership -Reason 'Repeated synthetic revocation' -OperatorReference 'TEST-OPERATOR-REPEAT' | Out-Null
+    $rpOperatorCheck = @"
+select jsonb_build_object(
+  'revoked', exists(select 1 from public.staff_memberships where id = '$rpMembership' and not active and revoked_at >= granted_at),
+  'audit_count', (select count(*) from public.audit_events where target_id = '$rpMembership'),
+  'context', (select bool_and(metadata->>'operator_context' like 'local:%') from public.audit_events where target_id = '$rpMembership'),
+  'quoted_reason', exists(select 1 from public.staff_memberships where id = '$rpMembership' and reason = 'Synthetic operator''s rehearsal; select ''safe'';')
+)::text;
+"@ | docker exec -i $rpDatabase psql -XqAt -U postgres -d postgres -v ON_ERROR_STOP=1
+    $rpOperatorEvidence = $rpOperatorCheck | ConvertFrom-Json
+    if (-not $rpOperatorEvidence.revoked -or $rpOperatorEvidence.audit_count -ne 2 -or
+        -not $rpOperatorEvidence.context -or -not $rpOperatorEvidence.quoted_reason) {
+      throw 'Protected staff operator rehearsal did not preserve the expected history and audit evidence.'
+    }
+    "delete from auth.users where id = '$rpOperatorUser';" | docker exec -i $rpDatabase psql -XqAt -U postgres -d postgres -v ON_ERROR_STOP=1
+    Write-Host 'Staff operator grant, revocation, repeat revocation, SQL quoting and audit context passed.'
+  }
   Push-Location -LiteralPath $root
   try { npm run test:auth:integration } finally { Pop-Location }
 } finally {
@@ -70,6 +110,7 @@ max_frequency = "0s"
   $env:ROOM_POINT_AUTH_TEST_ANON_KEY = $oldAnon
   $env:ROOM_POINT_AUTH_TEST_SERVICE_KEY = $oldService
   $env:ROOM_POINT_AUTH_TEST_MAIL = $oldMail
+  $env:ROOM_POINT_AUTH_TEST_WORKSPACE = $oldWorkspace
   try { npx --yes supabase@3.8.0 --workdir $workspace stop --no-backup | Out-Null }
   finally {
     $resolved = (Resolve-Path -LiteralPath $workspace).ProviderPath

@@ -32,7 +32,7 @@ select is((select count(*) from public.listings where slug = 'ci-rls-draft'), 0:
   'student access cannot read an owner draft');
 select throws_ok(
   $$update public.profiles set role = 'owner' where id = auth.uid()$$,
-  '42501', 'PROFILE_ROLE_CHANGE_FORBIDDEN', 'a student cannot change their own profile role');
+  '42501', null, 'a student cannot change their own profile role');
 
 set local request.jwt.claim.sub = 'e1150000-0000-4000-8000-000000000001';
 select is((select count(*) from public.listings where slug = 'ci-rls-draft'), 1::bigint,

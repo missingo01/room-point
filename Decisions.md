@@ -17,6 +17,30 @@ Do not log trivial formatting-only edits. If a decision changes a previous decis
 
 ## Decision entries
 
+### 2026-12-26 — Complete Auth-linked profiles with a compatible account-type field
+
+- **Decision.** Add profile status and a generated `account_type` over the existing constrained student/owner `role`. Create/backfill profiles from provider UUIDs through a hardened trigger. Grant clients only self display-name/city updates; identity, account choice/status and timestamps remain protected.
+- **Reason.** The Stage 2.3 record contract needs explicit account state while the currently deployed API still reads `role`. A generated projection preserves compatibility without two independently mutable identity fields. Initial metadata selects only a non-staff account type and cannot later promote the account.
+- **Alternatives.** Rename/remove `role` immediately, maintain two writable columns, or create profiles in the browser after signup.
+- **Trade-off.** The legacy backing name remains until a separately reviewed compatibility removal. Existing staff profile visibility is preserved; resource-specific authorization remains Stage 2.4. Database profile status does not itself complete every account-deletion or business authorization flow.
+- **Affected systems.** Migration `20261226042054`, Auth profile trigger/backfill, profile grants/RLS, the Edge account lookup and the profile/Data API tests.
+
+### 2026-12-26 — Provision staff only through protected SQL operators
+
+- **Decision.** Use canonical `staff_memberships` with grant UUIDs, one active grant per user, grant/revocation evidence and atomic audit records. Private invoker functions and a protected CI operator script manage grants. Browser/admin accounts and Edge credentials cannot write memberships or execute operator functions. Bootstrap may omit an Auth actor and records the external operator context.
+- **Reason.** Staff authority must be independent of editable profile/metadata fields. SQL-owner authority plus existing per-environment CI secrets/production approval creates a concrete provisioning and recovery process without a public admin registration endpoint.
+- **Alternatives.** Store staff in a profile field or JWT metadata, let Edge credentials grant roles, or expose an admin self-service role endpoint.
+- **Trade-off.** Operators need reviewed database access and explicit record UUIDs. A role change is revoke/new grant. There is no browser role-management UI. Protected database owners remain trusted; attribution parameters do not replace their authorization.
+- **Affected systems.** `staff_memberships`, the private schema, `is_staff()`, API staff checks, `scripts/manage-staff-membership.ps1`, `manage-staff.yml`, the operator runbook and policy/real-API tests.
+
+### 2026-12-26 — Preserve and quarantine legacy staff grants during upgrade
+
+- **Decision.** Retain legacy staff history inactive with migration evidence, provide a SELECT-only security-invoker `staff_members` compatibility view, and require new reviewed grants. Verify fresh/previous/original-baseline migrations, missing-profile backfill and both application schemas' lint.
+- **Reason.** Legacy rows have no reason or approval reference, and silently preserving activity would bypass the new provisioning contract. Read aliases support staged deployment while retaining evidence.
+- **Alternatives.** Delete legacy rows, silently grandfather their authority, or break the deployed API by removing the old read names.
+- **Trade-off.** Previously active staff need operator reapproval. Full rollout must include the matching API before validating new account-status behavior. The new migration/API/operator workflow is locally verified and has not been deployed to hosted projects in this change.
+- **Affected systems.** The forward migration, migration upgrade fixtures/assertions, compatibility view, CI rehearsal, [Stage 2.3 handoff](instructions/ROOM_POINT_PHASE_2_STAGE_2_3_PROFILE_STAFF_RECORDS.md) and operational runbook.
+
 ### 2026-12-26 — Choose memory-only account sessions for static GitHub Pages
 
 - **Decision.** Use Supabase's browser SDK with document-local access/refresh tokens and a custom storage adapter. Only validated PKCE verifier/index records enter tab storage, for ten minutes. Use independent SDK storage/channel keys per document. Keep the application login gate fixed off. The access-token policy is one hour, explicit and verified on disposable local Auth.

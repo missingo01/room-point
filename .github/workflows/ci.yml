@@ -164,7 +164,7 @@ jobs:
       - run: npm run test:auth
       - name: Verify provider integration using synthetic accounts
         shell: pwsh
-        run: ./scripts/verify-stage2-auth.ps1
+        run: ./scripts/verify-stage2-auth.ps1 -VerifyDatabasePolicies
 
   dependency_scan:
     name: Dependency advisory scan

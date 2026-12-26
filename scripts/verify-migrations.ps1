@@ -66,6 +66,7 @@ if ($env:SUPABASE_STACK) { throw 'Unset SUPABASE_STACK before starting disposabl
 $schemaSql = Get-Content -LiteralPath (Join-Path $root 'tests/integration/migration-schema.sql') -Raw
 $fixtureSql = Get-Content -LiteralPath (Join-Path $root 'supabase/fixtures/stage1.sql') -Raw
 $snapshotSql = Get-Content -LiteralPath (Join-Path $root 'tests/integration/migration-fixture-snapshot.sql') -Raw
+$profileStaffFixture = Get-Content -LiteralPath (Join-Path $root 'tests/integration/profile-staff-upgrade-fixture.sql') -Raw
 $config = Get-Content -LiteralPath (Join-Path $root 'supabase/config.toml') -Raw
 $majorVersion = [regex]::Match($config, '(?m)^major_version\s*=\s*(\d+)').Groups[1].Value
 if (-not $majorVersion) { throw 'Set the local Postgres major version in supabase/config.toml.' }
@@ -130,6 +131,7 @@ select current_setting('server_version') || '|' || (
       Invoke-LocalSupabase $workspace @('migration', 'up')
       Assert-AppliedVersions $container $previous "Upgrade baseline $Baseline"
       Invoke-DatabaseSql $container $fixtureSql | Out-Null
+      Invoke-DatabaseSql $container $profileStaffFixture | Out-Null
       $before = Invoke-DatabaseSql $container $snapshotSql
 
       if ($Baseline -clt '20261225000000') {
@@ -151,7 +153,7 @@ select has_table_privilege('service_role', 'public.listings', 'SELECT');
     $label = if ($Baseline) { "Upgrade $Baseline to $latest" } else { 'Fresh database' }
     Assert-AppliedVersions $container $versions $label
     Invoke-DatabaseSql $container $schemaSql | Out-Null
-    Invoke-LocalSupabase $workspace @('db', 'lint', '--schema', 'public', '--level', 'warning', '--fail-on', 'warning')
+    Invoke-LocalSupabase $workspace @('db', 'lint', '--schema', 'public,private', '--level', 'warning', '--fail-on', 'warning')
     Write-Host "$label passed schema, index, constraint, and permission checks."
 
     if ($Baseline) {

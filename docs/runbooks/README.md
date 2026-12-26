@@ -5,6 +5,7 @@
 - [Pages build and bundle boundary verification](../../instructions/ROOM_POINT_PHASE_1_STAGE_1_3_REPOSITORY_BOUNDARIES.md)
 - [Database migrations and recovery](migrations.md)
 - [Release gates and approval rehearsals](../../instructions/ROOM_POINT_PHASE_1_STAGE_1_5_PROTECTED_CI.md)
+- [Profiles, staff provisioning, revocation and recovery](staff-memberships.md)
 
 Planned runbooks: local setup, environment configuration, access loss, listing takedown, upload abuse, failed release, backup/restore rehearsal and incident ownership.
 

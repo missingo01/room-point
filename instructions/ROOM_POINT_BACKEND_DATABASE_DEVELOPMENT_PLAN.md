@@ -522,6 +522,8 @@ Do not put staff privilege only in a browser role field or editable profile fiel
 
 Admin must be provisioned by a protected operator process. There must be no public admin registration.
 
+Stage 2.3 implementation and local acceptance are complete for the disabled-login foundation. Profile status/canonical account type, separate staff grant/revocation records, the protected operator process and verification are recorded in the [Stage 2.3 handoff](ROOM_POINT_PHASE_2_STAGE_2_3_PROFILE_STAFF_RECORDS.md). The new migration/API/workflow still require a separately published protected hosted rollout; local verification is not hosted deployment evidence.
+
 ## Stage 2.4 — Define authorization predicates
 
 Every protected operation must check:

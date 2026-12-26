@@ -2,7 +2,7 @@ do $$
 begin
   if exists (
     select 1 from unnest(array[
-      'profiles', 'staff_members', 'cities', 'localities', 'listings',
+      'profiles', 'staff_memberships', 'cities', 'localities', 'listings',
       'listing_revisions', 'listing_media', 'enquiries', 'enquiry_replies',
       'listing_reports', 'audit_events', 'idempotency_keys', 'rate_limit_buckets'
     ]) as t(name)
@@ -12,6 +12,29 @@ begin
     )
   ) then
     raise exception 'An application table is missing or does not enforce row-level security';
+  end if;
+
+  if not exists (select 1 from pg_class where oid = 'public.staff_members'::regclass
+      and relkind = 'v' and reloptions @> array['security_invoker=true']) or
+     has_table_privilege('authenticated', 'public.staff_memberships', 'INSERT') or
+     has_table_privilege('service_role', 'public.staff_memberships', 'INSERT') or
+     has_table_privilege('authenticated', 'public.profiles', 'UPDATE') or
+     has_schema_privilege('service_role', 'private', 'USAGE') or
+     not has_column_privilege('authenticated', 'public.profiles', 'display_name', 'UPDATE') then
+    raise exception 'Profile or staff operator permissions do not match the expected boundary';
+  end if;
+  if not exists (select 1 from pg_attribute where attrelid = 'public.profiles'::regclass
+      and attname = 'account_type' and attgenerated = 's') then
+    raise exception 'The canonical account type must track the compatibility role';
+  end if;
+  if exists (select 1 from auth.users where id = 'e1239000-0000-4000-8000-000000000001') then
+    if not exists (select 1 from public.staff_memberships where user_id = 'e1239000-0000-4000-8000-000000000001'
+        and role = 'moderator' and not active and granted_by = 'e1100000-0000-4000-8000-000000000001'
+        and granted_at < revoked_at and revocation_reference = 'migration:20261226042054') or
+       not exists (select 1 from public.profiles where id = 'e1239000-0000-4000-8000-000000000002'
+        and account_type = 'owner' and display_name = 'Missing Profile' and status = 'active') then
+      raise exception 'Legacy staff history or missing-profile backfill was not preserved';
+    end if;
   end if;
 
   if not exists (

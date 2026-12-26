@@ -45,12 +45,16 @@ async function authenticated(request: Request, admin: SupabaseClient, required =
   if (!token) return required ? fail(request, 401, "AUTHENTICATION_REQUIRED", "Sign in is required for this action.") : null;
   const { data, error } = await admin.auth.getUser(token);
   if (error || !data.user) return fail(request, 401, "SESSION_EXPIRED", "Your session has expired. Please sign in again.");
+  const account = data.user as typeof data.user & { deleted_at?: string | null; banned_until?: string | null };
+  if (account.deleted_at || (account.banned_until && Date.parse(account.banned_until) > Date.now())) {
+    return fail(request, 403, "ACCOUNT_DISABLED", "This account is unavailable.");
+  }
   return { id: data.user.id, email: data.user.email };
 }
 
 async function profileRole(admin: SupabaseClient, userId: string) {
-  const { data } = await admin.from("profiles").select("role,deleted_at").eq("id", userId).maybeSingle();
-  return data as { role: "student" | "owner"; deleted_at: string | null } | null;
+  const { data } = await admin.from("profiles").select("account_type,status,deleted_at").eq("id", userId).maybeSingle();
+  return data ? { role: data.account_type as "student" | "owner", status: data.status as string, deleted_at: data.deleted_at as string | null } : null;
 }
 
 async function checkRateLimit(request: Request, admin: SupabaseClient, userId?: string) {
@@ -151,7 +155,7 @@ async function listingBySlug(request: Request, admin: SupabaseClient, slug: stri
 
 async function requireRole(request: Request, admin: SupabaseClient, user: User, role: "student" | "owner") {
   const profile = await profileRole(admin, user.id);
-  return profile?.role === role && !profile.deleted_at ? null : fail(request, 403, "ROLE_NOT_ALLOWED", "This account cannot perform that action.");
+  return profile?.role === role && profile.status === "active" && !profile.deleted_at ? null : fail(request, 403, "ROLE_NOT_ALLOWED", "This account cannot perform that action.");
 }
 
 async function createEnquiry(request: Request, admin: SupabaseClient, user: User, listingId: string) {
@@ -241,8 +245,10 @@ async function signedMedia(request: Request, admin: SupabaseClient, user: User |
 }
 
 async function requireStaff(request: Request, admin: SupabaseClient, user: User) {
-  const { data } = await admin.from("staff_members").select("role").eq("user_id", user.id).eq("active", true).maybeSingle();
-  return data ? null : fail(request, 403, "STAFF_REQUIRED", "Staff authorization is required for this action.");
+  const profile = await profileRole(admin, user.id);
+  const { data } = await admin.from("staff_memberships").select("role").eq("user_id", user.id).eq("active", true).is("revoked_at", null).maybeSingle();
+  return profile?.status === "active" && !profile.deleted_at && data && ["moderator", "admin"].includes(data.role)
+    ? null : fail(request, 403, "STAFF_REQUIRED", "Staff authorization is required for this action.");
 }
 
 function databaseError(request: Request, error: { message?: string; code?: string }) {

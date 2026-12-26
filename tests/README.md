@@ -7,5 +7,6 @@
 - Hosted API and Auth integration probes run through [`verify-stage1-environments.ps1`](../scripts/verify-stage1-environments.ps1).
 - `e2e/`: browser journeys using disposable synthetic accounts and fixtures.
 - Auth adapter unit tests run with `npm run test:auth`. The full provider lifecycle runs with `pwsh -NoProfile -File scripts/verify-stage2-auth.ps1` and its disposable local mail service.
+- Stage 2.3 acceptance uses `pwsh -NoProfile -File scripts/verify-stage2-auth.ps1 -VerifyDatabasePolicies`. It also runs all pgTAP policies, the actual staff operator grant/revoke rehearsal, profile Data API checks and the real local Edge staff-access test. `npm run test:backend` includes six negative hosted-operator gate cases. The [operator runbook](../docs/runbooks/staff-memberships.md) records the protected workflow and rollout boundary.
 
 Required positive journey: owner submits → moderator approves → student discovers → student enquires → owner replies → student reads reply.

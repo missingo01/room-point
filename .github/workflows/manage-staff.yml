@@ -1,0 +1,89 @@
+name: Manage staff memberships
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Supabase target
+        type: choice
+        options: [staging, production]
+        required: true
+      action:
+        description: Grant a new membership or revoke an existing membership
+        type: choice
+        options: [grant, revoke]
+        required: true
+      user_id:
+        description: Existing confirmed Auth user UUID for a grant
+        type: string
+      membership_id:
+        description: Existing membership UUID for a revocation
+        type: string
+      staff_role:
+        description: Role for a new grant
+        type: choice
+        options: [moderator, admin]
+        default: moderator
+      actor_id:
+        description: Attributing Auth user UUID, blank for the protected database operator
+        type: string
+      reason:
+        description: Reason, without personal information or secrets
+        type: string
+        required: true
+      operator_reference:
+        description: Review or ticket reference
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: room-point-backend-${{ inputs.environment }}
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/ci.yml
+  manage:
+    if: github.ref == 'refs/heads/main' && needs.ci.result == 'success'
+    needs: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: ${{ inputs.environment }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: supabase/setup-cli@v3
+        with:
+          version: "3.8.0"
+      - name: Apply the reviewed operator action
+        shell: pwsh
+        env:
+          ROOM_POINT_RELEASE_ENVIRONMENT: ${{ inputs.environment }}
+          ROOM_POINT_CI_RESULT: ${{ needs.ci.result }}
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          STAFF_ACTION: ${{ inputs.action }}
+          STAFF_USER_ID: ${{ inputs.user_id }}
+          STAFF_MEMBERSHIP_ID: ${{ inputs.membership_id }}
+          STAFF_ROLE: ${{ inputs.staff_role }}
+          STAFF_ACTOR_ID: ${{ inputs.actor_id }}
+          STAFF_REASON: ${{ inputs.reason }}
+          STAFF_OPERATOR_REFERENCE: ${{ inputs.operator_reference }}
+        run: |
+          $arguments = @{
+            Environment = $env:ROOM_POINT_RELEASE_ENVIRONMENT
+            Action = $env:STAFF_ACTION
+            StaffRole = $env:STAFF_ROLE
+            Reason = $env:STAFF_REASON
+            OperatorReference = $env:STAFF_OPERATOR_REFERENCE
+          }
+          if ($env:STAFF_USER_ID) { $arguments.UserId = $env:STAFF_USER_ID }
+          if ($env:STAFF_MEMBERSHIP_ID) { $arguments.MembershipId = $env:STAFF_MEMBERSHIP_ID }
+          if ($env:STAFF_ACTOR_ID) { $arguments.ActorId = $env:STAFF_ACTOR_ID }
+          ./scripts/manage-staff-membership.ps1 @arguments

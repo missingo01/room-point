@@ -86,6 +86,33 @@ Enabled disposable Auth harness (future application gate stays off)
 
 The [session-model handoff and security review](instructions/ROOM_POINT_PHASE_2_STAGE_2_2_STATIC_SESSION_MODEL.md) records the XSS/shared-origin trade-off, browser privacy behavior, verification scope and launch activation boundary.
 
+### Stage 2.3 profile and staff record flow
+
+```text
+Disposable Auth insertion (public application login stays off)
+  -> auth.users insert
+  -> on_auth_user_created trigger
+  -> public.handle_new_user() as database owner
+  -> private.initial_profile_name() + student/owner metadata whitelist
+  -> profiles(id = provider UUID, status, timestamps)
+  -> generated account_type mirrors the compatibility role
+
+Authenticated self profile update through the Data API
+  -> column grants permit only display_name/city
+  -> self/active RLS policy
+  -> protected-field guard -> server updated_at trigger
+  -> PostgreSQL validation -> updated profile
+```
+
+1. Migration `20261226042054` adds profile state, backfills missing profiles and tightens inherited grants. It renames the old staff table, adds grant/revocation history, quarantines its legacy rows with audit evidence and creates the security-invoker read alias.
+2. `manage-staff.yml` on `main` runs full CI, then enters the selected GitHub environment. Production uses the existing owner approval protection. The job calls `manage-staff-membership.ps1` with typed inputs and a project-specific protected credential.
+3. The script validates the workflow/ref/repository/CI/environment and pins the remote project. For local rehearsals it explicitly selects the workspace's Docker database. It quotes SQL values, sets operator context inside a transaction, and invokes the private grant/revoke function as a database operator.
+4. A grant checks role, reason/reference, non-self attribution and confirmed/active/unbanned target. It inserts the membership and matching audit event atomically. A revoke locks the exact grant row, records its end and audit, and preserves the first revocation on repeats. New grants create new UUIDs; one active membership per user is enforced by an index.
+5. `is_staff()` uses `auth.uid()` and joins live membership, profile status and provider state. The Edge API validates the bearer user, reads canonical account/membership records and denies inactive accounts/memberships. It never takes staff authority from user metadata. Revoking a grant changes the next API result without a new JWT.
+6. The disposable verifier runs all three pgTAP files, the actual operator script and Auth/Data API/Edge tests. Upgrade rehearsals also inject a legacy staff row and remove one profile, then prove inactive history and backfill after migration. Strict database lint covers `public,private`.
+
+Public forms, callback handling and the fixed `realLoginEnabled` gate remain inactive. The new migration/API/workflow are not yet a hosted release. The [operator runbook](docs/runbooks/staff-memberships.md) and [Stage 2.3 evidence](instructions/ROOM_POINT_PHASE_2_STAGE_2_3_PROFILE_STAFF_RECORDS.md) describe the rollout boundary.
+
 ## Public listings flow
 
 ```text
