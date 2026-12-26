@@ -19,9 +19,13 @@ This file documents how code execution moves between entry points, components, a
 
 ### Backend release
 
-1. A dispatch of `deploy-backend.yml` on `main` calls the read-only `ci.yml` at the same commit. A failed, skipped, or cancelled CI result blocks the deploy job.
+1. A dispatch of `deploy-backend.yml` on `main` first checks out its workflow commit and tests `resolve-release-source.ps1` against a disposable Git graph. The resolver selects the supplied full `source_sha`, or the workflow SHA when blank, and rejects non-commit or non-ancestor references. It emits the immutable application source to the reusable `ci.yml`.
 2. On success the job enters the selected environment. GitHub holds production jobs for owner approval and restricts both backend environments to `main`.
-3. A rehearsal acknowledges the gate after review. An applied release checks out the same SHA and calls `deploy-supabase.ps1` with the selected project's protected credentials. Each hosted environment has a separate project-scoped token. The migration-only option applies SQL and exits before deploying either Edge Function, with Vault updates skipped.
+3. All 12 reusable CI jobs check out that selected source. A failed, skipped or cancelled CI result blocks release. A rehearsal acknowledges the gate after review. An applied release checks out and verifies the same tested SHA, then calls `deploy-supabase.ps1` with the selected project's protected credentials. Each environment has a separate project-scoped token. The migration-only option applies SQL and exits before either Edge Function, with Vault updates skipped.
+
+### Production release preparation
+
+The owner approved Phase 2 source `b154978` for production. `export-stage1-database.ps1 -Environment production` produced three encrypted exports and verified decryption. Read-only baseline checks found zero users/listings/objects and a private media bucket. The source-pinning controls above preserve the exact approved payload despite later documentation on main. The [production handoff](instructions/ROOM_POINT_PHASE_2_PRODUCTION_RELEASE.md) records the pending credential/CI/review checks; no production application deployment has run at this preparation checkpoint.
 
 ### Phase 2 release-readiness verification
 

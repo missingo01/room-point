@@ -17,6 +17,15 @@ Do not log trivial formatting-only edits. If a decision changes a previous decis
 
 ## Decision entries
 
+### 2026-12-26 — Pin protected CI and deployment to the approved historical source
+
+- **Decision.** Add an optional full commit `source_sha` to backend releases. A main-only resolver accepts only commits in that workflow commit's history, then passes the exact SHA to all 12 CI checkouts and the deployment checkout. Verify deployment checkout equality before provider access.
+- **Reason.** The owner approved production payload `b154978`, while main now contains later documentation. The former workflow always deployed the dispatch HEAD, which could not represent the exact approved source without rewriting main.
+- **Alternatives.** Move main backward, weaken main-only environment rules, deploy manually, or silently substitute a documentation descendant.
+- **Trade-off.** A small resolver/test job and reusable CI input are added. Workflow control code can be newer than the approved application payload; both SHAs must be recorded. Existing job identities, failed-CI blocking, production review and read-only repository permissions stay intact.
+- **Verification.** Disposable Git-history acceptance, actual b154978 resolution, lint and pinned actionlint passed. Production application/migration/function source remains unchanged. The fresh encrypted production database export passed decryption comparison.
+- **Affected systems.** Backend/reusable CI workflows, `scripts/resolve-release-source.ps1`, its Git-history test, `FLOW.md` and the [production release handoff](instructions/ROOM_POINT_PHASE_2_PRODUCTION_RELEASE.md).
+
 ### 2026-12-26 — Complete the staging retry at the exact approved source
 
 - **Decision.** After independently confirming the staging secret save at `15:03:10 UTC`, retry only the failed deployment of run `51962465551` at `b154978`. Verify downloaded function/helper source, live disabled-login controls and retention behavior, then stop before production.
