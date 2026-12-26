@@ -1,5 +1,7 @@
 # Phase 2 Stage 2.3 — Profile and staff membership records
 
+**Rollout update — 26 December 2026 UTC:** The baseline below is now published and deployed in staging at `b154978`; matching Edge source and disabled-login smoke checks passed. Production remains pending approval. The [completed staging release handoff](ROOM_POINT_PHASE_2_STAGING_RELEASE.md) supersedes the original local-only publication status below; its original test counts retain their historical scope.
+
 Stage 2.3 implementation and local acceptance are complete for the approved disabled-login foundation. Verification was performed on 26 December 2026 UTC against local parent `f4fa617`. Real login remains fixed off. This record does not claim that the new migration, API or operator workflow has been published or deployed to hosted projects.
 
 ## Plan acceptance

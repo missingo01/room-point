@@ -1,6 +1,6 @@
 # Phase 2 Stage 2.5 — Authorization acceptance testing
 
-**Current rollout checkpoint:** `b154978` is published; both Phase 2 migrations and 141 hosted policy assertions succeeded in staging. Matching Edge deployment is pending GitHub credential confirmation. Production has not started. The [protected staging release handoff](ROOM_POINT_PHASE_2_STAGING_RELEASE.md) supersedes older remote-state observations below; real login stays disabled.
+**Current rollout status:** The protected staging release at `b154978` is complete: both Phase 2 migrations, 141 hosted policy assertions, matching Edge source verification and live disabled-login smoke checks passed. Production has not started and awaits approval. The [completed staging release handoff](ROOM_POINT_PHASE_2_STAGING_RELEASE.md) supersedes historical remote-state observations below; real login stays disabled.
 
 Stage 2.5's nine documented acceptance requirements and its Auth/role/ownership/staff/RLS exit gate are complete for the approved local, disabled-login foundation. Results below were observed on 26 December 2026 UTC against parent commit `a92e512`. Real application and hosted login remain disabled. No hosted rollout or new feature writer is implied by this acceptance.
 

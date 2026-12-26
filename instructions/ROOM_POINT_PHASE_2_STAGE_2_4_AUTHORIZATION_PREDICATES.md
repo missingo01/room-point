@@ -1,5 +1,7 @@
 # Phase 2 Stage 2.4 — Authorization predicates
 
+**Rollout update — 26 December 2026 UTC:** Migration `20261226125804` and the matching API are now deployed and verified in staging at `b154978`. Production remains pending approval, and real login stays disabled. The [completed staging release handoff](ROOM_POINT_PHASE_2_STAGING_RELEASE.md) supersedes the original local-only publication status below; its original test counts retain their historical scope.
+
 Stage 2.4 implementation and local acceptance are complete for the approved disabled-login foundation, based on local commit `70e02ce`. Evidence is from 26 December 2026 UTC. The new migration/API are not a hosted release. Real login, signup, email and Google activation remain off.
 
 ## Implemented plan requirements

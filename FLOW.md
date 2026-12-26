@@ -54,7 +54,7 @@ GitHub read-only branch/environment checks
 
 These checks establish local acceptance and the existing hosted baseline. They do not replace the protected staging/production release path above or prove hosted Phase 2 authorization. Public login activation and frontend real-session integration remain separate launch work.
 
-### Phase 2 staging release checkpoint
+### Phase 2 staging release
 
 ```text
 approved b154978 -> normal fast-forward push to main
@@ -73,12 +73,22 @@ hosted test copies -> SET LOCAL ROLE postgres for setup/reset only
 approved 24-hour token, staging project only
   -> entered into GitHub staging SUPABASE_ACCESS_TOKEN editor
   -> GitHub Confirm access (owner passkey/second factor)
-  -> SAVE NOT YET CONFIRMED; failed deploy has not been retried
+  -> verified environment-secret update at 15:03:10 UTC
+  -> acknowledge secure storage; clear transient token strings; close setup tabs
+  -> retry only failed deployment at b154978 (attempt 2)
+  -> protected migration push: database already up to date
+  -> api deploy: ACTIVE version 2
+  -> retention: unchanged source, ACTIVE version 1
+  -> download both function sources and shared helpers to validated temp workspace
+  -> normalized source comparisons match approved b154978; remove temp workspace
+  -> live health/login-disable/CORS/private-route/media/RPC denial checks pass
+  -> existing protected retention secret: unsigned 404, authorized staging call 200
+  -> read-only production baseline unchanged; no production dispatch
 ```
 
-The preserved authentication checkpoint must complete before secret readback and retry of the same failed staging job. Production has not been dispatched; owner approval remains required. Full hosted Phase 2 API acceptance is pending successful function deployment.
+The requested staging release and disabled-login smoke acceptance are complete. Production has not been dispatched; owner approval remains required. Signed-in hosted lifecycle/browser integration and real login activation remain separate launch work.
 
-On the 15:02 UTC resumption check, refreshing and resubmitting after the owner's access-confirmation message still reopened GitHub **Confirm access**. The secret timestamp remained unchanged, so the failed deploy was not rerun. The exact managed browser was explicitly made visible for the owner to finish authentication in that session; no new credential, broader permission or production action was attempted.
+Historically, the 15:02 UTC resumption check still showed GitHub **Confirm access** and the old secret timestamp. Making the exact managed browser visible allowed that session's confirmation/save to finish at 15:03:10 UTC. The successful retry above supersedes that temporary stop; no new credential or broader permission was needed during the resumption.
 
 ### Next.js page entry points
 

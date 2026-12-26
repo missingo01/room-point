@@ -17,6 +17,15 @@ Do not log trivial formatting-only edits. If a decision changes a previous decis
 
 ## Decision entries
 
+### 2026-12-26 — Complete the staging retry at the exact approved source
+
+- **Decision.** After independently confirming the staging secret save at `15:03:10 UTC`, retry only the failed deployment of run `51962465551` at `b154978`. Verify downloaded function/helper source, live disabled-login controls and retention behavior, then stop before production.
+- **Reason.** Reusing the successful CI evidence and exact source avoids introducing an untested application change to recover from a credential-only failure. Healthy endpoints alone would not prove the new authorization code is deployed.
+- **Alternatives.** Dispatch from newer documentation commits, deploy functions directly from the workstation, infer success from version numbers, or promote production immediately.
+- **Trade-off.** `retention` correctly stays at version 1 because its source is unchanged; `api` advances to version 2. Source hashes normalize line endings and do not attest every vendored dependency. Signed-in hosted lifecycle/E2E and launch activation remain separate from disabled-login smoke acceptance.
+- **Verified result.** Attempt 2 succeeded with all 12 CI checks successful, a no-op migration push, matching downloaded API/retention/shared source and passing health/CORS/access-denial/authorized-retention checks. The approved token stayed staging-only; setup tabs and transient token values were cleared. Production remains unchanged and undispatched.
+- **Affected systems.** Staging Edge deployment and existing environment secret, `FLOW.md`, implementation status, backend plan and the [completed staging release handoff](instructions/ROOM_POINT_PHASE_2_STAGING_RELEASE.md). No application or migration source changed.
+
 ### 2026-12-26 — Publish Phase 2 and stop at the staging credential checkpoint
 
 - **Decision.** Publish approved `b154978`, apply staging through protected CI, retain the successful database migrations after the Edge credential failure, and retry the same tested deployment only after the approved staging-only credential is securely saved. Keep real login disabled and do not start production.
@@ -25,6 +34,7 @@ Do not log trivial formatting-only edits. If a decision changes a previous decis
 - **Trade-off.** Staging temporarily has the new schema with the old API. Its public sign-in remains disabled, its hosted policy suite passes, and the protected deployment remains incomplete until the credential checkpoint is resolved. No production or branch permissions were added to the replacement token.
 - **Affected systems.** GitHub main/staging environment, staging database and the [protected staging handoff](instructions/ROOM_POINT_PHASE_2_STAGING_RELEASE.md). No application source or migration changed.
 - **Resumption evidence.** At 15:02 UTC, after the owner's reported access confirmation, resubmitting the approved secret still reopened GitHub's confirmation dialog and independent metadata retained the old timestamp. Keep the release pending rather than retrying with a known insufficient credential or interpreting an acknowledgement as a completed secret save.
+- **Resolution.** The verified secret update at 15:03:10 UTC and successful protected attempt 2 supersede this temporary checkpoint. See the completion decision above; production is still pending approval.
 
 ### 2026-12-26 — Match hosted pgTAP setup to the database-owner test context
 
