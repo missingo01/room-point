@@ -75,3 +75,5 @@ Use `scripts/verify-stage1-environments.ps1 -Mode hosted` with the matching brow
 Real login, production onboarding, and real user data remain disabled. Google integration and any activation of real frontend account flows belong to the final launch.
 
 The [Stage 1.2 handoff](ROOM_POINT_PHASE_1_STAGE_1_2_ENVIRONMENT_CONTRACT.md) records the frontend and Edge Function variable contracts and the Pages artifact checks.
+
+The [protected Storage migration release](ROOM_POINT_PHASE_1_STAGE_1_5_PROTECTED_CI.md#protected-storage-migration-release--2526-december-2026-utc) advanced both hosted ledgers to `20261225181556` after staging verification and explicit production approval.

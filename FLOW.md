@@ -21,7 +21,7 @@ This file documents how code execution moves between entry points, components, a
 
 1. A dispatch of `deploy-backend.yml` on `main` calls the read-only `ci.yml` at the same commit. A failed, skipped, or cancelled CI result blocks the deploy job.
 2. On success the job enters the selected environment. GitHub holds production jobs for owner approval and restricts both backend environments to `main`.
-3. A rehearsal acknowledges the gate after review. An applied release checks out the same SHA and calls `deploy-supabase.ps1` with the selected project's protected credentials. The migration-only option applies SQL and exits before deploying either Edge Function, with Vault updates skipped.
+3. A rehearsal acknowledges the gate after review. An applied release checks out the same SHA and calls `deploy-supabase.ps1` with the selected project's protected credentials. Each hosted environment has a separate project-scoped token. The migration-only option applies SQL and exits before deploying either Edge Function, with Vault updates skipped.
 
 ### Next.js page entry points
 

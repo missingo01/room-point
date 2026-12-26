@@ -17,6 +17,14 @@ Do not log trivial formatting-only edits. If a decision changes a previous decis
 
 ## Decision entries
 
+### 2026-12-26 — Release the Storage correction with separate project credentials
+
+- **Decision.** Use distinct 24-hour Supabase tokens for the staging and production GitHub environments. Grant database write access and read-only project, branch, and pooler access. Apply the Storage policy migration through the database-only release workflow after staging verification and explicit owner approval for production.
+- **Reason.** Each CI job can reach only its selected project. The release has a verified encrypted backup, a passing test run, and an auditable GitHub approval.
+- **Alternatives.** Reuse the workstation's account-level credential or keep a permanent deployment token.
+- **Trade-off.** Later releases require fresh credentials after these tokens expire. Both tokens are stored in GitHub environment secrets.
+- **Affected systems.** Supabase project tokens, the staging and production GitHub environments, migration `20261225181556`, and the release handoff.
+
 ### Database-only releases through protected CI
 
 - **Decision.** Add a migration-only option to the existing protected Supabase workflow. The release script applies migrations with Vault updates skipped and exits before deploying Edge Functions.
