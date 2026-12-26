@@ -17,6 +17,22 @@ Do not log trivial formatting-only edits. If a decision changes a previous decis
 
 ## Decision entries
 
+### 2026-12-26 — Publish Phase 2 and stop at the staging credential checkpoint
+
+- **Decision.** Publish approved `b154978`, apply staging through protected CI, retain the successful database migrations after the Edge credential failure, and retry the same tested deployment only after the approved staging-only credential is securely saved. Keep real login disabled and do not start production.
+- **Reason.** All 12 CI checks passed and both forward migrations applied, but the former database-only token lacks `edge_functions_read`. The owner approved a 24-hour replacement scoped only to staging; GitHub requires account confirmation before storing it.
+- **Alternatives.** Deploy functions from the workstation, reuse an account-wide credential, roll back successful forward migrations, or count a partial release as complete.
+- **Trade-off.** Staging temporarily has the new schema with the old API. Its public sign-in remains disabled, its hosted policy suite passes, and the protected deployment remains incomplete until the credential checkpoint is resolved. No production or branch permissions were added to the replacement token.
+- **Affected systems.** GitHub main/staging environment, staging database and the [protected staging handoff](instructions/ROOM_POINT_PHASE_2_STAGING_RELEASE.md). No application source or migration changed.
+
+### 2026-12-26 — Match hosted pgTAP setup to the database-owner test context
+
+- **Decision.** In temporary hosted test copies only, explicitly select the `postgres` setup role and return to it after browser-role assertions. Keep the committed tests and actual anonymous/authenticated checks unchanged.
+- **Reason.** Supabase's hosted `cli_login_postgres` connection does not inherit schema access to pgTAP in `extensions`. The unadapted command failed before assertions; the corrected owner-context run passed all 141 assertions and rolled back every fixture.
+- **Alternatives.** Grant extra permanent privileges, move/reinstall provider extensions, remove assertions, or treat the failed setup as a passing test.
+- **Trade-off.** The hosted operator must document the setup-role adaptation separately from the local command. It grants no new browser or service access and requires no application migration.
+- **Affected systems.** Hosted staging policy verification, temporary test copies, `FLOW.md` and release evidence.
+
 ### 2026-12-26 — Keep local acceptance distinct from hosted Phase 2 completion
 
 - **Decision.** Record Phase 2 as locally accepted and not production complete until its two forward migrations and matching API have passed a protected staging rollout and an approved production rollout. Keep real login disabled during this work.

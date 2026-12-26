@@ -25,6 +25,8 @@ This file documents how code execution moves between entry points, components, a
 
 ### Phase 2 release-readiness verification
 
+The following is the historical pre-publication check. The newer [staging release checkpoint](instructions/ROOM_POINT_PHASE_2_STAGING_RELEASE.md) supersedes its remote-state observations.
+
 The fresh 26 December 2026 UTC verification ran against local commit `5545ca5` without publishing or changing hosted data:
 
 ```text
@@ -51,6 +53,30 @@ GitHub read-only branch/environment checks
 ```
 
 These checks establish local acceptance and the existing hosted baseline. They do not replace the protected staging/production release path above or prove hosted Phase 2 authorization. Public login activation and frontend real-session integration remain separate launch work.
+
+### Phase 2 staging release checkpoint
+
+```text
+approved b154978 -> normal fast-forward push to main
+  -> main CI passes
+  -> deploy-backend.yml: staging, apply=true, migrations_only=false
+  -> all 12 reusable CI checks pass at b154978
+  -> staging db push commits 20261226042054 and 20261226125804
+  -> api deploy receives 403: old token lacks edge_functions_read
+  -> deploy job fails; api/retention remain at version 1
+
+hosted test copies -> SET LOCAL ROLE postgres for setup/reset only
+  -> original anon/authenticated sections and all 141 assertions
+  -> ROLLBACK each file -> validated temporary-directory cleanup
+  -> readback: two original drafts, no residual test identities or staff grants
+
+approved 24-hour token, staging project only
+  -> entered into GitHub staging SUPABASE_ACCESS_TOKEN editor
+  -> GitHub Confirm access (owner passkey/second factor)
+  -> SAVE NOT YET CONFIRMED; failed deploy has not been retried
+```
+
+The preserved authentication checkpoint must complete before secret readback and retry of the same failed staging job. Production has not been dispatched; owner approval remains required. Full hosted Phase 2 API acceptance is pending successful function deployment.
 
 ### Next.js page entry points
 
