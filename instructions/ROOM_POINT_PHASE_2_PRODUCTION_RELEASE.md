@@ -1,6 +1,6 @@
 # Phase 2 protected production release — 26 December 2026 UTC
 
-**Current status: approved; preflight and exact-source release controls prepared. Production application deployment has not started.** Real login remains disabled.
+**Current status: production CI passed; deployment is waiting at its protected gate while GitHub account confirmation is required to save the approved production credential. Production application deployment has not started.** Real login remains disabled.
 
 ## Approved source and deployment controls
 
@@ -24,6 +24,14 @@ The three exports were encrypted with Windows CurrentUser DPAPI before writing a
 
 This proves the current encrypted database exports decrypt to the exported bytes. It is not a new restore rehearsal, provider-secret backup or backup of Storage object bytes.
 
+The backup was refreshed after the review interruption at `20261226T180312157Z`, in the same production backup directory with that final timestamp component. All three exports again passed decryption comparison. This is the latest verified pre-release set:
+
+| Encrypted file | Bytes | Encrypted SHA-256 |
+| --- | ---: | --- |
+| `roles.sql.dpapi` | 518 | `23EF3D2EF3A06DF40A8CEE07E40396B4191FB6D0228D66BAB2D4C9B6B0D131BF` |
+| `schema.sql.dpapi` | 44294 | `49E59608E9A57EF78E1FCB5EAF5C98943A3B1E1E40722E87094FF7DBEF13DBDC` |
+| `data.sql.dpapi` | 15190 | `EDB30E394DA4B6EEA3FC5D3FCCDB976FDE2C2DAD054B38CE6DF220A40DF92512` |
+
 ## Preflight observations
 
 - Production project: `xlixjbcuvlpkdjdysqaw`; staging credentials must not be reused here.
@@ -34,4 +42,20 @@ This proves the current encrypted database exports decrypt to the exported bytes
 
 ## Remaining release steps
 
-Publish the source-pinning controls, dispatch protected CI from main with the full approved `source_sha`, prepare/store the minimum production-only deployment credential, confirm the passing source/CI and fresh backup, then approve the exact production job under the owner's explicit deployment authorization. Record migration/function readback, source comparisons, login-disable/CORS/access-denial checks and retention behavior before claiming completion. Do not approve Pages publication or activate real login as part of this release.
+Source-pinning controls are published and the protected run's resolver/CI passed. Complete the current GitHub authentication checkpoint, verify the approved production credential is actually saved, then approve the exact production job under the owner's existing deployment authorization. Record migration/function readback, source comparisons, login-disable/CORS/access-denial checks and retention behavior before claiming completion. Do not approve Pages publication or activate real login as part of this release.
+
+## Live release checkpoint — 18:03 UTC
+
+- Workflow controls are published at `2d11c1e86aa0811cbe4381086048dd990c482878`. [Production run 51967041290](https://github.com/missingo01/room-point/actions/runs/51967041290) uses that workflow commit with approved payload `b154978e3ba9239496803285d5acb13a9207d759`.
+- The resolver and all 12 CI jobs passed. Actual checkout logs independently show the CI input/ref and checked-out commit are `b154978`; the workflow HEAD and application payload are deliberately recorded separately.
+- The `deploy` job is waiting for environment `production`, ID `31977456591`, with owner approval available. It has not been approved or executed because the required replacement environment credential is not yet confirmed saved.
+- The owner approved a 24-hour token named **Room Point production Phase 2 CI**, scoped only to `xlixjbcuvlpkdjdysqaw`, with Database/Edge Functions read-write and Project settings/Connection pooling read-only. No staging, branch, Auth-config or secret-management capability is included.
+- An initial automatic approval-review service failure reported depleted workspace credits and executed no action. After the owner's continuation instruction, the normal review path became available and the already-approved token was created without bypassing review. The temporary service-credit issue is resolved.
+- The token was entered directly into GitHub's production `SUPABASE_ACCESS_TOKEN` editor without printing it or committing it. GitHub requires **Confirm access** with the owner's passkey or existing second factor before saving. Read-only metadata still reports the old timestamp `2026-12-26T03:26:17Z`. Both live setup tabs are preserved, and the exact GitHub browser is visible for the necessary manual authentication.
+- Fresh read-only production inspection at 18:03 UTC confirms zero Auth users, listings and Storage objects, with the migration ledger still at `20261225181556`. No Phase 2 migration has been applied and real login remains disabled.
+
+Complete authentication in the preserved GitHub production tab, verify the secret timestamp actually changes, acknowledge secure storage and clear transient token values. Then submit the existing production environment approval under the owner's already-recorded deployment authorization. Do not create another token or request approval for the same scope unless the retained token expires or its permissions/destination change.
+
+## Authorized continuation through Phase 3
+
+The owner has also requested completing Phase 2 first, then all of Phase 3, with real login remaining disabled. Phase 3 has been read from the backend development plan but is not implemented or marked complete at this checkpoint. Its required work is Stages 3.1–3.5: durable listing/revision/photo/location schema; canonical lifecycle states and transitions; database/application invariants; an explicit approved public projection with no anonymous listings-table exposure; and indexes verified with representative synthetic query plans. Its exit gate requires fresh/upgrade migrations, invariant/lifecycle acceptance and proof that public projection excludes drafts and private fields. Keep the order explicit; do not label the later phase complete while production Phase 2 is still waiting for this authentication step.

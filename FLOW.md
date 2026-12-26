@@ -25,7 +25,19 @@ This file documents how code execution moves between entry points, components, a
 
 ### Production release preparation
 
-The owner approved Phase 2 source `b154978` for production. `export-stage1-database.ps1 -Environment production` produced three encrypted exports and verified decryption. Read-only baseline checks found zero users/listings/objects and a private media bucket. The source-pinning controls above preserve the exact approved payload despite later documentation on main. The [production handoff](instructions/ROOM_POINT_PHASE_2_PRODUCTION_RELEASE.md) records the pending credential/CI/review checks; no production application deployment has run at this preparation checkpoint.
+The owner approved Phase 2 source `b154978` for production. `export-stage1-database.ps1 -Environment production` produced three encrypted exports and verified decryption. Read-only baseline checks found zero users/listings/objects and a private media bucket. The source-pinning controls above preserve the exact approved payload despite later documentation on main.
+
+```text
+workflow main @ 2d11c1e -> approved payload b154978
+  -> source resolver and all 12 CI checks pass (run 51967041290)
+  -> production environment waits for owner review
+  -> approved production-only deployment token created
+  -> GitHub secret editor requires Confirm access
+  -> secret timestamp remains old; deployment approval not submitted
+  -> owner authentication is required before credential readback and deployment
+```
+
+The [production handoff](instructions/ROOM_POINT_PHASE_2_PRODUCTION_RELEASE.md) records this live checkpoint and the instruction to finish Phase 2 before Phase 3. Reading the Phase 3 plan is preparation, not implementation or acceptance. No production application deployment has run at this checkpoint.
 
 ### Phase 2 release-readiness verification
 

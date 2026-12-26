@@ -17,6 +17,14 @@ Do not log trivial formatting-only edits. If a decision changes a previous decis
 
 ## Decision entries
 
+### 2026-12-26 — Hold production until the approved credential is actually stored
+
+- **Decision.** Preserve the passing source-pinned production run at its review gate until GitHub confirms saving the owner-approved production-only credential. Keep login disabled and retain the owner's instruction to finish Phase 2 before Phase 3.
+- **Reason.** The resolver and all 12 CI checks passed, but GitHub requires account authentication before accepting the replacement secret. Metadata still shows the earlier migration-only credential. Approving now risks a partial database/function rollout.
+- **Alternatives.** Reuse a staging or account-wide credential, bypass protected CI, assume a submitted form is a saved secret, or report later phases complete before their exit gates pass.
+- **Trade-off.** A required owner authentication step pauses release. The approved token/destination and production approval remain authorized; they do not need repeated consent unless scope or expiry changes. A transient approval-service credit failure executed no action and was resolved through the normal review path.
+- **Affected systems.** Production GitHub environment/run `51967041290`, `FLOW.md` and the [production/Phase 3 continuation handoff](instructions/ROOM_POINT_PHASE_2_PRODUCTION_RELEASE.md). No production application data or schema changed.
+
 ### 2026-12-26 — Pin protected CI and deployment to the approved historical source
 
 - **Decision.** Add an optional full commit `source_sha` to backend releases. A main-only resolver accepts only commits in that workflow commit's history, then passes the exact SHA to all 12 CI checkouts and the deployment checkout. Verify deployment checkout equality before provider access.

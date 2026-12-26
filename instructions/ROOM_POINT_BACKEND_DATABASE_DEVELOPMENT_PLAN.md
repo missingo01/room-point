@@ -5,7 +5,7 @@
 **Frontend display name:** Roommx  
 **Repository:** missingo01/room-point  
 **Frontend hosting:** GitHub Pages at https://missingo01.github.io/room-point/  
-**Plan status:** Phase 0 frozen. Phase 1 demo infrastructure is deployed. Phase 2 Stages 2.1–2.5 pass local acceptance; approved `b154978` and both Phase 2 migrations/matching Edge Functions are deployed and verified in staging through protected CI. Production Phase 2 has not started and awaits explicit approval. Real login remains disabled.
+**Plan status:** Phase 0 frozen. Phase 1 demo infrastructure is deployed. Phase 2 Stages 2.1–2.5 pass local acceptance; approved `b154978` and both Phase 2 migrations/matching Edge Functions are deployed and verified in staging. Production is approved and its protected source resolver/12 CI checks passed; application deployment awaits GitHub account confirmation for credential storage. Phase 3 is authorized after Phase 2 completion and is not yet implemented. Real login remains disabled. [Live production/Phase 3 continuation](ROOM_POINT_PHASE_2_PRODUCTION_RELEASE.md)
 
 **Fresh release check — 26 December 2026 UTC:** Run `51962465551`, attempt 2, succeeded at `b154978`, with all 12 CI checks successful. Staging's ledger reaches `20261226125804`, and its 141 hosted policy assertions passed. Downloaded source confirms ACTIVE `api` version 2 and matching unchanged `retention` version 1. Live disabled-login, health/CORS, access-denial and authorized retention checks passed. Production remains at `20261225181556` and must wait for approval. [Completed staging evidence and production boundary](ROOM_POINT_PHASE_2_STAGING_RELEASE.md)
 
