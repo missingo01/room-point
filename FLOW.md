@@ -23,6 +23,35 @@ This file documents how code execution moves between entry points, components, a
 2. On success the job enters the selected environment. GitHub holds production jobs for owner approval and restricts both backend environments to `main`.
 3. A rehearsal acknowledges the gate after review. An applied release checks out the same SHA and calls `deploy-supabase.ps1` with the selected project's protected credentials. Each hosted environment has a separate project-scoped token. The migration-only option applies SQL and exits before deploying either Edge Function, with Vault updates skipped.
 
+### Phase 2 release-readiness verification
+
+The fresh 26 December 2026 UTC verification ran against local commit `5545ca5` without publishing or changing hosted data:
+
+```text
+npm run test:authorization (with authorized Docker access)
+  -> backend/Auth units
+  -> disposable Supabase: six migrations, 141 pgTAP assertions, operator rehearsal
+  -> 34 real Auth/Data API/Edge lifecycle cases; no skips
+  -> fixture cleanup, container shutdown and temporary workspace removal
+
+verify-migrations.ps1 -BaseRef origin/main -HistoryOnly
+  -> append-only comparison to e30217f; target 20261226125804
+
+Supabase db query --read-only (one explicit project reference per environment)
+  -> both hosted migration ledgers stop at 20261225181556
+verify-stage1-environments.ps1 -Mode hosted
+  -> separate process-only publishable keys
+  -> healthy Phase 1 endpoints, disabled login/signup, anonymous denial and CORS
+  -> process keys restored/cleared
+
+GitHub read-only branch/environment checks
+  -> main remains e30217f
+  -> staging/production accept main only; production requires owner review
+  -> no Phase 2 publication, approval or deployment performed
+```
+
+These checks establish local acceptance and the existing hosted baseline. They do not replace the protected staging/production release path above or prove hosted Phase 2 authorization. Public login activation and frontend real-session integration remain separate launch work.
+
 ### Next.js page entry points
 
 - `app/(public)/listings/page.tsx` renders public listing discovery.

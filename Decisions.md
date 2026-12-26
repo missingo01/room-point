@@ -17,6 +17,14 @@ Do not log trivial formatting-only edits. If a decision changes a previous decis
 
 ## Decision entries
 
+### 2026-12-26 — Keep local acceptance distinct from hosted Phase 2 completion
+
+- **Decision.** Record Phase 2 as locally accepted and not production complete until its two forward migrations and matching API have passed a protected staging rollout and an approved production rollout. Keep real login disabled during this work.
+- **Reason.** A fresh Docker-authorized acceptance run passes, but independent read-only queries show both hosted migration ledgers still end at `20261225181556`, and GitHub `main` remains `e30217f`. Passing local tests does not deploy the implementation.
+- **Alternatives.** Treat local acceptance or healthy Phase 1 endpoints as hosted Phase 2 evidence; activate login while resolving deployment gaps.
+- **Trade-off.** Release readiness and launch readiness remain separate. Google activation, real frontend sessions and future listing/revision writers need their own integration gates. No publication or hosted mutation is implied by this verification record.
+- **Affected systems.** This log, `FLOW.md`, implementation status, backend plan and the [fresh Stage 2.5 verification/handoff](instructions/ROOM_POINT_PHASE_2_STAGE_2_5_AUTHORIZATION_TESTING.md).
+
 ### 2026-12-26 — Require positive controls for authorization acceptance
 
 - **Decision.** Map every Stage 2.5 requirement to real HTTP/Data API or guarded SQL evidence. Include active admins, valid pending revisions, legitimate owner writes and unchanged-resource before/after revocation controls. Assert denied attempts leave state/version unchanged.

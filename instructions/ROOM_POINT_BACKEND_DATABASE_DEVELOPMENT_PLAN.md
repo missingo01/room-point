@@ -7,6 +7,8 @@
 **Frontend hosting:** GitHub Pages at https://missingo01.github.io/room-point/  
 **Plan status:** Phase 0 frozen. Phase 1 demo infrastructure, baseline migrations, and Edge Functions are deployed to staging and production. Phase 2 Stages 2.1–2.5 pass local acceptance for the approved disabled-login foundation; the hosted Phase 2 rollout remains pending.
 
+**Fresh release check — 26 December 2026 UTC:** Docker-authorized acceptance passed against local `5545ca5`. GitHub `main` remains `e30217f`, and both hosted ledgers still stop at `20261225181556`. Phase 2 is not production complete; migrations `20261226042054` and `20261226125804`, the matching API and hosted acceptance still require the protected rollout. Real login remains disabled. [Verification and remaining rollout scope](ROOM_POINT_PHASE_2_STAGE_2_5_AUTHORIZATION_TESTING.md)
+
 **Scope:** Backend, database, authentication, API, media, security, operations, and static-frontend integration
 
 ---

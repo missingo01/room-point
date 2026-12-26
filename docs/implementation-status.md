@@ -1,6 +1,10 @@
 # Room Point implementation status
 
-Last verified: 25 December 2026
+Last verified: 26 December 2026 UTC for authorization acceptance and the read-only hosted baseline. Other results retain their per-stage verification scope and dates.
+
+## Current Phase 2 release status
+
+Phase 2 Stages 2.1–2.5 are locally implemented and accepted for the disabled-login foundation; Phase 2 is **not production complete**. A fresh Docker-authorized `npm run test:authorization` passed 7 backend units, 11 Auth/session units, 141 policy assertions and 34 real lifecycle cases (37 tests including parent suites), with no skips. Independent read-only checks still find `e30217f` on GitHub `main` and only four migrations through `20261225181556` in both hosted projects. Both hosted health/login-disable/CORS checks pass for that existing Phase 1 baseline. Publishing the Phase 2 commits, protected migration/API deployment and hosted acceptance remain pending. Real login stays disabled. See the [fresh verification and rollout handoff](../instructions/ROOM_POINT_PHASE_2_STAGE_2_5_AUTHORIZATION_TESTING.md).
 
 ## Completed: Phase 0 backend decisions and integration contract
 

@@ -66,3 +66,25 @@ PowerShell 7.4+, Node 24, Docker and repository dependencies are required. CI's 
 The next planned work is Phase 3's listing/database domain. Keep real login disabled. The locally accepted Phase 2 baseline still needs a separately published protected staging rollout and approved production rollout before its hosted authorization can be claimed. Google configuration, real frontend sessions and the broader privacy/security launch gate remain separate launch work.
 
 The testing approach follows [Supabase's RLS testing guidance](https://supabase.com/docs/guides/database/postgres/testing-row-level-security) and [OWASP authorization testing guidance](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Testing_Automation.html). This handoff records the completed project acceptance gate and its execution scope.
+
+## Fresh re-verification and release status — 26 December 2026 UTC
+
+Phase 2 is **not production complete**. This follow-up independently checked local commit `5545ca52edec538b66907a00aa8eb68f14358dac` after the reported Docker permission denial. The complete `npm run test:authorization` was rerun with authorized Docker access, not just its unit portion:
+
+| Fresh check | Observed result |
+| --- | --- |
+| Backend / Auth-session units | 7 / 11 passed. The real-login-disabled facade still makes zero provider requests. |
+| Disposable database | All six migrations applied; all 141 pgTAP assertions across five files passed. |
+| Operator and lifecycle acceptance | Grant/revoke/repeat/quoting/audit rehearsal passed. All 34 real Auth/Data API/Edge cases passed (37 reported tests including parent suites), with zero failures/skips. |
+| Cleanup | The disposable `rp-auth-8c00e99a6b` containers were stopped; the harness completed its fixture/workspace cleanup. |
+| Migration history | `verify-migrations.ps1 -BaseRef origin/main -HistoryOnly` passed against `e30217f`, target `20261226125804`. This is not a new upgrade rehearsal. |
+| GitHub publication | Read-only GitHub API returned `main = e30217f16d46f1b8209d71ab5d0bf35fd597cb09`. The five Phase 2 implementation commits through `5545ca5` are still local. No new hosted CI run is claimed. |
+| Hosted migration readback | Explicit read-only queries in staging `ggoqxphkqmivoikxolgt` and production `xlixjbcuvlpkdjdysqaw` each returned only `20261223000000`, `20261224000000`, `20261225000000`, `20261225181556`. Neither Phase 2 migration is deployed. |
+| Hosted baseline health | Both projects returned Auth/API `200`, disabled signup/email/Google, empty public browse, anonymous private-route denial and expected CORS. Publishable verification keys stayed in process memory and were restored/cleared afterward. This verifies Phase 1, not hosted Phase 2. |
+| Release protections | Staging and production deployment policies allow `main` only. Production requires `missingo01` approval, permits owner self-review and disallows administrative bypass. The branch API separately reports `main` itself as unprotected; environment/release gates must not be described as a required-check branch rule. |
+
+No application code, migration, login setting, hosted fixture, secret, OAuth configuration, workflow run or hosted function changed during this follow-up. Browser/build results earlier in this handoff were not rerun or relabeled as fresh. Hosted Auth redirect configuration was not independently read back in this follow-up and remains part of release verification.
+
+Remaining foundation release work is to publish/review the five local Phase 2 commits; refresh and verify environment-specific backups/credentials; apply both pending migrations and matching Edge functions through protected CI to staging; verify hosted redirects and synthetic authorization/privacy/API behavior; then request approval for the exact tested production release and repeat readback. Production approval from the prior Phase 1 release does not describe approval of a new Phase 2 release.
+
+Real login remains disabled under the owner's standing instruction. Google activation, real frontend profile/staff/session integration, future listing/revision writers and the broader launch security/privacy review remain separate work. Local acceptance, hosted rollout and activation must retain distinct status until each is verified.
