@@ -2,6 +2,8 @@
 
 Stage 2.4's source of authority is migration `20261226125804_authorization_predicates.sql`. Real login stays disabled. The [handoff](../../instructions/ROOM_POINT_PHASE_2_STAGE_2_4_AUTHORIZATION_PREDICATES.md) records verification and hosted rollout status.
 
+Stage 2.5's [nine-requirement acceptance/evidence matrix](../../instructions/ROOM_POINT_PHASE_2_STAGE_2_5_AUTHORIZATION_TESTING.md) verifies these rules with positive controls, denial side-effect checks and the required `npm run test:authorization` entry point. Unsupported feature writers are distinguished from implemented authorization checks.
+
 ## Identity and default denial
 
 1. The external API parses one bearer credential and verifies it with Supabase Auth. Missing/malformed/expired credentials cannot enter protected routes.

@@ -5,13 +5,14 @@ import { basename, join, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import test from "node:test";
 import { createClient } from "@supabase/supabase-js";
+import { authorizationWorkspace } from "./authorization-environment.mjs";
 
 const gateway = process.env.ROOM_POINT_AUTH_TEST_GATEWAY;
 assert.match(gateway || "", /^http:\/\/127\.0\.0\.1:\d+$/);
 const key = process.env.ROOM_POINT_AUTH_TEST_ANON_KEY;
 const service = process.env.ROOM_POINT_AUTH_TEST_SERVICE_KEY;
 assert.ok(key && service);
-const workspaceValue = process.env.ROOM_POINT_AUTH_TEST_WORKSPACE;
+const workspaceValue = authorizationWorkspace();
 const options = { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } };
 
 test("authorization predicates through real Auth, RLS and Edge requests", { skip: !workspaceValue, timeout: 120000 }, async (t) => {
@@ -45,6 +46,8 @@ test("authorization predicates through real Auth, RLS and Edge requests", { skip
   const approvedRevision = crypto.randomUUID();
   const pendingMedia = crypto.randomUUID();
   const approvedMedia = crypto.randomUUID();
+  const draftA = crypto.randomUUID();
+  const draftB = crypto.randomUUID();
   const slug = "authorization-" + crypto.randomUUID();
   let membership;
   let enquiry;
@@ -69,6 +72,7 @@ test("authorization predicates through real Auth, RLS and Edge requests", { skip
       accounts[name] = { id: created.data.user.id, sdk, token: login.data.session.access_token };
     }
     membership = operate(["-Action", "grant", "-UserId", accounts.moderator.id, "-StaffRole", "moderator"]);
+    operate(["-Action", "grant", "-UserId", accounts.ownerA.id, "-StaffRole", "admin"]);
     sql(`insert into public.listings(id, owner_id, slug, category, title, city_id, locality_id, monthly_rent, description, status, availability)
       select f.id::uuid, '${accounts.ownerA.id}', f.slug, 'pg', 'Synthetic authorization property', c.id, l.id, 5000,
       'Synthetic property used only for authorization integration.', 'published', f.availability
@@ -80,7 +84,14 @@ test("authorization predicates through real Auth, RLS and Edge requests", { skip
         ('${approvedRevision}', '${listing}', '${accounts.ownerA.id}', '{}', 'approved');
       insert into public.listing_media(id,listing_id,revision_id,uploaded_by,storage_path,mime_type,byte_size,approved) values
         ('${pendingMedia}', '${listing}', '${revision}', '${accounts.ownerA.id}', '${slug}/pending.jpg', 'image/jpeg', 10, true),
-        ('${approvedMedia}', '${listing}', '${approvedRevision}', '${accounts.ownerA.id}', '${slug}/approved.jpg', 'image/jpeg', 10, true);`);
+        ('${approvedMedia}', '${listing}', '${approvedRevision}', '${accounts.ownerA.id}', '${slug}/approved.jpg', 'image/jpeg', 10, true);
+      insert into public.listings(id,owner_id,slug,category,title,city_id,locality_id,monthly_rent,description,status)
+      select f.id::uuid, f.owner_id::uuid, f.slug, 'pg', 'Private acceptance draft', c.id, l.id, 5000,
+        'Synthetic private draft for authorization acceptance.', 'draft'
+      from public.cities c join public.localities l on l.city_id = c.id cross join (values
+        ('${draftA}', '${accounts.ownerA.id}', '${slug}-draft-a'),
+        ('${draftB}', '${accounts.ownerB.id}', '${slug}-draft-b')) f(id,owner_id,slug)
+      where c.name = 'Meerut' and l.name = 'Daurli';`);
 
     await t.test("anonymous, malformed and wrong-role calls cannot enter private routes", async () => {
       assert.equal((await request(null, "me/enquiries")).status, 401);
@@ -88,6 +99,85 @@ test("authorization predicates through real Auth, RLS and Edge requests", { skip
       assert.equal((await request("studentA", "owner/enquiries")).status, 403);
       assert.equal((await request("ownerA", "me/enquiries")).status, 403);
       assert.equal((await request("studentA", "moderation/listings")).status, 403);
+    });
+
+    await t.test("AUTHZ-01 every implemented private route rejects an anonymous direct request", async () => {
+      for (const [method, path] of [
+        ["GET", "me/enquiries"], ["GET", `me/enquiries/${listing}`], ["POST", `me/enquiries/${listing}/close`],
+        ["GET", "owner/enquiries"], ["POST", `owner/enquiries/${listing}/reply`],
+        ["GET", "moderation/listings"], ["POST", `listings/${listing}/enquiries`], ["POST", `listings/${listing}/reports`],
+      ]) {
+        const denied = await request(null, path, method, method === "POST" ? { message: "Synthetic anonymous request", expected_version: 1 } : undefined);
+        assert.equal(denied.status, 401, path);
+        assert.equal(denied.payload.data, undefined);
+        assert.ok(["AUTHENTICATION_REQUIRED", "SESSION_EXPIRED"].includes(denied.payload.error.code));
+      }
+      const untouched = await admin.from("enquiries").select("id").eq("listing_id", listing);
+      assert.equal(untouched.error, null);
+      assert.deepEqual(untouched.data, [], "Rejected anonymous creates must leave no enquiry.");
+    });
+
+    await t.test("AUTHZ-03/09 private draft rows have positive owner controls and no cross-owner writes", async () => {
+      const own = await accounts.ownerB.sdk.from("listings").select("id,title,version").eq("id", draftB);
+      assert.equal(own.error, null);
+      assert.equal(own.data.length, 1);
+      assert.equal(own.data[0].id, draftB);
+      for (const name of ["ownerB", "studentB"]) {
+        const hidden = await accounts[name].sdk.from("listings").select("id,title").eq("id", draftA);
+        assert.equal(hidden.error, null);
+        assert.deepEqual(hidden.data, []);
+      }
+      for (const target of [draftA, draftB]) {
+        const write = await accounts.ownerB.sdk.from("listings").update({ title: "Forbidden direct change" }).eq("id", target);
+        assert.equal(write.error?.code, "42501");
+      }
+      const unsupported = await request("ownerB", `listings/${draftA}`, "PATCH", { title: "Forged API change", owner_id: accounts.ownerB.id });
+      assert.equal(unsupported.status, 404, "Future listing mutation routes stay unavailable.");
+      const unchanged = await admin.from("listings").select("title,version").in("id", [draftA, draftB]);
+      assert.equal(unchanged.error, null);
+      assert.equal(unchanged.data.length, 2);
+      assert.ok(unchanged.data.every((row) => row.title === "Private acceptance draft" && row.version === 1));
+    });
+
+    await t.test("AUTHZ-06/08 editable provider metadata cannot assign admin or open a hidden API capability", async () => {
+      const edited = await accounts.studentA.sdk.auth.updateUser({ data: { role: "admin", staff_role: "admin", account_type: "owner" } });
+      assert.equal(edited.error, null);
+      const refreshed = await accounts.studentA.sdk.auth.refreshSession();
+      assert.equal(refreshed.error, null);
+      accounts.studentA.token = refreshed.data.session.access_token;
+      assert.equal((await accounts.studentA.sdk.auth.getUser()).data.user.user_metadata.staff_role, "admin", "Privilege denial must follow an actually successful metadata edit.");
+      assert.equal((await accounts.studentA.sdk.rpc("is_staff")).data, false);
+      assert.equal((await request("studentA", "moderation/listings")).status, 403);
+      for (const table of ["staff_memberships", "staff_members"]) {
+        const grant = await accounts.studentA.sdk.from(table).insert({ user_id: accounts.studentA.id, role: "admin" });
+        assert.equal(grant.error?.code, "42501");
+      }
+      const forbidden = await request("studentA", "admin/staff-memberships", "POST", { user_id: accounts.studentA.id, role: "admin" });
+      assert.equal(forbidden.status, 404);
+      const actualProfile = await admin.from("profiles").select("account_type").eq("id", accounts.studentA.id).single();
+      assert.equal(actualProfile.data.account_type, "student");
+      const grants = await admin.from("staff_memberships").select("id").eq("user_id", accounts.studentA.id);
+      assert.equal(grants.error, null);
+      assert.deepEqual(grants.data, []);
+    });
+
+    await t.test("AUTHZ-06 an actually active admin also lacks browser grant and self-assignment authority", async () => {
+      const actualAdmin = await accounts.ownerA.sdk.rpc("is_staff", { required_roles: ["admin"] });
+      assert.equal(actualAdmin.error, null);
+      assert.equal(actualAdmin.data, true);
+      assert.equal((await request("ownerA", "moderation/listings")).status, 200);
+      const ownMembership = await admin.from("staff_memberships").select("id,role").eq("user_id", accounts.ownerA.id).eq("active", true).single();
+      assert.equal(ownMembership.error, null);
+      const edit = await accounts.ownerA.sdk.from("staff_memberships").update({ role: "moderator" }).eq("id", ownMembership.data.id);
+      assert.equal(edit.error?.code, "42501");
+      const operator = await accounts.ownerA.sdk.schema("private").rpc("grant_staff_membership", {
+        p_user_id: accounts.ownerA.id, p_role: "admin", p_granted_by: accounts.ownerA.id,
+        p_reason: "Forbidden synthetic self grant", p_operator_reference: "TEST-FORBIDDEN",
+      });
+      assert.ok(operator.error);
+      assert.equal((await request("ownerA", "admin/staff-memberships", "POST", { user_id: accounts.ownerA.id, role: "admin" })).status, 404);
+      const stillAdmin = await admin.from("staff_memberships").select("id,role").eq("user_id", accounts.ownerA.id).eq("active", true).single();
+      assert.deepEqual(stillAdmin.data, ownMembership.data);
     });
 
     const message = "Synthetic private student enquiry.";
@@ -127,8 +217,12 @@ test("authorization predicates through real Auth, RLS and Edge requests", { skip
     });
 
     await t.test("owner responses require correct ownership, role and current version", async () => {
+      const before = await admin.from("enquiries").select("state,version").eq("id", enquiry).single();
+      assert.equal((await request("studentB", `me/enquiries/${enquiry}/close`, "POST", { expected_version: 1, student_id: accounts.studentA.id })).status, 403);
       assert.equal((await request("studentA", `owner/enquiries/${enquiry}/reply`, "POST", { message, expected_version: 1, owner_id: accounts.ownerA.id })).status, 403);
       assert.equal((await request("ownerB", `owner/enquiries/${enquiry}/reply`, "POST", { message, expected_version: 1, owner_id: accounts.ownerA.id })).status, 403);
+      const after = await admin.from("enquiries").select("state,version").eq("id", enquiry).single();
+      assert.deepEqual(after.data, before.data, "Rejected participant/role forgeries must not mutate state or version.");
       assert.equal((await request("ownerA", `owner/enquiries/${enquiry}/reply`, "POST", { message })).status, 400);
       assert.equal((await request("ownerA", `owner/enquiries/${enquiry}/reply`, "POST", { message, expected_version: 999 })).status, 409);
       const reply = await request("ownerA", `owner/enquiries/${enquiry}/reply`, "POST", { message, owner_id: accounts.ownerB.id }, { "If-Match": '"1"' });
@@ -175,6 +269,22 @@ test("authorization predicates through real Auth, RLS and Edge requests", { skip
       sql(`update public.profiles set status = 'active' where id = '${accounts.studentA.id}';`);
     });
 
+    await t.test("AUTHZ-09 a missing profile never defaults to an authorized student account", async () => {
+      const visible = await accounts.studentB.sdk.from("enquiries").select("id").eq("id", racedEnquiry);
+      assert.equal(visible.data.length, 1);
+      sql(`delete from public.profiles where id = '${accounts.studentB.id}';`);
+      try {
+        const denied = await request("studentB", "me/enquiries");
+        assert.equal(denied.status, 403);
+        assert.equal(denied.payload.error.code, "ACCOUNT_DISABLED");
+        const hidden = await accounts.studentB.sdk.from("enquiries").select("id").eq("id", racedEnquiry);
+        assert.equal(hidden.error, null);
+        assert.deepEqual(hidden.data, []);
+      } finally {
+        sql(`insert into public.profiles(id,display_name,role) values ('${accounts.studentB.id}', 'Synthetic studentB', 'student');`);
+      }
+    });
+
     await t.test("raw writes and forged-actor RPCs cannot bypass authorization or version checks", async () => {
       const direct = await admin.from("enquiries").update({ state: "open", version: 1 }).eq("id", enquiry);
       assert.equal(direct.error?.code, "42501");
@@ -210,7 +320,7 @@ test("authorization predicates through real Auth, RLS and Edge requests", { skip
     sql(`delete from public.idempotency_keys where user_id in (select id from auth.users where email like 'authz-%@example.test');
       delete from public.listing_reports where listing_id in ('${listing}', '${unavailable}');
       delete from public.enquiries where listing_id in ('${listing}', '${unavailable}');
-      delete from public.listings where id in ('${listing}', '${unavailable}');`);
+      delete from public.listings where id in ('${listing}', '${unavailable}', '${draftA}', '${draftB}');`);
     for (const account of Object.values(accounts)) {
       assert.equal((await admin.auth.admin.deleteUser(account.id)).error, null);
       await account.sdk.auth.dispose();

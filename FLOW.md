@@ -138,6 +138,31 @@ Protected external API request
 
 The [matrix and external version contract](docs/architecture/authorization-matrix.md) and [Stage 2.4 verification](instructions/ROOM_POINT_PHASE_2_STAGE_2_4_AUTHORIZATION_PREDICATES.md) record the scope. Real login and mock frontend behavior remain unchanged; hosted rollout is separate.
 
+### Stage 2.5 acceptance execution
+
+```text
+npm run test:authorization (also called by CI's existing Auth job)
+  -> scripts/verify-stage2-authorization.ps1
+  -> set required-workspace marker in this process
+  -> backend units + disabled Auth/session units
+  -> verify-stage2-auth.ps1 -VerifyDatabasePolicies
+       -> fresh synthetic Supabase project from the six migrations
+       -> all five pgTAP policy/acceptance files, each rolled back
+       -> protected local operator grant/revoke rehearsal
+       -> serial real Auth, profile and authorization integration files
+       -> required environment guard rejects a missing full workspace
+       -> simultaneous requests inside the explicit reply/close race
+       -> delete fixture identities, stop stack and validate/remove temp workspace
+  -> restore the previous required marker
+```
+
+1. Acceptance SQL seeds real Auth-linked actors with distinct active/missing/revoked/suspended authority. Owner-write and independent-review positive controls establish that fixtures are usable before denial is tested. Revocation preserves target/parent state and versions so membership is the only changing condition.
+2. Live HTTP/Data API cases cover every implemented private route anonymously, canonical/legacy staff write denial, actually successful provider metadata edits, active admin restrictions, foreign-row invisibility and missing-profile denial. These requests have no frontend button dependency.
+3. The smaller Auth-only verifier may omit Edge tests. The required acceptance entry point sets a marker that turns a missing full workspace into an error, which propagates through the command and CI rather than reporting a skipped success.
+4. Full Chromium regressions separately verify mock workflows and inactive public account/admin UI. Normal and Pages builds remain separate, and the Pages module/environment checks still reject server-only code or privileged credentials.
+
+The [nine-requirement evidence matrix](instructions/ROOM_POINT_PHASE_2_STAGE_2_5_AUTHORIZATION_TESTING.md) records fresh results and distinguishes guard testing from later, unimplemented writer features. Real login remains off; this path never mutates hosted environments.
+
 ## Public listings flow
 
 ```text

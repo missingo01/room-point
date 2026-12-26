@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { authorizationContext, bearerCredential, expectedVersion } from "../../supabase/functions/_shared/authorization.ts";
+import { authorizationWorkspace } from "../integration/authorization-environment.mjs";
 
 test("bearer parsing distinguishes absent credentials and rejects ambiguous or oversized headers", () => {
   assert.deepEqual(bearerCredential(null), { token: null, malformed: false });
@@ -28,4 +29,13 @@ test("concurrency tokens require a positive safe integer and matching strong If-
     [null, Number.MAX_SAFE_INTEGER + 1], ['W/"2"', 2], ['*', undefined], ['"2","3"', 2], ['2', undefined], ['"2"', 3]]) {
     assert.equal(expectedVersion(header, value), null);
   }
+});
+
+test("required authorization acceptance cannot silently skip a missing backend workspace", () => {
+  for (const value of [undefined, ""]) {
+    assert.throws(() => authorizationWorkspace({ ROOM_POINT_AUTHORIZATION_ACCEPTANCE_REQUIRED: "true", ROOM_POINT_AUTH_TEST_WORKSPACE: value }),
+      /Full authorization acceptance requires a disposable backend workspace/);
+  }
+  assert.equal(authorizationWorkspace({}), undefined, "The smaller Auth-only harness may explicitly omit Edge acceptance.");
+  assert.equal(authorizationWorkspace({ ROOM_POINT_AUTHORIZATION_ACCEPTANCE_REQUIRED: "true", ROOM_POINT_AUTH_TEST_WORKSPACE: "synthetic-workspace" }), "synthetic-workspace");
 });

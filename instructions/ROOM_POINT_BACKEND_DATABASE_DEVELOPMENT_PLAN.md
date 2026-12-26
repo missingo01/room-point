@@ -5,7 +5,7 @@
 **Frontend display name:** Roommx  
 **Repository:** missingo01/room-point  
 **Frontend hosting:** GitHub Pages at https://missingo01.github.io/room-point/  
-**Plan status:** Phase 0 frozen. Phase 1 demo infrastructure, baseline migrations, and Edge Functions are deployed to staging and production.
+**Plan status:** Phase 0 frozen. Phase 1 demo infrastructure, baseline migrations, and Edge Functions are deployed to staging and production. Phase 2 Stages 2.1–2.5 pass local acceptance for the approved disabled-login foundation; the hosted Phase 2 rollout remains pending.
 
 **Scope:** Backend, database, authentication, API, media, security, operations, and static-frontend integration
 
@@ -566,6 +566,8 @@ Required tests:
 **Exit gate:**
 
 - Auth, role, ownership, staff membership, and RLS tests are green.
+
+Stage 2.5's nine requirements and local acceptance gate are complete for the approved disabled-login foundation. The [Stage 2.5 evidence matrix](ROOM_POINT_PHASE_2_STAGE_2_5_AUTHORIZATION_TESTING.md) records 141 policy assertions, 34 real backend lifecycle cases, positive/negative controls and browser/CI verification. `npm run test:authorization` is the required full entry point. Hosted rollout, real login and later feature-writer integration remain separate work.
 
 ---
 

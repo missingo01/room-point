@@ -94,6 +94,9 @@ reset role;
 select throws_ok($$select public.close_enquiry('e1243000-0000-4000-8000-000000000003', 'e1240000-0000-4000-8000-000000000003', 1)$$, '42501', 'AUTHORIZATION_DENIED', 'suspended actor is denied inside the mutation');
 update auth.users set banned_until = now() + interval '1 day' where id = 'e1240000-0000-4000-8000-000000000002';
 select ok(not private.public_listing('e1241000-0000-4000-8000-000000000006'), 'banned owner cannot retain a public listing projection');
+-- Keep the resource eligible so this denial can only be explained by revocation.
+update public.listings set status = 'pending_review' where id = 'e1241000-0000-4000-8000-000000000004';
+select ok(private.can_access('e1240000-0000-4000-8000-000000000005', 'revision.decide', 'e1242000-0000-4000-8000-000000000001'), 'same reviewable revision is allowed immediately before staff revocation');
 do $$begin
  perform private.revoke_staff_membership((select id from public.staff_memberships where user_id = 'e1240000-0000-4000-8000-000000000005' and active), null, 'Synthetic revocation', 'TEST-AUTHZ-REVOKE');
 end$$;

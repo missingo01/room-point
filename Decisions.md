@@ -17,6 +17,30 @@ Do not log trivial formatting-only edits. If a decision changes a previous decis
 
 ## Decision entries
 
+### 2026-12-26 — Require positive controls for authorization acceptance
+
+- **Decision.** Map every Stage 2.5 requirement to real HTTP/Data API or guarded SQL evidence. Include active admins, valid pending revisions, legitimate owner writes and unchanged-resource before/after revocation controls. Assert denied attempts leave state/version unchanged.
+- **Reason.** A rejection can otherwise pass because a fixture is missing, its state is invalid or its supposed admin lacks an actual membership. The earlier revocation predicate test also had a non-reviewable parent and needed an independent positive control.
+- **Alternatives.** Count only denied requests, rely on hidden UI controls, or treat unsupported writer routes as implemented feature authorization.
+- **Trade-off.** More synthetic fixtures are needed. Future listing/moderation writers still need their own end-to-end tests; current acceptance proves their guards and unavailable raw writes without inventing feature endpoints.
+- **Affected systems.** `supabase/tests/004_authorization.sql`, `005_authorization_acceptance.sql`, the real authorization integration suite and the [Stage 2.5 coverage/evidence handoff](instructions/ROOM_POINT_PHASE_2_STAGE_2_5_AUTHORIZATION_TESTING.md).
+
+### 2026-12-26 — Make full authorization acceptance a required CI entry point
+
+- **Decision.** Add `test:authorization` to run units and the complete disposable backend harness, with a required-workspace marker that prevents silent Edge-suite skipping. Route the existing CI Auth job through it and preserve its job identity/protected release dependencies.
+- **Reason.** A lightweight Auth-only run must not be mistaken for the complete Auth/role/ownership/staff/RLS gate. The default smaller harness legitimately omits Edge acceptance.
+- **Alternatives.** Rely on manually remembering the full-harness flag or remove the smaller Auth-only mode.
+- **Trade-off.** The full entry point needs Docker and takes longer. Fast mode remains available but cannot satisfy the required acceptance marker. The marker is a test execution guard, not application authorization.
+- **Affected systems.** `scripts/verify-stage2-authorization.ps1`, test environment helper/unit case, `package.json` and `.github/workflows/ci.yml`.
+
+### 2026-12-26 — Verify browser lockout separately from backend permissions
+
+- **Decision.** Keep real frontend login disabled, run all frontend/mock regressions, and test trusted backend identities only through synthetic local Auth/Data API/Edge sessions.
+- **Reason.** The owner has deferred real login until launch. Backend authorization must be proven independently of browser button/session previews.
+- **Alternatives.** Activate public login for the rehearsal or use mock-only role checks as backend evidence.
+- **Trade-off.** Browser and backend evidence remain separate until later real-session integration. Hosted health/login-disable probes do not prove deployment of the local Phase 2 implementation.
+- **Affected systems.** The acceptance evidence, browser/Edge verification workflow, `FLOW.md` and implementation status. No production authorization rule or migration changes.
+
 ### 2026-12-26 — Centralize resource authorization in PostgreSQL and retain RLS for API reads
 
 - **Decision.** Use private active-account/staff/resource predicates as the authority. Resolve the provider-verified UUID through a service-only context RPC, deny failed/malformed resolution, and perform private reads with the user's JWT/RLS. Public listing reads use an anonymous client. Editable metadata/body IDs never supply authority.

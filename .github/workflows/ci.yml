@@ -161,10 +161,9 @@ jobs:
       - uses: supabase/setup-cli@v3
         with:
           version: "3.8.0"
-      - run: npm run test:auth
-      - name: Verify provider integration using synthetic accounts
+      - name: Verify required Auth and authorization acceptance using synthetic accounts
         shell: pwsh
-        run: ./scripts/verify-stage2-auth.ps1 -VerifyDatabasePolicies
+        run: ./scripts/verify-stage2-authorization.ps1
 
   dependency_scan:
     name: Dependency advisory scan
