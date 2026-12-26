@@ -54,6 +54,12 @@ The approved token was created and entered directly into the existing GitHub **s
 
 After the owner completes GitHub's authentication checkpoint, verify the environment secret's new timestamp, acknowledge secure storage on the Supabase token page, and clear transient token values. Retry only the failed staging deployment job of run `51962465551` at the same tested source. Its migration push should be a no-op; deployment must still run through the protected workflow. Do not deploy functions directly from this workstation to bypass CI.
 
+### Resumption check — 15:02 UTC
+
+The owner reported completing GitHub access confirmation and requested a retry at `b154978`. The preserved page was refreshed and the same approved token was submitted again; GitHub reopened **Confirm access**. Independent API readback at 15:02 UTC still showed the old secret timestamp `2026-12-25T18:32:52Z`. The credential save therefore remains unverified, and retrying with that known insufficient credential was not started. Run `51962465551` remains at attempt 1, with its successful 12 CI checks and failed deploy job.
+
+Fresh function metadata still reports `api` and `retention` as ACTIVE version 1 with the original hashes above; these are not the matching Phase 2 deployment. Application source still has `realLoginEnabled = false`, and no application, workflow or migration file differs from the approved source. No new token or permission expansion was attempted. The exact managed browser is now explicitly visible; account confirmation must finish in that preserved GitHub tab/session before the secret can be saved. Production remains untouched.
+
 ## Production boundary and remaining acceptance
 
 Independent read-only production queries still return only the four Phase 1 migrations through `20261225181556`. Both production functions remain at their prior version 1 baseline. Production's main-only environment restriction, required owner review and disabled administrative bypass remain in place. Read-only Auth config verification confirmed `https://missingo01.github.io/room-point` with exact `/auth/callback` and `/reset-password` redirects.

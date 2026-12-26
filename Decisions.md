@@ -24,6 +24,7 @@ Do not log trivial formatting-only edits. If a decision changes a previous decis
 - **Alternatives.** Deploy functions from the workstation, reuse an account-wide credential, roll back successful forward migrations, or count a partial release as complete.
 - **Trade-off.** Staging temporarily has the new schema with the old API. Its public sign-in remains disabled, its hosted policy suite passes, and the protected deployment remains incomplete until the credential checkpoint is resolved. No production or branch permissions were added to the replacement token.
 - **Affected systems.** GitHub main/staging environment, staging database and the [protected staging handoff](instructions/ROOM_POINT_PHASE_2_STAGING_RELEASE.md). No application source or migration changed.
+- **Resumption evidence.** At 15:02 UTC, after the owner's reported access confirmation, resubmitting the approved secret still reopened GitHub's confirmation dialog and independent metadata retained the old timestamp. Keep the release pending rather than retrying with a known insufficient credential or interpreting an acknowledgement as a completed secret save.
 
 ### 2026-12-26 — Match hosted pgTAP setup to the database-owner test context
 

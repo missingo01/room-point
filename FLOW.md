@@ -78,6 +78,8 @@ approved 24-hour token, staging project only
 
 The preserved authentication checkpoint must complete before secret readback and retry of the same failed staging job. Production has not been dispatched; owner approval remains required. Full hosted Phase 2 API acceptance is pending successful function deployment.
 
+On the 15:02 UTC resumption check, refreshing and resubmitting after the owner's access-confirmation message still reopened GitHub **Confirm access**. The secret timestamp remained unchanged, so the failed deploy was not rerun. The exact managed browser was explicitly made visible for the owner to finish authentication in that session; no new credential, broader permission or production action was attempted.
+
 ### Next.js page entry points
 
 - `app/(public)/listings/page.tsx` renders public listing discovery.
