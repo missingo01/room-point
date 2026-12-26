@@ -495,6 +495,8 @@ Do not hide this trade-off.
 - A security review approves the chosen model for a static frontend.
 - Long-lived privileged tokens are not stored in localStorage.
 
+Stage 2.2 is complete for the disabled-login foundation. The selected memory-only token model, ten-minute PKCE handoff, scoped security review, trade-offs and verification are recorded in the [Stage 2.2 handoff](ROOM_POINT_PHASE_2_STAGE_2_2_STATIC_SESSION_MODEL.md). Real login remains disabled; production activation still requires the later launch gates.
+
 ## Stage 2.3 — Create profile and staff membership records
 
 Use provider identity as the primary account identity.

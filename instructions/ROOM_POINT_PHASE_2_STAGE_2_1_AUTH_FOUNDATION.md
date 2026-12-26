@@ -25,7 +25,7 @@ Stage 2.1 is complete for the approved disabled-login scope. It implements the S
 
 The provider factory accepts an explicit client so the disposable harness can exercise real provider calls. The harness rejects hosted gateway URLs, creates synthetic `example.test` identities, captures email in its local mail service, and removes its project afterward. The test service key exists only in the child process.
 
-Stage 2.2 will review and approve storage, refresh lifetime, browser navigation, multi-tab behavior, XSS exposure, and recovery across devices before public activation. These tests use in-memory sessions and manually consume the local email callback with the originating client. Logout revokes refresh access, while a previously issued access token can remain valid until its expiry. [Supabase sign-out behavior](https://supabase.com/docs/guides/auth/signout)
+The subsequent [Stage 2.2 review](ROOM_POINT_PHASE_2_STAGE_2_2_STATIC_SESSION_MODEL.md) selects the session model and adds redirect-surviving PKCE, independent-document tests and global logout. The original Stage 2.1 tests described below used in-memory sessions and consumed the local email callback with the originating client. Previously issued access tokens can remain valid until expiry after logout. [Supabase sign-out behavior](https://supabase.com/docs/guides/auth/signout)
 
 ## Verification
 

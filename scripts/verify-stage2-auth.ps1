@@ -42,6 +42,7 @@ port = $($ports[3])
 smtp_port = $($ports[4])
 [auth]
 enabled = true
+jwt_expiry = 3600
 site_url = "http://localhost:3001"
 additional_redirect_urls = ["http://localhost:3001/auth/callback", "http://localhost:3001/reset-password"]
 enable_signup = true

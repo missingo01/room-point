@@ -1,5 +1,5 @@
 import { createAuthProvider, AccountAuthError, realLoginEnabled } from "../../features/auth/provider";
-import { getSupabaseBrowserClient } from "./client";
+import { getSupabaseBrowserClient, getSupabaseSessionStore } from "./client";
 
 let provider: ReturnType<typeof createAuthProvider> | null = null;
 
@@ -9,6 +9,7 @@ export function getAccountAuth() {
     provider = createAuthProvider(getSupabaseBrowserClient(), {
       enabled: realLoginEnabled,
       appUrl: process.env.NEXT_PUBLIC_APP_URL || "",
+      sessionStore: getSupabaseSessionStore(),
     });
   }
   return provider;

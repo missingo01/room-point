@@ -1544,6 +1544,8 @@ Use such functions only where they materially protect an invariant. Do not route
 
 ## 35. CSRF, CORS, cookies, and session safety
 
+The chosen GitHub Pages model is external bearer authentication with document-memory tokens and a ten-minute PKCE-only tab-storage handoff. `apiFetch()` omits cookies and rejects redirects. Real login remains disabled. The [Stage 2.2 review](ROOM_POINT_PHASE_2_STAGE_2_2_STATIC_SESSION_MODEL.md) records logout, refresh, independent tabs, XSS exposure and revocation limits. The following cookie controls apply if a future architecture introduces cookies.
+
 For cookie-authenticated browser mutations:
 
 - Validate request origin against an environment-specific allowlist.

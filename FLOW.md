@@ -60,6 +60,32 @@ AuthForm in mock mode
 5. Session reads and refreshes validate the provider user and reject expired, deleted, or banned accounts. The adapter exposes subscription events and a disposal function.
 6. The harness removes its synthetic identity, stops the disposable stack, clears its process credentials, and removes the temporary workspace.
 
+### Stage 2.2 static-site session flow
+
+```text
+getAccountAuth()
+  -> fixed disabled gate raises AUTH_DISABLED before creating a client
+
+Enabled disposable Auth harness (future application gate stays off)
+  -> createStaticSessionOptions() in src/features/auth/session.ts
+  -> custom SDK storage + unique document storage/channel key
+  -> createClient() -> createAuthProvider(..., sessionStore)
+  -> session JSON -> closure-owned memory only
+  -> PKCE writes -> validate shape -> project/path-scoped sessionStorage record
+  -> provider redirect -> dispose old document client -> construct new client
+  -> map new SDK verifier keys to stable PKCE records -> exchange code once
+  -> checkedSession() -> provider getUser() -> validated user
+```
+
+1. Normal application client construction uses the same options factory, with persistence and automatic refresh disabled by the fixed gate. No browser storage is needed in that state. The enabled custom adapter never uses `localStorage`. Its `persistSession` option selects the adapter, whose account-session values live in memory.
+2. A PKCE record expires ten minutes after its write. Reads prune invalid/expired records, without renewing their lifetime. Missing/blocked tab storage prevents account-link completion and never triggers a persistent-token fallback.
+3. The SDK rotates near-expiry tokens. Browser foreground handling belongs to the SDK. Its normal per-storage-key session notification channel is unique per document, so separate tabs do not share credentials. There is no cross-tab application session synchronization.
+4. Explicit sign-out and recovered-password completion call `clearSession("global")`. Its `finally` path clears/seals the memory store and pending PKCE records. On failure, a tokenless local SDK sign-out updates SDK state, then the adapter reports `AUTH_UNAVAILABLE` for unconfirmed remote revocation. Only a new interactive sign-in or validated callback attempt resumes memory writes. Invalid/expired account cleanup uses local scope.
+5. A reload/new independent tab starts without account tokens. Client navigation can retain the singleton. Closing/reloading does not revoke a remote or stolen copy; successful global logout revokes refresh access and existing access tokens can outlive logout until expiry.
+6. `apiFetch()` reads the SDK session, adds the bearer header if present, and fetches only the configured external endpoint with cookies omitted, redirects rejected and caching disabled. It surfaces errors without replaying mutations.
+
+The [session-model handoff and security review](instructions/ROOM_POINT_PHASE_2_STAGE_2_2_STATIC_SESSION_MODEL.md) records the XSS/shared-origin trade-off, browser privacy behavior, verification scope and launch activation boundary.
+
 ## Public listings flow
 
 ```text

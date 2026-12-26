@@ -14,7 +14,7 @@
     "typecheck": "tsc --noEmit",
     "test:pages-boundary": "node --test tests/unit/pages-boundary.test.mjs",
     "test:backend": "node --test tests/unit/backend-validation.test.mjs",
-    "test:auth": "node --test tests/unit/auth-provider.test.mjs",
+    "test:auth": "node --test tests/unit/auth-provider.test.mjs tests/unit/static-session.test.mjs",
     "test:auth:integration": "node --test tests/integration/auth-provider.test.mjs",
     "test:api": "node --test tests/integration/local-api.test.mjs",
     "test:e2e": "playwright test"

@@ -33,7 +33,9 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}) {
   headers.set("apikey", process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || "");
   headers.set("x-request-id", requestId());
   if (session?.access_token) headers.set("Authorization", `Bearer ${session.access_token}`);
-  const response = await fetch(`${apiBaseUrl}${path.startsWith("/") ? path : `/${path}`}`, { ...init, headers, cache: "no-store" });
+  const response = await fetch(`${apiBaseUrl}${path.startsWith("/") ? path : `/${path}`}`, {
+    ...init, headers, cache: "no-store", credentials: "omit", redirect: "error",
+  });
   const json: unknown = await response.json().catch(() => null);
   const payload: ApiPayload<T> = isJsonObject(json) ? json : {};
   if (!response.ok || payload.error) {

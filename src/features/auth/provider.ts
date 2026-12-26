@@ -1,4 +1,5 @@
 import type { AuthChangeEvent, Session, SupabaseClient, User } from "@supabase/supabase-js";
+import type { StaticSessionStore } from "./session";
 
 // Enabling public account access requires a reviewed launch change.
 export const realLoginEnabled = false;
@@ -74,7 +75,7 @@ export function safeReturnTo(value: string | null, appUrl: string, fallback = "/
   }
 }
 
-type Settings = { appUrl: string; enabled: boolean };
+type Settings = { appUrl: string; enabled: boolean; sessionStore?: StaticSessionStore };
 type Registration = { email: string; password: string; displayName: string; accountType: "student" | "owner" };
 
 /**
@@ -93,9 +94,20 @@ export function createAuthProvider(client: SupabaseClient, settings: Settings) {
     if (!settings.enabled) throw new AccountAuthError("AUTH_DISABLED");
   }
 
-  async function clearSession() {
+  async function clearSession(scope: "local" | "global" = "local") {
     recoverySession = null;
-    const { error } = await client.auth.signOut({ scope: "local" });
+    let error: { code?: string; status?: number; name?: string } | null = null;
+    try {
+      ({ error } = await client.auth.signOut({ scope }));
+    } catch {
+      error = { code: "unexpected_logout_error" };
+    } finally {
+      settings.sessionStore?.clearSession();
+    }
+    // On a network failure the SDK retains its session. After wiping our
+    // adapter, a second local sign-out has no token to send and emits SIGNED_OUT.
+    // It also fences any refresh that was in flight during the first attempt.
+    if (error && settings.sessionStore) await client.auth.signOut({ scope: "local" });
     providerError(error);
   }
 
@@ -132,6 +144,7 @@ export function createAuthProvider(client: SupabaseClient, settings: Settings) {
       const details = credentials(input.email, input.password);
       if (!["student", "owner"].includes(input.accountType) || input.displayName.trim().length < 2 ||
           input.displayName.trim().length > 80) throw new AccountAuthError("INVALID_INPUT");
+      settings.sessionStore?.resumeSession();
       const { data, error } = await client.auth.signUp({
         ...details,
         options: {
@@ -144,14 +157,16 @@ export function createAuthProvider(client: SupabaseClient, settings: Settings) {
     },
     async signIn(email: string, password: string) {
       enabled();
-      const { data, error } = await client.auth.signInWithPassword(credentials(email, password));
+      const details = credentials(email, password);
+      settings.sessionStore?.resumeSession();
+      const { data, error } = await client.auth.signInWithPassword(details);
       providerError(error);
       recoverySession = null;
       return checkedSession(data.session);
     },
     async signOut() {
       enabled();
-      await clearSession();
+      await clearSession("global");
     },
     async requestPasswordRecovery(email: string) {
       enabled();
@@ -172,6 +187,7 @@ export function createAuthProvider(client: SupabaseClient, settings: Settings) {
           url.searchParams.getAll("sb_flow_id").length > 1 ||
           url.searchParams.getAll("returnTo").length > 1) throw new AccountAuthError("INVALID_CALLBACK");
       const flowId = url.searchParams.get("sb_flow_id");
+      settings.sessionStore?.resumeSession();
       const { data, error } = await client.auth.exchangeCodeForSession(
         url.searchParams.get("code")!, flowId ? { flowId } : undefined,
       );
@@ -189,7 +205,7 @@ export function createAuthProvider(client: SupabaseClient, settings: Settings) {
       if (password.length < 8 || password.length > 128) throw new AccountAuthError("INVALID_INPUT");
       const result = await client.auth.updateUser({ password });
       providerError(result.error);
-      await clearSession();
+      await clearSession("global");
     },
     async getSession() {
       if (!settings.enabled) return null;

@@ -101,4 +101,8 @@ The original Phase 0 migration is restored. Migration `20261225181556` was deplo
 
 ## Phase 2 Stage 2.1 authentication foundation
 
-Stage 2.1 provider integration is implemented behind the disabled application entry point. The disposable Supabase lifecycle, disabled-state and redirect tests, and all 44 browser tests passed. Hosted probes confirmed real signup and login remain disabled. The static-site session review is Stage 2.2. [Stage 2.1 handoff](../instructions/ROOM_POINT_PHASE_2_STAGE_2_1_AUTH_FOUNDATION.md)
+Stage 2.1 provider integration is implemented behind the disabled application entry point. The disposable Supabase lifecycle, disabled-state and redirect tests, and all 44 browser tests passed. Hosted probes confirmed real signup and login remain disabled. The subsequent static-site session review is recorded below. [Stage 2.1 handoff](../instructions/ROOM_POINT_PHASE_2_STAGE_2_1_AUTH_FOUNDATION.md)
+
+## Phase 2 Stage 2.2 static-site session model
+
+The model and scoped engineering security review are complete for the disabled-login foundation. Supabase account tokens stay in document memory, with only a ten-minute PKCE verifier/index in tab storage. Hard reloads require signing in again. Global logout clears local credentials even on a provider failure, and API fetches omit cookies and reject redirects. The review records active-XSS exposure, shared Pages origin, independent tabs and delayed token revocation. Eleven Auth unit tests, nine disposable lifecycle cases and all 46 Chromium tests passed. Read-only hosted probes confirmed disabled signup/email/Google, health, CORS and anonymous denial. Lint, TypeScript, normal/Pages builds and the Pages route/module/environment gates passed. [Stage 2.2 handoff](../instructions/ROOM_POINT_PHASE_2_STAGE_2_2_STATIC_SESSION_MODEL.md)

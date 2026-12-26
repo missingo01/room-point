@@ -17,6 +17,22 @@ Do not log trivial formatting-only edits. If a decision changes a previous decis
 
 ## Decision entries
 
+### 2026-12-26 — Choose memory-only account sessions for static GitHub Pages
+
+- **Decision.** Use Supabase's browser SDK with document-local access/refresh tokens and a custom storage adapter. Only validated PKCE verifier/index records enter tab storage, for ten minutes. Use independent SDK storage/channel keys per document. Keep the application login gate fixed off. The access-token policy is one hour, explicit and verified on disposable local Auth.
+- **Reason.** This preserves the approved free Pages/external-API architecture without persisting login tokens on its shared origin. The short-lived verifier lets a full-page confirmation/recovery redirect return to a fresh client.
+- **Alternatives.** A dedicated API host issuing HttpOnly session cookies, a server-capable frontend host, persistent SDK Web Storage, or all-memory PKCE that cannot survive a redirect.
+- **Trade-off.** Hard reloads require signing in again, tabs hold independent sessions, and recovery requires the originating verifier. Active same-origin XSS can still compromise identity. Browser closure does not revoke a stolen token. Issued access tokens can remain valid until expiry. The scoped engineering security review approves the model and records these limits in the [Stage 2.2 handoff](instructions/ROOM_POINT_PHASE_2_STAGE_2_2_STATIC_SESSION_MODEL.md).
+- **Affected systems.** `src/features/auth/session.ts`, the browser client and Auth facade/provider, local Auth configuration, the disposable harness, Auth unit/integration tests, and Chromium acceptance tests. No new service, database migration or hosted Auth activation.
+
+### 2026-12-26 — Request global logout and clear local credentials on failure
+
+- **Decision.** Explicit logout and completed recovery request global provider logout. Clear and fence local session storage even on provider failure, finish local SDK sign-out, and report remote revocation as unconfirmed. API requests explicitly omit cookies and reject HTTP redirects.
+- **Reason.** A logout failure must not silently retain local credentials. Bearer-only API requests preserve the external API boundary and avoid reliance on cross-site cookies.
+- **Alternatives.** Retain the session on failed global logout, sign out only one session, synchronize tokens across tabs, or use credentialed cookies.
+- **Trade-off.** Logout ends other refresh sessions when online, and an offline operation cannot promise remote revocation. Other tabs need a provider check/expiry to discover logout. Automatic mutation replay remains absent.
+- **Affected systems.** `src/features/auth/provider.ts`, `src/lib/backend/api.ts`, the session adapter, lifecycle/unit tests and the session review record.
+
 ### 2026-12-26 — Implement Auth behind the disabled application entry point
 
 - **Decision.** Add the Supabase provider operations as a testable adapter and keep the application gate fixed off. Use a disposable local project with email confirmation enabled to verify the provider lifecycle. Keep hosted Auth configuration at its disabled state.
