@@ -6,5 +6,6 @@
 - Run the API integration suite with `npm run test:api` against a loopback Supabase gateway with the Stage 1 synthetic drafts. If the gateway requires a key, set `ROOM_POINT_LOCAL_HEALTH_KEY` to the disposable local anon key for the test process. The requests still exercise anonymous access.
 - Hosted API and Auth integration probes run through [`verify-stage1-environments.ps1`](../scripts/verify-stage1-environments.ps1).
 - `e2e/`: browser journeys using disposable synthetic accounts and fixtures.
+- Auth adapter unit tests run with `npm run test:auth`. The full provider lifecycle runs with `pwsh -NoProfile -File scripts/verify-stage2-auth.ps1` and its disposable local mail service.
 
 Required positive journey: owner submits → moderator approves → student discovers → student enquires → owner replies → student reads reply.

@@ -149,6 +149,23 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e -- --workers=2
 
+  auth:
+    name: Disabled Auth and disposable provider tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/install-frontend
+      - uses: supabase/setup-cli@v3
+        with:
+          version: "3.8.0"
+      - run: npm run test:auth
+      - name: Verify provider integration using synthetic accounts
+        shell: pwsh
+        run: ./scripts/verify-stage2-auth.ps1
+
   dependency_scan:
     name: Dependency advisory scan
     runs-on: ubuntu-latest

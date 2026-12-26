@@ -98,3 +98,7 @@ Stage 1.5 is complete. All 11 GitHub CI checks passed on the tested main commit.
 The fresh Phase 1 recheck passed the local API suite, the full fresh and upgrade migration rehearsals, and the live staging and production health probes. [Re-verification evidence](../instructions/ROOM_POINT_PHASE_1_STAGE_1_5_PROTECTED_CI.md#fresh-phase-1-re-verification--25-december-2026)
 
 The original Phase 0 migration is restored. Migration `20261225181556` was deployed through protected CI to staging, verified, and then applied to production after explicit owner approval. Both ledgers and private Storage policies passed independent checks. Auth/API health returned `200` in both environments, and real sign-in and public signup remain disabled. [Protected migration release](../instructions/ROOM_POINT_PHASE_1_STAGE_1_5_PROTECTED_CI.md#protected-storage-migration-release--2526-december-2026-utc)
+
+## Phase 2 Stage 2.1 authentication foundation
+
+Stage 2.1 provider integration is implemented behind the disabled application entry point. The disposable Supabase lifecycle, disabled-state and redirect tests, and all 44 browser tests passed. Hosted probes confirmed real signup and login remain disabled. The static-site session review is Stage 2.2. [Stage 2.1 handoff](../instructions/ROOM_POINT_PHASE_2_STAGE_2_1_AUTH_FOUNDATION.md)

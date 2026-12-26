@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { backendMode, isRealBackend } from "../../src/lib/backend/config";
+import { safeReturnTo } from "../../src/features/auth/provider";
 import styles from "./auth.module.css";
 
 type Mode = "sign-in" | "student" | "owner" | "forgot" | "reset";
@@ -43,18 +44,8 @@ export default function AuthForm({ mode }: { mode: Mode }) {
     };
     localStorage.setItem("roommx-demo-session-v1", JSON.stringify(session));
     const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
-    let destination = basePath + (isSeller ? "/owner" : "/student");
     const requested = params.get("returnTo");
-    if (requested) {
-      try {
-        const target = new URL(requested, window.location.origin);
-        if (target.origin === window.location.origin && target.pathname.startsWith(basePath + "/")) {
-          destination = target.pathname + target.search + target.hash;
-        }
-      } catch {
-        // Ignore unsafe or malformed return destinations.
-      }
-    }
+    const destination = safeReturnTo(requested, window.location.origin + basePath, isSeller ? "/owner" : "/student");
     window.location.assign(destination);
   }
 

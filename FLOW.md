@@ -51,6 +51,15 @@ AuthForm in mock mode
 - The static `/auth/callback` page shows the launch notice. The Supabase browser client skips automatic URL session handling in the current release.
 - Hosted Auth still serves project health and validates bearer tokens for protected API operations. The projects have public signup, email sign-in, and Google disabled until the launch setup.
 
+### Stage 2.1 provider integration
+
+1. The application provider entry point is `getAccountAuth()` in `src/lib/backend/auth.ts`. While the fixed gate is off, calling it raises `AUTH_DISABLED` before client creation. The current forms use their browser-only previews.
+2. The test harness starts a disposable loopback Supabase project with confirmation email enabled and injects its public and service keys into the test process. It instantiates `createAuthProvider()` with the enabled test client.
+3. Registration sends a fixed callback URL. The local mail capture yields the provider verification link, and the integration test follows it to the application callback, exchanges its PKCE code, and checks the provider user.
+4. Recovery follows the same provider exchange with a recovery event. Password updates require that event and the matching user, then sign the local session out.
+5. Session reads and refreshes validate the provider user and reject expired, deleted, or banned accounts. The adapter exposes subscription events and a disposal function.
+6. The harness removes its synthetic identity, stops the disposable stack, clears its process credentials, and removes the temporary workspace.
+
 ## Public listings flow
 
 ```text

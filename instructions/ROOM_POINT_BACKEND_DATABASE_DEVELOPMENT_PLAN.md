@@ -58,13 +58,13 @@ The current repository contains:
 - Admin route shells that display an unavailable/backend-authentication lockout.
 - Browser-local state stored under Roommx prototype localStorage keys.
 - GitHub Actions CI and GitHub Pages deployment.
-- 43 Playwright browser acceptance tests.
-- No production API route handlers.
-- No remote production schema or migrations have been applied yet; the repository migration now exists.
+- 44 Playwright browser acceptance tests.
+- No production API route handlers run on Next.js/GitHub Pages; the external Supabase Edge Functions provide the backend boundary.
+- The baseline schema and migrations through `20261225181556` are deployed to the separate staging and production Supabase projects.
 - Free staging and production Supabase projects are provisioned in Mumbai; their public keys remain environment-managed.
-- No server-validated sessions.
-- No persistent media service.
-- No production authorization or RLS policies.
+- Supabase Auth is present, but real sign-in and public signup remain disabled; no real-user session flow is enabled.
+- The private `listing-media` Storage bucket and its authenticated owner policies are deployed; production currently contains no user media objects.
+- Database authorization and RLS policies are deployed for the reserved schema and synthetic demo fixtures; real-user authorization remains a launch gate.
 
 ## 2.2 What must not be assumed
 
@@ -462,6 +462,8 @@ For GitHub Pages:
 - Keep local and staging redirects separate.
 - Never accept arbitrary return URLs.
 - Use HTTPS in production.
+
+The provider adapter and verification record are in the [Stage 2.1 handoff](ROOM_POINT_PHASE_2_STAGE_2_1_AUTH_FOUNDATION.md). Real login stays disabled while the adapter is tested with disposable local accounts.
 
 ## Stage 2.2 — Choose the static-site session model
 

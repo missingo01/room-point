@@ -42,6 +42,25 @@ test("admin routes never expose the browser-local admin dashboard", async ({ pag
   await expect(page.getByText("Backend authentication required")).toBeVisible();
 });
 
+test("account previews and callback keep real Auth network calls disabled", async ({ page }) => {
+  const authRequests: string[] = [];
+  page.on("request", (request) => {
+    if (new URL(request.url()).pathname.includes("/auth/v1/")) authRequests.push(request.method());
+  });
+  await page.goto("/sign-in");
+  await page.getByLabel("Email address").fill("preview@example.test");
+  await page.getByLabel("Password", { exact: true }).fill("synthetic-preview-password");
+  await page.getByRole("button", { name: "Continue", exact: false }).first().click();
+  await expect(page.getByRole("status")).toContainText("Mock mode is active");
+  await page.goto("/forgot-password");
+  await page.getByLabel("Email address").fill("preview@example.test");
+  await page.getByRole("button", { name: /Send reset instructions/ }).click();
+  await expect(page.getByRole("status")).toContainText("Mock mode is active");
+  await page.goto("/auth/callback?code=synthetic-unused-code");
+  await expect(page.getByRole("heading", { name: "Account access opens at launch" })).toBeVisible();
+  expect(authRequests).toEqual([]);
+});
+
 async function createListing(page: Page, type: "PG" | "Shop", title: string) {
   await page.goto(type === "Shop" ? "/owner/listings/new?type=Shop" : "/owner/listings/new");
   await page.getByRole("button", { name: "Continue →" }).click();

@@ -17,6 +17,14 @@ Do not log trivial formatting-only edits. If a decision changes a previous decis
 
 ## Decision entries
 
+### 2026-12-26 — Implement Auth behind the disabled application entry point
+
+- **Decision.** Add the Supabase provider operations as a testable adapter and keep the application gate fixed off. Use a disposable local project with email confirmation enabled to verify the provider lifecycle. Keep hosted Auth configuration at its disabled state.
+- **Reason.** Stage 2.1 needs working provider integration while the owner has deferred real login until launch. A local mail service can verify confirmation and recovery without real recipients.
+- **Alternatives.** Enable hosted login now or test only mocked responses.
+- **Trade-off.** The browser uses preview forms until the Stage 2.2 session-model review and launch activation. The local tests keep sessions in memory. Logout revokes refresh access, and access-token expiry still controls the lifetime of an already issued token.
+- **Affected systems.** `src/features/auth/provider.ts`, `src/lib/backend/auth.ts`, the browser client, the demo return redirect, the Auth test harness, and the new CI Auth job.
+
 ### 2026-12-26 — Release the Storage correction with separate project credentials
 
 - **Decision.** Use distinct 24-hour Supabase tokens for the staging and production GitHub environments. Grant database write access and read-only project, branch, and pooler access. Apply the Storage policy migration through the database-only release workflow after staging verification and explicit owner approval for production.
