@@ -19,6 +19,8 @@ This file documents how code execution moves between entry points, components, a
 
 ### Backend release
 
+Current Phase 3 release: staging run `52053078353` deployed and independently verified payload `e3a5a22`. Production run `52054051127` passed the resolver and all 12 checks; its deploy job waits at owner review. A source-specific production approval precedes any mutation, then the production-only read verifier/lint/retention checks confirm the result. Real login stays disabled.
+
 1. A dispatch of `deploy-backend.yml` on `main` first checks out its workflow commit and tests `resolve-release-source.ps1` against a disposable Git graph. The resolver selects the supplied full `source_sha`, or the workflow SHA when blank, and rejects non-commit or non-ancestor references. It emits the immutable application source to the reusable `ci.yml`.
 2. On success the job enters the selected environment. GitHub holds production jobs for owner approval and restricts both backend environments to `main`.
 3. All 12 reusable CI jobs check out that selected source. A failed, skipped or cancelled CI result blocks release. A rehearsal acknowledges the gate after review. An applied release checks out and verifies the same tested SHA, then calls `deploy-supabase.ps1` with the selected project's protected credentials. Each environment has a separate project-scoped token. The migration-only option applies SQL and exits before either Edge Function, with Vault updates skipped.

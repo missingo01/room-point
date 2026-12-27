@@ -24,7 +24,7 @@ Do not log trivial formatting-only edits. If a decision changes a previous decis
 - **Alternatives:** Infer success from the last result, enable real hosted login for tests, change the committed policies, or run synthetic tests in production.
 - **Trade-off:** The adapter is operational test setup, not a production grant or migration. A hard expected assertion count prevents silently partial acceptance. Test setup/CLI-reporting attempts were not application failures and were not labeled passes. Temporary paths are checked before cleanup; publishable keys stay in memory and production policy execution fails before connecting.
 - **Verified:** Staging protected run `52053078353` deployed `e3a5a22`; all 12 CI checks and deploy passed. All 185 hosted assertions, strict hosted application lint, FK validation, health/CORS/login-disable/privacy checks, retention checks and normalized comparisons of all five downloaded source files passed. The production synthetic-test guard was independently exercised and rejected the call before connection.
-- **Affected systems:** Hosted verifier, `FLOW.md`, Phase 3 handoff and implementation status. Production source promotion still requires its own protected approval.
+- **Affected systems:** Hosted verifier, `FLOW.md`, Phase 3 handoff and implementation status. Production run `52054051127` subsequently passed its resolver and all 12 CI checks and remains held at the owner gate. Its new Phase 3 approval request is pending; do not infer it from the earlier source-specific Phase 2 approval. Backup files still match their recorded hashes.
 
 
 ### 2026-12-27 — Cap public reads inside the database and verify real query plans

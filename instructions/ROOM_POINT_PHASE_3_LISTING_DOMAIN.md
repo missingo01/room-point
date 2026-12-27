@@ -112,4 +112,12 @@ Independent hosted staging verification passed:
 
 The verification utility uses the documented hosted pgTAP runner. Early `db query` attempts were rejected by the CLI confirmation gate without changes or provided only a last result set, which failed the verifier's expected-count gate. A first dedicated-runner attempt exposed the temporary adapter's CRLF mismatch; no missing/failed assertions were ignored. The corrected adapter explicitly sets the operator role, leaves original role/JWT assertions intact and requires the complete passing suite. SQL fixtures exist only inside rollback transactions. The production synthetic-test guard was exercised and rejected before any connection.
 
-[Production preparation run 52054051127](https://github.com/missingo01/room-point/actions/runs/52054051127) targets the same exact payload. Its CI is running; the environment gate must hold deployment until owner approval for this new Phase 3 source. The earlier production approval applied to Phase 2 `b154978`. Production is not yet marked Phase 3 deployed.
+[Production preparation run 52054051127](https://github.com/missingo01/room-point/actions/runs/52054051127) targets the same exact payload. Its resolver and all 12 CI checks passed. Deployment is waiting at the production environment gate (ID `31977456591`) for owner approval of this new Phase 3 source. The earlier production approval applied to Phase 2 `b154978`. Production is not yet marked Phase 3 deployed.
+
+## Production approval-ready checkpoint
+
+Run `52054051127` is fully green before deployment and is held at owner review; no Phase 3 production migration or function deployment has run yet. The owner-only environment has administrative bypass disabled and allows `main` only. Its existing approved deployment credential is present (saved `2026-12-27T03:19:18Z`); no new token is needed. All three previously decryption-verified encrypted production backup files still match their recorded hashes.
+
+Read-only production baseline at this checkpoint remains migration `20261226125804`, zero Auth users/listings/objects. Login stays disabled. An explicit approval request names the new Phase 3 source `e3a5a22` and exact run; the earlier owner approval was scoped to Phase 2 `b154978`. Do not submit the new gate while that request is pending. After approval, run `verify-stage3-hosted.ps1 -Environment production` (without synthetic policies), strict hosted application lint and retention smoke/readback, then record the final deployment result.
+
+Cumulative append-only history also passed against both the locked Phase 0 baseline `ad1e81b744eeec5b6ef0a9674e773d4cd9a89861` and approved Phase 2 source `b154978e3ba9239496803285d5acb13a9207d759`. The six historical migrations were not amended.
