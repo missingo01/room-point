@@ -10,6 +10,8 @@ The queue includes proposed edits while an old approved revision remains publish
 
 Local acceptance passed: 256 pgTAP assertions, 53 full integration nodes, 13 backend/11 Auth units, fresh/upgrade/repeat migrations and Pages boundary/privacy checks. In the combined harness, earlier media tests may open the disposable upload gate; the queue fixture explicitly closes it before testing read-only preservation. Both hosted projects were checked read-only: health 200, Auth/uploads disabled, ledger still Phase 4 and the new RPC absent. This does not claim hosted Stage 5.1 deployment.
 
+Owner-approved publish → initial protected staging run `52144128611` → secret gate blocks provider access on a source-hash evidence false positive → verify the digest against source bytes → store path and sha256 in distinct record fields → rerun all protected checks. No scan rule, allowlist, secret or backend implementation changes as part of that correction. The final handoff records the subsequent rollout outcome.
+
 ### Phase 4 production promotion (completed; login and uploads disabled)
 
 Owner approval for exact `e50f65b` → `deploy-backend.yml` on main → immutable source resolver → fourteen reusable CI checks → independently verified encrypted production exports and retained credential readiness → required production environment review → exact tested checkout → three forward Phase 4 migrations → API/retention/private processor deployment → protected media configuration. Configuration keeps uploads false, sets the production budget, reuses the Vault retention credential and schedules cleanup every fifteen minutes. Auth providers and Pages mode are unchanged.

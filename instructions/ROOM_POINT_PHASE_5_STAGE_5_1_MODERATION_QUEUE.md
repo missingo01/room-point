@@ -56,6 +56,13 @@ Independent read-only hosted checks also passed: staging and production API heal
 
 ## Handoff and rollout boundary
 
+The owner approved publishing and staging rollout after local acceptance at `b76f3c9`. Initial protected staging
+run `52144128611` stopped at the secret gate before deployment: the generic-key rule matched a committed source
+hash beside an auth-named filename key. Independent comparison confirmed the value was the file's normalized
+SHA-256; evidence now uses explicit path/sha256 records. No scanner exception or backend/migration edit was made.
+Automatic approval review rejected a proposed local scanner container mount for private-source exposure; it did
+not run. The pinned public rule was inspected as data with local candidate values suppressed instead.
+
 The [sanitized acceptance record](evidence/PHASE_5_STAGE_5_1_MODERATION_QUEUE.json) contains verified counts, migration paths, preserved hosted gates and normalized executable-file hashes. The Git commit containing this record freezes the local accepted source; it is not a hosted deployment record.
 
 The shared contract is `src/shared/contracts/moderation.ts`; OpenAPI documents the external queue. The prototype moderation screens continue their existing mock workflows; authenticated staff-screen integration belongs to the later frontend phase. This stage does not claim completion of Phase 5 Stages 5.2–5.5, real staff onboarding or real-user launch.

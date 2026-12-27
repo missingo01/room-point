@@ -153,28 +153,67 @@
   },
   "implementation_file_hashes": {
     "normalization": "UTF-8 source bytes with CRLF normalized to LF",
-    "sha256": {
-      "supabase/migrations/20261227180000_moderation_queue.sql": "5b78daecc61cc38f30fd7d5e0510ca2fc6477b72f06b4ef24086d68bf9cbd2f4",
-      "supabase/functions/api/index.ts": "ebd8620f92ecc2d690c8967ce70804d4bf6a04eec55cbcd04b6561329c6c06bb",
-      "supabase/functions/_shared/moderation-queue.ts": "6d36f0344fc52528ef909be657e29fd3dfba89bc5f6eb1725577cf4d16bd6df8",
-      "src/shared/contracts/moderation.ts": "b373cc2b9bb8ed9e848ab7b93651f765f0c530c73442d5f62d0535945168dea1",
-      "scripts/verify-stage2-auth.ps1": "501fb471f29b391b069bfc4b11670b5038d81cfa1cc13439018fea01ff2c25cf",
-      "scripts/verify-media-source.mjs": "7a8af73f6b901a6402c2c0047bc577ba82b8c01e6689a7aa4f4b0f37dbbcbf74",
-      "tests/integration/moderation-queue.test.mjs": "100cab39f7749e3c81d9eb9b2659835b43f66155e1f8ffa12ba9f2b49aa2a8a6",
-      "supabase/tests/009_moderation_queue.sql": "12e07ec03be72c65f9336bf886c0b86b898881dba1251240de6a77253fbd3c6f",
-      "supabase/tests/helpers/moderation.inc": "6d6953c80f703947a10e69d19636891a3db793bc7fe3164eaa5ceafb81349cbd",
-      "tests/unit/moderation-queue.test.mjs": "2286a08c25b140046ec5deccb32c86abad4b079c786ae33c5760a4c86e2067fa",
-      "tests/integration/migration-schema.sql": "f5a9247d4aed68227e0fd7125d4b635e9ff9bc39567ff732011d4fb83d6072bf",
-      "package.json": "8bd49f5471887149663c55e757c1865f6686f9120d1dff81dff7dfc248af05d1",
-      "scripts/verify-stage4-hosted.ps1": "7e9067ae942962671dabbbb93bca2d41e15676622b8fd94e9bc413e102c2fe6e"
-    }
+    "files": [
+      {
+        "path": "supabase/migrations/20261227180000_moderation_queue.sql",
+        "sha256": "5b78daecc61cc38f30fd7d5e0510ca2fc6477b72f06b4ef24086d68bf9cbd2f4"
+      },
+      {
+        "path": "supabase/functions/api/index.ts",
+        "sha256": "ebd8620f92ecc2d690c8967ce70804d4bf6a04eec55cbcd04b6561329c6c06bb"
+      },
+      {
+        "path": "supabase/functions/_shared/moderation-queue.ts",
+        "sha256": "6d36f0344fc52528ef909be657e29fd3dfba89bc5f6eb1725577cf4d16bd6df8"
+      },
+      {
+        "path": "src/shared/contracts/moderation.ts",
+        "sha256": "b373cc2b9bb8ed9e848ab7b93651f765f0c530c73442d5f62d0535945168dea1"
+      },
+      {
+        "path": "scripts/verify-stage2-auth.ps1",
+        "sha256": "501fb471f29b391b069bfc4b11670b5038d81cfa1cc13439018fea01ff2c25cf"
+      },
+      {
+        "path": "scripts/verify-media-source.mjs",
+        "sha256": "7a8af73f6b901a6402c2c0047bc577ba82b8c01e6689a7aa4f4b0f37dbbcbf74"
+      },
+      {
+        "path": "tests/integration/moderation-queue.test.mjs",
+        "sha256": "100cab39f7749e3c81d9eb9b2659835b43f66155e1f8ffa12ba9f2b49aa2a8a6"
+      },
+      {
+        "path": "supabase/tests/009_moderation_queue.sql",
+        "sha256": "12e07ec03be72c65f9336bf886c0b86b898881dba1251240de6a77253fbd3c6f"
+      },
+      {
+        "path": "supabase/tests/helpers/moderation.inc",
+        "sha256": "6d6953c80f703947a10e69d19636891a3db793bc7fe3164eaa5ceafb81349cbd"
+      },
+      {
+        "path": "tests/unit/moderation-queue.test.mjs",
+        "sha256": "2286a08c25b140046ec5deccb32c86abad4b079c786ae33c5760a4c86e2067fa"
+      },
+      {
+        "path": "tests/integration/migration-schema.sql",
+        "sha256": "f5a9247d4aed68227e0fd7125d4b635e9ff9bc39567ff732011d4fb83d6072bf"
+      },
+      {
+        "path": "package.json",
+        "sha256": "8bd49f5471887149663c55e757c1865f6686f9120d1dff81dff7dfc248af05d1"
+      },
+      {
+        "path": "scripts/verify-stage4-hosted.ps1",
+        "sha256": "7e9067ae942962671dabbbb93bca2d41e15676622b8fd94e9bc413e102c2fe6e"
+      }
+    ]
   },
   "rollout_status": {
-    "published": false,
-    "protected_ci_run": null,
+    "published": true,
+    "protected_ci_run": 52144128611,
     "staging_stage5_deployed": false,
     "production_stage5_deployed": false,
-    "next_step": "Explicit publishing decision, protected staging CI and hosted verification; separate production approval"
+    "next_step": "Resolve protected scanner finding; rerun protected CI before any staging apply; separate production approval"
   },
   "out_of_scope": [
     "Phase 5 decision/publication/audit mutation stages",
@@ -182,5 +221,15 @@
     "Real Auth/Google activation",
     "Upload activation",
     "Full real-user launch"
+  ],
+  "protected_ci_findings": [
+    {
+      "run": 52144128611,
+      "gate": "Source secret scan",
+      "result": "blocked before deployment",
+      "cause": "Generic key rule matched a verified source SHA-256 next to an auth-named file key in evidence JSON",
+      "correction": "Represent source hashes as path/sha256 records; scanner rules, allowlists and failure behavior unchanged",
+      "source_or_migration_changed": false
+    }
   ]
 }
