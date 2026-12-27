@@ -17,6 +17,17 @@ Do not log trivial formatting-only edits. If a decision changes a previous decis
 
 ## Decision entries
 
+### 2026-12-27 — Complete protected Phase 3 production promotion
+
+- **Decision:** Apply the owner's explicit approval to production run `52054051127` at exact application source `e3a5a22cd0f23fbbc103c64809b7f40d67265643`, then accept Phase 3 Stages 3.1–3.5 only after independent production verification. Keep real login/signup/email/Google disabled and leave mock Pages behavior unchanged.
+- **Reason:** Staging passed all 185 hosted policy assertions and all 12 release checks. The production resolver and all 12 checks also passed. The owner approved this new Phase 3 source separately from the earlier Phase 2 release; the protected environment was not bypassed.
+- **Alternatives:** Infer approval from the Phase 2 source, deploy a newer documentation HEAD, redeploy unchanged retention solely to align version numbers, or treat a successful workflow as sufficient verification.
+- **Trade-off:** Production verification uses metadata/health/privacy/source probes and existing retention smoke checks, with no synthetic production accounts or listings. Positive lifecycle/policy cases remain the passing disposable and hosted staging tests. Backup export decryption was previously verified; all three encrypted-file hashes were rechecked before approval. This does not claim a new backup restore or Phase 4 byte-processing acceptance.
+- **Verified:** The owner review is recorded as `approved` by `missingo01`, deployment ID `8874475435`; the deploy job completed at `2026-12-27T04:21:18Z`. All seven migrations through `20261227040000` are present. Strict hosted public/private lint, validated FKs/private bucket, disabled login, Auth/API health, production CORS, typed-query rejection, anonymous private/base-table denial, five downloaded source comparisons, retention digests and unsigned 404/authorized 200 all passed. All 13 tables enforce RLS; policy/public-view fingerprints match tested staging; production users/listings/enquiries/reports/staff/objects remain zero.
+- **Bundle evidence:** Production API is ACTIVE v3 (`a081ac1aaad5182db6dc72e6311eba36be4325a4b11b53abde252ee861199743`); unchanged retention remains ACTIVE v1 (`599a453a5e47e9f636f81bb12f7fa16018d47edcc788590cd510ed4584fb0d6c`). Staging retention is v2. Provider bundle hashes/versions are recorded per project; normalized source equality is verified separately, so no version-alignment deployment is needed.
+- **Affected systems:** Production Supabase database/API/retention, protected GitHub release, `FLOW.md`, implementation status, backend development plan and Phase 3 handoff. No application source or historical migration changed during this promotion.
+
+
 ### 2026-12-27 — Verify hosted staging with the full pgTAP runner
 
 - **Decision:** Add `scripts/verify-stage3-hosted.ps1` for explicit project-bound schema/health/privacy/source verification. Its synthetic policy option is staging-only and runs the CLI's dedicated hosted pgTAP runner in rollback transactions.
@@ -24,7 +35,7 @@ Do not log trivial formatting-only edits. If a decision changes a previous decis
 - **Alternatives:** Infer success from the last result, enable real hosted login for tests, change the committed policies, or run synthetic tests in production.
 - **Trade-off:** The adapter is operational test setup, not a production grant or migration. A hard expected assertion count prevents silently partial acceptance. Test setup/CLI-reporting attempts were not application failures and were not labeled passes. Temporary paths are checked before cleanup; publishable keys stay in memory and production policy execution fails before connecting.
 - **Verified:** Staging protected run `52053078353` deployed `e3a5a22`; all 12 CI checks and deploy passed. All 185 hosted assertions, strict hosted application lint, FK validation, health/CORS/login-disable/privacy checks, retention checks and normalized comparisons of all five downloaded source files passed. The production synthetic-test guard was independently exercised and rejected the call before connection.
-- **Affected systems:** Hosted verifier, `FLOW.md`, Phase 3 handoff and implementation status. Production run `52054051127` subsequently passed its resolver and all 12 CI checks and remains held at the owner gate. Its new Phase 3 approval request is pending; do not infer it from the earlier source-specific Phase 2 approval. Backup files still match their recorded hashes.
+- **Affected systems:** Hosted verifier, `FLOW.md`, Phase 3 handoff and implementation status. At that historical checkpoint, production run `52054051127` had passed its resolver/all 12 CI checks and was held at owner review. The explicit new approval and completed production verification are recorded above; the earlier Phase 2 approval was not reused.
 
 
 ### 2026-12-27 — Cap public reads inside the database and verify real query plans

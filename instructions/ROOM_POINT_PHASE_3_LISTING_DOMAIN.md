@@ -4,7 +4,7 @@ Date: 27 December 2026 UTC. Scope: backend development plan Stages 3.1–3.5. Re
 
 ## Current acceptance
 
-Local implementation passed the complete required disposable acceptance suite: **185 pgTAP assertions across six files**, **35 real backend cases / 38 Node tests including parent groups**, nine backend units and eleven Auth/session units. Fresh, previous-version and locked-initial migration rehearsals, strict application SQL lint and measured query plans are recorded below. Hosted rollout evidence will be appended after protected CI completes; it is not inferred from local results.
+Local implementation passed the complete required disposable acceptance suite: **185 pgTAP assertions across six files**, **35 real backend cases / 38 Node tests including parent groups**, nine backend units and eleven Auth/session units. Fresh, previous-version and locked-initial migration rehearsals, strict application SQL lint and measured query plans are recorded below. **Phase 3 Stages 3.1–3.5 are now 100% complete for the approved disabled-login scope:** both protected hosted rollouts succeeded at `e3a5a22`, and independent production verification passed. The completed production record below supersedes the historical approval-ready checkpoint. No Phase 3 implementation or release item remains pending; production onboarding and Phase 4 processing remain separate work.
 
 ## Stage 3.1: durable records
 
@@ -80,7 +80,7 @@ The first barrier-view benchmark exposed a full-inventory sort (~19 seconds loca
 - `pwsh -NoProfile -File scripts/verify-migrations.ps1 -BaseRef <previous-published-commit>`: immutable history; fresh database; previous and locked-initial upgrades; legacy publication quarantine; repeat idempotency; original synthetic PG/shop preservation; strict `public,private` lint; all twelve query plans.
 - `npm run test:authorization`: backend/Auth units, six pgTAP files, protected staff operator rehearsal and real Auth/Data API/Edge lifecycle/privacy/concurrency cases, with mandatory disposable backend and no skipped cases.
 - `npm run lint`, `npm run typecheck`, `npm run build:pages`, `npm run verify:pages`: static frontend boundary; ten required routes, 39 browser chunks, 291 exported files and five negative/positive boundary tests passed locally.
-- Protected staging then production rollout, exact source readback, fresh hosted health/privacy checks and final commit record are pending at initial handoff creation. Do not mark hosted Phase 3 complete until these are appended.
+- Protected staging and production rollout, exact source readback and fresh hosted health/privacy checks are complete; see the release records below. The prior pending state at initial handoff creation is superseded.
 
 ## Final local verification and pre-release exports
 
@@ -112,12 +112,41 @@ Independent hosted staging verification passed:
 
 The verification utility uses the documented hosted pgTAP runner. Early `db query` attempts were rejected by the CLI confirmation gate without changes or provided only a last result set, which failed the verifier's expected-count gate. A first dedicated-runner attempt exposed the temporary adapter's CRLF mismatch; no missing/failed assertions were ignored. The corrected adapter explicitly sets the operator role, leaves original role/JWT assertions intact and requires the complete passing suite. SQL fixtures exist only inside rollback transactions. The production synthetic-test guard was exercised and rejected before any connection.
 
-[Production preparation run 52054051127](https://github.com/missingo01/room-point/actions/runs/52054051127) targets the same exact payload. Its resolver and all 12 CI checks passed. Deployment is waiting at the production environment gate (ID `31977456591`) for owner approval of this new Phase 3 source. The earlier production approval applied to Phase 2 `b154978`. Production is not yet marked Phase 3 deployed.
+[Production preparation run 52054051127](https://github.com/missingo01/room-point/actions/runs/52054051127) targets the same exact payload. Its resolver and all 12 CI checks passed. At the historical preparation checkpoint, deployment waited at environment `31977456591` for approval of this new source. The owner subsequently explicitly approved Phase 3, and production deployment/verification completed as recorded below; the Phase 2 approval was not reused.
 
-## Production approval-ready checkpoint
+## Historical production approval-ready checkpoint
 
-Run `52054051127` is fully green before deployment and is held at owner review; no Phase 3 production migration or function deployment has run yet. The owner-only environment has administrative bypass disabled and allows `main` only. Its existing approved deployment credential is present (saved `2026-12-27T03:19:18Z`); no new token is needed. All three previously decryption-verified encrypted production backup files still match their recorded hashes.
+The following records the preapproval state and is superseded by the completed production release below. Run `52054051127` was fully green before deployment and held at owner review; no Phase 3 production mutation had occurred at that checkpoint. The owner-only environment has administrative bypass disabled and allows `main` only. Its existing approved deployment credential is present (saved `2026-12-27T03:19:18Z`); no new token is needed. All three previously decryption-verified encrypted production backup files still match their recorded hashes.
 
-Read-only production baseline at this checkpoint remains migration `20261226125804`, zero Auth users/listings/objects. Login stays disabled. An explicit approval request names the new Phase 3 source `e3a5a22` and exact run; the earlier owner approval was scoped to Phase 2 `b154978`. Do not submit the new gate while that request is pending. After approval, run `verify-stage3-hosted.ps1 -Environment production` (without synthetic policies), strict hosted application lint and retention smoke/readback, then record the final deployment result.
+At that historical checkpoint, the read-only production baseline was migration `20261226125804`, with zero Auth users/listings/objects and login disabled. The approval request named Phase 3 source `e3a5a22` and the exact run, separately from the prior Phase 2 approval. The owner subsequently approved it; the production-only hosted verifier, strict lint and retention checks then passed. The completed record below is authoritative.
 
 Cumulative append-only history also passed against both the locked Phase 0 baseline `ad1e81b744eeec5b6ef0a9674e773d4cd9a89861` and approved Phase 2 source `b154978e3ba9239496803285d5acb13a9207d759`. The six historical migrations were not amended.
+
+## Completed protected production release — Phase 3 accepted
+
+**Result: 100% complete for the approved Phase 3 disabled-login scope, Stages 3.1–3.5.**
+
+The owner explicitly approved production run [52054051127](https://github.com/missingo01/room-point/actions/runs/52054051127) at **`e3a5a22cd0f23fbbc103c64809b7f40d67265643`**. The GitHub approval audit records `approved` by `missingo01`, for environment `production`, deployment ID `8874475435`. The resolver and all 12 CI jobs passed before approval. The deployment job `160952460469` started at `2026-12-27T04:20:41Z` and succeeded at **04:21:18Z**; the overall run is completed/success. Checkout/deploy logs independently identify the exact tested source and application of `20261227040000` at 04:21:02Z. Current documentation commits are descendants of the released source; no application file or historical migration was changed during promotion.
+
+Independent postdeployment verification:
+
+| Check | Verified result |
+| --- | --- |
+| Migration ledger | All seven versions present: `20261223000000`, `20261224000000`, `20261225000000`, `20261225181556`, `20261226042054`, `20261226125804`, `20261227040000`. |
+| Reproduction command | `pwsh -NoProfile -File scripts/verify-stage3-hosted.ps1 -Environment production` passed. The production synthetic-policy option was not used. |
+| Schema and privacy | All three new publication/location/media foreign keys validated; private media bucket; browser domain-writer execution denied; anonymous table and every base-column SELECT denied. |
+| RLS/projection parity | All 13 application tables enforce RLS in both projects. Tested public/Storage policy definitions and public view definition match staging. Metadata comparison digests: policies `c9b050ce856551054cd70ce982a98a3b`; public projection `c3cc76d6dac59993f06cabb16acac1fb`. These digests compare definitions, not user data. |
+| Public fields | Public view contains no owner ID, payload, storage path, reviewer identity/reasons, exact-address or broad-landmark column. |
+| Health/access | Auth and Room Point API health 200; public browse 200/empty; tested private routes 401; anonymous base table denied; invalid public limit/category parameters 400 with SQLSTATE `22023`. |
+| CORS | Production OPTIONS 204 allows exactly `https://missingo01.github.io`. |
+| Login | Hosted signup, email and Google remain disabled. Frontend `realLoginEnabled = false` is unchanged; Pages remains static/mock. |
+| Deployed source | Downloaded API, retention, authorization helper, validation helper and public-listing helper all match the released checkout after LF/CRLF normalization. |
+| API | ACTIVE v3, provider bundle `a081ac1aaad5182db6dc72e6311eba36be4325a4b11b53abde252ee861199743`. |
+| Retention | ACTIVE v1, provider bundle `599a453a5e47e9f636f81bb12f7fa16018d47edcc788590cd510ed4584fb0d6c`; matching unchanged source. Secret/CORS digests verified, unsigned request 404 and authorized smoke 200. No unnecessary retention redeployment is needed to align staging's v2 label. |
+| Strict hosted lint | `db lint --remote=xlixjbcuvlpkdjdysqaw --schema public,private --level warning --fail-on warning`: no schema errors. |
+| Data isolation after verification/retention | Production Auth users, listings, enquiries, reports, staff memberships and Storage objects all zero. Staging remains one reserved synthetic user/two draft listings, with no enquiries/reports/staff/objects. |
+| Backup | The separately encrypted production roles/schema/data exports at `20261227T034826793Z` were decryption-verified; all three file hashes were revalidated immediately before approval. No new dump or plaintext export was needed. This does not claim a fresh restore rehearsal. |
+
+Production and staging bundle versions/hashes are recorded independently. The normalized source comparison is the source-equivalence proof; the provider's bundle hash is not assumed identical across projects. No synthetic production fixtures, real login activation, frontend API-mode switch, Pages deployment or Phase 4 image-byte processing were included.
+
+The plan's Phase 3 exit gate is satisfied: fresh and previous/initial upgrades plus repeats; immutable history; listing lifecycle/invariants; approved-only public projection/privacy; twelve representative query plans; hosted staging policy acceptance; and owner-approved protected production deployment/readback. Phase 4 media processing and later owner/moderation UI integration, real-user authentication and launch review remain their explicitly separate phases.

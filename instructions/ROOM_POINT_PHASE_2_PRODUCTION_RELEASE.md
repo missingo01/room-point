@@ -80,3 +80,7 @@ Verified independently after deployment:
 - Fresh predeployment roles/schema/data export at local protected backup directory suffix `production/xlixjbcuvlpkdjdysqaw/20261227T032018742Z` passed encrypted-file/decryption comparison. SHA-256 values: roles `590B9E2AD81E3175EAF96750BA3DB372BDAC60BFFA801289B51A1A6812A6B51B`; schema `E9C1E59CB0A295393CAD55A37FF258D036348722A16C488A5B638479F844E7C6`; data `1741F1A96CC371D71ECBC1E4A30C9D365B7FBB73DF751216B9E889C6431EDE1F`. DPAPI CurrentUser encryption; this verifies exports, not a fresh restore or Storage-byte backup.
 
 Phase 2 is complete as a deployed **disabled-login foundation** in both hosted environments. This is not real-user authentication activation or launch approval. The previously recorded 141 staging policy assertions and full disposable local acceptance remain scoped to their recorded run. Phase 3 now proceeds separately; its acceptance must be recorded from new tests.
+
+## Subsequent Phase 3 completion
+
+The ordered continuation is complete: Phase 3 payload `e3a5a22` passed protected staging and owner-approved production run `52054051127`, completed at `2026-12-27T04:21:18Z`. Independent production readback, lint, source/privacy/health and retention checks passed with real login disabled. The [Phase 3 handoff](ROOM_POINT_PHASE_3_LISTING_DOMAIN.md) is the current domain/release acceptance record; the older authentication and approval checkpoints above are historical, not current blockers.

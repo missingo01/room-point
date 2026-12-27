@@ -5,7 +5,7 @@
 **Frontend display name:** Roommx  
 **Repository:** missingo01/room-point  
 **Frontend hosting:** GitHub Pages at https://missingo01.github.io/room-point/  
-**Plan status:** Phase 0 frozen. Phase 1 deployed. Phase 2 disabled-login foundation deployed and verified in both environments at `b154978`; production run `51967041290` succeeded on 27 December 2026. Phase 3 Stages 3.1–3.5 passed local and hosted staging acceptance at `e3a5a22`; production promotion is preparing behind owner approval. Real login remains disabled. [Production evidence](ROOM_POINT_PHASE_2_PRODUCTION_RELEASE.md).
+**Plan status:** Phase 0 frozen. Phase 1 deployed. Phase 2 disabled-login foundation deployed and verified in both environments at `b154978`; production run `51967041290` succeeded on 27 December 2026. Phase 3 Stages 3.1–3.5 are 100% complete for the approved disabled-login scope, deployed and verified in staging and production at `e3a5a22`; owner-approved production run `52054051127` completed at 04:21:18Z on 27 December 2026. Real login remains disabled. [Phase 3 acceptance and production evidence](ROOM_POINT_PHASE_3_LISTING_DOMAIN.md).
 
 **Fresh release check — 26 December 2026 UTC:** Run `51962465551`, attempt 2, succeeded at `b154978`, with all 12 CI checks successful. Staging's ledger reaches `20261226125804`, and its 141 hosted policy assertions passed. Downloaded source confirms ACTIVE `api` version 2 and matching unchanged `retention` version 1. Live disabled-login, health/CORS, access-denial and authorized retention checks passed. This historical staging-only checkpoint was superseded by successful production run `51967041290` on 27 December 2026. [Completed staging evidence and production boundary](ROOM_POINT_PHASE_2_STAGING_RELEASE.md)
 
@@ -524,7 +524,7 @@ Do not put staff privilege only in a browser role field or editable profile fiel
 
 Admin must be provisioned by a protected operator process. There must be no public admin registration.
 
-Stage 2.3 implementation and local acceptance are complete for the disabled-login foundation. Profile status/canonical account type, separate staff grant/revocation records, the protected operator process and verification are recorded in the [Stage 2.3 handoff](ROOM_POINT_PHASE_2_STAGE_2_3_PROFILE_STAFF_RECORDS.md). The baseline is now published and the migration/API are deployed and verified in staging at b154978; production rollout and hosted staff provisioning still require approval. Local results below are not hosted signed-in E2E evidence.
+Stage 2.3 implementation and local acceptance are complete for the disabled-login foundation. Profile status/canonical account type, separate staff grant/revocation records, the protected operator process and verification are recorded in the [Stage 2.3 handoff](ROOM_POINT_PHASE_2_STAGE_2_3_PROFILE_STAFF_RECORDS.md). The baseline is now published and the migration/API are deployed and verified in staging at b154978; production foundation rollout subsequently passed in run `51967041290`; real hosted staff provisioning remains deferred until final onboarding. Local results below are not hosted signed-in E2E evidence.
 
 ## Stage 2.4 — Define authorization predicates
 
@@ -549,7 +549,7 @@ Examples:
 - A student cannot submit an owner response by changing a browser field.
 - A browser-supplied owner ID is ignored.
 
-Stage 2.4 implementation and local acceptance are complete for the disabled-login foundation. The [authorization matrix](../docs/architecture/authorization-matrix.md) and [Stage 2.4 handoff](ROOM_POINT_PHASE_2_STAGE_2_4_AUTHORIZATION_PREDICATES.md) record the predicates, RLS/RPC enforcement, version contract and verified evidence. Listing/revision feature writers remain denied until later implementation uses the transaction guard. The migration and matching API passed protected staging rollout at b154978; production rollout still awaits approval.
+Stage 2.4 implementation and local acceptance are complete for the disabled-login foundation. The [authorization matrix](../docs/architecture/authorization-matrix.md) and [Stage 2.4 handoff](ROOM_POINT_PHASE_2_STAGE_2_4_AUTHORIZATION_PREDICATES.md) record the predicates, RLS/RPC enforcement, version contract and verified evidence. Feature-specific listing/revision Edge writer routes remain unavailable until integrated with the guarded Phase 3 database commands. The migration and matching API passed protected staging rollout at b154978; production foundation rollout subsequently passed in run `51967041290`.
 
 ## Stage 2.5 — Test authorization before feature integration
 
@@ -813,7 +813,7 @@ Use query plans with representative synthetic data. Do not add indexes only beca
 - Listing lifecycle tests pass.
 
 
-**Phase 3 acceptance — 27 December 2026:** Stages 3.1–3.5 are implemented; fresh/previous/initial migration rehearsals, 185 local and hosted staging policy assertions, real backend/privacy/concurrency acceptance and twelve measured query plans passed. Protected staging run `52053078353` deployed exact payload `e3a5a22`. Production promotion remains gated in run `52054051127`; real login stays disabled. [Full table mapping, lifecycle/invariant matrix, query measurements and release evidence](ROOM_POINT_PHASE_3_LISTING_DOMAIN.md).
+**Phase 3 acceptance — 27 December 2026:** Stages 3.1–3.5 are implemented; fresh/previous/initial migration rehearsals, 185 local and hosted staging policy assertions, real backend/privacy/concurrency acceptance and twelve measured query plans passed. Protected staging run `52053078353` deployed exact payload `e3a5a22`. Owner-approved production run `52054051127` also deployed that exact source and passed independent production schema/source/health/privacy/retention checks, completing all five Phase 3 stages and their exit gate. Real login stays disabled; no Phase 3 release work remains pending. [Full table mapping, lifecycle/invariant matrix, query measurements and release evidence](ROOM_POINT_PHASE_3_LISTING_DOMAIN.md).
 
 ---
 
