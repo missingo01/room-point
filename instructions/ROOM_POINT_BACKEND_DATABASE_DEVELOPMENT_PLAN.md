@@ -5,7 +5,7 @@
 **Frontend display name:** Roommx  
 **Repository:** missingo01/room-point  
 **Frontend hosting:** GitHub Pages at https://missingo01.github.io/room-point/  
-**Plan status:** Phase 0 frozen. Phase 1 deployed. Phase 2 disabled-login foundation deployed and verified in both environments at `b154978`; production run `51967041290` succeeded on 27 December 2026. Phase 3 Stages 3.1–3.5 are 100% complete for the approved disabled-login scope, deployed and verified in staging and production at `e3a5a22`; owner-approved production run `52054051127` completed at 04:21:18Z on 27 December 2026. Real login remains disabled. Phase 4 Stage 4.1 media policy definition is 100% complete; Stage 4.2 backend/staging is 100% complete and verified at d2fe1c2 through protected run 52067096358; production remains Phase 3 pending separate approval. Stages 4.3–4.4 remain pending. [Phase 3 evidence](ROOM_POINT_PHASE_3_LISTING_DOMAIN.md); [Stage 4.1 policy handoff](ROOM_POINT_PHASE_4_STAGE_4_1_MEDIA_POLICY.md).
+**Plan status:** Phase 0 frozen. Phase 1 deployed. Phase 2 disabled-login foundation deployed and verified in both environments at `b154978`; production run `51967041290` succeeded on 27 December 2026. Phase 3 Stages 3.1–3.5 are 100% complete for the approved disabled-login scope, deployed and verified in staging and production at `e3a5a22`; owner-approved production run `52054051127` completed at 04:21:18Z on 27 December 2026. Phase 4 Stages 4.1–4.4 and their live staging media exit gate are complete for the approved disabled-login backend/staging/static-image scope: Stage 4.2 deployed at `d2fe1c2`, Stage 4.3 security accepted at `846019b`, and Stage 4.4 static image integration accepted at `e50f65b` with all fourteen CI checks in run `52115051604`. Public login and default mock Pages remain unchanged; production remains Phase 3. Full authenticated workflows, production Phase 4 promotion and production API-mode activation require separate work/approval. [Phase 3 evidence](ROOM_POINT_PHASE_3_LISTING_DOMAIN.md); [Stage 4.4 image integration and exit evidence](ROOM_POINT_PHASE_4_STAGE_4_4_PAGES_IMAGES.md).
 
 **Fresh release check — 26 December 2026 UTC:** Run `51962465551`, attempt 2, succeeded at `b154978`, with all 12 CI checks successful. Staging's ledger reaches `20261226125804`, and its 141 hosted policy assertions passed. Downloaded source confirms ACTIVE `api` version 2 and matching unchanged `retention` version 1. Live disabled-login, health/CORS, access-denial and authorized retention checks passed. This historical staging-only checkpoint was superseded by successful production run `51967041290` on 27 December 2026. [Completed staging evidence and production boundary](ROOM_POINT_PHASE_2_STAGING_RELEASE.md)
 
@@ -823,7 +823,7 @@ Use query plans with representative synthetic data. Do not add indexes only beca
 
 ## Stage 4.1 — Define media policy
 
-**Status: COMPLETE — 100% of the policy-definition scope (27 December 2026).** All twelve decisions below are frozen in [media policy `rp-media-v1`](../docs/architecture/media-policy.md), with values, reasons, compatibility/enforcement boundaries and verification in the [Stage 4.1 handoff](ROOM_POINT_PHASE_4_STAGE_4_1_MEDIA_POLICY.md). No upload processor, new bucket, Storage cleanup, hosted deployment or frontend integration is claimed by this stage. Real login remains disabled; Stages 4.2–4.4 and the Phase 4 live media exit gate remain pending.
+**Status: COMPLETE — 100% of the policy-definition scope (27 December 2026).** All twelve decisions below are frozen in [media policy `rp-media-v1`](../docs/architecture/media-policy.md), with values, reasons, compatibility/enforcement boundaries and verification in the [Stage 4.1 handoff](ROOM_POINT_PHASE_4_STAGE_4_1_MEDIA_POLICY.md). No upload processor, new bucket, cleanup, hosted deployment or frontend integration was claimed by that policy-only checkpoint. Subsequent accepted Stages 4.2–4.4 below complete the approved implementation/staging exit gate. Real login remains disabled.
 
 Decide:
 
@@ -882,6 +882,8 @@ Test:
 - Duplicate or replayed finalization requests.
 
 ## Stage 4.4 — GitHub Pages image integration
+
+**27 December 2026 acceptance: 100% complete for the approved disabled-login static-image/backend-staging scope.** Source `e50f65b` passed all fourteen checks in CI `52115051604`, including eight Pages image-browser cases and all 46 existing browser regressions. Six real staging checkpoints completed residential/shop upload→normalization→independent publication→static-browser display→hide/revocation. Long slugs work without server-generated routes; zero browser Auth/capability-log/page-error/Storage-referrer/credential counters passed without custom privacy headers. Default mock Pages was restored and verified: ten required routes, 39 chunks, 292 files, 242 private-media-free static documents. Original staging counts, closed uploads and disabled Auth were restored and independently checked; deployed backend source/WASM is unchanged and verified. No backend or production deployment was performed. [Full mapping, commands, decisions, corrections and sanitized evidence](ROOM_POINT_PHASE_4_STAGE_4_4_PAGES_IMAGES.md).
 
 The frontend must:
 

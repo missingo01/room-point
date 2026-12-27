@@ -1,6 +1,6 @@
 # Room Point Execution Flow
 
-### Stage 4.4 static image delivery (verification in progress)
+### Stage 4.4 static image delivery (accepted in static browsers, staging and CI)
 
 Public API listing rows expose approved media IDs → residential/commercial cards pass the first ID to `ListingImage` with `thumbnail` → query-based `/listings/view?id=<slug>` and existing static detail entries fetch the approved public listing after hydration → gallery requests display plus thumbnail IDs. No build-time media fetch or Next server optimizer is involved.
 
@@ -12,7 +12,7 @@ The browser rehearsal serves ordinary static files without a Referrer-Policy ove
 
 Detail navigation carries the backend slug in a query parameter, then URL-encodes it as one API path segment. It adds no frontend-only slug-length constraint; the existing backend contract determines availability. Browser fixtures cover valid slugs longer than 160 characters.
 
-Local mock images pass `localPhotoSource()` and receive the base path once; permitted browser-local JPEG/PNG/WebP demo previews remain separate from backend authority. `verify:pages` also scans static documents for private paths or signed capabilities. Existing provider/RLS/processing authority is unchanged and real login remains disabled. Exact local/browser/staging acceptance will be recorded in the Stage 4.4 handoff.
+Local mock images pass `localPhotoSource()` and receive the base path once; permitted browser-local JPEG/PNG/WebP demo previews remain separate from backend authority. `verify:pages` also scans static documents for private paths or signed capabilities. Existing provider/RLS/processing authority is unchanged and real login remains disabled. Source `e50f65b` passed all 14 CI checks in run `52115051604`, eight controlled static-browser cases, six live staging checkpoints and 46 existing browser regressions. The normal mock artifact, original staging counts and closed upload gate were restored; no backend/production release occurred. [Exact commands, execution evidence and limits](instructions/ROOM_POINT_PHASE_4_STAGE_4_4_PAGES_IMAGES.md).
 
 ### Stage 4.3 security acceptance (accepted locally, in staging and CI)
 
@@ -332,7 +332,7 @@ At the Stage 4.1 checkpoint, execution was as follows. Stage 4.2 below supersede
 - External signed-media GET → `authorized_media_path` → private Storage `createSignedUrl(..., 60)` → transient URL response. Existing role/revision/readiness checks apply; variant lookup and dedicated cache headers are not implemented yet.
 - Protected retention POST → `run_retention_jobs` → expiry of database enquiry/report/audit/idempotency/rate-limit records. It does not delete Storage bytes.
 
-Stage 4.2 implements and exercises reservation → private quarantine → trusted normalization/metadata removal → two JPEG variants → atomic provenance, moderation and signed access, with local and hosted staging acceptance passed. Stage 4.3 subsequently passed the full media security/expiration matrix above; Stage 4.4 retains Pages image integration. Real login remains disabled and Pages stays static/mock.
+Stage 4.2 implements and exercises reservation → private quarantine → trusted normalization/metadata removal → two JPEG variants → atomic provenance, moderation and signed access, with local and hosted staging acceptance passed. Stages 4.3 and 4.4 subsequently passed the full media-security matrix and static Pages image integration above. Real login remains disabled and the default Pages deployment stays static/mock; production Phase 4 promotion/API-mode activation remain separate.
 
 ## Storage access flow
 
@@ -398,7 +398,7 @@ The local stack is disposable and uses synthetic data. Staging and production ar
 3. Owner finalization acquires a processing lease. The API invokes the private `media-processor` with the server-only `x-media-processor-secret` header (existing environment-specific retention credential); the worker rejects bearer tokens alone, fetches only the database-selected raw object, checks actual bytes, normalizes pixels, uploads immutable display/thumbnail JPEGs, and atomically commits server-only provenance and updated versions. Successful raw removal is immediate; failures remain cleanup work.
 4. Existing submission/independent moderation commands require provenanced ready photos. `/v1/media/{id}?variant=display|thumbnail` rechecks publication or private review authority and returns a 60-second signed capability with `private, no-store` response caching.
 5. Retention claims eligible unreferenced/unheld objects, physically deletes via Storage, then acknowledges deletion or retry. The operator-configured schedule dispatches the protected retention function. Uploaded bytes and signed tokens are never audit payloads.
-6. Pages remains static/mock and real login remains disabled. Stage 4.4 browser integration is separate. Local and hosted verification/deployment status is recorded explicitly in the Stage 4.2 handoff.
+6. The default Pages deployment remains static/mock and real login remains disabled. Stage 4.4's client image path is implemented and accepted above against a real static export and hosted staging. Backend deployment history is recorded in the Stage 4.2 handoff; full authenticated workflows and production activation remain separate.
 7. `prepare-media-processor.mjs` verifies the pinned package/WASM digest and creates an ignored static deployment asset. A processor admits one job, then deliberately retires its isolate with the fixed sanitized `MEDIA_WORKER_RETIRED` exception after response flush. Later jobs use fresh workers, verified locally and in hosted staging.
 8. Protected deployment installs locked dependencies, prepares the asset, applies migrations, deploys three functions and invokes `configure-stage4-media.ps1`. It validates workflow/environment/CI identity before reading the protected retention credential, sends Vault SQL only on stdin, schedules `private.dispatch_media_cleanup()` every fifteen minutes and leaves uploads disabled. Dispatch reads Vault at runtime; cleanup performs claim → Storage removal → verified acknowledgment/retry. Hosted schedule/manual dispatch and HTTP 200 outcomes are verified in the handoff.
 9. Configuration mutation output is suppressed; a separate single read-only query verifies the committed settings. `staging-media.test.mjs` has a fixed staging selector and benchmarks all allowed boundary formats with distinct workers before temporary synthetic uploads. Admin-generated links issue synthetic sessions while signup/email/Google stay off. Its finalizer closes the gate first, removes raw/normalized objects and identities/listings, and verifies the original fixture counts/Auth settings.

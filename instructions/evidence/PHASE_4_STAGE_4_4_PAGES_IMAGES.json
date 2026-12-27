@@ -1,0 +1,254 @@
+{
+  "stage": "4.4",
+  "policy": "rp-media-v1",
+  "source_commit": "e50f65bda858e4d3e434ddac8495b402f1989d27",
+  "baseline_commit": "12f5188efcb7c0f0b419e8bc26f3e6c4b33c6d9d",
+  "ci": {
+    "run_id": 52115051604,
+    "url": "https://github.com/missingo01/room-point/actions/runs/52115051604",
+    "status": "passed",
+    "required_checks": 14,
+    "passed_checks": 14,
+    "source_commit": "e50f65bda858e4d3e434ddac8495b402f1989d27",
+    "checks": [
+      {
+        "name": "Frontend lint",
+        "conclusion": "success"
+      },
+      {
+        "name": "Local API integration tests",
+        "conclusion": "success"
+      },
+      {
+        "name": "Frontend Pages build",
+        "conclusion": "success"
+      },
+      {
+        "name": "Source secret scan",
+        "conclusion": "success"
+      },
+      {
+        "name": "Frontend production build",
+        "conclusion": "success"
+      },
+      {
+        "name": "Frontend type-check",
+        "conclusion": "success"
+      },
+      {
+        "name": "Fresh and upgrade database migrations",
+        "conclusion": "success"
+      },
+      {
+        "name": "Row-level security tests",
+        "conclusion": "success"
+      },
+      {
+        "name": "Media normalization and byte-policy tests",
+        "conclusion": "success"
+      },
+      {
+        "name": "Dependency advisory scan",
+        "conclusion": "success"
+      },
+      {
+        "name": "Media security acceptance",
+        "conclusion": "success"
+      },
+      {
+        "name": "Disabled Auth and disposable provider tests",
+        "conclusion": "success"
+      },
+      {
+        "name": "Backend unit tests",
+        "conclusion": "success"
+      },
+      {
+        "name": "Browser acceptance tests",
+        "conclusion": "success"
+      }
+    ],
+    "regression_counts": {
+      "existing_browser": 46,
+      "provider_authorization_upload": 45,
+      "pgtap": 224,
+      "media_security_nodes": 18
+    }
+  },
+  "controlled_static_browser": {
+    "stage": "4.4",
+    "mode": "intercepted-staging",
+    "cases": [
+      {
+        "name": "PIMG-01 residential thumbnail and query detail display",
+        "status": "passed"
+      },
+      {
+        "name": "PIMG-02 gallery selection and commercial images",
+        "status": "passed"
+      },
+      {
+        "name": "PIMG-03 no capability in markup, persistence, logs or referrers",
+        "status": "passed"
+      },
+      {
+        "name": "PIMG-04 tab departure drops pixels; return reauthorizes and honors revocation",
+        "status": "passed"
+      },
+      {
+        "name": "PIMG-05 scheduled refresh and denied reauthorization",
+        "status": "passed"
+      },
+      {
+        "name": "PIMG-06 Storage errors, wrong MIME, oversized bytes and decode errors use placeholders",
+        "status": "passed"
+      },
+      {
+        "name": "PIMG-07 foreign/quarantine capabilities are rejected without following them",
+        "status": "passed"
+      },
+      {
+        "name": "PIMG-08 normal mock export/base path/gallery and no remote Auth/API",
+        "status": "passed"
+      }
+    ],
+    "realLoginEnabled": false,
+    "browser": {
+      "auth_requests": 0,
+      "capability_log_leaks": 0,
+      "page_errors": 0,
+      "storage_requests": 24,
+      "signed_requests": 39,
+      "storage_referrer_leaks": 0,
+      "storage_auth_leaks": 0
+    },
+    "verified_at_utc": "2026-12-27T13:24:36.272Z",
+    "status": "passed",
+    "normal_pages_mode": "mock",
+    "production_writes": false
+  },
+  "live_hosted_static_browser": {
+    "stage": "4.4",
+    "mode": "hosted-staging",
+    "cases": [
+      {
+        "name": "PIMG-09 actual staged upload, normalization, private pending/unsigned controls and independent publication",
+        "status": "passed"
+      },
+      {
+        "name": "PIMG-01 residential thumbnail and query detail display",
+        "status": "passed"
+      },
+      {
+        "name": "PIMG-02 gallery selection and commercial images",
+        "status": "passed"
+      },
+      {
+        "name": "PIMG-03 no capability in markup, persistence, logs or referrers",
+        "status": "passed"
+      },
+      {
+        "name": "PIMG-04 tab departure drops pixels; return reauthorizes and honors revocation",
+        "status": "passed"
+      },
+      {
+        "name": "PIMG-08 normal mock export/base path/gallery and no remote Auth/API",
+        "status": "passed"
+      }
+    ],
+    "realLoginEnabled": false,
+    "browser": {
+      "auth_requests": 0,
+      "capability_log_leaks": 0,
+      "page_errors": 0,
+      "storage_requests": 6,
+      "signed_requests": 8,
+      "storage_referrer_leaks": 0,
+      "storage_auth_leaks": 0
+    },
+    "restored_staging_baseline": {
+      "enabled": false,
+      "listings": 2,
+      "objects": 0,
+      "staff": 0,
+      "uploads": 0,
+      "users": 1,
+      "variants": 0
+    },
+    "verified_at_utc": "2026-12-27T13:25:39.245Z",
+    "status": "passed",
+    "normal_pages_mode": "mock",
+    "production_writes": false
+  },
+  "pages": {
+    "base_path": "/room-point",
+    "normal_mode": "mock",
+    "required_routes": 10,
+    "browser_chunks": 39,
+    "exported_files": 292,
+    "private_media_documents": 242,
+    "boundary_unit_tests": 6
+  },
+  "unit_tests": {
+    "media_client": 7,
+    "backend": 9,
+    "auth_session": 11,
+    "normalization_source_operator": 15
+  },
+  "existing_browser_regressions": 46,
+  "runtime_constraints": {
+    "realLoginEnabled": false,
+    "no_next_api_routes_or_server_actions": true,
+    "no_browser_decoder": true,
+    "no_server_referrer_override": true,
+    "valid_long_slug_regression": true,
+    "no_on_demand_transformations": true,
+    "no_new_paid_service": true
+  },
+  "independent_hosted": {
+    "project": "ggoqxphkqmivoikxolgt",
+    "latest_migration": "20261227080000",
+    "private_buckets": true,
+    "closed_upload_gate": true,
+    "disabled_signup_email_google": true,
+    "auth_api_health": 200,
+    "cors": "http://localhost:3001",
+    "source_files": 11,
+    "wasm_sha256": "c4a8388424d5cd4989918ac953bb977d6c7ddccc1a76ad2a95fe3eeda86c0157",
+    "note": "Backend source unchanged from Stage 4.2; independent read-only verifier passed. No new hosted policy suite is claimed by Stage 4.4."
+  },
+  "production_read_only": {
+    "latest_migration": "20261227040000",
+    "migrations": 7,
+    "no_phase4_schema": true,
+    "users": 0,
+    "listings": 0,
+    "objects": 0,
+    "auth_health": 200,
+    "api_health": 200,
+    "signup_disabled": true,
+    "email_enabled": false,
+    "google_enabled": false
+  },
+  "backend_deployment_performed": false,
+  "production_writes": false,
+  "status": "passed",
+  "verified_at_utc": "2026-12-27T13:32:40.609Z",
+  "final_staging_read_only": {
+    "latest": "20261227080000",
+    "users": 1,
+    "listings": 2,
+    "objects": 0,
+    "uploads": 0,
+    "variants": 0,
+    "staff": 0,
+    "uploads_enabled": false,
+    "private_buckets": true
+  },
+  "pages_release": {
+    "run_id": 52115549827,
+    "status": "waiting_for_review",
+    "approval_submitted": false,
+    "normal_mode": "mock"
+  }
+}
