@@ -1,5 +1,15 @@
 # Room Point Execution Flow
 
+### Stage 4.4 static image delivery (verification in progress)
+
+Public API listing rows expose approved media IDs → residential/commercial cards pass the first ID to `ListingImage` with `thumbnail` → query-based `/listings/view?id=<slug>` and existing static detail entries fetch the approved public listing after hydration → gallery requests display plus thumbnail IDs. No build-time media fetch or Next server optimizer is involved.
+
+`ListingImage` effect → `createImageLifecycle()` → `loadMediaImage()` → `apiFetch('/v1/media/<id>?variant=...')` using the existing memory-only/disabled Auth client → validate the capability against the configured Storage project, ID, fixed variant and 60-second contract → no-store bounded JPEG fetch → temporary `URL.createObjectURL` → explicitly unoptimized image. The signed URL stays inside delivery scope. Before expiry, hide/focus/bfcache restore, prop changes and unmount, timers/generation checks abort stale work and revoke old blobs. A 15-second timeout, API/storage denial, wrong content or browser decoding error shows `/room-point/images/photo-unavailable.svg`; no original/public-path fallback is used.
+
+SDK identity/session events also drop old pixels immediately and queue reauthorization outside the Auth callback lock; cleanup unsubscribes and cancels that callback. INITIAL_SESSION is ignored, and no login provider is activated. Relative lease timing uses a monotonic clock. The staging build subprocess receives public configuration after operator tokens/secrets have been removed from its environment.
+
+Local mock images pass `localPhotoSource()` and receive the base path once; permitted browser-local JPEG/PNG/WebP demo previews remain separate from backend authority. `verify:pages` also scans static documents for private paths or signed capabilities. Existing provider/RLS/processing authority is unchanged and real login remains disabled. Exact local/browser/staging acceptance will be recorded in the Stage 4.4 handoff.
+
 ### Stage 4.3 security acceptance (accepted locally, in staging and CI)
 
 `npm run test:media:security` → disposable Auth/Edge/Storage stack → existing policy tests → `media-security.test.mjs` → common security harness/suite. The staging operator's `-SecuritySuite` switch loads memory-only credentials for the fixed staging project and runs the same cases using admin-created synthetic sessions. Every case gets a fresh owner, uses real API/Storage/processing requests and cleans its objects/listings/identity. The finalizer closes uploads, removes remaining fixtures, checks original counts and confirms disabled hosted Auth. Signed-read expiry is observed on the same URLs after a real wait; no signing clock/key is altered. The dedicated CI job must pass before protected deployment.

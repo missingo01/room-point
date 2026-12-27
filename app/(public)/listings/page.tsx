@@ -1,7 +1,7 @@
 "use client";
 /* eslint-disable react-hooks/set-state-in-effect -- Hydrate approved listing visibility from local demo storage. */
 
-import Image from "next/image";
+import Image from "../../../src/features/media/listing-image";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { fetchPublicListings } from "../../../src/lib/backend/listings";
@@ -26,6 +26,7 @@ type Listing = {
   rent: number;
   deposit: number;
   image: string;
+  mediaId?: string;
   imageAlt: string;
   description: string;
   features: string[];
@@ -121,6 +122,7 @@ const money = (amount: number) =>
   }).format(amount);
 
 function listingDetailHref(listing: Listing) {
+  if (backendMode !== "mock") return withBasePath("/listings/view?id=" + encodeURIComponent(listing.slug));
   const ownerId = listing.ownerId || ownerIdBySlug[listing.slug];
   return ownerId
     ? withBasePath("/listings/view?id=" + encodeURIComponent(ownerId))
@@ -166,7 +168,7 @@ function ListingsContent() {
         id:row.id, ownerId:row.id, slug:row.slug, title:row.title,
         category:row.category === "pg" ? "PG" : row.category === "private_room" ? "Room" : "Apartment",
         locality:row.locality, city:row.city, rent:Number(row.rent)||0, deposit:Number(row.deposit)||0,
-        image:"/images/room-pg-photo.jpg", imageAlt:row.title + " property photograph", description:row.description,
+        image:"", mediaId:row.approved_photo_ids?.[0], imageAlt:row.title + " property photograph", description:row.description,
         features:Array.isArray(row.amenities) ? row.amenities.slice(0,2) : [], meals:Boolean(row.meals && row.meals.toLowerCase().includes("included")),
         furnishing:row.furnishing || "Not specified", availability:row.availability === "available_now" ? "Available now" : row.availability,
         recentRank:-index-1,
@@ -387,7 +389,7 @@ function ListingsContent() {
             {pageListings.map((listing) => (
               <article className={styles.listingCard} key={listing.id}>
                 <div className={styles.imageLink}>
-                  <Image src={withBasePath(listing.image)} alt={listing.imageAlt} width={720} height={480} />
+                  <Image src={withBasePath(listing.image)} mediaId={listing.mediaId} variant="thumbnail" alt={listing.imageAlt} width={720} height={480} />
                   <span className={styles.categoryPill}>{listing.category === "Room" ? "PRIVATE ROOM" : listing.category.toUpperCase()}</span>
                   <span className={styles.imageArrow} aria-hidden="true">↗</span>
                 </div>

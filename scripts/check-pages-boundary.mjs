@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 const clientChunkPrefix = "[client-fs]/room-point/_next/static/chunks/";
 const privateModule = /^\[project\]\/(?:src\/server\/|supabase\/|scripts\/|tests\/|pages\/api\/|app\/api\/)/;
 const routeHandler = /^\[project\]\/app\/(?:.*\/)?route\.[cm]?[jt]sx?$/;
-const privateDependency = /^\[(?:project|externals)\]\/(?:node:|(?:node_modules\/)?(?:server-only|pg|postgres|@prisma\/client)(?:\/|$))/;
+const privateDependency = /^\[(?:project|externals)\]\/(?:node:|(?:node_modules\/)?(?:server-only|pg|postgres|@prisma\/client|@imagemagick\/magick-wasm)(?:\/|$))/;
 const privateArtifact = /^(?:api|supabase|src\/server|_next\/server|\.next\/server)\/|\.(?:[cm]?ts|tsx|sql)$/i;
 
 export function verifyPagesBoundary(graph, artifactFiles) {

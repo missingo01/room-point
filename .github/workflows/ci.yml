@@ -68,7 +68,8 @@ jobs:
           ref: ${{ inputs.source_sha || github.sha }}
           persist-credentials: false
       - uses: ./.github/actions/install-frontend
-      - run: npm run build:pages
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:media:pages
       - run: npm run verify:pages
 
   backend_unit:
@@ -190,6 +191,7 @@ jobs:
       - uses: ./.github/actions/install-frontend
       - run: node scripts/prepare-media-processor.mjs
       - run: npm run test:media
+      - run: npm run test:media:client
 
   dependency_scan:
     # Provider/library advisory checking remains separate from functional media acceptance.

@@ -30,6 +30,11 @@ test("rejects a database package in browser output", () => {
   assert.throws(() => verifyPagesBoundary(graph(metadata, page, output), exportFiles), /Server-only code/);
 });
 
+test("rejects the server media decoder in browser output", () => {
+  const output = { ...browser, modules: ["[project]/node_modules/@imagemagick/magick-wasm/dist/index.js [app-client]"] };
+  assert.throws(() => verifyPagesBoundary(graph(metadata, page, output), exportFiles), /Server-only code/);
+});
+
 test("rejects a backend artifact copied into the static export", () => {
   assert.throws(
     () => verifyPagesBoundary(graph(metadata, page, browser), [...exportFiles, "fixtures/schema.sql"]),

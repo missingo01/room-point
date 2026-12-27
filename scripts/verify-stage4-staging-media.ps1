@@ -1,9 +1,10 @@
 #Requires -Version 7.4
 [CmdletBinding()]
-param([Parameter(Mandatory)][switch]$RunSyntheticRehearsal,[switch]$SecuritySuite)
+param([Parameter(Mandatory)][switch]$RunSyntheticRehearsal,[switch]$SecuritySuite,[switch]$PagesImages)
 $ErrorActionPreference='Stop'
 $PSNativeCommandUseErrorActionPreference=$true
 if(-not $RunSyntheticRehearsal){throw 'Explicit synthetic staging rehearsal selection is required.'}
+if($SecuritySuite -and $PagesImages){throw 'Select one staging rehearsal suite.'}
 if(-not $IsWindows){throw 'This operator uses the existing Windows-user DPAPI staging credential.'}
 $rpRoot=Split-Path -Parent $PSScriptRoot
 $rpRef='ggoqxphkqmivoikxolgt'
@@ -22,7 +23,8 @@ try{
   $env:ROOM_POINT_MEDIA_STAGING_REHEARSAL=$rpRef
   Push-Location -LiteralPath $rpRoot
   try{
-    if($SecuritySuite){node --test --test-concurrency=1 tests/integration/staging-media-security.test.mjs}
+    if($PagesImages){node scripts/verify-pages-media.mjs --live-staging}
+    elseif($SecuritySuite){node --test --test-concurrency=1 tests/integration/staging-media-security.test.mjs}
     else{node --test --test-concurrency=1 tests/integration/staging-media.test.mjs}
   }finally{Pop-Location}
 }finally{

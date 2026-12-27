@@ -4,6 +4,8 @@ import styles from "./detail.module.css";
 import { ReportListing } from "../../../(student)/student/student-workflows";
 import EnquiryComposer from "../../../(student)/student/enquiry-composer";
 import ListingVisibilityGuard from "../visibility-guard";
+import PublicListingDetail from "../../../../src/features/media/public-listing-detail";
+import { backendMode } from "../../../../src/lib/backend/config";
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const withBasePath = (path: string) => basePath + path;
@@ -31,6 +33,7 @@ function money(value:number) { return new Intl.NumberFormat("en-IN",{style:"curr
 
 export default async function ListingDetailPage({params}:{params:Promise<{slug:string}>}) {
   const {slug} = await params;
+  if (backendMode !== "mock") return <PublicListingDetail slug={slug} />;
   const listing = listings.find(item => item.slug === slug);
   if (!listing) return <main className={styles.page}><h1>Stay not found</h1><Link href="/listings">Back to explore stays</Link></main>;
   const returnPath = withBasePath("/listings/" + listing.slug);

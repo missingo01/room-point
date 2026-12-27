@@ -1,6 +1,6 @@
 "use client";
 /* eslint-disable react-hooks/set-state-in-effect -- Hydrate synthetic student records from browser localStorage. */
-import Image from "next/image";
+import Image from "../../../src/features/media/listing-image";
 import Link from "next/link";
 import {useEffect,useState} from "react";
 import styles from "./student.module.css";

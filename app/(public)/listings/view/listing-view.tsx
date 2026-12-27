@@ -1,7 +1,9 @@
 "use client";
 /* eslint-disable react-hooks/set-state-in-effect -- Hydrate the owner-submitted demo listing from browser storage after mount. */
 
-import Image from "next/image";
+import Image from "../../../../src/features/media/listing-image";
+import PublicListingDetail from "../../../../src/features/media/public-listing-detail";
+import { backendMode } from "../../../../src/lib/backend/config";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import styles from "../[slug]/detail.module.css";
@@ -28,6 +30,10 @@ const publicSeedListings: Record<string, OwnerListing> = {
 };
 
 export default function ListingView({ id }: { id: string }) {
+  return backendMode === "mock" ? <DemoListingView id={id} /> : <PublicListingDetail slug={id} />;
+}
+
+function DemoListingView({ id }: { id: string }) {
   const [listing, setListing] = useState<OwnerListing | null>(null);
   useEffect(() => {
     try {

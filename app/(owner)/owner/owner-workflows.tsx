@@ -1,7 +1,7 @@
 "use client";
 /* eslint-disable react-hooks/set-state-in-effect -- Hydrate prototype state from browser localStorage after static export. */
 
-import Image from "next/image";
+import Image from "../../../src/features/media/listing-image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
