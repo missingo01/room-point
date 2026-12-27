@@ -2,9 +2,9 @@
   "schema_version": 1,
   "stage": "5.1",
   "verification_date_utc": "2026-12-27",
-  "status": "local_implementation_and_acceptance_passed",
+  "status": "implementation_local_ci_and_staging_acceptance_passed",
   "baseline_commit": "b478034b380af36393b99e0fa72f7167ef3a4ebb",
-  "source_reference": "The Git commit containing this record; no hosted Stage 5.1 deployment claimed",
+  "source_reference": "Implementation b76f3c9; exact deployed staging payload 5487dac; final protected evidence in PHASE_5_STAGE_5_1_STAGING_RELEASE.json",
   "endpoint": "GET /v1/moderation/listings",
   "migration": "20261227180000_moderation_queue.sql",
   "requirements": {
@@ -101,10 +101,14 @@
     },
     "hosted_stage5_verifier": {
       "powershell_parse": "passed",
-      "execution": "not run before protected deployment",
+      "execution": "passed with all 256 assertions, twelve source files and exact WASM",
       "expected_migration": "20261227180000",
       "expected_policy_assertions": 256,
       "executable_files_after_rollout": 12
+    },
+    "live_staging_queue": {
+      "passed": 8,
+      "baseline_restored": true
     }
   },
   "regression_correction": {
@@ -114,42 +118,14 @@
     "correction": "Close only the disposable queue-test upload baseline before any queue reads; unchanged preservation assertion passed on the full rerun",
     "runtime_gate_relaxed": false
   },
-  "hosted_read_only_checks": [
-    {
-      "environment": "staging",
-      "project_ref": "ggoqxphkqmivoikxolgt",
-      "latest_migration": "20261227080000",
-      "stage5_queue_installed": false,
-      "api_health": 200,
-      "signup_disabled": true,
-      "email_enabled": false,
-      "google_enabled": false,
-      "uploads_disabled": true,
-      "users": 1,
-      "listings": 2,
-      "storage_objects": 0
-    },
-    {
-      "environment": "production",
-      "project_ref": "xlixjbcuvlpkdjdysqaw",
-      "latest_migration": "20261227080000",
-      "stage5_queue_installed": false,
-      "api_health": 200,
-      "signup_disabled": true,
-      "email_enabled": false,
-      "google_enabled": false,
-      "uploads_disabled": true,
-      "users": 0,
-      "listings": 0,
-      "storage_objects": 0
-    }
-  ],
   "preserved_gates": {
     "realLoginEnabled": false,
     "default_pages_mode": "mock",
     "hosted_uploads_enabled": false,
-    "hosted_schema_or_domain_mutations": false,
-    "real_user_onboarding": false
+    "hosted_schema_or_domain_mutations": true,
+    "real_user_onboarding": false,
+    "mutation_scope": "Owner-approved staging deployment and cleaned synthetic rehearsal only; production received read-only checks.",
+    "production_mutations": false
   },
   "implementation_file_hashes": {
     "normalization": "UTF-8 source bytes with CRLF normalized to LF",
@@ -211,11 +187,13 @@
   "rollout_status": {
     "published": true,
     "protected_ci_run": 52144696042,
-    "staging_stage5_deployed": false,
+    "staging_stage5_deployed": true,
     "production_stage5_deployed": false,
-    "next_step": "Complete GitHub administrative access confirmation and verify staging secret metadata; rerun failed protected deployment only, then verify staging; production excluded",
+    "next_step": "Stage 5.1 approved staging scope has no remaining item; later Phase 5 stages, frontend activation and production promotion remain separate.",
     "tested_source_commit": "5487dac1b58aa37234f63d6271a7a464a16ee3c1",
-    "ci_checks_passed": 14
+    "ci_checks_passed": 14,
+    "attempt": 2,
+    "hosted_acceptance": "passed"
   },
   "out_of_scope": [
     "Phase 5 decision/publication/audit mutation stages",
@@ -239,9 +217,8 @@
     "run": 52144696042,
     "url": "https://github.com/missingo01/room-point/actions/runs/52144696042",
     "ci_checks_passed": 14,
-    "deployment_job": 161243672863,
-    "deployment_attempt_result": "Failed before migration: CLI reported IPv6 unavailable while the independently confirmed old scoped token was expired",
-    "readback_latest_migration": "20261227080000",
+    "deployment_attempt_result": "success",
+    "readback_latest_migration": "20261227180000",
     "retention_secret_unchanged": true,
     "new_access_token": {
       "name": "Room Point staging Stage 5.1 CI",
@@ -260,11 +237,43 @@
       "production_access": false,
       "auth_config_access": false,
       "secret_management_access": false,
-      "github_staging_secret_saved": false,
-      "blocker": "GitHub Confirm access administrative authentication dialog; no credential value included"
-    }
+      "github_staging_secret_saved": true,
+      "blocker": null,
+      "updated_at": "2026-12-27T23:01:57Z",
+      "save_method": "Existing authenticated GitHub CLI via one-time encrypted transport; no plaintext file or log"
+    },
+    "initial_failed_deployment_job": 161243672863,
+    "deployment_job": 161372314349,
+    "attempt": 2,
+    "initial_attempt_failure": "Failed before migration: CLI reported IPv6 unavailable while the independently confirmed old scoped token was expired"
   },
   "staging_predeployment_backup": {
+    "Environment": "staging",
+    "Project": "ggoqxphkqmivoikxolgt",
+    "UtcTimestamp": "20261227T230238648Z",
+    "BackupDirectory": "%LOCALAPPDATA%/RoomPoint/backups/staging/ggoqxphkqmivoikxolgt/20261227T230238648Z",
+    "Files": [
+      {
+        "File": "roles.sql.dpapi",
+        "Bytes": 518,
+        "EncryptedSha256": "AFED5BA66B1921E795FAB4E6DC2148D09B596F7F7207B384B8F0EA9368662E36"
+      },
+      {
+        "File": "schema.sql.dpapi",
+        "Bytes": 154518,
+        "EncryptedSha256": "F776DDD398E8685C226122D1D7D14C7FEA3D108596B3EC806602AFBE294E0544"
+      },
+      {
+        "File": "data.sql.dpapi",
+        "Bytes": 65798,
+        "EncryptedSha256": "A500553626FEB28EE6FFE5245E8236B600F4B7EE22AE19785A84EB3E99535B34"
+      }
+    ],
+    "DecryptionVerified": true,
+    "independent_sql_structure_readback": true,
+    "plaintext_written": false
+  },
+  "earlier_predeployment_backup": {
     "directory": "%LOCALAPPDATA%/RoomPoint/backups/staging/ggoqxphkqmivoikxolgt/20261227T172024141Z",
     "encryption": "Windows DPAPI CurrentUser; no plaintext SQL written",
     "original_byte_decryption_comparison": true,
@@ -289,5 +298,118 @@
       }
     ],
     "notes": "Roles/Phase 4 schema/COPY structures verified in memory; queue absent before deployment. Account-bound export, circular listing/revision FK warning, no portable off-site/full restore claim."
-  }
+  },
+  "staging_postdeployment_backup": {
+    "Environment": "staging",
+    "Project": "ggoqxphkqmivoikxolgt",
+    "UtcTimestamp": "20261227T231800492Z",
+    "BackupDirectory": "%LOCALAPPDATA%/RoomPoint/backups/staging/ggoqxphkqmivoikxolgt/20261227T231800492Z",
+    "Files": [
+      {
+        "File": "roles.sql.dpapi",
+        "Bytes": 518,
+        "EncryptedSha256": "EDB030A13E5E8712B24BD6681C7016E53E1187B51333BD9B8169944ED3153AEA"
+      },
+      {
+        "File": "schema.sql.dpapi",
+        "Bytes": 158806,
+        "EncryptedSha256": "CB0709F0B3C564AE811E79EC9D643DD8424D401055D7784243F9D4B15E29380F"
+      },
+      {
+        "File": "data.sql.dpapi",
+        "Bytes": 70886,
+        "EncryptedSha256": "53CF253FA649E7235A906FC5D36FDA00EF0E3572DA1CDDB1A1943A2C4DBCF456"
+      }
+    ],
+    "DecryptionVerified": true,
+    "independent_sql_structure_readback": true,
+    "plaintext_written": false
+  },
+  "initial_hosted_read_only_checks": [
+    {
+      "environment": "staging",
+      "project_ref": "ggoqxphkqmivoikxolgt",
+      "latest_migration": "20261227080000",
+      "stage5_queue_installed": false,
+      "api_health": 200,
+      "signup_disabled": true,
+      "email_enabled": false,
+      "google_enabled": false,
+      "uploads_disabled": true,
+      "users": 1,
+      "listings": 2,
+      "storage_objects": 0
+    },
+    {
+      "environment": "production",
+      "project_ref": "xlixjbcuvlpkdjdysqaw",
+      "latest_migration": "20261227080000",
+      "stage5_queue_installed": false,
+      "api_health": 200,
+      "signup_disabled": true,
+      "email_enabled": false,
+      "google_enabled": false,
+      "uploads_disabled": true,
+      "users": 0,
+      "listings": 0,
+      "storage_objects": 0
+    }
+  ],
+  "current_hosted_checks": [
+    {
+      "environment": "staging",
+      "project_ref": "ggoqxphkqmivoikxolgt",
+      "database": {
+        "application_tables": 18,
+        "byte_limit": 50000000,
+        "latest": "20261227180000",
+        "listings": 2,
+        "migration_count": 11,
+        "objects": 0,
+        "private_buckets": true,
+        "queue_installed": true,
+        "rls_tables": 18,
+        "staff": 0,
+        "uploads": 0,
+        "uploads_enabled": false,
+        "users": 1,
+        "variants": 0
+      },
+      "signup_disabled": true,
+      "email_enabled": false,
+      "google_enabled": false,
+      "api_health": 200,
+      "public_listings": 200,
+      "public_listing_count": 0,
+      "anonymous_queue": 401
+    },
+    {
+      "environment": "production",
+      "project_ref": "xlixjbcuvlpkdjdysqaw",
+      "database": {
+        "application_tables": 18,
+        "byte_limit": 750000000,
+        "latest": "20261227080000",
+        "listings": 0,
+        "migration_count": 10,
+        "objects": 0,
+        "private_buckets": true,
+        "queue_installed": false,
+        "rls_tables": 18,
+        "staff": 0,
+        "uploads": 0,
+        "uploads_enabled": false,
+        "users": 0,
+        "variants": 0
+      },
+      "signup_disabled": true,
+      "email_enabled": false,
+      "google_enabled": false,
+      "api_health": 200,
+      "public_listings": 200,
+      "public_listing_count": 0,
+      "anonymous_queue": 401
+    }
+  ],
+  "final_staging_release_evidence": "PHASE_5_STAGE_5_1_STAGING_RELEASE.json"
 }

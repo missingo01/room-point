@@ -1,0 +1,346 @@
+{
+  "schema_version": 1,
+  "stage": "5.1",
+  "status": "accepted_staging_disabled_login_uploads_scope",
+  "verification_date_utc": "2026-12-27",
+  "deployed_source_sha": "5487dac1b58aa37234f63d6271a7a464a16ee3c1",
+  "implementation_commit": "b76f3c9a9140eb3923a789b41c23f96ec01d8049",
+  "project_ref": "ggoqxphkqmivoikxolgt",
+  "protected_release": {
+    "run_id": 52144696042,
+    "attempt": 2,
+    "url": "https://github.com/missingo01/room-point/actions/runs/52144696042",
+    "conclusion": "success",
+    "ci_checks_passed": 14,
+    "total_successful_job_results": 16,
+    "rerun_scope": "Previously successful CI gates retained; only failed protected deployment retried",
+    "deployment_job_id": 161372314349,
+    "exact_checkout_logged_at": "2026-12-27T23:04:47.505233Z",
+    "migration_applied_at": "2026-12-27T23:04:54.601851Z",
+    "apply_completed_at": "2026-12-27T23:05:42.202316Z",
+    "run_updated_at": "2026-12-27T23:05:46Z",
+    "jobs": [
+      {
+        "id": 161372313434,
+        "name": "resolve_release",
+        "conclusion": "success"
+      },
+      {
+        "id": 161372313915,
+        "name": "ci / Fresh and upgrade database migrations",
+        "conclusion": "success"
+      },
+      {
+        "id": 161372314349,
+        "name": "deploy",
+        "conclusion": "success"
+      },
+      {
+        "id": 161372314450,
+        "name": "ci / Media normalization and byte-policy tests",
+        "conclusion": "success"
+      },
+      {
+        "id": 161372314562,
+        "name": "ci / Frontend Pages build",
+        "conclusion": "success"
+      },
+      {
+        "id": 161372314632,
+        "name": "ci / Disabled Auth and disposable provider tests",
+        "conclusion": "success"
+      },
+      {
+        "id": 161372314674,
+        "name": "ci / Source secret scan",
+        "conclusion": "success"
+      },
+      {
+        "id": 161372314677,
+        "name": "ci / Local API integration tests",
+        "conclusion": "success"
+      },
+      {
+        "id": 161372314715,
+        "name": "ci / Media security acceptance",
+        "conclusion": "success"
+      },
+      {
+        "id": 161372314733,
+        "name": "ci / Browser acceptance tests",
+        "conclusion": "success"
+      },
+      {
+        "id": 161372314758,
+        "name": "ci / Row-level security tests",
+        "conclusion": "success"
+      },
+      {
+        "id": 161372314897,
+        "name": "ci / Backend unit tests",
+        "conclusion": "success"
+      },
+      {
+        "id": 161372361290,
+        "name": "ci / Dependency advisory scan",
+        "conclusion": "success"
+      },
+      {
+        "id": 161372367706,
+        "name": "ci / Frontend lint",
+        "conclusion": "success"
+      },
+      {
+        "id": 161372373913,
+        "name": "ci / Frontend type-check",
+        "conclusion": "success"
+      },
+      {
+        "id": 161372377311,
+        "name": "ci / Frontend production build",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "database": {
+    "latest_migration": "20261227180000",
+    "migration_count": 11,
+    "application_tables": 18,
+    "rls_tables": 18,
+    "guarded_queue_execute": {
+      "authenticated": true,
+      "anon": false,
+      "service_role": false
+    },
+    "fifo_index": "revisions_pending_queue_idx",
+    "hosted_pgtap_assertions": 256,
+    "hosted_pgtap_files": 9,
+    "rollback_verified": true,
+    "strict_lint": {
+      "schemas": [
+        "public",
+        "private"
+      ],
+      "level": "warning",
+      "fail_on": "warning",
+      "result": "No schema errors found"
+    }
+  },
+  "functions": {
+    "api": {
+      "version": 6,
+      "status": "ACTIVE"
+    },
+    "retention": {
+      "version": 3,
+      "status": "ACTIVE"
+    },
+    "media-processor": {
+      "version": 2,
+      "status": "ACTIVE"
+    },
+    "executable_source_files_matched": 12,
+    "processor_wasm_sha256": "c4a8388424d5cd4989918ac953bb977d6c7ddccc1a76ad2a95fe3eeda86c0157",
+    "unchanged_function_versions": "Provider retained unchanged retention/processor bundles; no version-alignment redeployment needed"
+  },
+  "gates": {
+    "realLoginEnabled": false,
+    "public_signup": false,
+    "email_provider": false,
+    "google_provider": false,
+    "uploads_enabled": false,
+    "default_pages_mode": "mock",
+    "production_frontend_api_mode_activated": false
+  },
+  "capacity": {
+    "byte_limit": 50000000,
+    "uploads_enabled": false,
+    "schedule": "*/15 * * * *",
+    "vault_credential_reused": true
+  },
+  "credential_storage": {
+    "owner_approved": true,
+    "project_scoped_to_staging": true,
+    "lifetime_hours": 24,
+    "github_environment": "staging",
+    "secret_name": "SUPABASE_ACCESS_TOKEN",
+    "updated_at": "2026-12-27T23:01:57Z",
+    "retention_secret_updated_at": "2026-12-27T05:38:46Z",
+    "save_method": "Existing authenticated official GitHub CLI; token provided through stdin using a one-time RSA-OAEP/SHA-256 encrypted temporary transfer",
+    "plaintext_written": false,
+    "credential_values_logged": false,
+    "temporary_ciphertext_removed": true,
+    "private_transport_key_persisted": false,
+    "broad_supabase_operator_credential_uploaded": false,
+    "production_permission_added": false
+  },
+  "production_deployment_authorized": false,
+  "production_mutations": false,
+  "remaining_scope": [
+    "Phase 5 Stages 5.2\u20135.5",
+    "Authenticated frontend workflow integration",
+    "Real login/onboarding and upload activation",
+    "Production Stage 5 approval/deployment",
+    "Full recovery/off-site portability and launch approval"
+  ],
+  "live_staging_queue": {
+    "environment": "staging",
+    "project_ref": "ggoqxphkqmivoikxolgt",
+    "cases": [
+      "STGQ-01 anonymous/owner/student denied with private-no-store",
+      "STGQ-02 staff positive control, candidate snapshot, CORS and private canaries",
+      "STGQ-03 FIFO cursor ties preserve all candidates without duplicates",
+      "STGQ-04 category filter and invalid/private/priority query rejection",
+      "STGQ-05 direct Data API staff control; owner/service bypass denied",
+      "STGQ-06 same-JWT suspension and revocation invalidate staff access",
+      "STGQ-07 anonymous public HTTP snapshot unchanged and login/upload gates closed",
+      "STGQ-08 all synthetic and helper fixtures removed; original baseline restored"
+    ],
+    "restored_baseline": {
+      "enabled": false,
+      "listings": 2,
+      "objects": 0,
+      "staff": 0,
+      "uploads": 0,
+      "users": 1,
+      "variants": 0
+    },
+    "public_auth_enabled": false,
+    "uploads_enabled": false,
+    "production_touched": false
+  },
+  "final_environment_checks": [
+    {
+      "environment": "staging",
+      "project_ref": "ggoqxphkqmivoikxolgt",
+      "database": {
+        "application_tables": 18,
+        "byte_limit": 50000000,
+        "latest": "20261227180000",
+        "listings": 2,
+        "migration_count": 11,
+        "objects": 0,
+        "private_buckets": true,
+        "queue_installed": true,
+        "rls_tables": 18,
+        "staff": 0,
+        "uploads": 0,
+        "uploads_enabled": false,
+        "users": 1,
+        "variants": 0
+      },
+      "signup_disabled": true,
+      "email_enabled": false,
+      "google_enabled": false,
+      "api_health": 200,
+      "public_listings": 200,
+      "public_listing_count": 0,
+      "anonymous_queue": 401
+    },
+    {
+      "environment": "production",
+      "project_ref": "xlixjbcuvlpkdjdysqaw",
+      "database": {
+        "application_tables": 18,
+        "byte_limit": 750000000,
+        "latest": "20261227080000",
+        "listings": 0,
+        "migration_count": 10,
+        "objects": 0,
+        "private_buckets": true,
+        "queue_installed": false,
+        "rls_tables": 18,
+        "staff": 0,
+        "uploads": 0,
+        "uploads_enabled": false,
+        "users": 0,
+        "variants": 0
+      },
+      "signup_disabled": true,
+      "email_enabled": false,
+      "google_enabled": false,
+      "api_health": 200,
+      "public_listings": 200,
+      "public_listing_count": 0,
+      "anonymous_queue": 401
+    }
+  ],
+  "backups": {
+    "predeployment": {
+      "Environment": "staging",
+      "Project": "ggoqxphkqmivoikxolgt",
+      "UtcTimestamp": "20261227T230238648Z",
+      "BackupDirectory": "%LOCALAPPDATA%/RoomPoint/backups/staging/ggoqxphkqmivoikxolgt/20261227T230238648Z",
+      "Files": [
+        {
+          "File": "roles.sql.dpapi",
+          "Bytes": 518,
+          "EncryptedSha256": "AFED5BA66B1921E795FAB4E6DC2148D09B596F7F7207B384B8F0EA9368662E36"
+        },
+        {
+          "File": "schema.sql.dpapi",
+          "Bytes": 154518,
+          "EncryptedSha256": "F776DDD398E8685C226122D1D7D14C7FEA3D108596B3EC806602AFBE294E0544"
+        },
+        {
+          "File": "data.sql.dpapi",
+          "Bytes": 65798,
+          "EncryptedSha256": "A500553626FEB28EE6FFE5245E8236B600F4B7EE22AE19785A84EB3E99535B34"
+        }
+      ],
+      "DecryptionVerified": true,
+      "independent_sql_structure_readback": true,
+      "plaintext_written": false
+    },
+    "postdeployment": {
+      "Environment": "staging",
+      "Project": "ggoqxphkqmivoikxolgt",
+      "UtcTimestamp": "20261227T231800492Z",
+      "BackupDirectory": "%LOCALAPPDATA%/RoomPoint/backups/staging/ggoqxphkqmivoikxolgt/20261227T231800492Z",
+      "Files": [
+        {
+          "File": "roles.sql.dpapi",
+          "Bytes": 518,
+          "EncryptedSha256": "EDB030A13E5E8712B24BD6681C7016E53E1187B51333BD9B8169944ED3153AEA"
+        },
+        {
+          "File": "schema.sql.dpapi",
+          "Bytes": 158806,
+          "EncryptedSha256": "CB0709F0B3C564AE811E79EC9D643DD8424D401055D7784243F9D4B15E29380F"
+        },
+        {
+          "File": "data.sql.dpapi",
+          "Bytes": 70886,
+          "EncryptedSha256": "53CF253FA649E7235A906FC5D36FDA00EF0E3572DA1CDDB1A1943A2C4DBCF456"
+        }
+      ],
+      "DecryptionVerified": true,
+      "independent_sql_structure_readback": true,
+      "plaintext_written": false
+    },
+    "encryption": "Windows DPAPI CurrentUser",
+    "full_restore_rehearsal_claimed": false,
+    "portable_offsite_recovery_claimed": false,
+    "storage_bytes_included": false,
+    "limitations": "Account-bound database exports. Circular listing/revision FK dump warning remains; complete recovery/off-site portability is separate launch work."
+  },
+  "verification_corrections": [
+    {
+      "issue": "Extra helper-created synthetic reviewer not tracked by SDK cleanup",
+      "correction": "Guard exact fixture identity/email and no listing/revision references; remove it only if absent at baseline, then require baseline restoration",
+      "result": "All eight corrected live controls passed"
+    },
+    {
+      "issue": "Management read-only role lacks EXECUTE on public.can_access",
+      "correction": "Public snapshot control uses actual anonymous public HTTP API; no grants changed",
+      "result": "Old published snapshot remains visible while candidate rent/locality differ"
+    },
+    {
+      "issue": "Browser administrative confirmation persisted; helper CLI lacked terminal authentication; pipe denied; approval-review service credit interruption",
+      "correction": "Owner-authorized token saved through existing authenticated CLI after normal review, using one-time encrypted transport; all transient material removed",
+      "result": "Protected staging secret updated; no protection disabled"
+    }
+  ],
+  "hosted_verification_command": "pwsh -NoProfile -File scripts/verify-stage4-hosted.ps1 -Environment staging -RunPolicyTests",
+  "live_verification_method": "Existing securityHarness(staging), privileged synthetic test links, domain.inc and moderation.inc fixtures; live HTTP/Data API controls; explicit tracked helper-reviewer teardown. Public providers and upload gate never opened; no actual media bytes uploaded."
+}
