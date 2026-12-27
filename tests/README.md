@@ -12,3 +12,10 @@
 - Stage 2.5's required gate is `npm run test:authorization`. It runs backend/Auth units and the full disposable policy/operator/real-API harness. A missing full workspace fails instead of silently skipping critical acceptance. CI uses this entry point. The [nine-requirement coverage matrix](../instructions/ROOM_POINT_PHASE_2_STAGE_2_5_AUTHORIZATION_TESTING.md) records controls, exact results and the hosted rollout boundary.
 
 Required positive journey: owner submits → moderator approves → student discovers → student enquires → owner replies → student reads reply.
+
+Stage 5.1 queue acceptance: `npm run test:moderation` creates a disposable local Auth/Edge/database stack,
+runs all pgTAP policies and the staff operator rehearsal, then tests real queue HTTP/Data API calls.
+It rejects non-loopback/non-disposable test selectors; fixtures and their private-report/contact canaries never
+reach hosted projects. The same queue integration file runs in the full required `test:authorization` CI gate;
+queue validators/projection tests run in `test:backend`. Real frontend login and the upload kill switch stay disabled.
+See the [Stage 5.1 handoff](../instructions/ROOM_POINT_PHASE_5_STAGE_5_1_MODERATION_QUEUE.md).

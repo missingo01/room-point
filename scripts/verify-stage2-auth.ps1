@@ -1,10 +1,12 @@
 #Requires -Version 7.4
 [CmdletBinding()]
-param([switch]$VerifyDatabasePolicies, [switch]$MediaOnly, [switch]$MediaSecurityOnly)
+param([switch]$VerifyDatabasePolicies, [switch]$MediaOnly, [switch]$MediaSecurityOnly, [switch]$ModerationOnly)
 
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 if($MediaSecurityOnly -and -not $VerifyDatabasePolicies){throw 'Media security acceptance requires the disposable Edge/Storage database stack.'}
+if($ModerationOnly -and -not $VerifyDatabasePolicies){throw 'Moderation acceptance requires the disposable Edge/database stack.'}
+if(@($MediaOnly,$MediaSecurityOnly,$ModerationOnly).Where({$_}).Count -gt 1){throw 'Choose only one focused acceptance suite.'}
 $root = Split-Path -Parent $PSScriptRoot
 $workspace = [IO.Directory]::CreateTempSubdirectory('room-point-auth-').FullName
 $configDir = Join-Path $workspace 'supabase'
@@ -114,7 +116,8 @@ select jsonb_build_object(
   }
   Push-Location -LiteralPath $root
   try {
-    if ($MediaSecurityOnly) { node --test --test-concurrency=1 tests/integration/media-security.test.mjs }
+    if ($ModerationOnly) { node --test --test-concurrency=1 tests/integration/moderation-queue.test.mjs }
+    elseif ($MediaSecurityOnly) { node --test --test-concurrency=1 tests/integration/media-security.test.mjs }
     elseif ($MediaOnly) { node --test --test-concurrency=1 tests/integration/media-upload.test.mjs }
     else { npm run test:auth:integration }
   } finally { Pop-Location }

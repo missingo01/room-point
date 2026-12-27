@@ -1,5 +1,11 @@
 do $$
 begin
+  if not has_function_privilege('authenticated','public.moderation_queue(integer,text,uuid,timestamptz,uuid)','EXECUTE') or
+    has_function_privilege('anon','public.moderation_queue(integer,text,uuid,timestamptz,uuid)','EXECUTE') or
+    has_function_privilege('service_role','public.moderation_queue(integer,text,uuid,timestamptz,uuid)','EXECUTE') or
+    to_regclass('public.revisions_pending_queue_idx') is null then
+    raise exception 'Stage 5.1 staff queue RPC/index boundary missing';
+  end if;
   if has_table_privilege('anon','public.listings','SELECT') or
     not has_table_privilege('anon','public.public_listings','SELECT') or
     has_function_privilege('authenticated','public.transition_listing(uuid,uuid,bigint,text,jsonb,uuid,bigint,text)','EXECUTE') then

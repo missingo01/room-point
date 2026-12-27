@@ -33,7 +33,7 @@ export function executableSource(source) {
 
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   const expected=resolve(dirname(fileURLToPath(import.meta.url)),"../supabase/functions"),actual=resolve(process.argv[2]);
-  const files=["api/index.ts","retention/index.ts","_shared/authorization.ts","_shared/validation.ts","_shared/public-listing.ts",
+  const files=["api/index.ts","retention/index.ts","_shared/authorization.ts","_shared/validation.ts","_shared/public-listing.ts","_shared/moderation-queue.ts",
     "media-processor/index.ts","_shared/media/policy.ts","_shared/media/io.ts","_shared/media/normalize.ts","_shared/media/srgb-profile.ts","_shared/media/cleanup.ts"];
   for(const file of files)assert.equal(executableSource(readFileSync(join(actual,file),"utf8")),executableSource(readFileSync(join(expected,file),"utf8")),"Hosted executable source mismatch: "+file);
   console.log(`Verified executable syntax of ${files.length} deployed application/media source files.`);

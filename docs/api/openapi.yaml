@@ -146,6 +146,45 @@ paths:
         '410': {description: Reservation expired}
         '422': {description: Actual bytes violate rp-media-v1; no publishable attachment is created}
         '503': {description: Processor unavailable or result uncertain; poll status before retrying}
+  /v1/moderation/listings:
+    get:
+      summary: Active-staff pending revision queue
+      description: >-
+        Oldest submission first, then revision UUID; includes pending edits of published listings.
+        Reads candidate snapshot fields, not the older published snapshot. Live active staff membership
+        is verified by Edge and again by a JWT-scoped guarded RPC. Owner label is generic; no profile/contact,
+        report count/body, enquiry, review note, raw snapshot, media path or signed URL is returned.
+        No priority override is approved. Unknown/duplicate parameters are rejected. All replies, including
+        denials and failures, carry Cache-Control private, no-store. Public login and uploads remain disabled.
+      parameters:
+        - {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 50, default: 20}}
+        - {name: cursor, in: query, schema: {type: string, maxLength: 512}, description: Opaque continuation bound to category/locality filters; not an authorization capability}
+        - {name: category, in: query, schema: {type: string, enum: [pg, private_room, whole_apartment, shop]}}
+        - {name: locality_id, in: query, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: Safe pending candidates; empty data array is a valid queue
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data: {type: array, maxItems: 50, items: {$ref: '#/components/schemas/ModerationQueueItem'}}
+                  meta:
+                    type: object
+                    required: [request_id, version, limit, has_more, next_cursor]
+                    properties:
+                      request_id: {type: string}
+                      version: {type: string, enum: [v1]}
+                      limit: {type: integer, minimum: 1, maximum: 50}
+                      has_more: {type: boolean}
+                      next_cursor: {type: string, nullable: true}
+        '400': {description: Invalid query or cursor}
+        '401': {description: Missing or invalid verified user session}
+        '403': {description: No live active staff authority}
+        '429': {description: Per-staff rate limit reached; Retry-After provided}
+        '503': {description: Queue, authorization or rate-limit store unavailable; fails closed}
   /v1/owner/media-uploads/{id}/remove:
     post:
       description: Version-guarded draft removal. Revokes new access immediately and queues scrubbed unreferenced variants for policy retention; live processing must finish or expire first.
@@ -166,6 +205,34 @@ components:
       scheme: bearer
       bearerFormat: JWT
   schemas:
+    ModerationQueueItem:
+      type: object
+      additionalProperties: false
+      required: [listing_id, revision_id, listing_version, revision_version, title, owner_label, is_own_listing, submitted_at, category, city, locality, rent, listing_status, photo_processing]
+      properties:
+        listing_id: {type: string, format: uuid}
+        revision_id: {type: string, format: uuid}
+        listing_version: {type: integer, minimum: 1}
+        revision_version: {type: integer, minimum: 1}
+        title: {type: string, minLength: 5, maxLength: 120}
+        owner_label: {type: string, enum: [Property owner]}
+        is_own_listing: {type: boolean, description: Informational only; never grants permission to approve}
+        submitted_at: {type: string, format: date-time}
+        category: {type: string, enum: [pg, private_room, whole_apartment, shop]}
+        city: {type: string}
+        locality: {type: string}
+        rent: {type: integer, minimum: 1, maximum: 10000000}
+        listing_status: {type: string, enum: [draft, pending_review, published, rejected, paused, unavailable, hidden]}
+        photo_processing:
+          type: object
+          additionalProperties: false
+          required: [status, total, ready, pending, failed]
+          properties:
+            status: {type: string, enum: [missing, pending, ready, failed]}
+            total: {type: integer, minimum: 0, maximum: 5}
+            ready: {type: integer, minimum: 0, maximum: 5}
+            pending: {type: integer, minimum: 0, maximum: 5}
+            failed: {type: integer, minimum: 0, maximum: 5}
     MediaVersions:
       type: object
       additionalProperties: false

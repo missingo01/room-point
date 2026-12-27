@@ -13,6 +13,14 @@ Stage 2.5's [nine-requirement acceptance/evidence matrix](../../instructions/ROO
 
 Staff membership is separate from the student/owner account type. A staff member may read their own enquiries as a legitimate participant; membership gives no additional private enquiry or reply-text access. Protected database operators remain trusted and are outside the browser/service role boundary.
 
+Stage 5.1 queue reads use `public.moderation_queue(...)`: no caller-supplied actor, `auth.uid()` plus live active
+membership/provider/profile checks, explicit safe projection and a maximum 51-row database lookahead.
+Only `authenticated` may execute it; anonymous and service-role execution are revoked. A verified user reaches
+it with their own JWT from the Edge API, which also checks staff context, validates typed filters/cursors and
+fails closed when the per-staff rate store is unavailable. The generic owner label and own-listing flag disclose
+no profile/contact data; the flag grants no decision authority. Queue access is read-only and does not imply approval,
+report access or real-login activation. [Contract and acceptance](../../instructions/ROOM_POINT_PHASE_5_STAGE_5_1_MODERATION_QUEUE.md).
+
 ## Resource matrix
 
 All non-public actions require an active, non-deleted, non-banned provider/profile account. Public listing/media eligibility also checks the owner's account.

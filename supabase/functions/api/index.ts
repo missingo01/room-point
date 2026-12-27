@@ -4,6 +4,7 @@ import { listingPageLimit, stringField } from "../_shared/validation.ts";
 import { authorizationContext, bearerCredential, expectedVersion, type AuthorizationContext } from "../_shared/authorization.ts";
 import { mediaJson } from "../_shared/media/io.ts";
 import { uploadInput } from "../_shared/media/policy.ts";
+import { moderationCursor, moderationQuery, moderationQueueItem } from "../_shared/moderation-queue.ts";
 
 const jsonHeaders = { "Content-Type": "application/json; charset=utf-8", "Vary": "Origin" };
 const apiVersion = "v1";
@@ -29,6 +30,8 @@ function responseHeaders(request: Request, extra?: HeadersInit) {
     headers.set("Access-Control-Max-Age", "600");
   }
   new Headers(extra).forEach((value, key) => headers.set(key, value));
+  // Include denials and failures: staff queue responses must never be cached.
+  if (/^\/(?:api\/)?v1\/moderation(?:\/|$)/.test(new URL(request.url).pathname)) headers.set("Cache-Control", "private, no-store");
   return headers;
 }
 
@@ -325,6 +328,31 @@ async function requireStaff(request: Request, _admin: SupabaseClient, user: User
     ? null : fail(request, 403, "STAFF_REQUIRED", "Staff authorization is required for this action.");
 }
 
+async function moderationQueue(request: Request, admin: SupabaseClient, user: User) {
+  let query;
+  try { query = moderationQuery(new URL(request.url).searchParams); }
+  catch { return fail(request, 400, "INVALID_MODERATION_QUERY", "Choose a valid queue filter or cursor."); }
+  const limited = await admin.rpc("consume_rate_limit", { p_bucket_key: `moderation-queue:${user.id}`, p_limit: 60, p_window_seconds: 60 }).maybeSingle();
+  if (limited.error || !limited.data) return fail(request, 503, "MODERATION_UNAVAILABLE", "Moderation data is temporarily unavailable.");
+  if (!limited.data.allowed) return fail(request, 429, "RATE_LIMITED", "Try again shortly.", {}, { "Retry-After": String(limited.data.retry_after_seconds) });
+  // Recheck live staff authority inside the RPC with the caller's verified JWT.
+  const { data, error } = await database(request).rpc("moderation_queue", {
+    p_limit: query.limit + 1, p_category: query.category, p_locality_id: query.locality_id,
+    p_after_time: query.after?.submitted_at || null, p_after_id: query.after?.revision_id || null,
+  });
+  if (error) {
+    if (error.code === "42501") return fail(request, 403, "STAFF_REQUIRED", "Staff authorization is required for this action.");
+    if (["22023", "22007", "22008"].includes(error.code)) return fail(request, 400, "INVALID_MODERATION_QUERY", "Choose a valid queue filter or cursor.");
+    return fail(request, 503, "MODERATION_UNAVAILABLE", "Moderation data is temporarily unavailable.");
+  }
+  try {
+    if (!Array.isArray(data) || data.length > query.limit + 1) throw new Error("INVALID_MODERATION_PROJECTION");
+    const items = data.map(moderationQueueItem), visible = items.slice(0, query.limit), more = items.length > query.limit;
+    return ok(request, visible, 200, noStore, { limit: query.limit, has_more: more,
+      next_cursor: more ? moderationCursor(data[query.limit - 1], query) : null });
+  } catch { return fail(request, 503, "MODERATION_UNAVAILABLE", "Moderation data is temporarily unavailable."); }
+}
+
 function databaseError(request: Request, error: { message?: string; code?: string }) {
   const code = error.message || "";
   if (error.code === "42501") return fail(request, 403, "AUTHORIZATION_DENIED", "This account cannot perform that action.");
@@ -375,9 +403,7 @@ Deno.serve(async (request) => {
       const staffError = await requireStaff(request, admin, protectedUser);
       if (staffError) return staffError;
       if (path === `/${apiVersion}/moderation/listings` && request.method === "GET") {
-        const { data, error } = await database(request).from("listings").select("*").in("status", ["pending_review", "rejected", "published"]).order("updated_at", { ascending: false }).limit(50);
-        if (error) return fail(request, 500, "MODERATION_UNAVAILABLE", "Moderation data is temporarily unavailable.");
-        return ok(request, data || []);
+        return moderationQueue(request, admin, protectedUser);
       }
     }
     return fail(request, 404, "NOT_FOUND", "The requested API resource was not found.");

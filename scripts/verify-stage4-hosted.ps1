@@ -29,7 +29,7 @@ select (select max(version) from supabase_migrations.schema_migrations) latest,
  (select count(*) from public.enquiries) enquiries,(select count(*) from public.listing_reports) reports,
  (select count(*) from public.staff_memberships) staff,(select count(*) from storage.objects) storage_objects;
 '@
-  if ($rpBoundary.latest -ne '20261227080000' -or -not $rpBoundary.base_private -or
+  if ($rpBoundary.latest -ne '20261227180000' -or -not $rpBoundary.base_private -or
     -not $rpBoundary.projection_granted -or -not $rpBoundary.validated_links -or
     -not $rpBoundary.browser_writer_denied -or -not $rpBoundary.private_bucket) { throw 'Hosted schema boundary failed.' }
   if ($Environment -eq 'production' -and ($rpBoundary.auth_users -ne 0 -or $rpBoundary.listings -ne 0 -or
@@ -54,8 +54,18 @@ select (select count(*)=2 and bool_and(not public) from storage.buckets where id
       -not $rpMedia.uploads_disabled -or -not $rpMedia.cleanup_scheduled -or -not $rpMedia.cleanup_credential_present) {
     throw 'Hosted media isolation, closed upload gate or cleanup schedule verification failed.'
   }
+  $rpQueue=Invoke-RpQuery @'
+select has_function_privilege('authenticated','public.moderation_queue(integer,text,uuid,timestamptz,uuid)','EXECUTE') caller_granted,
+ not has_function_privilege('anon','public.moderation_queue(integer,text,uuid,timestamptz,uuid)','EXECUTE') anon_denied,
+ not has_function_privilege('service_role','public.moderation_queue(integer,text,uuid,timestamptz,uuid)','EXECUTE') service_denied,
+ to_regclass('public.revisions_pending_queue_idx') is not null queue_index;
+'@
+  if (-not $rpQueue.caller_granted -or -not $rpQueue.anon_denied -or -not $rpQueue.service_denied -or -not $rpQueue.queue_index) {
+    throw 'Hosted Stage 5.1 queue privilege/index boundary failed.'
+  }
   if ($RunPolicyTests) {
     $rpHelper=Get-Content -LiteralPath (Join-Path $rpRoot 'supabase/tests/helpers/domain.inc') -Raw
+    $rpQueueHelper=Get-Content -LiteralPath (Join-Path $rpRoot 'supabase/tests/helpers/moderation.inc') -Raw
     $rpPolicyFiles=@()
     foreach ($rpTest in Get-ChildItem -LiteralPath (Join-Path $rpRoot 'supabase/tests') -Filter '*.sql' | Sort-Object Name) {
       $rpSql=Get-Content -LiteralPath $rpTest.FullName -Raw
@@ -63,6 +73,8 @@ select (select count(*)=2 and bool_and(not public) from storage.buckets where id
       $rpSql=$rpSql -replace '(?im)^reset role;[ \t]*\r?$','set local role postgres;'
       if ($rpSql -notmatch '(?im)^set local role postgres;') { throw 'Hosted test adapter did not set the operator role.' }
       $rpSql=$rpSql.Replace('\ir helpers/domain.inc',$rpHelper)
+      $rpSql=$rpSql.Replace('\ir helpers/moderation.inc',$rpQueueHelper)
+      if ($rpSql -match '(?im)^\s*\\ir\s') { throw 'A policy helper was not inlined for hosted execution.' }
       $rpFile=Join-Path $rpTemp $rpTest.Name
       [IO.File]::WriteAllText($rpFile,$rpSql,[Text.UTF8Encoding]::new($false))
       $rpPolicyFiles+=$rpFile
@@ -74,11 +86,11 @@ select (select count(*)=2 and bool_and(not public) from storage.buckets where id
       $rpExit=$LASTEXITCODE
     } finally { $PSNativeCommandUseErrorActionPreference=$rpNativePreference }
     $rpText=$rpOutput -join "`n"
-    if ($rpExit -ne 0 -or $rpText -notmatch 'Tests=224\b' -or $rpText -notmatch 'Result: PASS') {
+    if ($rpExit -ne 0 -or $rpText -notmatch 'Tests=256\b' -or $rpText -notmatch 'Result: PASS') {
       $rpSummary=($rpOutput|Where-Object { $_ -match 'not ok|Failed|ERROR|Non-zero|Files=|Result:' }) -join "`n"
-      throw "Hosted pgTAP did not pass all 224 assertions. $rpSummary"
+      throw "Hosted pgTAP did not pass all 256 assertions. $rpSummary"
     }
-    Write-Output 'Hosted staging: all 224 pgTAP assertions in eight files passed and rolled back.'
+    Write-Output 'Hosted staging: all 256 pgTAP assertions in nine files passed and rolled back.'
     $rpAfter=Invoke-RpQuery 'select (select count(*) from auth.users) auth_users,(select count(*) from public.listings) listings,(select count(*) from public.staff_memberships) staff;'
     if ($rpAfter.auth_users -ne $rpBoundary.auth_users -or $rpAfter.listings -ne $rpBoundary.listings -or $rpAfter.staff -ne $rpBoundary.staff) {
       throw 'Hosted rollback did not preserve environment fixture counts.'
@@ -100,6 +112,10 @@ select (select count(*)=2 and bool_and(not public) from storage.buckets where id
   foreach ($rpPath in @('me/enquiries','owner/enquiries','moderation/listings')) {
     $rpResponse=Invoke-WebRequest "$rpBase/functions/v1/api/v1/$rpPath" -Headers $rpHeaders -SkipHttpErrorCheck -TimeoutSec 25
     if ($rpResponse.StatusCode -ne 401) { throw "Anonymous private access not denied: $rpPath" }
+    if ($rpPath -eq 'moderation/listings') {
+      $rpCache=([string]$rpResponse.Headers['Cache-Control']) -split ',\s*'
+      if ('private' -notin $rpCache -or 'no-store' -notin $rpCache) { throw 'Staff queue denial must be private/no-store.' }
+    }
   }
   $rpResponse=Invoke-WebRequest "$rpBase/rest/v1/listings?select=*&limit=1" -Headers $rpHeaders -SkipHttpErrorCheck -TimeoutSec 25
   if ($rpResponse.StatusCode -notin @(401,403)) { throw 'Anonymous base table must be denied.' }
@@ -129,7 +145,7 @@ select (select count(*)=2 and bool_and(not public) from storage.buckets where id
   } else {
     Write-Output 'Source export omitted binary static assets; deployed asset integrity must pass in the hosted processor benchmark.'
   }
-  Write-Output "$Environment verified: migration, validated FKs, private bucket/base rows, login disabled, Auth/API health, CORS, typed query rejection, private-route denial and all deployed application/media source files."
+  Write-Output "$Environment verified: migration, queue RPC/index privileges, validated FKs, private bucket/base rows, login/uploads disabled, Auth/API health, CORS, typed query rejection, private-route/no-store denial and all deployed application/media source files."
 } finally {
   $rpKey=$null; $rpHeaders=$null; $rpKeys=$null
   $rpResolved=[IO.Path]::GetFullPath($rpTemp)

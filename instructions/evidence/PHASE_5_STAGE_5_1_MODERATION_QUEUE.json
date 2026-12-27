@@ -1,0 +1,186 @@
+{
+  "schema_version": 1,
+  "stage": "5.1",
+  "verification_date_utc": "2026-12-27",
+  "status": "local_implementation_and_acceptance_passed",
+  "baseline_commit": "b478034b380af36393b99e0fa72f7167ef3a4ebb",
+  "source_reference": "The Git commit containing this record; no hosted Stage 5.1 deployment claimed",
+  "endpoint": "GET /v1/moderation/listings",
+  "migration": "20261227180000_moderation_queue.sql",
+  "requirements": {
+    "listing_id": true,
+    "revision_id": true,
+    "owner_safe_display": "Property owner; informational is_own_listing only",
+    "submitted_time": true,
+    "category": true,
+    "candidate_locality": true,
+    "candidate_rent": true,
+    "photo_processing": "Provenance-aware total/ready/pending/failed counts and derived state",
+    "current_lifecycle": true,
+    "queue_priority": "No special priority approved; FIFO submitted_at/revision_id",
+    "private_reports_and_unnecessary_personal_fields_excluded": true
+  },
+  "authorization": {
+    "verified_provider_jwt": true,
+    "live_edge_staff_context": true,
+    "live_rpc_auth_uid_staff_check": true,
+    "caller_actor_argument": false,
+    "anonymous_rpc_execute": false,
+    "service_role_rpc_execute": false,
+    "same_jwt_revocation_suspension_denial": true,
+    "per_staff_edge_requests_per_minute": 60,
+    "rate_store_failure": "503 fail closed",
+    "all_moderation_responses_cache_control": "private, no-store"
+  },
+  "pagination": {
+    "default_limit": 20,
+    "http_maximum": 50,
+    "database_lookahead_maximum": 51,
+    "order": [
+      "submitted_at ASC",
+      "revision_id ASC"
+    ],
+    "microseconds_preserved": true,
+    "cursor_bound_to_filters": true,
+    "snapshot_across_pages_claimed": false
+  },
+  "checks": {
+    "backend_units": {
+      "passed": 13,
+      "skipped": 0
+    },
+    "auth_session_units": {
+      "passed": 11,
+      "skipped": 0
+    },
+    "pgtap": {
+      "files": 9,
+      "assertions": 256,
+      "result": "PASS"
+    },
+    "full_auth_profile_authorization_media_queue_integration": {
+      "nodes": 53,
+      "passed": 53,
+      "skipped": 0
+    },
+    "queue_integration": {
+      "nodes": 8,
+      "passed": 8,
+      "skipped": 0
+    },
+    "source_verifier_units": {
+      "passed": 3
+    },
+    "lint": "passed",
+    "typescript": "passed",
+    "migration_history": "append-only; historical files unchanged",
+    "migration_rehearsals": [
+      "fresh database to 20261227180000",
+      "20261227080000 to 20261227180000",
+      "20261223000000 to 20261227180000",
+      "repeat apply; unchanged synthetic fixture snapshots"
+    ],
+    "strict_database_lint": {
+      "schemas": [
+        "public",
+        "private"
+      ],
+      "fail_on": "warning",
+      "result": "No schema errors found"
+    },
+    "existing_public_and_operations_query_plan_checks": 12,
+    "pages": {
+      "build": "passed",
+      "required_routes": 10,
+      "browser_chunks": 39,
+      "exported_files": 292,
+      "boundary_units": 6,
+      "private_media_free_documents": 242,
+      "server_only_modules_bundled": false,
+      "default_mode": "mock"
+    },
+    "hosted_stage5_verifier": {
+      "powershell_parse": "passed",
+      "execution": "not run before protected deployment",
+      "expected_migration": "20261227180000",
+      "expected_policy_assertions": 256,
+      "executable_files_after_rollout": 12
+    }
+  },
+  "regression_correction": {
+    "initial_focused_run": "253 then-current pgTAP assertions and 8 queue integration nodes passed",
+    "additional_policy_assertions": 3,
+    "initial_combined_run": "One queue leaf assertion and its parent failed because an earlier disposable media suite left uploads enabled",
+    "correction": "Close only the disposable queue-test upload baseline before any queue reads; unchanged preservation assertion passed on the full rerun",
+    "runtime_gate_relaxed": false
+  },
+  "hosted_read_only_checks": [
+    {
+      "environment": "staging",
+      "project_ref": "ggoqxphkqmivoikxolgt",
+      "latest_migration": "20261227080000",
+      "stage5_queue_installed": false,
+      "api_health": 200,
+      "signup_disabled": true,
+      "email_enabled": false,
+      "google_enabled": false,
+      "uploads_disabled": true,
+      "users": 1,
+      "listings": 2,
+      "storage_objects": 0
+    },
+    {
+      "environment": "production",
+      "project_ref": "xlixjbcuvlpkdjdysqaw",
+      "latest_migration": "20261227080000",
+      "stage5_queue_installed": false,
+      "api_health": 200,
+      "signup_disabled": true,
+      "email_enabled": false,
+      "google_enabled": false,
+      "uploads_disabled": true,
+      "users": 0,
+      "listings": 0,
+      "storage_objects": 0
+    }
+  ],
+  "preserved_gates": {
+    "realLoginEnabled": false,
+    "default_pages_mode": "mock",
+    "hosted_uploads_enabled": false,
+    "hosted_schema_or_domain_mutations": false,
+    "real_user_onboarding": false
+  },
+  "implementation_file_hashes": {
+    "normalization": "UTF-8 source bytes with CRLF normalized to LF",
+    "sha256": {
+      "supabase/migrations/20261227180000_moderation_queue.sql": "5b78daecc61cc38f30fd7d5e0510ca2fc6477b72f06b4ef24086d68bf9cbd2f4",
+      "supabase/functions/api/index.ts": "ebd8620f92ecc2d690c8967ce70804d4bf6a04eec55cbcd04b6561329c6c06bb",
+      "supabase/functions/_shared/moderation-queue.ts": "6d36f0344fc52528ef909be657e29fd3dfba89bc5f6eb1725577cf4d16bd6df8",
+      "src/shared/contracts/moderation.ts": "b373cc2b9bb8ed9e848ab7b93651f765f0c530c73442d5f62d0535945168dea1",
+      "scripts/verify-stage2-auth.ps1": "501fb471f29b391b069bfc4b11670b5038d81cfa1cc13439018fea01ff2c25cf",
+      "scripts/verify-media-source.mjs": "7a8af73f6b901a6402c2c0047bc577ba82b8c01e6689a7aa4f4b0f37dbbcbf74",
+      "tests/integration/moderation-queue.test.mjs": "100cab39f7749e3c81d9eb9b2659835b43f66155e1f8ffa12ba9f2b49aa2a8a6",
+      "supabase/tests/009_moderation_queue.sql": "12e07ec03be72c65f9336bf886c0b86b898881dba1251240de6a77253fbd3c6f",
+      "supabase/tests/helpers/moderation.inc": "6d6953c80f703947a10e69d19636891a3db793bc7fe3164eaa5ceafb81349cbd",
+      "tests/unit/moderation-queue.test.mjs": "2286a08c25b140046ec5deccb32c86abad4b079c786ae33c5760a4c86e2067fa",
+      "tests/integration/migration-schema.sql": "f5a9247d4aed68227e0fd7125d4b635e9ff9bc39567ff732011d4fb83d6072bf",
+      "package.json": "8bd49f5471887149663c55e757c1865f6686f9120d1dff81dff7dfc248af05d1",
+      "scripts/verify-stage4-hosted.ps1": "7e9067ae942962671dabbbb93bca2d41e15676622b8fd94e9bc413e102c2fe6e"
+    }
+  },
+  "rollout_status": {
+    "published": false,
+    "protected_ci_run": null,
+    "staging_stage5_deployed": false,
+    "production_stage5_deployed": false,
+    "next_step": "Explicit publishing decision, protected staging CI and hosted verification; separate production approval"
+  },
+  "out_of_scope": [
+    "Phase 5 decision/publication/audit mutation stages",
+    "Authenticated prototype staff-screen integration",
+    "Real Auth/Google activation",
+    "Upload activation",
+    "Full real-user launch"
+  ]
+}

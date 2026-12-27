@@ -907,6 +907,8 @@ The frontend must:
 
 ## Stage 5.1 — Moderation queue
 
+**27 December 2026 implementation:** the pending-revision queue, safe owner/photo projection, caller-JWT/live-staff RPC, typed bounded keyset pagination and required CI acceptance are implemented. Stage 5.1 implementation/local acceptance is 100% complete: 256 pgTAP assertions, 53 integration nodes, 13 backend/11 Auth units, fresh/upgrade/repeat migrations, strict lint and Pages boundary checks passed. Hosted projects remain at the healthy accepted Phase 4 release with disabled Auth/uploads, independently checked read-only; protected Stage 5.1 rollout is not yet claimed. Real login/uploads stay disabled and default Pages stays mock. No priority override or decision endpoint is opened. [Requirement mapping, actual evidence and rollout boundary](ROOM_POINT_PHASE_5_STAGE_5_1_MODERATION_QUEUE.md).
+
 Implement a staff-only queue containing:
 
 - Listing ID.
