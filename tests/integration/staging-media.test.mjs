@@ -20,7 +20,7 @@ test("operator-approved disabled-login staging media acceptance", { timeout: 600
   const prefix = "stage42-hosted-" + crypto.randomUUID(); let benchmarkCount = 0;
   function query(sql, write = false) {
     const text = write ? "begin;set local role postgres;" + sql + ";commit;select true as ok;" : sql;
-    const r = spawnSync("pwsh", ["-NoProfile", "-Command", "$input | npx --yes supabase@3.8.0 db query --remote=ggoqxphkqmivoikxolgt --yes --output-format json"],
+    const r = spawnSync("pwsh", ["-NoProfile", "-Command", "$input | npx --yes supabase@3.8.0 --agent yes db query --remote=ggoqxphkqmivoikxolgt --yes --output-format json"],
       { input: text, encoding: "utf8", timeout: 40000 });
     assert.equal(r.error, undefined); assert.equal(r.status, 0, "Staging operator SQL failed: " + r.stderr);
     return JSON.parse(r.stdout.slice(r.stdout.indexOf("{"))).rows;

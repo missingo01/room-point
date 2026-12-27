@@ -40,12 +40,14 @@ from public.media_capacity where id;
 '@
 $rpSql=$rpSql.Replace('__SECRET__',$rpSecret).Replace('__LIMIT__',[string]$rpLimit).Replace('__PROJECT__',$rpRef)
 try {
-  $rpOutput=@($rpSql | npx --yes supabase@3.8.0 db query "--remote=$rpRef" --yes --output-format json 2>&1)
+  $rpOutput=@($rpSql | npx --yes supabase@3.8.0 --agent yes db query "--remote=$rpRef" --yes --output-format json 2>&1)
   if ($LASTEXITCODE -ne 0) { throw 'Media configuration failed; provider output suppressed to protect the Vault credential.' }
   # Mutation responses can contain several JSON documents (one per statement).
   # Verify with a separate single read-only query, never parse or print mutation
   # output that might contain a provider diagnostic near secret-bearing SQL.
-  $rpOutput=@($rpEvidence | npx --yes supabase@3.8.0 db query "--remote=$rpRef" --read-only --output-format json 2>&1)
+  # CLI --agent auto emits a bare array in CI and a rows envelope under Codex.
+  # Select the documented envelope explicitly rather than depending on detection.
+  $rpOutput=@($rpEvidence | npx --yes supabase@3.8.0 --agent yes db query "--remote=$rpRef" --read-only --output-format json 2>&1)
   if ($LASTEXITCODE -ne 0) { throw 'Media configuration verification query failed.' }
   $rpText=$rpOutput -join "`n"
   $rpFirst=$rpText.IndexOf('{');$rpLast=$rpText.LastIndexOf('}')

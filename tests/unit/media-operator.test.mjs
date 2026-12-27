@@ -21,6 +21,8 @@ test("media operator sends the existing credential only on stdin and schedules f
     process { $script:rpCaptured += [string]$_ + [char]10 }
     end {
       if (($script:rpArguments -join ' ').Contains($env:ROOM_POINT_MEDIA_RETENTION_SECRET)) { throw 'Credential leaked into arguments' }
+      $agentIndex=[array]::IndexOf($script:rpArguments,'--agent')
+      if($agentIndex -lt 0 -or $script:rpArguments[$agentIndex+1] -cne 'yes'){throw 'CLI JSON mode must be explicit in CI'}
       $script:rpCalls++
       if ($script:rpCalls -eq 1) {
       if (-not $script:rpCaptured.Contains("vault.create_secret('"+$env:ROOM_POINT_MEDIA_RETENTION_SECRET+"'")) { throw 'Missing stdin credential' }

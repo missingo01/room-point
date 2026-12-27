@@ -13,7 +13,7 @@ $rpKey=$null
 function Invoke-RpQuery([string]$Sql) {
   $rpQueryFile=Join-Path $rpTemp 'readonly-query.sql'
   [IO.File]::WriteAllText($rpQueryFile,$Sql,[Text.UTF8Encoding]::new($false))
-  $rpOutput=@(& npx --yes supabase@3.8.0 db query "--remote=$rpProject" --read-only --file $rpQueryFile --output-format json)
+  $rpOutput=@(& npx --yes supabase@3.8.0 --agent yes db query "--remote=$rpProject" --read-only --file $rpQueryFile --output-format json)
   (($rpOutput -join "`n") | ConvertFrom-Json).rows
 }
 try {
