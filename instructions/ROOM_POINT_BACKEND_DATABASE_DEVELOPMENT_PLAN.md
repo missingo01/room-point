@@ -5,7 +5,7 @@
 **Frontend display name:** Roommx  
 **Repository:** missingo01/room-point  
 **Frontend hosting:** GitHub Pages at https://missingo01.github.io/room-point/  
-**Plan status:** Phase 0 frozen. Phase 1 deployed. Phase 2 disabled-login foundation deployed and verified in both environments at `b154978`; production run `51967041290` succeeded on 27 December 2026. Phase 3 implementation/acceptance is in progress. Real login remains disabled. [Production evidence](ROOM_POINT_PHASE_2_PRODUCTION_RELEASE.md).
+**Plan status:** Phase 0 frozen. Phase 1 deployed. Phase 2 disabled-login foundation deployed and verified in both environments at `b154978`; production run `51967041290` succeeded on 27 December 2026. Phase 3 Stages 3.1–3.5 passed local and hosted staging acceptance at `e3a5a22`; production promotion is preparing behind owner approval. Real login remains disabled. [Production evidence](ROOM_POINT_PHASE_2_PRODUCTION_RELEASE.md).
 
 **Fresh release check — 26 December 2026 UTC:** Run `51962465551`, attempt 2, succeeded at `b154978`, with all 12 CI checks successful. Staging's ledger reaches `20261226125804`, and its 141 hosted policy assertions passed. Downloaded source confirms ACTIVE `api` version 2 and matching unchanged `retention` version 1. Live disabled-login, health/CORS, access-denial and authorized retention checks passed. This historical staging-only checkpoint was superseded by successful production run `51967041290` on 27 December 2026. [Completed staging evidence and production boundary](ROOM_POINT_PHASE_2_STAGING_RELEASE.md)
 
@@ -811,6 +811,9 @@ Use query plans with representative synthetic data. Do not add indexes only beca
 - Invariant tests pass.
 - Public projection never leaks draft or private fields.
 - Listing lifecycle tests pass.
+
+
+**Phase 3 acceptance — 27 December 2026:** Stages 3.1–3.5 are implemented; fresh/previous/initial migration rehearsals, 185 local and hosted staging policy assertions, real backend/privacy/concurrency acceptance and twelve measured query plans passed. Protected staging run `52053078353` deployed exact payload `e3a5a22`. Production promotion remains gated in run `52054051127`; real login stays disabled. [Full table mapping, lifecycle/invariant matrix, query measurements and release evidence](ROOM_POINT_PHASE_3_LISTING_DOMAIN.md).
 
 ---
 

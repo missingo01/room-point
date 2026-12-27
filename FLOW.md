@@ -290,6 +290,12 @@ The database RPC checks live actor/role and listing eligibility inside the trans
 9. `ok()` returns `{ data, meta }`; `fail()` returns `{ error }` with a stable code, message, details object, and request ID.
 10. Unexpected errors are logged server-side and returned as a generic `INTERNAL_ERROR` response.
 
+## Hosted Phase 3 verification flow
+
+`verify-stage3-hosted.ps1 -Environment staging -RunPolicyTests` selects the fixed staging reference, checks the migration/validated-FK/private-base/storage/writer boundaries, then creates temporary copies of all six policy files. It adds the SQL operator role at transaction start and after role reset, preserving each anonymous/authenticated/JWT assertion. The dedicated `supabase test db --remote=<staging> --yes` runner must report 185 assertions and PASS. Every test rolls back; before/after fixture counts must match.
+
+The verifier then checks Auth providers remain disabled, Auth/API health, empty public browse, anonymous private/base-table denial, invalid typed public-query rejection and environment CORS. It downloads API/retention source and compares five normalized source files to the checkout. Publishable verification keys stay in memory; temporary paths are validated before cleanup. Production permits only the schema/health/privacy/source portion; requesting synthetic policies there fails before creating a workspace or connecting. Existing retention verification separately checks protected secret digests and unsigned 404/authorized 200 responses.
+
 ## Storage access flow
 
 1. A client requests a media resource through the signed-media API route.

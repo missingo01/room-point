@@ -1,0 +1,112 @@
+#Requires -Version 7.4
+[CmdletBinding()]
+param([Parameter(Mandatory)][ValidateSet('staging','production')][string]$Environment,
+  [switch]$RunPolicyTests)
+$ErrorActionPreference='Stop'
+$PSNativeCommandUseErrorActionPreference=$true
+if ($RunPolicyTests -and $Environment -ne 'staging') { throw 'Synthetic hosted policy tests are staging-only.' }
+$rpRoot=Split-Path -Parent $PSScriptRoot
+$rpProject=@{staging='ggoqxphkqmivoikxolgt';production='xlixjbcuvlpkdjdysqaw'}[$Environment]
+$rpOrigin=@{staging='http://localhost:3001';production='https://missingo01.github.io'}[$Environment]
+$rpTemp=[IO.Directory]::CreateTempSubdirectory('room-point-phase3-hosted-').FullName
+$rpKey=$null
+function Invoke-RpQuery([string]$Sql) {
+  $rpQueryFile=Join-Path $rpTemp 'readonly-query.sql'
+  [IO.File]::WriteAllText($rpQueryFile,$Sql,[Text.UTF8Encoding]::new($false))
+  $rpOutput=@(& npx --yes supabase@3.8.0 db query "--remote=$rpProject" --read-only --file $rpQueryFile --output-format json)
+  (($rpOutput -join "`n") | ConvertFrom-Json).rows
+}
+try {
+  $rpBoundary=Invoke-RpQuery @'
+select (select max(version) from supabase_migrations.schema_migrations) latest,
+ not has_table_privilege('anon','public.listings','SELECT') base_private,
+ has_table_privilege('anon','public.public_listings','SELECT') projection_granted,
+ (select count(*)=3 and bool_and(convalidated) from pg_constraint where conname in
+ ('listings_published_revision_fk','listings_locality_city_fk','media_revision_listing_fk')) validated_links,
+ not has_function_privilege('authenticated','public.transition_listing(uuid,uuid,bigint,text,jsonb,uuid,bigint,text)','EXECUTE') browser_writer_denied,
+ (select not public from storage.buckets where id='listing-media') private_bucket,
+ (select count(*) from auth.users) auth_users,(select count(*) from public.listings) listings,
+ (select count(*) from public.enquiries) enquiries,(select count(*) from public.listing_reports) reports,
+ (select count(*) from public.staff_memberships) staff,(select count(*) from storage.objects) storage_objects;
+'@
+  if ($rpBoundary.latest -ne '20261227040000' -or -not $rpBoundary.base_private -or
+    -not $rpBoundary.projection_granted -or -not $rpBoundary.validated_links -or
+    -not $rpBoundary.browser_writer_denied -or -not $rpBoundary.private_bucket) { throw 'Hosted schema boundary failed.' }
+  if ($Environment -eq 'production' -and ($rpBoundary.auth_users -ne 0 -or $rpBoundary.listings -ne 0 -or
+    $rpBoundary.enquiries -ne 0 -or $rpBoundary.reports -ne 0 -or $rpBoundary.staff -ne 0 -or $rpBoundary.storage_objects -ne 0)) {
+    throw 'Expected empty disabled-login production data boundary.'
+  }
+  if ($RunPolicyTests) {
+    $rpHelper=Get-Content -LiteralPath (Join-Path $rpRoot 'supabase/tests/helpers/domain.inc') -Raw
+    $rpPolicyFiles=@()
+    foreach ($rpTest in Get-ChildItem -LiteralPath (Join-Path $rpRoot 'supabase/tests') -Filter '*.sql' | Sort-Object Name) {
+      $rpSql=Get-Content -LiteralPath $rpTest.FullName -Raw
+      $rpSql=$rpSql -replace '(?im)^begin;[ \t]*\r?$',"begin;`nset local role postgres;"
+      $rpSql=$rpSql -replace '(?im)^reset role;[ \t]*\r?$','set local role postgres;'
+      if ($rpSql -notmatch '(?im)^set local role postgres;') { throw 'Hosted test adapter did not set the operator role.' }
+      $rpSql=$rpSql.Replace('\ir helpers/domain.inc',$rpHelper)
+      $rpFile=Join-Path $rpTemp $rpTest.Name
+      [IO.File]::WriteAllText($rpFile,$rpSql,[Text.UTF8Encoding]::new($false))
+      $rpPolicyFiles+=$rpFile
+    }
+    $rpNativePreference=$PSNativeCommandUseErrorActionPreference
+    try {
+      $PSNativeCommandUseErrorActionPreference=$false
+      $rpOutput=@(& npx --yes supabase@3.8.0 test db "--remote=$rpProject" --yes $rpPolicyFiles)
+      $rpExit=$LASTEXITCODE
+    } finally { $PSNativeCommandUseErrorActionPreference=$rpNativePreference }
+    $rpText=$rpOutput -join "`n"
+    if ($rpExit -ne 0 -or $rpText -notmatch 'Tests=185\b' -or $rpText -notmatch 'Result: PASS') {
+      $rpSummary=($rpOutput|Where-Object { $_ -match 'not ok|Failed|ERROR|Non-zero|Files=|Result:' }) -join "`n"
+      throw "Hosted pgTAP did not pass all 185 assertions. $rpSummary"
+    }
+    Write-Output 'Hosted staging: all 185 pgTAP assertions in six files passed and rolled back.'
+    $rpAfter=Invoke-RpQuery 'select (select count(*) from auth.users) auth_users,(select count(*) from public.listings) listings,(select count(*) from public.staff_memberships) staff;'
+    if ($rpAfter.auth_users -ne $rpBoundary.auth_users -or $rpAfter.listings -ne $rpBoundary.listings -or $rpAfter.staff -ne $rpBoundary.staff) {
+      throw 'Hosted rollback did not preserve environment fixture counts.'
+    }
+  }
+  $rpKeys=@(& npx --yes supabase@3.8.0 projects api-keys "--remote=$rpProject" --output-format json)
+  $rpKey=[regex]::Match(($rpKeys -join "`n"),'sb_publishable_[A-Za-z0-9_-]+').Value
+  $rpKeys=$null
+  if (-not $rpKey) { throw 'No public verification key available.' }
+  $rpBase="https://$rpProject.supabase.co"
+  $rpHeaders=@{apikey=$rpKey}
+  $rpSettings=Invoke-RestMethod "$rpBase/auth/v1/settings" -Headers $rpHeaders -TimeoutSec 25
+  if (-not $rpSettings.disable_signup -or $rpSettings.external.email -or $rpSettings.external.google) { throw 'Real login must remain disabled.' }
+  foreach ($rpPath in @('/auth/v1/health','/functions/v1/api/v1/health','/functions/v1/api/v1/listings')) {
+    $rpResponse=Invoke-WebRequest "$rpBase$rpPath" -Headers $rpHeaders -SkipHttpErrorCheck -TimeoutSec 25
+    if ($rpResponse.StatusCode -ne 200) { throw "Hosted health failed: $rpPath" }
+    if ($rpPath.EndsWith('/listings') -and @(($rpResponse.Content|ConvertFrom-Json).data).Count -ne 0) { throw 'Expected no public fixtures.' }
+  }
+  foreach ($rpPath in @('me/enquiries','owner/enquiries','moderation/listings')) {
+    $rpResponse=Invoke-WebRequest "$rpBase/functions/v1/api/v1/$rpPath" -Headers $rpHeaders -SkipHttpErrorCheck -TimeoutSec 25
+    if ($rpResponse.StatusCode -ne 401) { throw "Anonymous private access not denied: $rpPath" }
+  }
+  $rpResponse=Invoke-WebRequest "$rpBase/rest/v1/listings?select=*&limit=1" -Headers $rpHeaders -SkipHttpErrorCheck -TimeoutSec 25
+  if ($rpResponse.StatusCode -notin @(401,403)) { throw 'Anonymous base table must be denied.' }
+  foreach ($rpBody in @('{"p_limit":1000}','{"p_category":"pg; select 1"}')) {
+    $rpResponse=Invoke-WebRequest "$rpBase/rest/v1/rpc/browse_listings" -Method Post -Body $rpBody -ContentType application/json -Headers $rpHeaders -SkipHttpErrorCheck -TimeoutSec 25
+    if ($rpResponse.StatusCode -ne 400 -or ($rpResponse.Content|ConvertFrom-Json).code -ne '22023') { throw 'Typed public query did not reject invalid parameters.' }
+  }
+  $rpResponse=Invoke-WebRequest "$rpBase/functions/v1/api/v1/listings" -Method Options -Headers @{Origin=$rpOrigin;'Access-Control-Request-Method'='GET'} -SkipHttpErrorCheck -TimeoutSec 25
+  if ($rpResponse.StatusCode -ne 204 -or [string]$rpResponse.Headers['Access-Control-Allow-Origin'] -ne $rpOrigin) { throw 'Environment CORS failed.' }
+  $rpSupabase=Join-Path $rpTemp 'supabase'
+  New-Item -ItemType Directory -Path $rpSupabase | Out-Null
+  "project_id = `"phase3-source-check`"" | Set-Content -LiteralPath (Join-Path $rpSupabase 'config.toml')
+  foreach ($rpFunction in @('api','retention')) {
+    & npx --yes supabase@3.8.0 --workdir $rpTemp functions download $rpFunction "--remote=$rpProject" --use-api | Out-Null
+  }
+  foreach ($rpSource in @('api/index.ts','retention/index.ts','_shared/authorization.ts','_shared/validation.ts','_shared/public-listing.ts')) {
+    $rpExpected=(Get-Content -LiteralPath (Join-Path $rpRoot "supabase/functions/$rpSource") -Raw).Replace("`r`n","`n")
+    $rpActual=(Get-Content -LiteralPath (Join-Path $rpSupabase "functions/$rpSource") -Raw).Replace("`r`n","`n")
+    if ($rpExpected -cne $rpActual) { throw "Hosted source mismatch: $rpSource" }
+  }
+  Write-Output "$Environment verified: migration, validated FKs, private bucket/base rows, login disabled, Auth/API health, CORS, typed query rejection, private-route denial and all five deployed source files."
+} finally {
+  $rpKey=$null; $rpHeaders=$null; $rpKeys=$null
+  $rpResolved=[IO.Path]::GetFullPath($rpTemp)
+  if ([IO.Path]::GetDirectoryName($rpResolved).TrimEnd([char[]]'\/') -cne [IO.Path]::GetTempPath().TrimEnd([char[]]'\/') -or
+    [IO.Path]::GetFileName($rpResolved) -cnotlike 'room-point-phase3-hosted-*') { throw 'Refusing cleanup outside verified temporary workspace.' }
+  Remove-Item -LiteralPath $rpResolved -Recurse -Force
+}

@@ -94,3 +94,22 @@ Separate encrypted roles/schema/data exports passed decryption comparison before
 | production / `20261227T034826793Z` | `401A082321EC0BB738666DCF77A79944CE1008F72794AFA50F8CF434ED239058` | `2595C1C52F61A48DE7139C597E225A4A1DE35654E124B1DC8982DBDA522BA4DD` | `E1F3EFC098E2A99774887032DBBA6CE64861F20760762DED7290EDF58C7E5133` |
 
 Files remain under the existing user-protected `%LOCALAPPDATA%/RoomPoint/backups/<environment>/<project>/<UTC>/` directory, outside Git. These are DPAPI CurrentUser encrypted-file hashes, not plaintext hashes. Initial automatic review rejected the combined export as possible sensitive egress. Read-only aggregate checks then proved staging contained only the reserved fixture user/two drafts and no messages/reports/staff/objects; production counts were all zero. Separate reviewed exports then succeeded normally. This records resolved approval review, not a remaining permission blocker. Export decryption does not substitute for a fresh restore or Storage-byte backup rehearsal.
+
+## Completed protected staging rollout
+
+Application payload: **`e3a5a22cd0f23fbbc103c64809b7f40d67265643`**, published on main. Migration SHA-256: `6A095F1E27944D3391C2229A4B745EBAF82D5064A6B9933AAF6A57598DDAF8BD`.
+
+[Staging run 52053078353](https://github.com/missingo01/room-point/actions/runs/52053078353) passed the source resolver, all 12 CI jobs and deployment. Deployment logs independently confirm checkout/application of that exact SHA and migration `20261227040000` at 03:54:49Z, followed by successful function deployment at 03:55 UTC. Cloud logs confirm 46 browser tests passed with clean exit, 185 policy assertions, 38 real backend Node tests including parents, nine backend units, eleven Auth/session units and five local API cases; none skipped. The Windows browser run reached all 46 passing cases but stalled on webserver teardown; only its verified process tree was stopped. The Linux protected CI result supplies the clean exit proof.
+
+Independent hosted staging verification passed:
+
+- `verify-stage3-hosted.ps1 -Environment staging -RunPolicyTests`: **185/185 hosted assertions across six files**, followed by matching original fixture counts (one reserved synthetic Auth user, two draft listings, no staff).
+- The three new composite/publication foreign keys are validated; anonymous base SELECT and browser domain-writer execution are denied; media bucket remains private.
+- Auth/API health 200, public browse empty, private routes 401, invalid public function parameters 400/22023, staging CORS scoped to `http://localhost:3001`, signup/email/Google disabled.
+- Downloaded `api/index.ts`, `retention/index.ts`, `_shared/authorization.ts`, `_shared/validation.ts` and `_shared/public-listing.ts` match the checkout after line-ending normalization.
+- API ACTIVE v3, bundle `ef5351623498a8ce37ac347383710b3f4297afc4f3b093a1ef289331ecb821fd`. Retention ACTIVE v2, bundle `91bc5eec417f3f4516387d64a95b57fc84f742b1379c81084000a5c7b7e9a4f3`; its source remains unchanged despite the rebuilt bundle/version.
+- Strict hosted `db lint --schema public,private --level warning --fail-on warning` reports no schema errors. Existing retention secret/CORS digests match; unsigned smoke returns 404 and authorized invocation returns 200.
+
+The verification utility uses the documented hosted pgTAP runner. Early `db query` attempts were rejected by the CLI confirmation gate without changes or provided only a last result set, which failed the verifier's expected-count gate. A first dedicated-runner attempt exposed the temporary adapter's CRLF mismatch; no missing/failed assertions were ignored. The corrected adapter explicitly sets the operator role, leaves original role/JWT assertions intact and requires the complete passing suite. SQL fixtures exist only inside rollback transactions. The production synthetic-test guard was exercised and rejected before any connection.
+
+[Production preparation run 52054051127](https://github.com/missingo01/room-point/actions/runs/52054051127) targets the same exact payload. Its CI is running; the environment gate must hold deployment until owner approval for this new Phase 3 source. The earlier production approval applied to Phase 2 `b154978`. Production is not yet marked Phase 3 deployed.

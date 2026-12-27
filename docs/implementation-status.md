@@ -6,7 +6,7 @@ Last verified: 27 December 2026 UTC for the completed protected staging release,
 
 Phase 2 is complete for the approved disabled-login foundation in staging and production. Protected production run `51967041290` succeeded on 27 December 2026 at 03:23:10Z, using workflow controls `2d11c1e` and exact payload `b154978`. Both hosted migration ledgers reach `20261226125804`; API v2 and retention v1 are active. Production health, CORS, anonymous route/RPC denials, retention secret checks and empty-data/private-bucket boundaries passed. Fresh encrypted predeployment exports passed decryption comparison. Real login/signup/email/Google remain disabled. See the [production verification record](../instructions/ROOM_POINT_PHASE_2_PRODUCTION_RELEASE.md).
 
-Phase 3 implementation and acceptance are in progress; no completion claim yet.
+Phase 3 Stages 3.1–3.5 are implemented and accepted locally and in hosted staging at `e3a5a22`. Protected staging run `52053078353` passed all 12 CI checks and deployment; 185 hosted policy assertions, strict hosted SQL lint, health/CORS/privacy/source checks passed. Production run `52054051127` is preparing the same source behind its owner approval gate. Phase 3 production rollout is not complete yet. [Phase 3 evidence and lifecycle contract](../instructions/ROOM_POINT_PHASE_3_LISTING_DOMAIN.md).
 
 ## Completed: Phase 0 backend decisions and integration contract
 
@@ -34,7 +34,7 @@ Phase 3 implementation and acceptance are in progress; no completion claim yet.
 - ESLint: pass.
 - TypeScript: pass.
 - Production Next.js build: pass.
-- Playwright browser acceptance: 43 tests covering route rendering, browse filters, admin lockout, listing submission/moderation/publication, student enquiry and owner reply, shop separation, report resolution, revision approval/rejection, pause/re-review, and narrow mobile layouts.
+- Playwright browser acceptance: 46 tests covering route rendering, browse filters, admin lockout, listing submission/moderation/publication, student enquiry and owner reply, shop separation, report resolution, revision approval/rejection, pause/re-review, and narrow mobile layouts.
 - GitHub Pages static export: required route files verified.
 - CI deployment workflow: Pages deployment is gated on successful CI and uses the exact tested commit.
 
