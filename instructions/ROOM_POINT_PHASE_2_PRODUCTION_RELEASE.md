@@ -56,6 +56,12 @@ Source-pinning controls are published and the protected run's resolver/CI passed
 
 Complete authentication in the preserved GitHub production tab, verify the secret timestamp actually changes, acknowledge secure storage and clear transient token values. Then submit the existing production environment approval under the owner's already-recorded deployment authorization. Do not create another token or request approval for the same scope unless the retained token expires or its permissions/destination change.
 
+### Resumption — 27 December 2026 UTC
+
+At 02:54 UTC the owner again reported confirming GitHub access and asked to finish production and Phase 3. The saved-secret metadata still showed `2026-12-26T03:26:17Z`; run `51967041290` remained waiting at the production gate with the resolver and 12 CI checks successful. The retained, already-approved token was recovered from its preserved display page without printing it; no new token or permission was created.
+
+Refreshing and resubmitting the production secret still reopened GitHub **Confirm access**. The passkey flow had been waiting for browser interaction rather than completing the secret save. The offered **Use your authenticator app** method was selected, and the exact managed browser now shows **Enter the verification code** and **Verify**. The owner must enter the current GitHub authenticator code directly in that field and submit Verify; codes must not be pasted into chat. This is account authentication, not another deployment/token approval. Both prior approvals persist. The required owner authentication remains the blocker to completing the ordered Phase 2 → Phase 3 work; neither phase is relabeled complete.
+
 ## Authorized continuation through Phase 3
 
 The owner has also requested completing Phase 2 first, then all of Phase 3, with real login remaining disabled. Phase 3 has been read from the backend development plan but is not implemented or marked complete at this checkpoint. Its required work is Stages 3.1–3.5: durable listing/revision/photo/location schema; canonical lifecycle states and transitions; database/application invariants; an explicit approved public projection with no anonymous listings-table exposure; and indexes verified with representative synthetic query plans. Its exit gate requires fresh/upgrade migrations, invariant/lifecycle acceptance and proof that public projection excludes drafts and private fields. Keep the order explicit; do not label the later phase complete while production Phase 2 is still waiting for this authentication step.

@@ -39,6 +39,8 @@ workflow main @ 2d11c1e -> approved payload b154978
 
 The [production handoff](instructions/ROOM_POINT_PHASE_2_PRODUCTION_RELEASE.md) records this live checkpoint and the instruction to finish Phase 2 before Phase 3. Reading the Phase 3 plan is preparation, not implementation or acceptance. No production application deployment has run at this checkpoint.
 
+On the 27 December resumption, the saved-secret timestamp remained unchanged after a fresh submission and the passkey confirmation was still waiting. GitHub's offered authenticator method now presents an explicit verification-code field and Verify button in the preserved browser. Owner code entry/submission must finish before secret readback, the existing production approval and Phase 3 implementation can proceed in the requested order.
+
 ### Phase 2 release-readiness verification
 
 The following is the historical pre-publication check. The newer [staging release checkpoint](instructions/ROOM_POINT_PHASE_2_STAGING_RELEASE.md) supersedes its remote-state observations.

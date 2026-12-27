@@ -24,6 +24,7 @@ Do not log trivial formatting-only edits. If a decision changes a previous decis
 - **Alternatives.** Reuse a staging or account-wide credential, bypass protected CI, assume a submitted form is a saved secret, or report later phases complete before their exit gates pass.
 - **Trade-off.** A required owner authentication step pauses release. The approved token/destination and production approval remain authorized; they do not need repeated consent unless scope or expiry changes. A transient approval-service credit failure executed no action and was resolved through the normal review path.
 - **Affected systems.** Production GitHub environment/run `51967041290`, `FLOW.md` and the [production/Phase 3 continuation handoff](instructions/ROOM_POINT_PHASE_2_PRODUCTION_RELEASE.md). No production application data or schema changed.
+- **27 December resumption.** Repeated passkey confirmations did not change GitHub's saved-secret timestamp. Prepare GitHub's offered authenticator-code screen for the owner instead of repeating the same passkey handoff or inferring success. Recover the retained approved token without creating another credential; actual authentication and verified secret storage remain prerequisites to the already-authorized deployment.
 
 ### 2026-12-26 — Pin protected CI and deployment to the approved historical source
 
