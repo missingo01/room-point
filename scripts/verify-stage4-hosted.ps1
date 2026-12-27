@@ -113,13 +113,14 @@ select (select count(*)=2 and bool_and(not public) from storage.buckets where id
   New-Item -ItemType Directory -Path $rpSupabase | Out-Null
   "project_id = `"stage4-source-check`"" | Set-Content -LiteralPath (Join-Path $rpSupabase 'config.toml')
   foreach ($rpFunction in @('api','retention','media-processor')) {
-    & npx --yes supabase@3.8.0 --workdir $rpTemp functions download $rpFunction "--remote=$rpProject" --use-api | Out-Null
+    $rpDownload=@('--yes','supabase@3.8.0','--agent','yes','--workdir',$rpTemp,'functions','download',$rpFunction,"--remote=$rpProject",'--yes')
+    # The provider's server-side unbundler returns HTTP 500 for this large
+    # static-WASM bundle. Its supported local Docker mode exports it correctly.
+    if($rpFunction -ne 'media-processor'){$rpDownload+='--use-api'}
+    & npx @rpDownload | Out-Null
   }
-  foreach ($rpSource in @('api/index.ts','retention/index.ts','_shared/authorization.ts','_shared/validation.ts','_shared/public-listing.ts','media-processor/index.ts','_shared/media/policy.ts','_shared/media/io.ts','_shared/media/normalize.ts','_shared/media/srgb-profile.ts','_shared/media/cleanup.ts')) {
-    $rpExpected=(Get-Content -LiteralPath (Join-Path $rpRoot "supabase/functions/$rpSource") -Raw).Replace("`r`n","`n")
-    $rpActual=(Get-Content -LiteralPath (Join-Path $rpSupabase "functions/$rpSource") -Raw).Replace("`r`n","`n")
-    if ($rpExpected -cne $rpActual) { throw "Hosted source mismatch: $rpSource" }
-  }
+  node (Join-Path $PSScriptRoot 'verify-media-source.mjs') (Join-Path $rpSupabase 'functions')
+  if($LASTEXITCODE -ne 0){throw 'Hosted executable source verification failed.'}
   $rpWasm=Join-Path $rpSupabase 'functions/media-processor/vendor/magick.wasm'
   if (Test-Path -LiteralPath $rpWasm) {
     if ((Get-FileHash -LiteralPath $rpWasm -Algorithm SHA256).Hash.ToLowerInvariant() -cne

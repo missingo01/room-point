@@ -1,6 +1,6 @@
 # Room Point implementation status
 
-Last implementation review: 27 December 2026 UTC. Stage 4.2 is implemented and locally accepted, awaiting explicit publication and hosted staging acceptance. The last hosted rollout remains Phase 3 below. Other results retain their recorded scopes/dates.
+Last implementation review: 27 December 2026 UTC. **Stage 4.2 backend/staging is 100% complete.** Protected staging run `52067096358` at `d2fe1c2` succeeded; hosted policies, live upload flow, deployed executable source and WASM digest were verified. Production remains the Phase 3 release below. Real login stays disabled.
 
 ## Current backend release status
 
@@ -16,9 +16,9 @@ This is the policy-definition checkpoint. The subsequent Stage 4.2 local impleme
 
 ## Phase 4 Stage 4.2 — Staged upload flow
 
-Backend implementation/local acceptance passed: owner/draft/version-bound reservations, JWT/RLS quarantine uploads, pinned WASM validation/re-encoding/metadata stripping, immutable JPEG variants, server-only provenance, moderation-aware signed access, quota reservations, cleanup holds/retries and protected scheduling/deployment. Passed 216 database assertions, the full 44-case provider/authorization run, seven expanded byte/Storage media cases, 11 media/codec/operator tests, migration rehearsals and Pages boundaries. [Exact evidence and rollout handoff](../instructions/ROOM_POINT_PHASE_4_STAGE_4_2_STAGED_UPLOADS.md).
+**100% complete for the approved backend/staging scope.** Owner/draft/version-bound reservations, JWT/RLS quarantine uploads, pinned WASM validation/normalization/metadata stripping, immutable variants, provenance, moderation-aware signed access, quotas and physical cleanup/holds/retries are implemented. Staging has ten migrations through `20261227080000`, ACTIVE API v5/retention v3/processor v2, encrypted verified backups and a working fifteen-minute Vault-backed schedule. Protected deployment passed all thirteen CI checks, including 224 policies and 45 provider/authorization/media cases. Four hosted media cases passed; eleven deployed source files and exact WASM bytes match. [Full evidence and handoff](../instructions/ROOM_POINT_PHASE_4_STAGE_4_2_STAGED_UPLOADS.md).
 
-**Hosted staging is not deployed or accepted yet; Stage 4.2 is not marked 100% complete.** Publication needs an explicit repository decision and the existing staging retention credential in GitHub's staging environment. Hosted migrations, third function, Vault/schedule and runtime benchmarks remain pending. Production remains Phase 3 and requires separate approval. Stage 4.3 full security/expiry acceptance and Stage 4.4 frontend integration remain separate.
+Temporary synthetic fixtures were removed; staging returned to one reserved owner, two draft listings and no Storage objects. Uploads are closed by default, public Auth providers/signup remain off, `realLoginEnabled=false`, and Pages stays mock. Production remains seven migrations through `20261227040000` with no Phase 4 schema or real data; promotion requires separate approval. Stage 4.3 full security/expiry acceptance and Stage 4.4 frontend integration remain separate. Current media/source/operator unit suite has 14 passing tests; Pages still verifies ten routes, 39 browser chunks and 291 exported files.
 
 ## Completed: Phase 0 backend decisions and integration contract
 
