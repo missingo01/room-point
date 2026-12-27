@@ -5,7 +5,7 @@ import { syntheticImage, initFixtureCodec } from "./media-fixtures.mjs";
 
 export const fixtureMediaId="e4440000-0000-4000-8000-000000000001";
 const second="e4440000-0000-4000-8000-000000000002",base="https://ggoqxphkqmivoikxolgt.supabase.co";
-const canary="SIGNED_MEDIA_TEST_CANARY",slug="synthetic-pages-residential",shopSlug="synthetic-pages-shop";
+const canary="SIGNED_MEDIA_TEST_CANARY",slug="synthetic-pages-"+"neighborhood-".repeat(15)+"residential",shopSlug="synthetic-pages-shop";
 const row=(shop=false)=>({id:fixtureMediaId,slug:shop?shopSlug:slug,kind:shop?"shop":"residential",category:shop?"shop":"pg",title:shop?"Synthetic Pages Shop":"Synthetic Pages Residence",city:"Meerut",locality:"Daurli",rent:5000,deposit:0,description:"Synthetic Pages media fixture.",amenities:["Synthetic amenity"],availability:"available_now",reviewed_for_publication:true,approved_photo_ids:[fixtureMediaId,second],updated_at:new Date().toISOString()});
 
 export async function browserMediaAcceptance({live,fixtures,onRevoke,onRestore}) {

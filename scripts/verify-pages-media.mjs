@@ -43,7 +43,7 @@ async function fixture(kind){
   const loc=await harness.admin.from("localities").select("id,city_id").eq("name","Daurli").single();assert.equal(loc.error,null);
   const snapshot={title:kind==="shop"?"Synthetic Pages Shop":"Synthetic Pages Residence",description:"Synthetic static Pages media acceptance fixture.",kind,category:kind==="shop"?"shop":"pg",city_id:loc.data.city_id,locality_id:loc.data.id,monthly_rent:5000,security_deposit:0,occupancy:"Single",amenities:[],house_rules:[],availability:"available_now",authorization_attested:true};
   if(kind==="shop")Object.assign(snapshot,{shop_category:"Synthetic retail",business_hours:"Synthetic daytime hours"});
-  const slug="stage44-pages-"+crypto.randomUUID()+"-"+kind;
+  const slug="stage44-pages-"+"neighborhood-".repeat(15)+crypto.randomUUID()+"-"+kind;
   const c=await harness.rpc("create_listing_draft",{p_actor_id:owner.id,p_slug:slug,p_snapshot:snapshot});
   let r=await harness.rpc("transition_listing",{p_actor_id:owner.id,p_listing_id:c.id,p_expected_version:c.version,p_action:"save_revision",p_snapshot:snapshot});
   const state={id:c.id,rid:r.revision_id,lv:r.version,rv:r.revision_version,slug,title:snapshot.title};
