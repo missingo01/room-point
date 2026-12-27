@@ -37,7 +37,7 @@ test("operator-approved disabled-login staging media acceptance", { timeout: 600
     return { status: r.status, headers: r.headers, body: await r.json() };
   }
   async function variant(who, id, name, expected = 200) {
-    const r = await api(who, `media/${id}?variant=${name}`); assert.equal(r.status, expected, JSON.stringify(r.body));
+    const r = await api(who, `media/${id}?variant=${name}`); assert.equal(r.status, expected, r.body.error?.code || "Unexpected media visibility response");
     assert.equal(r.headers.get("cache-control"), "private, no-store"); if (expected !== 200) return;
     const u = new URL(r.body.data.url); assert.equal(u.origin, base); assert.equal(r.body.data.expires_in, 60);
     const actual = await fetch(u); assert.equal(actual.status, 200); const bytes = new Uint8Array(await actual.arrayBuffer());
@@ -89,8 +89,13 @@ test("operator-approved disabled-login staging media acceptance", { timeout: 600
     await t.test("hosted Free worker boundaries and actual isolate retirement", async () => {
       const workers = new Set();
       for (const [format,w,h,depth] of [["jpeg",4096,1024,8],["png",2048,2048,16],["webp",1024,4096,8],["jpeg",4096,1024,8]]) {
-        const r = await fetch(base + "/functions/v1/media-processor/benchmark", { method:"POST", headers:{apikey:service,Authorization:"Bearer "+service,"x-media-processor-secret":workerSecret,"Content-Type":"image/"+format},
-          body:syntheticImage(format,w,h,{depth}),signal:AbortSignal.timeout(30000) }); const result=await r.json();
+        const body=syntheticImage(format,w,h,{depth}),signal=AbortSignal.timeout(30000);let r,result;
+        for(let attempt=0;attempt<8;attempt++){
+          r = await fetch(base + "/functions/v1/media-processor/benchmark", { method:"POST", headers:{apikey:service,Authorization:"Bearer "+service,"x-media-processor-secret":workerSecret,"Content-Type":"image/"+format},body,signal });
+          result=await r.json();
+          if(r.status!==409||result.error?.code!=="MEDIA_BUSY"||attempt===7)break;
+          await new Promise(resolve=>setTimeout(resolve,150));
+        }
         assert.equal(r.status,200,JSON.stringify(result)); assert.ok(result.elapsed_ms<2000, "Cold single-thread processor wall bound exceeds CPU budget");
         assert.ok(result.memory.heapTotal+result.memory.external<268435456);
         assert.ok(result.worker_id&&!workers.has(result.worker_id)); workers.add(result.worker_id);

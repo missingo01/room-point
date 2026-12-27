@@ -60,7 +60,7 @@ test("staged media through actual Auth, Edge WASM and private Storage", { skip: 
     if (r.status === 200) Object.assign(state, versions(r.body.data)); return r;
   }
   async function signed(name, id, variant = "display", expected = 200) {
-    const r = await api(name, `media/${id}?variant=${variant}`); assert.equal(r.status, expected, JSON.stringify(r.body));
+    const r = await api(name, `media/${id}?variant=${variant}`); assert.equal(r.status, expected, r.body.error?.code || "Unexpected media visibility response");
     assert.equal(r.headers.get("cache-control"), "private, no-store");
     if (expected !== 200) return;
     assert.equal(r.body.data.expires_in, 60);
@@ -180,9 +180,16 @@ test("staged media through actual Auth, Edge WASM and private Storage", { skip: 
       const workers = new Set();
       for (const [format, width, height, depth] of [["jpeg", 4096, 1024, 8], ["png", 2048, 2048, 16], ["webp", 1024, 4096, 8], ["jpeg", 4096, 1024, 8]]) {
         const body = syntheticImage(format, width, height, { depth });
-        const response = await fetch(gateway + "/functions/v1/media-processor/benchmark", { method: "POST",
-          headers: { apikey: service, Authorization: "Bearer " + service, "x-media-processor-secret": process.env.ROOM_POINT_AUTH_TEST_MEDIA_SECRET, "Content-Type": "image/" + format }, body, signal: AbortSignal.timeout(30000) });
-        const result = await response.json(); assert.equal(response.status, 200, JSON.stringify(result));
+        let response, result;
+        const signal=AbortSignal.timeout(30000);
+        for(let attempt=0;attempt<8;attempt++){
+          response = await fetch(gateway + "/functions/v1/media-processor/benchmark", { method: "POST",
+            headers: { apikey: service, Authorization: "Bearer " + service, "x-media-processor-secret": process.env.ROOM_POINT_AUTH_TEST_MEDIA_SECRET, "Content-Type": "image/" + format }, body, signal });
+          result=await response.json();
+          if(response.status!==409||result.error?.code!=="MEDIA_BUSY"||attempt===7)break;
+          await new Promise(resolve=>setTimeout(resolve,150));
+        }
+        assert.equal(response.status, 200, JSON.stringify(result));
         assert.ok(result.memory.heapTotal + result.memory.external < 268435456, "Accounted heap/external memory must fit the runtime limit");
         assert.ok(result.elapsed_ms < 2000, "Cold initialization plus single-thread processing must fit the CPU upper bound");
         assert.ok(result.worker_id && !workers.has(result.worker_id), "Each job must retire its decoder worker"); workers.add(result.worker_id);
