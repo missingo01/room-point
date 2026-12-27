@@ -1,0 +1,60 @@
+# Phase 4, Stage 4.2 — Staged upload implementation
+
+Status: backend implementation and local acceptance passed on 27 December 2026 UTC. **Hosted staging rollout/acceptance is pending; Stage 4.2 is not marked 100% complete.** Hosted upload gates have not been enabled by this work.
+
+Scope: the ten-step backend staged upload flow in the development plan and frozen `rp-media-v1` policy. Real login stays disabled. Pages stays mock; Stage 4.4 UI integration is separate.
+
+Baseline: `f3552eda659a951937604ca1f0321fa21c08b607` (Stage 4.1, origin/main). New forward migrations: `20261227070000_staged_listing_media.sql` and `20261227070100_media_cleanup.sql`. All seven historical migrations remain unchanged. The reviewed release commit and protected run will be recorded after publication.
+
+## Implemented contract
+
+1. `POST /v1/owner/revisions/{revision}/media-uploads` bounds/allowlists JSON and requires an active verified owner, current versions and idempotency header. The database locks ownership/draft/slots/capacity, counts attached/live-reserved photos and atomically reserves worst-case input plus both output caps. Rate-limit, cleanup-readiness and usage failures stop new uploads.
+2. A ten-minute generated exact-path reservation with the existing owner JWT permits direct INSERT into private `listing-media-quarantine`. Raw GET/list/update/delete, arbitrary paths, cross-owner writes and normalized browser writes are denied. No reusable two-hour signed-upload token is issued.
+3. Owner `.../media-uploads/{id}/finalize` acquires a three-minute lease and invokes the service-only processor. One worker claims it. Actual bytes/type/container/static frame/dimensions are checked before full bounded decoding. Orientation, sRGB conversion, white flattening, metadata removal and two fresh JPEG encodes follow `rp-media-v1`. Immutable output paths come only from the database.
+4. Only trusted completion can attach processing provenance after both actual Storage metadata records exist. It checks owner/draft/lease, records variant facts/policy, bumps versions and audits atomically. Ready replay never duplicates attachments. Owner status GET resolves uncertain responses. Successful raw removal is immediate; failures remain cleanup work.
+5. Submission and independent moderation require ready provenanced photos. Legacy flags alone do not qualify. Owners/staff can review processed private media; pending photos are not public. Signed-media GET accepts only display/thumbnail, issues sixty-second URLs and returns `private, no-store`; object cache lifetime is zero. Hiding stops new public signed capabilities; previously issued URLs expire naturally.
+6. Version-guarded removal revokes access. Cleanup selects raw/abandoned/partial work at 23 hours and expired scrubbed evidence at day 29 or earlier; rechecks references/holds, claims deletion under media locks, physically removes every derivative and acknowledges only confirmed metadata absence. Failures retain retry tombstones. Holds never extend raw retention.
+7. Protected successful backend CI prepares/verifies the asset, deploys all three functions and configures Vault-backed fifteen-minute cleanup with the existing per-environment retention credential. Budget: staging 50,000,000 bytes; production 750,000,000. All buckets and outstanding worst-case reservations count. Deployment leaves uploads disabled.
+
+API request/response details: `docs/api/openapi.yaml`. Actual execution and decision reasons/alternatives: root FLOW.md and Decisions.md.
+
+## Verification completed locally
+
+| Check | Result |
+| --- | --- |
+| `npm run test:media` | 11 passed: real JPEG/PNG/WebP, CMYK, transparency, 16-bit input, EXIF orientation/GPS/profile/comment stripping, spoof/truncate/concat/animation/pixel limits, output cap and protected operator gates/stdin secret handling. |
+| `scripts/verify-migrations.ps1 -BaseRef HEAD` | Passed fresh installation and upgrades from `20261227070000`, locked initial `20261223000000` and deployed Phase 3 `20261227040000`. Repeat runs preserve synthetic PG/shop/owner fixtures. Strict public/private lint clean in every target. Twelve query plans measured on 20,000 rolled-back synthetic listings. |
+| `scripts/verify-stage2-authorization.ps1` | Passed 216 pgTAP assertions/seven files, staff operator rehearsal, 9 backend and 11 Auth/session units, and 44 Auth/authorization/profile/media integration cases. |
+| Expanded final `test:media:integration` | Seven passed: all three formats through real Storage/WASM, finalization/replay, raw read/re-upload denial, moderation/signed display/hide, spoof rejection, physical raw cleanup, versioned removal, evidence holds and failed/successful physical deletion retries for both derivative keys. |
+| `npm run lint`, `npm run typecheck` | Passed. |
+| `npm run build:pages`, `npm run verify:pages` | Passed: ten required routes, 39 browser chunks, 291 exported files; backend/WASM/server-only code excluded. |
+| `npm audit --audit-level=high` | Passed with network access: zero vulnerabilities. |
+| Operators | PowerShell parsing and fail-closed workflow/environment tests passed. Secret-bearing SQL template/stdin and closed-gate scheduling adapter passed without provider writes. Actual hosted scheduling is pending. |
+| Source secrets | Limited local credential-pattern inspection and staged whitespace/syntax checks passed. A full local gitleaks container scan was rejected by automatic approval review because an external image would receive the repository source; it was not retried. The existing protected CI secret scan remains pending publication. |
+
+Only disposable projects enable synthetic Auth for provider/JWT integration. Repository `realLoginEnabled=false`, Pages mock mode and hosted Auth settings are unchanged by those tests. Staging Vault **names only** were inspected read-only: no existing Vault entries. No credential values were printed.
+
+## Runtime evidence and trade-off
+
+Pinned Apache-2.0 `@imagemagick/magick-wasm@0.0.47`; generated x86 WASM is 15,647,232 bytes, SHA-256 `c4a8388424d5cd4989918ac953bb977d6c7ddccc1a76ad2a95fe3eeda86c0157`. Vendor output is ignored and recreated/verified by CI. The standard sRGB target profile is CC0, attributed in `srgb-profile.ts`.
+
+Actual local Edge boundary measurements include initialization plus normalization and four distinct worker IDs:
+
+| Source | Processing wall time | Display / thumbnail bytes |
+| --- | ---: | ---: |
+| JPEG 4096×1024 | 440.8 ms | 11,621 / 1,442 |
+| PNG 2048×2048, 16-bit | 646.6 ms | 29,735 / 3,546 |
+| WebP 1024×4096 | 427.1 ms | 12,240 / 1,472 |
+| JPEG repeated request | 366.5 ms, new worker | 11,621 / 1,442 |
+
+Latest Node CPU measurements were 235/516/173 ms respectively. Edge heap-total plus external allocation stayed below 84 MB. Edge reports RSS as zero, so these are **not** independent resident/peak-memory measurements. These are local synthetic measurements, not hosted benchmarks or worst-case guarantees. Allocation limits, no disk cache, input/pixel bounds and provider resource enforcement remain mandatory. Output-cap failures stay non-ready.
+
+CPU is cumulative per provider worker. The tested runtime mocks `Deno.exit`; listener shutdown alone left a pooled worker without a listener. After one authorized job, the processor raises a sanitized expected `MEDIA_WORKER_RETIRED` terminal exception 100 ms after response creation. Repeated local requests proved fresh workers and successful response delivery. This costs a cold start and expected runtime error log per invocation; monitoring must distinguish that exact fixed code. Hosted flush/retirement/resource behavior still needs acceptance before enabling uploads. Failure never falls back to browser trust or paid processing.
+
+## Hosted acceptance still required
+
+The repository states: “Do not push, merge, rebase, reset, or overwrite project history without an explicit decision” (`ROOM_POINT_REMAINING_PROJECT_DETAILS.md`, line 1217). Prepare the reviewed local commit first, then request publication/staging approval. This implementation request does not authorize a new production rollout.
+
+After approval: store the **existing staging** retention credential directly in GitHub's protected staging environment as `RETENTION_CRON_SECRET`; create/decrypt-verify an encrypted staging backup; publish the tested source to main; run protected CI for staging. Verify nine ledger entries, all three function sources/static-asset digest, private bucket/RPC/RLS boundaries, disabled Auth, closed upload gate, budget and Vault/cron settings. Benchmark hosted JPEG/PNG/WebP boundaries before temporary synthetic-only upload acceptance. Exercise the ten-step upload/moderation/display/revocation flow with synthetic identities, remove fixtures, close the gate, recheck Auth and record exact runs/results here. Production requires a separate approval.
+
+`scripts/verify-stage4-hosted.ps1` is prepared for source/read-only/closed-gate checks and optional rolled-back staging policy tests; it is not yet claimed remotely passed. Stage 4.3 retains the full security/expiry/concurrency matrix; Stage 4.4 retains browser integration. Real onboarding and full Phase 4 completion are not claimed.

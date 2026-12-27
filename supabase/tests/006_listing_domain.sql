@@ -2,6 +2,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path=public,extensions;
 select no_plan();
+\ir helpers/domain.inc
 insert into auth.users(id,email,email_confirmed_at,raw_user_meta_data) values
  ('e1300000-0000-4000-8000-000000000001','domain-owner@example.test',now(),'{"role":"owner"}'),
  ('e1300000-0000-4000-8000-000000000002','domain-other@example.test',now(),'{"role":"owner"}'),
@@ -26,12 +27,16 @@ begin
    case when action='save_revision' and r.status is distinct from 'draft' then null else r.id end,
    r.version,reason);
 end;$$;
-create function pg_temp.add_domain_photo() returns void language sql as $$
+create function pg_temp.add_domain_photo() returns void language plpgsql as $$
+declare media uuid;
+begin
  insert into public.listing_media(listing_id,revision_id,uploaded_by,storage_path,mime_type,byte_size,
   processing_state,width,height,checksum)
  select listing_id,id,submitted_by,'synthetic-domain/'||id||'.jpg','image/jpeg',100,
   'ready',640,480,repeat('b',64) from public.listing_revisions
- where listing_id=(select listing_id from domain_state) and status='draft';
+ where listing_id=(select listing_id from domain_state) and status='draft' returning id into media;
+ perform pg_temp.attest_media_fixture(media);
+end;
 $$;
 select ok(not has_table_privilege('anon','public.listings','SELECT'),'anonymous base-table access revoked');
 select ok(has_table_privilege('anon','public.public_listings','SELECT'),'anonymous explicit projection is granted');

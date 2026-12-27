@@ -15,8 +15,10 @@
     "test:pages-boundary": "node --test tests/unit/pages-boundary.test.mjs",
     "test:backend": "node --test tests/unit/backend-validation.test.mjs tests/unit/staff-operator.test.mjs tests/unit/authorization.test.mjs tests/unit/public-listing.test.mjs",
     "test:auth": "node --test tests/unit/auth-provider.test.mjs tests/unit/static-session.test.mjs",
+    "test:media": "node --test --test-concurrency=1 tests/unit/media-policy.test.mjs tests/unit/media-normalizer.test.mjs tests/unit/media-operator.test.mjs",
+    "test:media:integration": "pwsh -NoProfile -File scripts/verify-stage2-auth.ps1 -VerifyDatabasePolicies -MediaOnly",
     "test:authorization": "pwsh -NoProfile -File scripts/verify-stage2-authorization.ps1",
-    "test:auth:integration": "node --test --test-concurrency=1 tests/integration/auth-provider.test.mjs tests/integration/profile-records.test.mjs tests/integration/authorization.test.mjs",
+    "test:auth:integration": "node --test --test-concurrency=1 tests/integration/auth-provider.test.mjs tests/integration/profile-records.test.mjs tests/integration/authorization.test.mjs tests/integration/media-upload.test.mjs",
     "test:api": "node --test tests/integration/local-api.test.mjs",
     "test:e2e": "playwright test"
   },
@@ -27,6 +29,7 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@imagemagick/magick-wasm": "0.0.47",
     "@playwright/test": "^1.66.1",
     "@types/node": "24.19.5",
     "@types/react": "19.3.4",

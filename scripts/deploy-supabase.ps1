@@ -22,6 +22,9 @@ if ($env:GITHUB_ACTIONS -cne 'true' -or $env:GITHUB_REF -cne 'refs/heads/main' -
 if (-not $env:SUPABASE_ACCESS_TOKEN) {
   throw "Set SUPABASE_ACCESS_TOKEN in the $Environment GitHub environment before applying a release."
 }
+if (-not $MigrationsOnly -and $env:ROOM_POINT_MEDIA_RETENTION_SECRET -cnotmatch '^[A-F0-9]{64}$') {
+  throw 'Full media deployment requires the existing retention credential in the protected GitHub environment.'
+}
 
 $root = Split-Path -Parent $PSScriptRoot
 $migrationFlags = @("--remote=$ProjectRef", '--yes')
@@ -36,6 +39,9 @@ if ($MigrationsOnly) {
 Write-Host "Deploying Edge Functions"
 supabase --workdir $root functions deploy api "--remote=$ProjectRef" --yes
 supabase --workdir $root functions deploy retention "--remote=$ProjectRef" --yes
+node (Join-Path $PSScriptRoot 'prepare-media-processor.mjs')
+supabase --workdir $root functions deploy media-processor "--remote=$ProjectRef" --yes
+& (Join-Path $PSScriptRoot 'configure-stage4-media.ps1') -Environment $Environment
 
 Write-Host "Deployment completed for $Environment. Configure public variables and protected function secrets separately."
 

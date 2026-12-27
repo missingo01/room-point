@@ -1,6 +1,6 @@
 #Requires -Version 7.4
 [CmdletBinding()]
-param([switch]$VerifyDatabasePolicies)
+param([switch]$VerifyDatabasePolicies, [switch]$MediaOnly)
 
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
@@ -24,10 +24,12 @@ $oldService = $env:ROOM_POINT_AUTH_TEST_SERVICE_KEY
 $oldMail = $env:ROOM_POINT_AUTH_TEST_MAIL
 $oldWorkspace = $env:ROOM_POINT_AUTH_TEST_WORKSPACE
 try {
+  node (Join-Path $PSScriptRoot 'prepare-media-processor.mjs')
   New-Item -ItemType Directory -Path $configDir | Out-Null
   foreach ($name in @('migrations', 'seed.sql', 'tests', 'functions')) {
     Copy-Item -LiteralPath (Join-Path $root "supabase/$name") -Destination $configDir -Recurse
   }
+  "ROOM_POINT_PUBLIC_SUPABASE_URL=http://127.0.0.1:$($ports[0])" | Set-Content -LiteralPath (Join-Path $configDir 'functions/.env')
   @"
 project_id = "$project"
 [api]
@@ -56,9 +58,12 @@ enabled = $($VerifyDatabasePolicies.IsPresent.ToString().ToLowerInvariant())
 policy = "per_worker"
 [functions.api]
 verify_jwt = false
+[functions.media-processor]
+verify_jwt = false
+static_files = ["./functions/media-processor/vendor/magick.wasm"]
 "@ | Set-Content -LiteralPath (Join-Path $configDir 'config.toml')
 
-  $rpExcluded = @('realtime', 'storage-api', 'imgproxy', 'postgres-meta', 'studio', 'logflare', 'vector', 'supavisor')
+  $rpExcluded = @('realtime', 'imgproxy', 'postgres-meta', 'studio', 'logflare', 'vector', 'supavisor')
   if (-not $VerifyDatabasePolicies) { $rpExcluded += 'edge-runtime' }
   & (Join-Path $PSScriptRoot 'start-local-supabase.ps1') -Workspace $workspace -Exclude $rpExcluded
   $statusLines = npx --yes supabase@3.8.0 --workdir $workspace status --output env
@@ -104,7 +109,10 @@ select jsonb_build_object(
     Write-Host 'Staff operator grant, revocation, repeat revocation, SQL quoting and audit context passed.'
   }
   Push-Location -LiteralPath $root
-  try { npm run test:auth:integration } finally { Pop-Location }
+  try {
+    if ($MediaOnly) { node --test --test-concurrency=1 tests/integration/media-upload.test.mjs }
+    else { npm run test:auth:integration }
+  } finally { Pop-Location }
 } finally {
   $env:ROOM_POINT_AUTH_TEST_GATEWAY = $oldGateway
   $env:ROOM_POINT_AUTH_TEST_ANON_KEY = $oldAnon

@@ -1,6 +1,6 @@
 # Room Point implementation status
 
-Last policy review: 27 December 2026 UTC for Stage 4.1 media decisions and repository compatibility. Last hosted rollout remains the verified Phase 3 release below; no new hosted/Docker/media-processing claim is made by the policy-only stage. Other results retain their recorded scopes/dates.
+Last implementation review: 27 December 2026 UTC. Stage 4.2 is implemented and locally accepted, awaiting explicit publication and hosted staging acceptance. The last hosted rollout remains Phase 3 below. Other results retain their recorded scopes/dates.
 
 ## Current backend release status
 
@@ -12,7 +12,13 @@ Phase 3 Stages 3.1–3.5 are **100% complete for the approved disabled-login sco
 
 **100% complete for Stage 4.1.** All twelve media decisions are frozen in [policy `rp-media-v1`](architecture/media-policy.md), covering photo/file/type/dimension limits, SVG/animation rejection, metadata removal, malware-control trade-off, abandoned/rejected/removed retention and fixed private variants under the Free constraint. [Handoff and verification](../instructions/ROOM_POINT_PHASE_4_STAGE_4_1_MEDIA_POLICY.md).
 
-This is policy-definition completion. Trusted upload/re-encoding/provenance, private quarantine, reservation accounting, physical Storage cleanup, cache controls and frontend integration are not implemented by this change. **Stages 4.2–4.4 and the full Phase 4 media exit gate remain pending.** Current database constraints and 60-second signing are existing foundation controls, not evidence of a working byte-processing pipeline. Real login stays disabled and Pages remains static/mock.
+This is the policy-definition checkpoint. The subsequent Stage 4.2 local implementation and separate hosted acceptance boundary are recorded below. Real login stays disabled and Pages remains static/mock.
+
+## Phase 4 Stage 4.2 — Staged upload flow
+
+Backend implementation/local acceptance passed: owner/draft/version-bound reservations, JWT/RLS quarantine uploads, pinned WASM validation/re-encoding/metadata stripping, immutable JPEG variants, server-only provenance, moderation-aware signed access, quota reservations, cleanup holds/retries and protected scheduling/deployment. Passed 216 database assertions, the full 44-case provider/authorization run, seven expanded byte/Storage media cases, 11 media/codec/operator tests, migration rehearsals and Pages boundaries. [Exact evidence and rollout handoff](../instructions/ROOM_POINT_PHASE_4_STAGE_4_2_STAGED_UPLOADS.md).
+
+**Hosted staging is not deployed or accepted yet; Stage 4.2 is not marked 100% complete.** Publication needs an explicit repository decision and the existing staging retention credential in GitHub's staging environment. Hosted migrations, third function, Vault/schedule and runtime benchmarks remain pending. Production remains Phase 3 and requires separate approval. Stage 4.3 full security/expiry acceptance and Stage 4.4 frontend integration remain separate.
 
 ## Completed: Phase 0 backend decisions and integration contract
 

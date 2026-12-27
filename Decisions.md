@@ -390,3 +390,18 @@ Do not log trivial formatting-only edits. If a decision changes a previous decis
 - **Trade-off accepted:** Text comparison preserves the managed table type and avoids invalid casts while retaining owner-scoped access checks.
 - **Affected files:** `supabase/migrations/20261223000000_room_point_initial_schema.sql`.
 
+### 2026-12-27 — Stage 4.2 staged media implementation and local acceptance
+
+- **Decision:** Use ten-minute database reservations plus the verified owner's JWT and exact-path Storage INSERT RLS, rather than provider signed-upload tokens. Finalization revokes the reservation and never trusts browser-supplied object paths or processing facts.
+- **Reason:** Provider signed-upload URLs last two hours; revocable reservations enforce the shorter policy lifetime and stop raw re-upload after processing/deletion.
+- **Alternatives:** Reusable provider upload tokens; proxy all image bytes through the API; browser-only normalization.
+- **Trade-off:** The browser needs its existing provider session for direct quarantine upload. Real login remains disabled; only disposable synthetic acceptance accounts exercise this path.
+- **Decision:** Pin Apache-2.0 ImageMagick WASM 0.0.47 and verify its generated x86 asset digest. Reconstruct two JPEG variants sequentially, convert color, apply orientation and strip metadata. No native, paid or third-party scanning fallback.
+- **Reason/trade-off:** This supports JPEG/PNG/WebP under a bounded decoder in the Edge runtime, but actual runtime/worker-reuse feasibility must pass before enabling uploads. The default database upload gate is closed.
+- **Runtime decision:** One authorized processing job per decoder isolate. The tested Supabase runtime mocks `Deno.exit`; `serve().shutdown()` closes the listener without reliably retiring the pooled isolate. A delayed, sanitized `MEDIA_WORKER_RETIRED` terminal exception retires it after the small response; repeated real Edge calls proved distinct workers. Concurrent processing fails busy.
+- **Alternatives/trade-off:** Worker reuse and listener shutdown were tested and rejected. Intentional retirement creates an expected runtime error log and cold start per job; monitoring must distinguish this exact fixed code. Hosted response flushing, retirement and resource behavior require staging acceptance before enabling uploads. The 100 ms flush delay is locally verified, not a hosted guarantee.
+- **Operations decision:** Deploy the third function and configure fifteen-minute cleanup only through successful protected CI. Reuse the environment-specific retention credential in GitHub environment secrets and encrypted database Vault. Send secret-bearing SQL only on stdin, suppress provider errors, and keep the cron command credential-free. Deployment configures the budget and leaves uploads disabled.
+- **Fixture decision:** Historical SQL/query-plan fixtures explicitly create synthetic provenance through test-only helpers. They are never application migrations/seeds or byte-validation evidence; actual Storage/WASM integration supplies that evidence.
+- **Verified locally:** 216 pgTAP assertions; full Auth/authorization integration (44 cases including initial media acceptance), followed by seven expanded media cases; 11 media/codec/operator tests; fresh/three upgrade/repeat rehearsals with clean strict lint; Pages export/boundaries; zero dependency advisories. Hosted rollout remains pending.
+- **Affected:** Shared media modules, processor/API/retention functions, two forward migrations, CI/deployment/operator scripts, tests, API contract and asset preparation. Exact evidence and limits: `instructions/ROOM_POINT_PHASE_4_STAGE_4_2_STAGED_UPLOADS.md`.
+

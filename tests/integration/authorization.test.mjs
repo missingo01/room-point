@@ -125,9 +125,10 @@ commit;`);
         assert.equal(result.error, null, JSON.stringify(result.error));
         state = result.data;
       };
-      sql(`insert into public.listing_media(listing_id,revision_id,uploaded_by,storage_path,mime_type,byte_size,
+      sql(readFileSync("supabase/tests/helpers/domain.inc", "utf8") + `insert into public.listing_media(listing_id,revision_id,uploaded_by,storage_path,mime_type,byte_size,
         processing_state,width,height,checksum) values('${domainListing}','${state.revision_id}','${accounts.ownerA.id}',
-        'synthetic-domain/${state.revision_id}.jpg','image/jpeg',100,'ready',640,480,repeat('b',64));`);
+        'synthetic-domain/${state.revision_id}.jpg','image/jpeg',100,'ready',640,480,repeat('b',64));
+        select pg_temp.attest_media_fixture(id) from public.listing_media where revision_id='${state.revision_id}';`);
       await command("submit");
       assert.equal((await request(null, `listings/${slug}-domain`)).status, 404);
       const selfApproval = await admin.rpc("transition_listing", { p_actor_id: accounts.ownerA.id,

@@ -5,7 +5,7 @@
 **Frontend display name:** Roommx  
 **Repository:** missingo01/room-point  
 **Frontend hosting:** GitHub Pages at https://missingo01.github.io/room-point/  
-**Plan status:** Phase 0 frozen. Phase 1 deployed. Phase 2 disabled-login foundation deployed and verified in both environments at `b154978`; production run `51967041290` succeeded on 27 December 2026. Phase 3 Stages 3.1–3.5 are 100% complete for the approved disabled-login scope, deployed and verified in staging and production at `e3a5a22`; owner-approved production run `52054051127` completed at 04:21:18Z on 27 December 2026. Real login remains disabled. Phase 4 Stage 4.1 media policy definition is 100% complete; Stages 4.2–4.4 implementation/acceptance remain pending. [Phase 3 evidence](ROOM_POINT_PHASE_3_LISTING_DOMAIN.md); [Stage 4.1 policy handoff](ROOM_POINT_PHASE_4_STAGE_4_1_MEDIA_POLICY.md).
+**Plan status:** Phase 0 frozen. Phase 1 deployed. Phase 2 disabled-login foundation deployed and verified in both environments at `b154978`; production run `51967041290` succeeded on 27 December 2026. Phase 3 Stages 3.1–3.5 are 100% complete for the approved disabled-login scope, deployed and verified in staging and production at `e3a5a22`; owner-approved production run `52054051127` completed at 04:21:18Z on 27 December 2026. Real login remains disabled. Phase 4 Stage 4.1 media policy definition is 100% complete; Stage 4.2 is implemented and locally accepted, pending publication/hosted staging acceptance; Stages 4.3–4.4 remain pending. [Phase 3 evidence](ROOM_POINT_PHASE_3_LISTING_DOMAIN.md); [Stage 4.1 policy handoff](ROOM_POINT_PHASE_4_STAGE_4_1_MEDIA_POLICY.md).
 
 **Fresh release check — 26 December 2026 UTC:** Run `51962465551`, attempt 2, succeeded at `b154978`, with all 12 CI checks successful. Staging's ledger reaches `20261226125804`, and its 141 hosted policy assertions passed. Downloaded source confirms ACTIVE `api` version 2 and matching unchanged `retention` version 1. Live disabled-login, health/CORS, access-denial and authorized retention checks passed. This historical staging-only checkpoint was superseded by successful production run `51967041290` on 27 December 2026. [Completed staging evidence and production boundary](ROOM_POINT_PHASE_2_STAGING_RELEASE.md)
 
@@ -843,6 +843,8 @@ Decide:
 The current frontend uses synthetic images and local data-URL previews. Those are not a production upload pipeline.
 
 ## Stage 4.2 — Staged upload flow
+
+**27 December 2026 checkpoint:** Backend implementation and local acceptance passed. Hosted staging release/acceptance is pending an explicit publication decision; this stage is not marked 100% hosted-complete. [Evidence and handoff](ROOM_POINT_PHASE_4_STAGE_4_2_STAGED_UPLOADS.md). Real login remains disabled, uploads default closed and Pages remains mock.
 
 Recommended flow:
 

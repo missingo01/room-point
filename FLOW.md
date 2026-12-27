@@ -33,7 +33,7 @@ Protected run `51967041290` used workflow controls `2d11c1e` and application pay
 
 `create_listing_draft` validates the active owner, whitelist snapshot and active city/locality. `transition_listing` locks the actor, listing, revision and staff membership in order; checks current versions; saves a draft revision, freezes its snapshot at submission, and permits an independent active reviewer to approve/reject. Approval moves `published_revision_id` and public update time atomically; pending/rejected proposals preserve the prior pointer. Pause, unavailable, hide and archive remove public visibility; reopening needs a fresh approved revision. Each command emits its audit event in the same transaction.
 
-Public Edge list/detail handlers use anonymous credentials for `browse_listings`, a typed, capped read service returning the `public_listings` barrier view row type. `browse_listings` validates filter/cursor arguments and executes the private whitelist query with bound parameters and a 51-row maximum, so indexes and pagination run before revision/photo expansion. `public-listing.ts` performs a second explicit response projection. The direct view remains restricted to approved public fields and photo IDs. Anonymous base-table SELECT is revoked. The view checks active owner/location, published lifecycle, same-listing approved schema-1 revision and processed/approved photo metadata. Public signed-media access accepts only the current published revision; owners/staff retain private review access. Pages remains static and mock mode stays enabled. Actual upload/re-encoding and feature-specific writer screens remain later phases.
+Public Edge list/detail handlers use anonymous credentials for `browse_listings`, a typed, capped read service returning the `public_listings` barrier view row type. `browse_listings` validates filter/cursor arguments and executes the private whitelist query with bound parameters and a 51-row maximum, so indexes and pagination run before revision/photo expansion. `public-listing.ts` performs a second explicit response projection. The direct view remains restricted to approved public fields and photo IDs. Anonymous base-table SELECT is revoked. The view checks active owner/location, published lifecycle, same-listing approved schema-1 revision and processed/approved photo metadata. Public signed-media access accepts only the current published revision; owners/staff retain private review access. Pages remains static and mock mode stays enabled. The locally accepted Stage 4.2 upload/re-encoding path is recorded below; hosted rollout and feature-specific writer screens remain separate.
 
 ### Phase 2 release-readiness verification
 
@@ -302,21 +302,21 @@ The verifier then checks Auth providers remain disabled, Auth/API health, empty 
 
 The backend plan's twelve Stage 4.1 questions resolve to [`rp-media-v1`](docs/architecture/media-policy.md); the [Stage 4.1 handoff](instructions/ROOM_POINT_PHASE_4_STAGE_4_1_MEDIA_POLICY.md) records the compatibility/verification matrix. This is a documentation contract, not a module currently imported by an upload handler.
 
-Actual current execution remains:
+At the Stage 4.1 checkpoint, execution was as follows. Stage 4.2 below supersedes this backend description locally; hosted projects remain Phase 3 until separately deployed:
 
 - Demo owner photo selection → browser FileReader/data-URL preview/local state; it does not perform trusted normalization or hosted upload.
 - External signed-media GET → `authorized_media_path` → private Storage `createSignedUrl(..., 60)` → transient URL response. Existing role/revision/readiness checks apply; variant lookup and dedicated cache headers are not implemented yet.
 - Protected retention POST → `run_retention_jobs` → expiry of database enquiry/report/audit/idempotency/rate-limit records. It does not delete Storage bytes.
 
-Stage 4.2 must implement the policy's owner/draft-bound reservation → separate private quarantine → bounded trusted decode/metadata removal → fixed display/thumbnail JPEG outputs → provenance/atomic finalization and independent moderation. Cleanup must recheck references/holds and remove every Storage derivative by its deadline. These arrows are the required next-stage contract, not an executing pipeline or a claimed passing staging media test. Stages 4.3/4.4 supply actual byte/security/expiration/deletion and Pages image acceptance. Real login remains disabled and Pages stays static/mock.
+Stage 4.2 now implements and locally exercises reservation → private quarantine → trusted normalization/metadata removal → two JPEG variants → atomic provenance, moderation and signed access. Hosted staging acceptance is pending. Stages 4.3/4.4 retain full media security/expiration and Pages image integration. Real login remains disabled and Pages stays static/mock.
 
 ## Storage access flow
 
 1. A client requests a media resource through the signed-media API route.
-2. The Edge Function calls the service-only `authorized_media_path()` RPC.
+2. The Stage 4.2 Edge Function calls service-only `authorized_media_variant()` for display/thumbnail (`authorized_media_path` remains a display compatibility wrapper).
 3. The database predicate checks deletion, matching revision/listing state and eligible public, active owner or active staff access before returning a Storage path.
 4. It asks the private Storage bucket for a 60-second signed URL.
-5. The API returns the signed URL; the browser never receives a public bucket or service-role credential.
+5. The API returns the URL with `Cache-Control: private, no-store`; the browser never receives a public bucket or service-role credential. Existing URLs can survive issuance revocation until their sixty-second expiry.
 
 ## Data and authorization flow
 
@@ -366,4 +366,15 @@ The local stack is disposable and uses synthetic data. Staging and production ar
 2. Each rehearsal creates a temporary Supabase workspace and starts a new local Postgres instance with the provider schemas. The verifier checks the empty application baseline and applies migrations with the Supabase CLI. The local bootstrap stages the three Storage text casts in an execution copy of the locked file. The forward migration applies the final Storage policies.
 3. For upgrades, the verifier applies the baseline subset, loads `supabase/fixtures/stage1.sql`, snapshots its synthetic rows, and adds the pending migrations. It queries the migration ledger, checks the schema and strict application lint, and compares the fixture snapshot after a repeat invocation. The RLS job checks the Storage policies with synthetic object metadata.
 4. A cleanup step stops each disposable instance, validates the temporary path, and removes its workspace including hidden Supabase state. The CI logs carry the exact migration versions. Hosted pushes go through the protected backend workflow and its deployment script.
+
+### Stage 4.2 staged media path (implemented/locally accepted; hosted rollout pending)
+
+1. A verified active owner requests `POST /v1/owner/revisions/{revision}/media-uploads` with current listing/revision versions, media declaration, sort order and an idempotency header. The API bounds input and rate-limits before the service-only reservation RPC locks ownership, draft state, slots and project capacity.
+2. The response contains a generated quarantine path and ten-minute expiry. The browser uploads directly with its provider JWT. Storage INSERT RLS checks the live exact-path reservation; no raw read, overwrite, delete or direct normalized upload is granted.
+3. Owner finalization acquires a processing lease. The API invokes the service-only `media-processor`; the worker fetches only the database-selected raw object, checks actual bytes, normalizes pixels, uploads immutable display/thumbnail JPEGs, and atomically commits server-only provenance and updated versions. Successful raw removal is immediate; failures remain cleanup work.
+4. Existing submission/independent moderation commands require provenanced ready photos. `/v1/media/{id}?variant=display|thumbnail` rechecks publication or private review authority and returns a 60-second signed capability with `private, no-store` response caching.
+5. Retention claims eligible unreferenced/unheld objects, physically deletes via Storage, then acknowledges deletion or retry. The operator-configured schedule dispatches the protected retention function. Uploaded bytes and signed tokens are never audit payloads.
+6. Pages remains static/mock and real login remains disabled. Stage 4.4 browser integration is separate. Local and hosted verification/deployment status is recorded explicitly in the Stage 4.2 handoff.
+7. `prepare-media-processor.mjs` verifies the pinned package/WASM digest and creates an ignored static deployment asset. A processor admits one job, then deliberately retires its isolate with the fixed sanitized `MEDIA_WORKER_RETIRED` exception after response flush. The provider creates a fresh worker for later jobs. This is locally tested; hosted behavior is a pending acceptance check.
+8. Protected deployment installs locked dependencies, prepares the asset, applies migrations, deploys three functions and invokes `configure-stage4-media.ps1`. It validates workflow/environment/CI identity before reading the protected retention credential, sends Vault SQL only on stdin, schedules `private.dispatch_media_cleanup()` every fifteen minutes and leaves uploads disabled. Dispatch reads Vault at runtime; cleanup performs claim → Storage removal → verified acknowledgment/retry. The operator has local gate/adapter tests; hosted scheduling is not yet claimed deployed.
 

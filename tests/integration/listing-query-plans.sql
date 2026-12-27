@@ -29,6 +29,18 @@ insert into public.listing_media(listing_id,revision_id,uploaded_by,storage_path
 select r.listing_id,r.id,r.submitted_by,'phase3-plan/'||r.id||'.jpg','image/jpeg',100,
  'ready','approved',true,640,480,repeat('c',64)
 from public.listing_revisions r join public.listings l on l.id=r.listing_id where l.slug like 'phase3-plan-%';
+-- Test-only SQL provenance for query planning, never an actual processing claim.
+insert into public.media_uploads(id,listing_id,revision_id,owner_id,sort_order,mime_type,extension,declared_size,
+ idempotency_key,raw_path,status,display_path,thumbnail_path,completed_at)
+select m.id,m.listing_id,m.revision_id,m.uploaded_by,0,'image/jpeg','jpg',100,'query-plan-'||m.id,
+ 'test-source/'||m.id,'ready',m.storage_path,'test-thumb/'||m.id,now()
+from public.listing_media m join public.listings l on l.id=m.listing_id where l.slug like 'phase3-plan-%';
+insert into public.media_variants(media_id,variant,storage_path,byte_size,width,height,checksum)
+select u.id,v.kind,case when v.kind='display' then u.display_path else u.thumbnail_path end,100,
+ case when v.kind='display' then 640 else 320 end,case when v.kind='display' then 480 else 240 end,repeat('c',64)
+from public.media_uploads u cross join(values('display'),('thumbnail'))v(kind) where u.idempotency_key like 'query-plan-%';
+update public.listing_media set source_upload_id=id,policy_version='rp-media-v1',processed_at=now()
+ where id in(select id from public.media_uploads where idempotency_key like 'query-plan-%');
 update public.listing_revisions set status='approved' where id in
  (select r.id from public.listing_revisions r join public.listings l on l.id=r.listing_id where l.slug like 'phase3-plan-%');
 update public.listings l set status='published',published_revision_id=r.id,

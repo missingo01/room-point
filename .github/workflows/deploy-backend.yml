@@ -89,6 +89,14 @@ jobs:
         with:
           version: "3.8.0"
 
+      - name: Install pinned media processor dependencies
+        if: inputs.apply && !inputs.migrations_only
+        uses: ./.github/actions/install-frontend
+
+      - name: Prepare verified processor WASM asset
+        if: inputs.apply && !inputs.migrations_only
+        run: node scripts/prepare-media-processor.mjs
+
       - name: Apply the selected Supabase release
         if: inputs.apply
         shell: pwsh
@@ -99,6 +107,7 @@ jobs:
           ROOM_POINT_RELEASE_SOURCE_SHA: ${{ needs.resolve_release.outputs.source_sha }}
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          ROOM_POINT_MEDIA_RETENTION_SECRET: ${{ secrets.RETENTION_CRON_SECRET }}
         run: |
           $actual = git rev-parse HEAD
           if ($actual -cne $env:ROOM_POINT_RELEASE_SOURCE_SHA) { throw 'Deployment checkout does not match the tested source.' }

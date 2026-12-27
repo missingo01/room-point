@@ -18,7 +18,8 @@ begin
     select 1 from unnest(array[
       'profiles', 'staff_memberships', 'cities', 'localities', 'listings',
       'listing_revisions', 'listing_media', 'enquiries', 'enquiry_replies',
-      'listing_reports', 'audit_events', 'idempotency_keys', 'rate_limit_buckets'
+      'listing_reports', 'audit_events', 'idempotency_keys', 'rate_limit_buckets',
+      'media_capacity','media_uploads','media_variants','media_holds','media_deletions'
     ]) as t(name)
     where not exists (
       select 1 from pg_class c

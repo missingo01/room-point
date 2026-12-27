@@ -2,10 +2,15 @@ import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supa
 import { publicListing as mapListing } from "../_shared/public-listing.ts";
 import { listingPageLimit, stringField } from "../_shared/validation.ts";
 import { authorizationContext, bearerCredential, expectedVersion, type AuthorizationContext } from "../_shared/authorization.ts";
+import { mediaJson } from "../_shared/media/io.ts";
+import { uploadInput } from "../_shared/media/policy.ts";
 
 const jsonHeaders = { "Content-Type": "application/json; charset=utf-8", "Vary": "Origin" };
 const apiVersion = "v1";
+const noStore = { "Cache-Control": "private, no-store" };
+const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const bucket = Deno.env.get("SUPABASE_PRIVATE_PHOTO_BUCKET") || "listing-media";
+const publicStorageBase = Deno.env.get("ROOM_POINT_PUBLIC_SUPABASE_URL") || Deno.env.get("SUPABASE_URL")!;
 const allowedOrigins = new Set((Deno.env.get("CORS_ALLOWED_ORIGINS") || "http://localhost:3000,http://127.0.0.1:3000,https://missingo01.github.io").split(",").map((value) => value.trim()).filter(Boolean));
 
 type User = AuthorizationContext;
@@ -227,12 +232,90 @@ async function createReport(request: Request, admin: SupabaseClient, user: User,
 }
 
 async function signedMedia(request: Request, admin: SupabaseClient, user: User | null, mediaId: string) {
-  const { data: path, error: accessError } = await admin.rpc("authorized_media_path", { p_actor_id: user?.id || null, p_media_id: mediaId });
-  if (accessError) return fail(request, 503, "MEDIA_UNAVAILABLE", "The media item is temporarily unavailable.");
-  if (!path) return fail(request, 404, "MEDIA_NOT_FOUND", "The media item could not be found.");
+  const params = new URL(request.url).searchParams, variant = params.get("variant") || "display";
+  if (!uuidPattern.test(mediaId) || !["display", "thumbnail"].includes(variant) || [...params.keys()].some(k => k !== "variant") || params.getAll("variant").length > 1) {
+    return fail(request, 400, "MEDIA_INPUT_INVALID", "Choose a supported media variant.", {}, noStore);
+  }
+  const { data: path, error: accessError } = await admin.rpc("authorized_media_variant", { p_actor: user?.id || null, p_media: mediaId, p_variant: variant });
+  if (accessError) return fail(request, 503, "MEDIA_UNAVAILABLE", "The media item is temporarily unavailable.", {}, noStore);
+  if (!path) return fail(request, 404, "MEDIA_NOT_FOUND", "The media item could not be found.", {}, noStore);
   const { data, error } = await admin.storage.from(bucket).createSignedUrl(path as string, 60);
-  if (error || !data?.signedUrl) return fail(request, 503, "MEDIA_UNAVAILABLE", "The media item is temporarily unavailable.");
-  return ok(request, { url: data.signedUrl, expires_in: 60 });
+  if (error || !data?.signedUrl) return fail(request, 503, "MEDIA_UNAVAILABLE", "The media item is temporarily unavailable.", {}, noStore);
+  const signed = new URL(data.signedUrl);
+  const publicUrl = new URL(signed.pathname + signed.search, publicStorageBase).href;
+  return ok(request, { url: publicUrl, expires_in: 60, variant }, 200, noStore);
+}
+
+function mediaFailure(request: Request, error: { code?: string; message?: string }) {
+  const known = (error.message || "").match(/(?:MEDIA_[A-Z_]+|VERSION_CONFLICT|REQUEST_VERSION_REQUIRED|IDEMPOTENCY_KEY_REUSED|STATE_NOT_ALLOWED|AUTHORIZATION_DENIED)/)?.[0];
+  const code = known || "MEDIA_UNAVAILABLE";
+  let status = 422;
+  if (error.code === "42501") status = 403;
+  else if (error.code === "40001" || error.code === "23505" || ["MEDIA_BUSY", "MEDIA_SOURCE_NOT_READY", "MEDIA_PHOTO_LIMIT", "STATE_NOT_ALLOWED"].includes(code)) status = 409;
+  else if (code === "MEDIA_TICKET_EXPIRED") status = 410;
+  else if (code.includes("UNAVAILABLE") || code === "MEDIA_CAPACITY_EXCEEDED") status = 503;
+  else if (error.code === "22023") status = 400;
+  return fail(request, status, code, "The media request could not be completed. Check its state and try again.", {},
+    { ...noStore, ...(status === 503 || code === "MEDIA_BUSY" ? { "Retry-After": "60" } : {}) });
+}
+async function mediaOwner(request: Request, admin: SupabaseClient, user: User) {
+  if (user.account_type !== "owner") return fail(request, 403, "ROLE_NOT_ALLOWED", "An active owner account is required.", {}, noStore);
+  // Fail closed for new upload work if the rate-limit store is unavailable.
+  const limited = await admin.rpc("consume_rate_limit", { p_bucket_key: `media:${user.id}`, p_limit: 30, p_window_seconds: 60 }).maybeSingle();
+  if (limited.error || !limited.data) return fail(request, 503, "MEDIA_UNAVAILABLE", "Media requests are temporarily unavailable.", {}, noStore);
+  if (!limited.data.allowed) return fail(request, 429, "RATE_LIMITED", "Try again shortly.", {}, { ...noStore, "Retry-After": String(limited.data.retry_after_seconds) });
+  return null;
+}
+async function reserveMedia(request: Request, admin: SupabaseClient, user: User, revision: string) {
+  const denied = await mediaOwner(request, admin, user); if (denied) return denied;
+  const input = await mediaJson(request, ["listing_version", "revision_version", "mime_type", "extension", "byte_size", "sort_order"]);
+  const key = stringField(request.headers.get("idempotency-key"), 8, 160);
+  const listingVersion = expectedVersion(null, input?.listing_version), revisionVersion = expectedVersion(null, input?.revision_version);
+  try { uploadInput(input?.mime_type, input?.extension, input?.byte_size); }
+  catch { return fail(request, 400, "MEDIA_INPUT_INVALID", "Choose a supported static image within the size limit.", {}, noStore); }
+  if (!key || listingVersion === null || revisionVersion === null || !Number.isInteger(input?.sort_order) || Number(input?.sort_order) < 0 || Number(input?.sort_order) > 4) {
+    return fail(request, 400, "MEDIA_INPUT_INVALID", "Current versions, photo order and an idempotency key are required.", {}, noStore);
+  }
+  const { data, error } = await admin.rpc("reserve_media_upload", { p_actor: user.id, p_revision: revision,
+    p_listing_version: listingVersion, p_revision_version: revisionVersion, p_mime: input!.mime_type,
+    p_extension: input!.extension, p_size: input!.byte_size, p_sort: input!.sort_order, p_key: key });
+  if (error) return mediaFailure(request, error);
+  const { raw_path: path, ...result } = data;
+  return ok(request, { ...result, ...(path ? { upload: { bucket: "listing-media-quarantine", path, method: "POST", upsert: false,
+    authorization: "existing-owner-bearer", url: `${publicStorageBase}/storage/v1/object/listing-media-quarantine/${path}` } } : {}) }, 201, noStore);
+}
+async function finalizeMedia(request: Request, admin: SupabaseClient, user: User, id: string) {
+  const denied = await mediaOwner(request, admin, user); if (denied) return denied;
+  const input = await mediaJson(request, ["listing_version", "revision_version"]);
+  const lv = expectedVersion(null, input?.listing_version), rv = expectedVersion(null, input?.revision_version);
+  if (lv === null || rv === null) return fail(request, 400, "VERSION_REQUIRED", "Current listing and revision versions are required.", {}, noStore);
+  const begun = await admin.rpc("begin_media_processing", { p_actor: user.id, p_upload: id, p_listing_version: lv, p_revision_version: rv });
+  if (begun.error) return mediaFailure(request, begun.error);
+  if (begun.data.status === "ready") return ok(request, begun.data, 200, noStore);
+  const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+  let response: Response;
+  try {
+    response = await fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/media-processor`, { method: "POST",
+      headers: { Authorization: `Bearer ${service}`, apikey: service, "Content-Type": "application/json" },
+      body: JSON.stringify({ id, lease_id: begun.data.lease_id }), signal: AbortSignal.timeout(110000) });
+  } catch { return fail(request, 503, "MEDIA_PROCESSING_PENDING", "Check the upload status before retrying finalization.", {}, noStore); }
+  const result = await response.json().catch(() => null);
+  if (!response.ok || !result?.data) return mediaFailure(request, { message: result?.error?.code || "MEDIA_PROCESSING_UNAVAILABLE" });
+  return ok(request, result.data, 200, noStore);
+}
+async function mediaStatus(request: Request, admin: SupabaseClient, user: User, id: string) {
+  if (user.account_type !== "owner") return fail(request, 403, "ROLE_NOT_ALLOWED", "An owner account is required.", {}, noStore);
+  const { data, error } = await admin.rpc("media_upload_status", { p_actor: user.id, p_upload: id });
+  if (error) return mediaFailure(request, error);
+  return data ? ok(request, data, 200, noStore) : fail(request, 404, "MEDIA_NOT_FOUND", "The upload could not be found.", {}, noStore);
+}
+async function removeMedia(request: Request, admin: SupabaseClient, user: User, id: string) {
+  const denied = await mediaOwner(request, admin, user); if (denied) return denied;
+  const input = await mediaJson(request, ["listing_version", "revision_version"]);
+  const lv = expectedVersion(null, input?.listing_version), rv = expectedVersion(null, input?.revision_version);
+  if (lv === null || rv === null) return fail(request, 400, "VERSION_REQUIRED", "Current listing and revision versions are required.", {}, noStore);
+  const { data, error } = await admin.rpc("remove_draft_media", { p_actor: user.id, p_media: id, p_listing_version: lv, p_revision_version: rv });
+  return error ? mediaFailure(request, error) : ok(request, data, 200, noStore);
 }
 
 async function requireStaff(request: Request, _admin: SupabaseClient, user: User) {
@@ -271,6 +354,14 @@ Deno.serve(async (request) => {
     const protectedUser = maybeUser || await authenticated(request, admin, true);
     if (protectedUser instanceof Response) return protectedUser;
     if (!protectedUser) return fail(request, 401, "AUTHENTICATION_REQUIRED", "Sign in is required for this action.");
+    const reserve = path.match(/^\/v1\/owner\/revisions\/([0-9a-f-]{36})\/media-uploads$/i);
+    if (reserve && uuidPattern.test(reserve[1]) && request.method === "POST") return reserveMedia(request, admin, protectedUser, reserve[1]);
+    const upload = path.match(/^\/v1\/owner\/media-uploads\/([0-9a-f-]{36})(?:\/(finalize|remove))?$/i);
+    if (upload && uuidPattern.test(upload[1])) {
+      if (!upload[2] && request.method === "GET") return mediaStatus(request, admin, protectedUser, upload[1]);
+      if (upload[2] === "finalize" && request.method === "POST") return finalizeMedia(request, admin, protectedUser, upload[1]);
+      if (upload[2] === "remove" && request.method === "POST") return removeMedia(request, admin, protectedUser, upload[1]);
+    }
     if (path === `/${apiVersion}/me/enquiries` && request.method === "GET") return listMyEnquiries(request, admin, protectedUser);
     if (path.startsWith(`/${apiVersion}/me/enquiries/`) && request.method === "GET") return enquiryDetail(request, admin, protectedUser, path.split("/")[4] || "");
     if (path.startsWith(`/${apiVersion}/me/enquiries/`) && path.endsWith("/close") && request.method === "POST") return closeEnquiry(request, admin, protectedUser, path.split("/")[4] || "");
@@ -288,8 +379,8 @@ Deno.serve(async (request) => {
       }
     }
     return fail(request, 404, "NOT_FOUND", "The requested API resource was not found.");
-  } catch (error) {
-    console.error("room-point-api", { error, path });
+  } catch {
+    console.error("room-point-api", { event: "request_failed" });
     return fail(request, 500, "INTERNAL_ERROR", "The backend could not complete the request.");
   }
 });

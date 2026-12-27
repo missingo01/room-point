@@ -76,6 +76,8 @@ This follows a layered upload-validation approach; it is not a claim that rewrit
 
 ## Existing enforcement versus required implementation
 
+This table preserves the Stage 4.1 checkpoint. The subsequent [Stage 4.2 handoff](../../instructions/ROOM_POINT_PHASE_4_STAGE_4_2_STAGED_UPLOADS.md) records the locally implemented pipeline, actual byte-processing evidence and pending hosted staging rollout. Policy values are unchanged.
+
 | Area | Verified existing behavior | Work required after Stage 4.1 |
 | --- | --- | --- |
 | Counts/types/bytes | Initial SQL has MIME JPEG/PNG/WebP, 1 byte–5 MiB, sort 0–4; Phase 3 submission requires 1–5 ready photos. | Count reservations atomically; enforce all byte/container/frame rules against actual uploads. |

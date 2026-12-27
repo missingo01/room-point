@@ -178,6 +178,19 @@ jobs:
         shell: pwsh
         run: ./scripts/verify-stage2-authorization.ps1
 
+  media:
+    name: Media normalization and byte-policy tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.source_sha || github.sha }}
+          persist-credentials: false
+      - uses: ./.github/actions/install-frontend
+      - run: node scripts/prepare-media-processor.mjs
+      - run: npm run test:media
+
   dependency_scan:
     name: Dependency advisory scan
     runs-on: ubuntu-latest

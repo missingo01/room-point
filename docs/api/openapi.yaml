@@ -97,8 +97,68 @@ paths:
       security: []
       parameters:
         - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+        - {name: variant, in: query, schema: {type: string, enum: [display, thumbnail], default: display}}
       responses:
-        '200': {description: Short-lived signed media URL}
+        '200': {description: 'Authorized normalized variant URL valid for 60 seconds; Cache-Control private, no-store. No arbitrary transformations.'}
+        '400': {description: Invalid variant or query fields}
+        '404': {description: Media is not visible to this caller}
+        '503': {description: Signing unavailable}
+  /v1/owner/revisions/{revision}/media-uploads:
+    post:
+      description: Reserve one of five logical slots in an owned mutable draft. Ten-minute exact-path quarantine INSERT capability requires the existing owner JWT; raw reads, overwrite and normalized writes are denied.
+      parameters:
+        - {name: revision, in: path, required: true, schema: {type: string, format: uuid}}
+        - {name: Idempotency-Key, in: header, required: true, schema: {type: string, minLength: 8, maxLength: 160}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/MediaReservation'}
+      responses:
+        '201': {description: 'data includes id, status, expires_at, policy_version, current versions and upload bucket/path/url/method POST/upsert false. Use apikey and existing owner Authorization Bearer; never a privileged token. Response is private, no-store.'}
+        '400': {description: Invalid declaration or unknown fields}
+        '401': {description: Verified provider session required}
+        '403': {description: Owner authorization denied}
+        '409': {description: Version, slot, photo-count, state or idempotency conflict}
+        '410': {description: Reservation expired}
+        '429': {description: Thirty new-work requests per owner per minute exceeded}
+        '503': {description: Capacity or processing/cleanup readiness unavailable; Retry-After provided}
+  /v1/owner/media-uploads/{id}:
+    get:
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: 'Owner-only state: reserved, processing, ready, failed or removed; sanitized error_code and latest listing/revision versions. Poll after an uncertain finalize response.'}
+        '404': {description: Unknown or other-owner ticket}
+  /v1/owner/media-uploads/{id}/finalize:
+    post:
+      description: Acquire a single processing lease, validate actual raw bytes, normalize two private JPEGs and commit trusted provenance. A ready replay returns the existing result. No storage path or metadata proof is accepted from the browser.
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/MediaVersions'}
+      responses:
+        '200': {description: Ready media ID, pending independent moderation, and latest versions}
+        '409': {description: Stale versions, missing source or worker busy}
+        '410': {description: Reservation expired}
+        '422': {description: Actual bytes violate rp-media-v1; no publishable attachment is created}
+        '503': {description: Processor unavailable or result uncertain; poll status before retrying}
+  /v1/owner/media-uploads/{id}/remove:
+    post:
+      description: Version-guarded draft removal. Revokes new access immediately and queues scrubbed unreferenced variants for policy retention; live processing must finish or expire first.
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/MediaVersions'}
+      responses:
+        '200': {description: Removed state and latest versions}
+        '409': {description: Version or lifecycle conflict}
 components:
   securitySchemes:
     bearerAuth:
@@ -106,6 +166,24 @@ components:
       scheme: bearer
       bearerFormat: JWT
   schemas:
+    MediaVersions:
+      type: object
+      additionalProperties: false
+      required: [listing_version, revision_version]
+      properties:
+        listing_version: {type: integer, minimum: 1}
+        revision_version: {type: integer, minimum: 1}
+    MediaReservation:
+      type: object
+      additionalProperties: false
+      required: [listing_version, revision_version, mime_type, extension, byte_size, sort_order]
+      properties:
+        listing_version: {type: integer, minimum: 1}
+        revision_version: {type: integer, minimum: 1}
+        mime_type: {type: string, enum: [image/jpeg, image/png, image/webp]}
+        extension: {type: string, enum: [jpg, jpeg, png, webp]}
+        byte_size: {type: integer, minimum: 1, maximum: 5242880}
+        sort_order: {type: integer, minimum: 0, maximum: 4}
     PublicListing:
       type: object
       additionalProperties: false
