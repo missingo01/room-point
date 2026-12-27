@@ -4,7 +4,7 @@ Policy ID: `rp-media-v1`
 Decided: 27 December 2026 UTC
 Scope: Phase 4 Stage 4.1; residential and separate shop listing photos, in isolated local/staging/production environments.
 
-**Status: policy definition and approved Stages 4.2–4.4 acceptance complete.** This remains the authoritative `rp-media-v1` policy. Backend processing/private storage is accepted in staging, the security matrix passed, and static Pages image delivery is implemented and verified against hosted staging. Production remains Phase 3 pending separately approved promotion; full authenticated workflow integration is not claimed. Real login stays disabled and default Pages stays mock; demo identity/localStorage is never upload authority. Phase 0 privacy and retention rules remain in force.
+**Status: policy definition and approved Stages 4.2–4.4 acceptance complete.** This remains the authoritative `rp-media-v1` policy. Backend processing/private storage is accepted in staging, the security matrix passed, and static Pages image delivery is implemented and verified against hosted staging. The separately owner-approved production backend promotion at `e50f65b` completed in protected run `52116998321`, with verified pre/postdeployment exports, source/WASM/RLS/health/privacy/worker checks and actual scheduled cleanup. Production uploads remain closed. See the [production release record](../../instructions/ROOM_POINT_PHASE_4_PRODUCTION_RELEASE.md). Full authenticated workflow integration is not claimed. Real login stays disabled and default Pages stays mock; demo identity/localStorage is never upload authority. Phase 0 privacy and retention rules remain in force.
 
 ## The twelve frozen decisions
 
@@ -78,7 +78,7 @@ This follows a layered upload-validation approach; it is not a claim that rewrit
 
 ## Existing enforcement versus required implementation
 
-This table preserves the Stage 4.1 checkpoint. The subsequent [Stage 4.2 handoff](../../instructions/ROOM_POINT_PHASE_4_STAGE_4_2_STAGED_UPLOADS.md) records the implemented pipeline and accepted hosted staging rollout; the [Stage 4.3 handoff](../../instructions/ROOM_POINT_PHASE_4_STAGE_4_3_MEDIA_SECURITY.md) records the completed local/hosted security matrix and all fourteen passing CI checks. Policy values are unchanged; production promotion remains separate.
+This table preserves the Stage 4.1 checkpoint. The subsequent [Stage 4.2 handoff](../../instructions/ROOM_POINT_PHASE_4_STAGE_4_2_STAGED_UPLOADS.md) records the implemented pipeline and accepted hosted staging rollout; the [Stage 4.3 handoff](../../instructions/ROOM_POINT_PHASE_4_STAGE_4_3_MEDIA_SECURITY.md) records the completed local/hosted security matrix and all fourteen passing CI checks. Policy values are unchanged; the subsequent [production promotion](../../instructions/ROOM_POINT_PHASE_4_PRODUCTION_RELEASE.md) is complete with real login and uploads disabled.
 
 | Area | Verified existing behavior | Work required after Stage 4.1 |
 | --- | --- | --- |
@@ -90,4 +90,4 @@ This table preserves the Stage 4.1 checkpoint. The subsequent [Stage 4.2 handoff
 | Serving/frontend | Pages remains static/mock with synthetic images/data-URL previews. Current signing handler does not add a dedicated no-store policy. | Add the cache contract, allowlisted variant requests, placeholders and static-compatible signed-image rendering in Stages 4.2–4.4. |
 | Login/deployment | `realLoginEnabled = false`; Pages pins mock mode. | Keep this unchanged throughout Phase 4 unless the owner separately authorizes real login. Stage 4.1 needs no migration, deployment, bucket change or new credential. |
 
-All twelve policy questions are resolved. After this historical Stage 4.1 checkpoint, Stage 4.2 passed the staged backend upload/validation/display/revocation flow, Stage 4.3 passed the media-security matrix, and **Stage 4.4 passed static Pages image integration plus the hosted staging exit gate**. Production Phase 4 promotion, default-frontend API-mode activation and full authenticated owner/student/staff workflows remain separate. Real login remains disabled and normal Pages stays mock; production launch is not claimed here.
+All twelve policy questions are resolved. After this historical Stage 4.1 checkpoint, Stage 4.2 passed the staged backend upload/validation/display/revocation flow, Stage 4.3 passed the media-security matrix, and **Stage 4.4 passed static Pages image integration plus the hosted staging exit gate**. Production Phase 4 backend promotion subsequently completed as recorded in the production release handoff. Default-frontend API-mode activation and full authenticated owner/student/staff workflows remain separate. Real login remains disabled and normal Pages stays mock; production launch is not claimed here.

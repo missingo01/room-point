@@ -1,0 +1,350 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "verification_date_utc": "2026-12-27",
+  "scope": "Approved Phase 4 production backend promotion; real login and uploads disabled",
+  "approved_source_sha": "e50f65bda858e4d3e434ddac8495b402f1989d27",
+  "workflow_controls_sha": "a897eea1801ccb6b5108e5c42d2515c07c086d96",
+  "project_ref": "xlixjbcuvlpkdjdysqaw",
+  "protected_ci": {
+    "run_id": 52116998321,
+    "url": "https://github.com/missingo01/room-point/actions/runs/52116998321",
+    "conclusion": "success",
+    "created_at": "2026-12-27T13:39:53Z",
+    "updated_at": "2026-12-27T16:40:50Z",
+    "ci_checks_passed": 14,
+    "total_jobs_passed": 16,
+    "jobs": [
+      {
+        "id": 161152837133,
+        "name": "resolve_release",
+        "conclusion": "success"
+      },
+      {
+        "id": 161152997223,
+        "name": "ci / Row-level security tests",
+        "conclusion": "success"
+      },
+      {
+        "id": 161152997235,
+        "name": "ci / Frontend Pages build",
+        "conclusion": "success"
+      },
+      {
+        "id": 161152997245,
+        "name": "ci / Frontend production build",
+        "conclusion": "success"
+      },
+      {
+        "id": 161152997250,
+        "name": "ci / Fresh and upgrade database migrations",
+        "conclusion": "success"
+      },
+      {
+        "id": 161152997251,
+        "name": "ci / Backend unit tests",
+        "conclusion": "success"
+      },
+      {
+        "id": 161152997274,
+        "name": "ci / Frontend lint",
+        "conclusion": "success"
+      },
+      {
+        "id": 161152997286,
+        "name": "ci / Media normalization and byte-policy tests",
+        "conclusion": "success"
+      },
+      {
+        "id": 161152997306,
+        "name": "ci / Source secret scan",
+        "conclusion": "success"
+      },
+      {
+        "id": 161152997314,
+        "name": "ci / Browser acceptance tests",
+        "conclusion": "success"
+      },
+      {
+        "id": 161152997343,
+        "name": "ci / Media security acceptance",
+        "conclusion": "success"
+      },
+      {
+        "id": 161152997349,
+        "name": "ci / Frontend type-check",
+        "conclusion": "success"
+      },
+      {
+        "id": 161152997372,
+        "name": "ci / Dependency advisory scan",
+        "conclusion": "success"
+      },
+      {
+        "id": 161152997399,
+        "name": "ci / Local API integration tests",
+        "conclusion": "success"
+      },
+      {
+        "id": 161152997400,
+        "name": "ci / Disabled Auth and disposable provider tests",
+        "conclusion": "success"
+      },
+      {
+        "id": 161155064819,
+        "name": "deploy",
+        "conclusion": "success"
+      }
+    ],
+    "production_review": {
+      "state": "approved",
+      "reviewer": "missingo01",
+      "environment": "production",
+      "environment_id": 31977456591,
+      "deployment_id": 8881986050,
+      "allowed_branch": "main",
+      "protection_bypass": false
+    },
+    "exact_source_logged": true,
+    "apply_completed_at": "2026-12-27T16:40:46.617Z"
+  },
+  "backup_verification": {
+    "encryption": "Windows DPAPI CurrentUser; plaintext export retained only in memory",
+    "original_export_decryption_comparison": true,
+    "independent_sql_structure_readback": true,
+    "database_restore_rehearsal_performed": false,
+    "storage_object_bytes_included": false,
+    "production_storage_object_count": 0,
+    "portable_offsite_recovery_claimed": false,
+    "sets": [
+      {
+        "phase": "before_deployment",
+        "directory": "%LOCALAPPDATA%/RoomPoint/backups/production/xlixjbcuvlpkdjdysqaw/20261227T133953379Z",
+        "structure": "Roles, Phase 3 listings/transition schema, city/locality COPY data; no Phase 4 upload table",
+        "files": [
+          {
+            "name": "roles.sql.dpapi",
+            "encrypted_bytes": 518,
+            "encrypted_sha256": "5B749057EFF3335FA4D4D227592C5D87C92B2372DA18D42BE3EFEA396C4D5240"
+          },
+          {
+            "name": "schema.sql.dpapi",
+            "encrypted_bytes": 109862,
+            "encrypted_sha256": "D99D200821A8B146F1C1A9A4F6D7745A4A74E8BBAEBFBF35493481448CAF42ED"
+          },
+          {
+            "name": "data.sql.dpapi",
+            "encrypted_bytes": 15606,
+            "encrypted_sha256": "B8D6F7519D7D457FC2A890367B32041428D0CA0D51A2403888C7D882D7D560EB"
+          }
+        ]
+      },
+      {
+        "phase": "after_deployment",
+        "directory": "%LOCALAPPDATA%/RoomPoint/backups/production/xlixjbcuvlpkdjdysqaw/20261227T164601846Z",
+        "structure": "Roles, Phase 4 upload/cleanup schema and project-specific 750000000-byte capacity configuration",
+        "files": [
+          {
+            "name": "roles.sql.dpapi",
+            "encrypted_bytes": 518,
+            "encrypted_sha256": "81D19A0F9DF53FE9A1FA556B168CDA2A937DDE4B4690E56BE196788A07BAF1D3"
+          },
+          {
+            "name": "schema.sql.dpapi",
+            "encrypted_bytes": 154518,
+            "encrypted_sha256": "AC57EF6738444274B3748FAEC6457C0A526172E31E72BDE590B11275FE4620D5"
+          },
+          {
+            "name": "data.sql.dpapi",
+            "encrypted_bytes": 17510,
+            "encrypted_sha256": "C2E24CD64344B81A68C54A9E56FA371790F30D0FFFEC2D3F237440876BEC62E2"
+          }
+        ]
+      }
+    ],
+    "excluded_failed_attempt": "20261227T164149832Z; temporary CLI login contention while direct dump/lint ran concurrently; serial retry passed without credential rotation",
+    "recovery_limitations": "Account-bound database exports; provider secrets and Storage bytes need separate recovery handling. Circular listing/revision FK dump warning; no full restore or off-site portability claim."
+  },
+  "database": {
+    "migration_count": 10,
+    "latest_migration": "20261227080000",
+    "applied_forward_migrations": [
+      "20261227070000_staged_listing_media.sql",
+      "20261227070100_media_cleanup.sql",
+      "20261227080000_account_deletion_media_retention.sql"
+    ],
+    "historical_migrations_modified": false,
+    "strict_lint": {
+      "schemas": [
+        "public",
+        "private"
+      ],
+      "level": "warning",
+      "fail_on": "warning",
+      "result": "No schema errors found"
+    },
+    "production_fingerprint": {
+      "app_tables": 18,
+      "policies_fingerprint": "c279f4c20e1f2ee4f35d375cc94afd7d",
+      "public_projection_fingerprint": "c3cc76d6dac59993f06cabb16acac1fb",
+      "rls_tables": 18
+    },
+    "staging_fingerprint": {
+      "app_tables": 18,
+      "policies_fingerprint": "c279f4c20e1f2ee4f35d375cc94afd7d",
+      "public_projection_fingerprint": "c3cc76d6dac59993f06cabb16acac1fb",
+      "rls_tables": 18
+    },
+    "fingerprint_equality": true,
+    "private_storage_buckets": 2
+  },
+  "functions": {
+    "api": {
+      "version": 4,
+      "status": "ACTIVE"
+    },
+    "retention": {
+      "version": 2,
+      "status": "ACTIVE"
+    },
+    "media-processor": {
+      "version": 1,
+      "status": "ACTIVE"
+    },
+    "executable_source_files_matched": 11,
+    "source_comparison": "Independent downloads compared as executable syntax against accepted checkout",
+    "processor_wasm_sha256": "c4a8388424d5cd4989918ac953bb977d6c7ddccc1a76ad2a95fe3eeda86c0157"
+  },
+  "gates": {
+    "realLoginEnabled": false,
+    "signup_disabled": true,
+    "email_enabled": false,
+    "google_enabled": false,
+    "uploads_enabled": false,
+    "pages_mode": "mock",
+    "production_frontend_api_mode_activated": false
+  },
+  "capacity": {
+    "byte_limit": 750000000,
+    "project_ref": "xlixjbcuvlpkdjdysqaw",
+    "uploads_enabled": false
+  },
+  "production_domain_counts": {
+    "auth_users": 0,
+    "listings": 0,
+    "staff_memberships": 0,
+    "storage_objects": 0,
+    "media_uploads": 0,
+    "media_variants": 0
+  },
+  "health_and_privacy": {
+    "auth_status": 200,
+    "api_status": 200,
+    "listings_status": 200,
+    "public_listings_empty": true,
+    "cors_origin": "https://missingo01.github.io",
+    "anonymous_private_routes_denied": true,
+    "anonymous_base_tables_denied": true,
+    "invalid_typed_queries_denied": true,
+    "extra_media_probes": {
+      "unavailable_media": 404,
+      "cache_control": "no-store, private",
+      "raw_variant_denied": 400,
+      "anonymous_upload_denied": 401,
+      "untrusted_cors_status": 204,
+      "untrusted_origin_granted": false
+    }
+  },
+  "private_worker_and_cleanup": {
+    "processor_unauthorized_status": 404,
+    "measurements": [
+      {
+        "format": "jpeg",
+        "width": 4096,
+        "height": 1024,
+        "depth": 8,
+        "worker_id": "6c29a2cc-ecd4-4fc8-9700-ccd40ab056b8",
+        "elapsed_ms": 383.64929699999993,
+        "accounted_memory_bytes": 69555797,
+        "display_bytes": 11621,
+        "thumbnail_bytes": 1442
+      },
+      {
+        "format": "png",
+        "width": 2048,
+        "height": 2048,
+        "depth": 16,
+        "worker_id": "4cd8c51b-e6cc-4a5f-80f0-950c2a75877a",
+        "elapsed_ms": 646.5983180000001,
+        "accounted_memory_bytes": 76143883,
+        "display_bytes": 29735,
+        "thumbnail_bytes": 3546
+      },
+      {
+        "format": "webp",
+        "width": 1024,
+        "height": 4096,
+        "depth": 8,
+        "worker_id": "918a593a-08aa-43f5-a1f5-d76beec91758",
+        "elapsed_ms": 469.10647400000005,
+        "accounted_memory_bytes": 84024579,
+        "display_bytes": 12240,
+        "thumbnail_bytes": 1472
+      },
+      {
+        "format": "jpeg",
+        "width": 4096,
+        "height": 1024,
+        "depth": 8,
+        "worker_id": "899c6d80-8897-4fe2-8e01-94d6e995e042",
+        "elapsed_ms": 713.47817,
+        "accounted_memory_bytes": 69293653,
+        "display_bytes": 11621,
+        "thumbnail_bytes": 1442
+      }
+    ],
+    "memory_note": "heapTotal plus external; provider RSS was zero, not an independent peak-resident measurement",
+    "retention_unauthorized_status": 404,
+    "retention_authorized_status": 200,
+    "retention_deleted": 0,
+    "retention_retry": 0,
+    "production_domain_records_created": false,
+    "uploads_enabled": false,
+    "cron_run": {
+      "id": 1,
+      "start_time": "2026-12-27T16:45:00.182207Z",
+      "end_time": "2026-12-27T16:45:00.218453Z",
+      "status": "succeeded",
+      "http_request_id": 1,
+      "http_status": 200,
+      "timed_out": false,
+      "has_error": false,
+      "last_cleanup_at": "2026-12-27T16:45:03.488741Z"
+    }
+  },
+  "cleanup_schedule": {
+    "job": "room-point-media-cleanup",
+    "schedule": "*/15 * * * *",
+    "vault_credential_present": true,
+    "automatic_dispatch_verified": true,
+    "first_observed_run": {
+      "id": 1,
+      "start_time": "2026-12-27T16:45:00.182207Z",
+      "end_time": "2026-12-27T16:45:00.218453Z",
+      "status": "succeeded",
+      "http_request_id": 1,
+      "http_status": 200,
+      "timed_out": false,
+      "has_error": false,
+      "last_cleanup_at": "2026-12-27T16:45:03.488741Z"
+    }
+  },
+  "operational_notes": [
+    "Existing project-scoped deployment and retention credentials reused; matching retention credential stored directly in protected GitHub production storage without plaintext persistence or rotation.",
+    "No production synthetic users/listings/uploads/media/storage fixtures were created. Retention smoke and scheduled cleanup create expected operational audit/heartbeat records.",
+    "Processor boundary inputs and outputs stayed in memory. Provider RSS was zero; accounted memory is heapTotal plus external, not an independent peak resident measurement.",
+    "Direct CLI dump/lint should run serially because they share a temporary login role.",
+    "No new paid service, public authentication, upload activation or Pages API-mode activation was introduced.",
+    "Full authenticated product workflows, complete recovery/off-site handling, final privacy/security review and real-user launch approval remain separate."
+  ]
+}
