@@ -864,6 +864,8 @@ Never allow a browser to attach an arbitrary storage path to a listing.
 
 ## Stage 4.3 — Media security tests
 
+**27 December 2026 acceptance: 100% complete for the approved disabled-login backend/staging scope.** All twelve required cases below, plus five additional `rp-media-v1` cases, passed against disposable local and real hosted staging Auth/API/Storage/processing. Corrected source `846019b` passed all fourteen CI checks in run `52100259234`, including the complete security matrix. Independent hosted verification passed 224 policies, private/closed-gate/Auth/health/CORS boundaries and all eleven deployed source files plus exact WASM integrity. Original synthetic counts were restored, uploads and real login remain disabled, and production is unchanged at Phase 3. [Case matrix, initial failure/correction, commands and final evidence](ROOM_POINT_PHASE_4_STAGE_4_3_MEDIA_SECURITY.md). Stage 4.4 frontend integration and production Phase 4 promotion remain separate.
+
 Test:
 
 - Invalid MIME type.

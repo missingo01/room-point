@@ -1,8 +1,12 @@
 # Room Point Execution Flow
 
-### Stage 4.3 security acceptance (work in progress)
+### Stage 4.3 security acceptance (accepted locally, in staging and CI)
 
 `npm run test:media:security` → disposable Auth/Edge/Storage stack → existing policy tests → `media-security.test.mjs` → common security harness/suite. The staging operator's `-SecuritySuite` switch loads memory-only credentials for the fixed staging project and runs the same cases using admin-created synthetic sessions. Every case gets a fresh owner, uses real API/Storage/processing requests and cleans its objects/listings/identity. The finalizer closes uploads, removes remaining fixtures, checks original counts and confirms disabled hosted Auth. Signed-read expiry is observed on the same URLs after a real wait; no signing clock/key is altered. The dedicated CI job must pass before protected deployment.
+
+`securityHarness()` validates the disposable local workspace or fixed staging selector → `identity()` creates a synthetic account/session → `runMediaSecurity()` invokes `draft()`/`reserve()`/`put()`/`finalize()`/`signed()` against the existing guarded runtime → each `step()` calls `clean()` → the outer `finally` closes uploads and checks `baseline()` plus `authOff()`. The separate `verify-stage4-hosted.ps1 -Environment staging -RunPolicyTests` then verifies rollback, 224 policies, private/closed-gate boundaries, Auth/API/CORS and downloaded executable source/WASM. API signing responses remain private/no-store; stored objects have zero cache lifetime, while signed Storage replies expose the capability's `Expires` deadline.
+
+Source `846019b` passed all 14 CI checks in run `52100259234`; the shared matrix passed all 17 cases locally and in hosted staging. Temporary records and actual Storage objects were removed, restoring the original one-owner/two-draft baseline with uploads closed. The [handoff](instructions/ROOM_POINT_PHASE_4_STAGE_4_3_MEDIA_SECURITY.md) records exact commands, failures/correction, timings and scope. Pages remains mock, real login stays disabled and production remains Phase 3.
 
 Finalization fixtures in both security and existing upload suites wait 200 ms after each response, allowing the processor's deliberate 100 ms one-job retirement to drain. The concurrent case sends both requests before that wait. Unexpected 503 still fails; only the pre-existing bounded `MEDIA_BUSY` retry remains in the security helper.
 
@@ -104,7 +108,7 @@ approved 24-hour token, staging project only
   -> read-only production baseline unchanged; no production dispatch
 ```
 
-The requested staging release and disabled-login smoke acceptance are complete. Production has not been dispatched; owner approval remains required. Signed-in hosted lifecycle/browser integration and real login activation remain separate launch work.
+The Phase 2 staging release and disabled-login smoke acceptance are complete; the subsequently owner-approved production release also passed in run `51967041290`. Production later advanced to Phase 3 as recorded above. Signed-in hosted lifecycle/browser integration and real login activation remain separate launch work.
 
 Historically, the 15:02 UTC resumption check still showed GitHub **Confirm access** and the old secret timestamp. Making the exact managed browser visible allowed that session's confirmation/save to finish at 15:03:10 UTC. The successful retry above supersedes that temporary stop; no new credential or broader permission was needed during the resumption.
 
@@ -196,7 +200,7 @@ Authenticated self profile update through the Data API
 5. `is_staff()` uses `auth.uid()` and joins live membership, profile status and provider state. The Edge API validates the bearer user, reads canonical account/membership records and denies inactive accounts/memberships. It never takes staff authority from user metadata. Revoking a grant changes the next API result without a new JWT.
 6. The disposable verifier runs all three pgTAP files, the actual operator script and Auth/Data API/Edge tests. Upgrade rehearsals also inject a legacy staff row and remove one profile, then prove inactive history and backfill after migration. Strict database lint covers `public,private`.
 
-Public forms, callback handling and the fixed `realLoginEnabled` gate remain inactive. The new migration/API/workflow are not yet a hosted release. The [operator runbook](docs/runbooks/staff-memberships.md) and [Stage 2.3 evidence](instructions/ROOM_POINT_PHASE_2_STAGE_2_3_PROFILE_STAFF_RECORDS.md) describe the rollout boundary.
+Public forms, callback handling and the fixed `realLoginEnabled` gate remain inactive. The profile/staff migration, matching API and protected workflow were deployed through staging and the approved Phase 2 production release. The [operator runbook](docs/runbooks/staff-memberships.md) and [Stage 2.3 evidence](instructions/ROOM_POINT_PHASE_2_STAGE_2_3_PROFILE_STAFF_RECORDS.md) describe the authorization/operator boundary; real staff onboarding remains deferred.
 
 ### Stage 2.4 authorization flow
 
@@ -314,7 +318,7 @@ At the Stage 4.1 checkpoint, execution was as follows. Stage 4.2 below supersede
 - External signed-media GET → `authorized_media_path` → private Storage `createSignedUrl(..., 60)` → transient URL response. Existing role/revision/readiness checks apply; variant lookup and dedicated cache headers are not implemented yet.
 - Protected retention POST → `run_retention_jobs` → expiry of database enquiry/report/audit/idempotency/rate-limit records. It does not delete Storage bytes.
 
-Stage 4.2 implements and exercises reservation → private quarantine → trusted normalization/metadata removal → two JPEG variants → atomic provenance, moderation and signed access, with local and hosted staging acceptance passed. Stages 4.3/4.4 retain full media security/expiration and Pages image integration. Real login remains disabled and Pages stays static/mock.
+Stage 4.2 implements and exercises reservation → private quarantine → trusted normalization/metadata removal → two JPEG variants → atomic provenance, moderation and signed access, with local and hosted staging acceptance passed. Stage 4.3 subsequently passed the full media security/expiration matrix above; Stage 4.4 retains Pages image integration. Real login remains disabled and Pages stays static/mock.
 
 ## Storage access flow
 

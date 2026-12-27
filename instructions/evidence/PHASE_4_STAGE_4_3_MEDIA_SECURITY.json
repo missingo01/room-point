@@ -1,0 +1,316 @@
+{
+  "stage": "4.3",
+  "policy": "rp-media-v1",
+  "verified_at_utc": "2026-12-27T11:23:39.948Z",
+  "implementation_commit": "846019ba7874b97b877699a70b0e9fdaaca15d71",
+  "manual_suite_source": "fd7041807134819727ac006d7d3546ef920b46b4",
+  "manual_suite_note": "Local and hosted runs started before the 200 ms fixture-pacing-only correction. All assertions are identical; corrected source independently passed all 14 CI checks, including the 18-node security matrix.",
+  "local": {
+    "status": "passed",
+    "test_nodes": 18,
+    "failures": 0,
+    "skipped": 0,
+    "duration_ms": 118994.5171,
+    "cases": [
+      {
+        "id": "MSEC-01",
+        "status": "passed",
+        "duration_ms": 1362.53
+      },
+      {
+        "id": "MSEC-02",
+        "status": "passed",
+        "duration_ms": 1736.2311
+      },
+      {
+        "id": "MSEC-03",
+        "status": "passed",
+        "duration_ms": 1375.786
+      },
+      {
+        "id": "MSEC-04",
+        "status": "passed",
+        "duration_ms": 3284.545
+      },
+      {
+        "id": "MSEC-05",
+        "status": "passed",
+        "duration_ms": 1620.0883
+      },
+      {
+        "id": "MSEC-06",
+        "status": "passed",
+        "duration_ms": 905.7003
+      },
+      {
+        "id": "MSEC-07",
+        "status": "passed",
+        "duration_ms": 2461.8089
+      },
+      {
+        "id": "MSEC-08",
+        "status": "passed",
+        "duration_ms": 2045.5241
+      },
+      {
+        "id": "MSEC-09",
+        "status": "passed",
+        "duration_ms": 69049.698
+      },
+      {
+        "id": "MSEC-10",
+        "status": "passed",
+        "duration_ms": 5499.5521
+      },
+      {
+        "id": "MSEC-11",
+        "status": "passed",
+        "duration_ms": 1845.7776
+      },
+      {
+        "id": "MSEC-12",
+        "status": "passed",
+        "duration_ms": 2537.8385
+      },
+      {
+        "id": "MSEC-13",
+        "status": "passed",
+        "duration_ms": 4502.1278
+      },
+      {
+        "id": "MSEC-14",
+        "status": "passed",
+        "duration_ms": 2374.6267
+      },
+      {
+        "id": "MSEC-15",
+        "status": "passed",
+        "duration_ms": 1509.1738
+      },
+      {
+        "id": "MSEC-16",
+        "status": "passed",
+        "duration_ms": 3954.7356
+      },
+      {
+        "id": "MSEC-17",
+        "status": "passed",
+        "duration_ms": 3474.0426
+      }
+    ]
+  },
+  "staging": {
+    "status": "passed",
+    "test_nodes": 18,
+    "failures": 0,
+    "skipped": 0,
+    "duration_ms": 674065.4397,
+    "cases": [
+      {
+        "id": "MSEC-01",
+        "status": "passed",
+        "duration_ms": 21553.8083
+      },
+      {
+        "id": "MSEC-02",
+        "status": "passed",
+        "duration_ms": 22809.4301
+      },
+      {
+        "id": "MSEC-03",
+        "status": "passed",
+        "duration_ms": 30164.7359
+      },
+      {
+        "id": "MSEC-04",
+        "status": "passed",
+        "duration_ms": 39737.0884
+      },
+      {
+        "id": "MSEC-05",
+        "status": "passed",
+        "duration_ms": 23267.5918
+      },
+      {
+        "id": "MSEC-06",
+        "status": "passed",
+        "duration_ms": 14704.1389
+      },
+      {
+        "id": "MSEC-07",
+        "status": "passed",
+        "duration_ms": 19995.1642
+      },
+      {
+        "id": "MSEC-08",
+        "status": "passed",
+        "duration_ms": 53732.7187
+      },
+      {
+        "id": "MSEC-09",
+        "status": "passed",
+        "duration_ms": 92174.8093
+      },
+      {
+        "id": "MSEC-10",
+        "status": "passed",
+        "duration_ms": 37385.0572
+      },
+      {
+        "id": "MSEC-11",
+        "status": "passed",
+        "duration_ms": 19799.7297
+      },
+      {
+        "id": "MSEC-12",
+        "status": "passed",
+        "duration_ms": 35824.8542
+      },
+      {
+        "id": "MSEC-13",
+        "status": "passed",
+        "duration_ms": 41160.3382
+      },
+      {
+        "id": "MSEC-14",
+        "status": "passed",
+        "duration_ms": 17224.9185
+      },
+      {
+        "id": "MSEC-15",
+        "status": "passed",
+        "duration_ms": 21341.1426
+      },
+      {
+        "id": "MSEC-16",
+        "status": "passed",
+        "duration_ms": 63663.2558
+      },
+      {
+        "id": "MSEC-17",
+        "status": "passed",
+        "duration_ms": 50710.7667
+      }
+    ]
+  },
+  "ci": {
+    "run_id": 52100259234,
+    "status": "passed",
+    "required_checks": 14,
+    "passed_checks": 14,
+    "url": "https://github.com/missingo01/room-point/actions/runs/52100259234",
+    "source_commit": "846019ba7874b97b877699a70b0e9fdaaca15d71",
+    "security_matrix": {
+      "test_nodes": 18,
+      "failures": 0,
+      "skipped": 0,
+      "duration_ms": 90713.42213
+    },
+    "checks": [
+      {
+        "name": "Frontend Pages build",
+        "conclusion": "success"
+      },
+      {
+        "name": "Frontend lint",
+        "conclusion": "success"
+      },
+      {
+        "name": "Fresh and upgrade database migrations",
+        "conclusion": "success"
+      },
+      {
+        "name": "Browser acceptance tests",
+        "conclusion": "success"
+      },
+      {
+        "name": "Disabled Auth and disposable provider tests",
+        "conclusion": "success"
+      },
+      {
+        "name": "Frontend production build",
+        "conclusion": "success"
+      },
+      {
+        "name": "Media security acceptance",
+        "conclusion": "success"
+      },
+      {
+        "name": "Row-level security tests",
+        "conclusion": "success"
+      },
+      {
+        "name": "Frontend type-check",
+        "conclusion": "success"
+      },
+      {
+        "name": "Dependency advisory scan",
+        "conclusion": "success"
+      },
+      {
+        "name": "Backend unit tests",
+        "conclusion": "success"
+      },
+      {
+        "name": "Media normalization and byte-policy tests",
+        "conclusion": "success"
+      },
+      {
+        "name": "Local API integration tests",
+        "conclusion": "success"
+      },
+      {
+        "name": "Source secret scan",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "staging_project": "ggoqxphkqmivoikxolgt",
+  "deployed_application_source": "d2fe1c2e56c984eb066b90cc048743c3a3ad2351",
+  "staging_post_test": {
+    "users": 1,
+    "listings": 2,
+    "objects": 0,
+    "uploads": 0,
+    "variants": 0,
+    "staff": 0,
+    "uploads_enabled": false
+  },
+  "production_read_only": {
+    "project": "xlixjbcuvlpkdjdysqaw",
+    "migrations": 7,
+    "latest": "20261227040000",
+    "no_phase4_schema": true,
+    "users": 0,
+    "listings": 0,
+    "objects": 0,
+    "auth_status": 200,
+    "api_status": 200,
+    "cors_origin": "https://missingo01.github.io",
+    "signup_disabled": true,
+    "email_enabled": false,
+    "google_enabled": false
+  },
+  "realLoginEnabled": false,
+  "pages_mode": "mock",
+  "runtime_or_migration_changes": false,
+  "production_writes": false,
+  "independent_hosted_verification": {
+    "status": "passed",
+    "policy_assertions": 224,
+    "policy_files": 8,
+    "source_files": 11,
+    "wasm_sha256": "c4a8388424d5cd4989918ac953bb977d6c7ddccc1a76ad2a95fe3eeda86c0157",
+    "latest_migration": "20261227080000",
+    "migrations": 10,
+    "auth_status": 200,
+    "api_status": 200,
+    "cors_origin": "http://localhost:3001",
+    "signup_disabled": true,
+    "email_enabled": false,
+    "google_enabled": false,
+    "private_buckets": true,
+    "uploads_closed": true,
+    "cleanup_schedule": "*/15 * * * *"
+  }
+}

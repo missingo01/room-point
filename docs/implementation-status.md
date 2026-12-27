@@ -1,6 +1,6 @@
 # Room Point implementation status
 
-Last implementation review: 27 December 2026 UTC. **Stage 4.2 backend/staging is 100% complete.** Protected staging run `52067096358` at `d2fe1c2` succeeded; hosted policies, live upload flow, deployed executable source and WASM digest were verified. Production remains the Phase 3 release below. Real login stays disabled.
+Last implementation review: 27 December 2026 UTC. **Stage 4.3 media security testing is 100% complete for the approved disabled-login backend/staging scope.** All 17 cases passed locally and in hosted staging; corrected source `846019b` passed all 14 CI checks in run `52100259234`. Independent hosted policies, health/privacy/CORS, deployed executable source and WASM integrity passed. Production remains the Phase 3 release below. Real login stays disabled.
 
 ## Current backend release status
 
@@ -18,7 +18,13 @@ This is the policy-definition checkpoint. The subsequent Stage 4.2 local impleme
 
 **100% complete for the approved backend/staging scope.** Owner/draft/version-bound reservations, JWT/RLS quarantine uploads, pinned WASM validation/normalization/metadata stripping, immutable variants, provenance, moderation-aware signed access, quotas and physical cleanup/holds/retries are implemented. Staging has ten migrations through `20261227080000`, ACTIVE API v5/retention v3/processor v2, encrypted verified backups and a working fifteen-minute Vault-backed schedule. Protected deployment passed all thirteen CI checks, including 224 policies and 45 provider/authorization/media cases. Four hosted media cases passed; eleven deployed source files and exact WASM bytes match. [Full evidence and handoff](../instructions/ROOM_POINT_PHASE_4_STAGE_4_2_STAGED_UPLOADS.md).
 
-Temporary synthetic fixtures were removed; staging returned to one reserved owner, two draft listings and no Storage objects. Uploads are closed by default, public Auth providers/signup remain off, `realLoginEnabled=false`, and Pages stays mock. Production remains seven migrations through `20261227040000` with no Phase 4 schema or real data; promotion requires separate approval. Stage 4.3 full security/expiry acceptance and Stage 4.4 frontend integration remain separate. Current media/source/operator unit suite has 14 passing tests; Pages still verifies ten routes, 39 browser chunks and 291 exported files.
+Temporary synthetic fixtures were removed; staging returned to one reserved owner, two draft listings and no Storage objects. Uploads are closed by default, public Auth providers/signup remain off, `realLoginEnabled=false`, and Pages stays mock. Production remains seven migrations through `20261227040000` with no Phase 4 schema or real data; promotion requires separate approval. Stage 4.3 acceptance is recorded below; Stage 4.4 frontend integration remains separate. The media/source/operator unit suite now has 15 passing nodes; Pages still verifies ten routes, 39 browser chunks and 291 exported files.
+
+## Phase 4 Stage 4.3 — Media security testing
+
+**100% complete for this stage.** The same synthetic matrix passed all twelve plan requirements plus five additional policy cases: invalid/spoofed/oversized/malformed/animated bytes, SVG, ownership/immutable states, actual orphan cleanup, real signed URL expiry, public/pending/hidden access, exact-once finalization, metadata/provenance, reservation races, holds/retries, rate limiting and kill switch. All 17 cases/18 test nodes passed locally and in staging; the corrected Linux CI matrix also passed all 18 nodes. Both variants were tested before/after a real 67-second wait while their stored bytes remained available to the authorized control.
+
+[CI 52100259234](https://github.com/missingo01/room-point/actions/runs/52100259234) passed all 14 checks at `846019b`. The initial failed CI and 200 ms fixture-pacing correction are documented, with no runtime change or accepted 503. Fresh independent hosted verification passed all 224 policy assertions, restored counts, private buckets/RLS, closed gate, disabled Auth, health/CORS/private-route denials, eleven downloaded source comparisons and exact WASM digest. Staging is back to one synthetic owner/two drafts, zero objects/uploads/variants/staff. Production was checked read-only: seven Phase 3 migrations, no Phase 4 schema, zero users/listings/objects, Auth/API 200, approved CORS and signup/email/Google disabled. [Handoff and sanitized per-case evidence](../instructions/ROOM_POINT_PHASE_4_STAGE_4_3_MEDIA_SECURITY.md).
 
 ## Completed: Phase 0 backend decisions and integration contract
 
