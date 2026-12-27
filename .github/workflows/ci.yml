@@ -192,6 +192,7 @@ jobs:
       - run: npm run test:media
 
   dependency_scan:
+    # Provider/library advisory checking remains separate from functional media acceptance.
     name: Dependency advisory scan
     runs-on: ubuntu-latest
     steps:
@@ -201,6 +202,23 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/install-frontend
       - run: npm audit --audit-level=high
+
+  media_security:
+    name: Media security acceptance
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.source_sha || github.sha }}
+          persist-credentials: false
+      - uses: ./.github/actions/install-frontend
+      - uses: supabase/setup-cli@v3
+        with:
+          version: "3.8.0"
+      - name: Verify all media security cases with actual Auth, Edge, private Storage and real URL expiry
+        shell: pwsh
+        run: npm run test:media:security
 
   secret_scan:
     name: Source secret scan

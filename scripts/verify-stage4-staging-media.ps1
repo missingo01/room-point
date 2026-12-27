@@ -1,6 +1,6 @@
 #Requires -Version 7.4
 [CmdletBinding()]
-param([Parameter(Mandatory)][switch]$RunSyntheticRehearsal)
+param([Parameter(Mandatory)][switch]$RunSyntheticRehearsal,[switch]$SecuritySuite)
 $ErrorActionPreference='Stop'
 $PSNativeCommandUseErrorActionPreference=$true
 if(-not $RunSyntheticRehearsal){throw 'Explicit synthetic staging rehearsal selection is required.'}
@@ -21,7 +21,10 @@ try{
   $env:ROOM_POINT_STAGING_RETENTION_SECRET=$rpSecret
   $env:ROOM_POINT_MEDIA_STAGING_REHEARSAL=$rpRef
   Push-Location -LiteralPath $rpRoot
-  try{node --test --test-concurrency=1 tests/integration/staging-media.test.mjs}finally{Pop-Location}
+  try{
+    if($SecuritySuite){node --test --test-concurrency=1 tests/integration/staging-media-security.test.mjs}
+    else{node --test --test-concurrency=1 tests/integration/staging-media.test.mjs}
+  }finally{Pop-Location}
 }finally{
   $env:ROOM_POINT_STAGING_OPERATOR_KEYS=$rpOldKeys
   $env:ROOM_POINT_STAGING_RETENTION_SECRET=$rpOldSecret

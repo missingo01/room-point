@@ -1,5 +1,9 @@
 # Room Point Execution Flow
 
+### Stage 4.3 security acceptance (work in progress)
+
+`npm run test:media:security` → disposable Auth/Edge/Storage stack → existing policy tests → `media-security.test.mjs` → common security harness/suite. The staging operator's `-SecuritySuite` switch loads memory-only credentials for the fixed staging project and runs the same cases using admin-created synthetic sessions. Every case gets a fresh owner, uses real API/Storage/processing requests and cleans its objects/listings/identity. The finalizer closes uploads, removes remaining fixtures, checks original counts and confirms disabled hosted Auth. Signed-read expiry is observed on the same URLs after a real wait; no signing clock/key is altered. The dedicated CI job must pass before protected deployment.
+
 This file documents how code execution moves between entry points, components, adapters, functions, and data stores. Update it whenever a meaningful route, function, integration, or control-flow change is made.
 
 ## Runtime entry points

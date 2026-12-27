@@ -1,5 +1,13 @@
 # Room Point Decisions Log
 
+### 2026-12-27 — Stage 4.3 media security acceptance (work in progress)
+
+- **Decision:** Exercise one shared adversarial HTTP/Storage suite against isolated local Supabase and the fixed staging project. Fresh synthetic owners isolate each case without disabling rate limits. Public Auth/login remains off; hosted sessions come only from admin-generated synthetic links.
+- **Reason/alternative:** Existing Stage 4.2 happy-path and policy fixtures do not prove actual signed URL expiry or all malformed/immutable/concurrent cases. Separate copies would drift. The suite uses real bytes, provider JWTs, Storage and the deployed processor; only synthetic retention timestamps and explicit transient-delete failures are controlled fixtures.
+- **Trade-off:** Real sixty-second capabilities require a real 67-second observation, making CI slower. URLs/tokens never enter assertions/logs. A dedicated required media-security CI job fails the reusable workflow and therefore blocks backend release when acceptance fails.
+- **Affected:** Shared security harness/fixtures/suite, local/staging entry tests, operator switches, package scripts and CI. Final case matrix/evidence belongs in the Stage 4.3 handoff; completion is not yet claimed.
+- **Provider response review:** Signed Storage uses an `Expires` deadline rather than forwarding object `Cache-Control`. Test stored zero-lifetime metadata, the actual signed deadline and real expiry separately, retaining API `private, no-store`. A proxy or provider configuration change is unnecessary for the approved 60-second capability model; this does not promise instant recall of cached/downloaded bytes. Local acceptance passed all 17 cases/18 test nodes, 224 policy assertions and 15 media unit nodes; hosted acceptance is running.
+
 This file records meaningful engineering, product, architecture, security, and operational decisions made during code changes. It is part of the project handoff and must be updated with the same change set as the decision it explains.
 
 ## Maintenance rule

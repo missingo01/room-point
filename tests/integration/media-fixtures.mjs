@@ -9,7 +9,7 @@ export async function initFixtureCodec() {
   await initialized;
 }
 export function syntheticImage(format = "png", width = 640, height = 480, options = {}) {
-  const formats = { png: MagickFormat.Png, jpeg: MagickFormat.Jpeg, webp: MagickFormat.WebP };
+  const formats = { png: MagickFormat.Png, jpeg: MagickFormat.Jpeg, pjpeg: MagickFormat.Pjpeg, webp: MagickFormat.WebP };
   const header = new TextEncoder().encode(`P6\n${width} ${height}\n255\n`);
   const ppm = new Uint8Array(header.length + width * height * 3); ppm.set(header);
   let seed = 12345;

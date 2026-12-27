@@ -1,11 +1,36 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { ImageMagick, MagickFormat, ColorSpace } from "@imagemagick/magick-wasm";
+import { ImageMagick, MagickFormat, ColorSpace, Interlace } from "@imagemagick/magick-wasm";
 import { initFixtureCodec, syntheticImage, jpegWithExif } from "../integration/media-fixtures.mjs";
+import { animatedPng, animatedWebp } from "../integration/media-security-fixtures.mjs";
 import { constrainDecoder, normalizePhoto } from "../../supabase/functions/_shared/media/normalize.ts";
 import { inspectImage } from "../../supabase/functions/_shared/media/policy.ts";
 await initFixtureCodec();
 constrainDecoder();
+
+test("security fixtures contain decodable animation frames and a progressive still positive control", async () => {
+  const png = animatedPng();
+  // Decode APNG's default PNG frame without invoking an external APNG delegate.
+  ImageMagick.read(png, MagickFormat.Png, image => {
+    assert.equal(image.width, 640); assert.equal(image.height, 480);
+  });
+  const chunks = []; const view = new DataView(png.buffer);
+  for (let at = 8; at < png.length;) {
+    const size = view.getUint32(at), name = new TextDecoder().decode(png.subarray(at + 4, at + 8));
+    chunks.push(name);
+    if (name === "acTL") assert.equal(view.getUint32(at + 8), 2);
+    at += size + 12;
+  }
+  assert.equal(chunks.filter(name => name === "fcTL").length, 2);
+  assert.ok(chunks.includes("fdAT"));
+  const webp = animatedWebp();
+  ImageMagick.readCollection(webp, MagickFormat.WebP, images => assert.equal(images.length, 2));
+  await assert.rejects(normalizePhoto(png, "image/png"));
+  await assert.rejects(normalizePhoto(webp, "image/webp"));
+  const progressive = syntheticImage("pjpeg");
+  ImageMagick.read(progressive, MagickFormat.Jpeg, image => assert.equal(image.interlace, Interlace.Jpeg));
+  assert.ok((await normalizePhoto(progressive, "image/jpeg")).display.bytes.length > 0);
+});
 
 test("actual JPEG/PNG/WebP bytes become two bounded metadata-free static JPEGs", async t => {
   for (const format of ["jpeg", "png", "webp"]) {

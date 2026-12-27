@@ -1,9 +1,10 @@
 #Requires -Version 7.4
 [CmdletBinding()]
-param([switch]$VerifyDatabasePolicies, [switch]$MediaOnly)
+param([switch]$VerifyDatabasePolicies, [switch]$MediaOnly, [switch]$MediaSecurityOnly)
 
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
+if($MediaSecurityOnly -and -not $VerifyDatabasePolicies){throw 'Media security acceptance requires the disposable Edge/Storage database stack.'}
 $root = Split-Path -Parent $PSScriptRoot
 $workspace = [IO.Directory]::CreateTempSubdirectory('room-point-auth-').FullName
 $configDir = Join-Path $workspace 'supabase'
@@ -113,7 +114,8 @@ select jsonb_build_object(
   }
   Push-Location -LiteralPath $root
   try {
-    if ($MediaOnly) { node --test --test-concurrency=1 tests/integration/media-upload.test.mjs }
+    if ($MediaSecurityOnly) { node --test --test-concurrency=1 tests/integration/media-security.test.mjs }
+    elseif ($MediaOnly) { node --test --test-concurrency=1 tests/integration/media-upload.test.mjs }
     else { npm run test:auth:integration }
   } finally { Pop-Location }
 } finally {
