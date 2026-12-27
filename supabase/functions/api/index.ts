@@ -286,6 +286,8 @@ async function reserveMedia(request: Request, admin: SupabaseClient, user: User,
 }
 async function finalizeMedia(request: Request, admin: SupabaseClient, user: User, id: string) {
   const denied = await mediaOwner(request, admin, user); if (denied) return denied;
+  const workerSecret = Deno.env.get("RETENTION_CRON_SECRET");
+  if (!workerSecret) return fail(request, 503, "MEDIA_PROCESSING_UNAVAILABLE", "Media processing is temporarily unavailable.", {}, noStore);
   const input = await mediaJson(request, ["listing_version", "revision_version"]);
   const lv = expectedVersion(null, input?.listing_version), rv = expectedVersion(null, input?.revision_version);
   if (lv === null || rv === null) return fail(request, 400, "VERSION_REQUIRED", "Current listing and revision versions are required.", {}, noStore);
@@ -296,7 +298,7 @@ async function finalizeMedia(request: Request, admin: SupabaseClient, user: User
   let response: Response;
   try {
     response = await fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/media-processor`, { method: "POST",
-      headers: { Authorization: `Bearer ${service}`, apikey: service, "Content-Type": "application/json" },
+      headers: { Authorization: `Bearer ${service}`, apikey: service, "x-media-processor-secret": workerSecret, "Content-Type": "application/json" },
       body: JSON.stringify({ id, lease_id: begun.data.lease_id }), signal: AbortSignal.timeout(110000) });
   } catch { return fail(request, 503, "MEDIA_PROCESSING_PENDING", "Check the upload status before retrying finalization.", {}, noStore); }
   const result = await response.json().catch(() => null);

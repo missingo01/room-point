@@ -23,13 +23,15 @@ $oldAnon = $env:ROOM_POINT_AUTH_TEST_ANON_KEY
 $oldService = $env:ROOM_POINT_AUTH_TEST_SERVICE_KEY
 $oldMail = $env:ROOM_POINT_AUTH_TEST_MAIL
 $oldWorkspace = $env:ROOM_POINT_AUTH_TEST_WORKSPACE
+$oldMediaSecret = $env:ROOM_POINT_AUTH_TEST_MEDIA_SECRET
+$rpMediaSecret = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
 try {
   node (Join-Path $PSScriptRoot 'prepare-media-processor.mjs')
   New-Item -ItemType Directory -Path $configDir | Out-Null
   foreach ($name in @('migrations', 'seed.sql', 'tests', 'functions')) {
     Copy-Item -LiteralPath (Join-Path $root "supabase/$name") -Destination $configDir -Recurse
   }
-  "ROOM_POINT_PUBLIC_SUPABASE_URL=http://127.0.0.1:$($ports[0])" | Set-Content -LiteralPath (Join-Path $configDir 'functions/.env')
+  "ROOM_POINT_PUBLIC_SUPABASE_URL=http://127.0.0.1:$($ports[0])`nRETENTION_CRON_SECRET=$rpMediaSecret" | Set-Content -LiteralPath (Join-Path $configDir 'functions/.env')
   @"
 project_id = "$project"
 [api]
@@ -77,6 +79,7 @@ static_files = ["./functions/media-processor/vendor/magick.wasm"]
   $env:ROOM_POINT_AUTH_TEST_ANON_KEY = $status.ANON_KEY
   $env:ROOM_POINT_AUTH_TEST_SERVICE_KEY = $status.SERVICE_ROLE_KEY
   $env:ROOM_POINT_AUTH_TEST_WORKSPACE = if ($VerifyDatabasePolicies) { $workspace } else { $null }
+  $env:ROOM_POINT_AUTH_TEST_MEDIA_SECRET = $rpMediaSecret
   if ($VerifyDatabasePolicies) {
     npx --yes supabase@3.8.0 --workdir $workspace test db
     $rpOperatorUser = 'e1238000-0000-4000-8000-000000000001'
@@ -119,6 +122,8 @@ select jsonb_build_object(
   $env:ROOM_POINT_AUTH_TEST_SERVICE_KEY = $oldService
   $env:ROOM_POINT_AUTH_TEST_MAIL = $oldMail
   $env:ROOM_POINT_AUTH_TEST_WORKSPACE = $oldWorkspace
+  $env:ROOM_POINT_AUTH_TEST_MEDIA_SECRET = $oldMediaSecret
+  $rpMediaSecret = $null
   try { npx --yes supabase@3.8.0 --workdir $workspace stop --no-backup | Out-Null }
   finally {
     $resolved = (Resolve-Path -LiteralPath $workspace).ProviderPath

@@ -16,18 +16,28 @@ test("hosted media scheduling rejects unprotected or mismatched CI before readin
 });
 
 test("media operator sends the existing credential only on stdin and schedules fail-closed cleanup", () => {
-  const command = `function global:npx {
+  const command = `$script:rpCalls=0; function global:npx {
     begin { $script:rpCaptured=''; $script:rpArguments=$args }
     process { $script:rpCaptured += [string]$_ + [char]10 }
     end {
       if (($script:rpArguments -join ' ').Contains($env:ROOM_POINT_MEDIA_RETENTION_SECRET)) { throw 'Credential leaked into arguments' }
+      $script:rpCalls++
+      if ($script:rpCalls -eq 1) {
       if (-not $script:rpCaptured.Contains("vault.create_secret('"+$env:ROOM_POINT_MEDIA_RETENTION_SECRET+"'")) { throw 'Missing stdin credential' }
       if (-not $script:rpCaptured.Contains("'*/15 * * * *'")) { throw 'Missing cleanup schedule' }
       if (-not $script:rpCaptured.Contains('uploads_enabled=false')) { throw 'Upload gate must remain closed' }
       if ($script:rpCaptured -match '__[A-Z]+__') { throw 'Unresolved configuration template' }
       $global:LASTEXITCODE=0
+      '{"rows":[]}'
+      '{"rows":[{"schedule":1}]}'
+      return
+      }
+      if ($script:rpCaptured.Contains($env:ROOM_POINT_MEDIA_RETENTION_SECRET)) { throw 'Secret repeated in evidence query' }
+      if ($script:rpArguments -notcontains '--read-only') { throw 'Evidence query must be read-only' }
+      $global:LASTEXITCODE=0
       'Target: synthetic staging adapter'
       '{"rows":[{"evidence":{"project_ref":"ggoqxphkqmivoikxolgt","byte_limit":50000000,"uploads_enabled":false,"schedule":"*/15 * * * *","scheduled":true,"credential_present":true}}]}'
+      'Synthetic provider trailer'
     }
   }; & ./scripts/configure-stage4-media.ps1 -Environment staging`;
   const r = spawnSync("pwsh", ["-NoProfile", "-Command", command], { encoding: "utf8", timeout: 15000, env: {

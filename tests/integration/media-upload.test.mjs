@@ -122,6 +122,8 @@ test("staged media through actual Auth, Edge WASM and private Storage", { skip: 
       await signed("owner", ticket.id); await signed("moderator", ticket.id, "thumbnail"); await signed(null, ticket.id, "display", 404);
       assert.equal((await api("owner", `media/${ticket.id}?variant=display&width=200`)).status, 400);
       assert.equal((await fetch(gateway + "/functions/v1/media-processor", { method: "POST", headers: { apikey: key, Authorization: "Bearer " + accounts.owner.token } })).status, 404);
+      assert.equal((await fetch(gateway + "/functions/v1/media-processor", { method: "POST", headers: { apikey: service, Authorization: "Bearer " + service } })).status, 404,
+        "A project service bearer alone is not the private worker credential");
     });
     await t.test("submission and independent moderation expose only validated variants, then revoke issuance", async () => {
       let s = await rpc("transition_listing", { p_actor_id: accounts.owner.id, p_listing_id: state.listing, p_expected_version: state.listing_version,
@@ -179,7 +181,7 @@ test("staged media through actual Auth, Edge WASM and private Storage", { skip: 
       for (const [format, width, height, depth] of [["jpeg", 4096, 1024, 8], ["png", 2048, 2048, 16], ["webp", 1024, 4096, 8], ["jpeg", 4096, 1024, 8]]) {
         const body = syntheticImage(format, width, height, { depth });
         const response = await fetch(gateway + "/functions/v1/media-processor/benchmark", { method: "POST",
-          headers: { apikey: service, Authorization: "Bearer " + service, "Content-Type": "image/" + format }, body, signal: AbortSignal.timeout(30000) });
+          headers: { apikey: service, Authorization: "Bearer " + service, "x-media-processor-secret": process.env.ROOM_POINT_AUTH_TEST_MEDIA_SECRET, "Content-Type": "image/" + format }, body, signal: AbortSignal.timeout(30000) });
         const result = await response.json(); assert.equal(response.status, 200, JSON.stringify(result));
         assert.ok(result.memory.heapTotal + result.memory.external < 268435456, "Accounted heap/external memory must fit the runtime limit");
         assert.ok(result.elapsed_ms < 2000, "Cold initialization plus single-thread processing must fit the CPU upper bound");

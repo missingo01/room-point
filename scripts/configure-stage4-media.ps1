@@ -30,6 +30,8 @@ end $rp$;
 update public.media_capacity set byte_limit=__LIMIT__,project_ref='__PROJECT__',uploads_enabled=false where id;
 select cron.schedule('room-point-media-cleanup','*/15 * * * *','select private.dispatch_media_cleanup()');
 commit;
+'@
+$rpEvidence=@'
 select jsonb_build_object('project_ref',project_ref,'byte_limit',byte_limit,'uploads_enabled',uploads_enabled,
  'schedule',(select schedule from cron.job where jobname='room-point-media-cleanup'),
  'scheduled',(select active from cron.job where jobname='room-point-media-cleanup'),
@@ -40,7 +42,15 @@ $rpSql=$rpSql.Replace('__SECRET__',$rpSecret).Replace('__LIMIT__',[string]$rpLim
 try {
   $rpOutput=@($rpSql | npx --yes supabase@3.8.0 db query "--remote=$rpRef" --yes --output-format json 2>&1)
   if ($LASTEXITCODE -ne 0) { throw 'Media configuration failed; provider output suppressed to protect the Vault credential.' }
-  $rpJson=($rpOutput -join "`n") -replace '(?s)^[^{]*',''
+  # Mutation responses can contain several JSON documents (one per statement).
+  # Verify with a separate single read-only query, never parse or print mutation
+  # output that might contain a provider diagnostic near secret-bearing SQL.
+  $rpOutput=@($rpEvidence | npx --yes supabase@3.8.0 db query "--remote=$rpRef" --read-only --output-format json 2>&1)
+  if ($LASTEXITCODE -ne 0) { throw 'Media configuration verification query failed.' }
+  $rpText=$rpOutput -join "`n"
+  $rpFirst=$rpText.IndexOf('{');$rpLast=$rpText.LastIndexOf('}')
+  if($rpFirst -lt 0 -or $rpLast -le $rpFirst){throw 'Missing media configuration evidence JSON.'}
+  $rpJson=$rpText.Substring($rpFirst,$rpLast-$rpFirst+1)
   $rpResult=($rpJson | ConvertFrom-Json).rows[0].evidence
   if ($rpResult -is [string]) { $rpResult=$rpResult|ConvertFrom-Json }
   if ($rpResult.project_ref -cne $rpRef -or $rpResult.byte_limit -ne $rpLimit -or
@@ -48,5 +58,5 @@ try {
       -not $rpResult.scheduled -or $rpResult.schedule -cne '*/15 * * * *') { throw 'Media configuration evidence did not match the intended target.' }
   $rpResult|ConvertTo-Json -Compress
 } finally {
-  $rpSecret=$null;$rpSql=$null;$rpOutput=$null;$rpJson=$null
+  $rpSecret=$null;$rpSql=$null;$rpOutput=$null;$rpJson=$null;$rpText=$null
 }

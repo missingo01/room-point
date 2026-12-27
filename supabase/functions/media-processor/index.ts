@@ -5,6 +5,7 @@ import { boundedBytes } from "../_shared/media/io.ts";
 import { inspectImage, MediaError, mediaPolicy, sha256 } from "../_shared/media/policy.ts";
 
 const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const workerSecret = Deno.env.get("RETENTION_CRON_SECRET");
 const base = Deno.env.get("SUPABASE_URL")!;
 const admin = createClient(base, service, { auth: { persistSession: false, autoRefreshToken: false },
   global: { fetch: (input, init) => fetch(input, { ...init, signal: AbortSignal.timeout(20000) }) } });
@@ -24,7 +25,7 @@ async function init() {
 // Service-only endpoint. No raw file/path/actor supplied by a browser is used.
 const workerId = crypto.randomUUID();
 Deno.serve(async request => {
-  if (request.method !== "POST" || !service || request.headers.get("authorization") !== `Bearer ${service}`) return json(404, { error: "not found" });
+  if (request.method !== "POST" || !service || !workerSecret || request.headers.get("x-media-processor-secret") !== workerSecret) return json(404, { error: "not found" });
   if (busy) return json(409, { error: { code: "MEDIA_BUSY" } });
   busy = true;
   let id: string | undefined, lease: string | undefined;
