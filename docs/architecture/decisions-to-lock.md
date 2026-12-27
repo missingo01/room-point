@@ -19,3 +19,7 @@ Frozen decisions include:
 - Enquiry, owner-reply, report, retention, deletion, launch geography, monetization, CORS, redirect, error, pagination, and maintenance behavior are frozen in the handoff.
 
 Do not invent a conflicting value in code. If implementation requires a change, update the Phase 0 handoff with a dated decision before changing schema or infrastructure.
+
+## Phase 4 Stage 4.1 clarification — 27 December 2026
+
+Listing media decisions are frozen in [media policy `rp-media-v1`](media-policy.md), with [acceptance/handoff](../../instructions/ROOM_POINT_PHASE_4_STAGE_4_1_MEDIA_POLICY.md). It preserves the Phase 0 privacy/retention/Free hosting boundary and narrows “provider transformations where suitable” to no paid/on-demand transformations on the current Free plan. Fixed normalized JPEG variants and quarantine/cleanup are a Stage 4.2 implementation contract, not deployed behavior. Real login remains disabled.

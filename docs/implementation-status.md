@@ -1,12 +1,18 @@
 # Room Point implementation status
 
-Last verified: 27 December 2026 UTC for the completed protected Phase 3 production release, independent schema/source/privacy readback, strict hosted lint and disabled-login/retention checks. Other results retain their per-stage verification scope and dates.
+Last policy review: 27 December 2026 UTC for Stage 4.1 media decisions and repository compatibility. Last hosted rollout remains the verified Phase 3 release below; no new hosted/Docker/media-processing claim is made by the policy-only stage. Other results retain their recorded scopes/dates.
 
 ## Current backend release status
 
 Phase 2 is complete for the approved disabled-login foundation in staging and production. Protected production run `51967041290` succeeded on 27 December 2026 at 03:23:10Z, using workflow controls `2d11c1e` and exact payload `b154978`. At Phase 2 acceptance, both hosted ledgers reached `20261226125804`, with API v2 and retention v1. The subsequent Phase 3 state is recorded below. Production health, CORS, anonymous route/RPC denials, retention secret checks and empty-data/private-bucket boundaries passed. Fresh encrypted predeployment exports passed decryption comparison. Real login/signup/email/Google remain disabled. See the [production verification record](../instructions/ROOM_POINT_PHASE_2_PRODUCTION_RELEASE.md).
 
 Phase 3 Stages 3.1–3.5 are **100% complete for the approved disabled-login scope**, implemented and verified locally, in staging and in production at `e3a5a22`. Protected staging run `52053078353` and owner-approved production run `52054051127` passed their resolvers/all 12 CI checks and deployment. Both ledgers contain seven migrations through `20261227040000`; APIs are ACTIVE v3 (retention staging v2/production v1, with matching unchanged source). Hosted staging passed 185 policy assertions; production passed strict lint, validated-FK/RLS/private-storage boundaries, health/CORS/privacy/source/retention checks. All 13 tables enforce RLS, tested policy/public-view definitions match between projects, and production remains empty. Real login/signup/email/Google remain disabled. No Phase 3 release work is pending; later media processing, feature UI integration and launch work remain in their own phases. [Phase 3 evidence and lifecycle contract](../instructions/ROOM_POINT_PHASE_3_LISTING_DOMAIN.md).
+
+## Phase 4 Stage 4.1 — Media policy definition
+
+**100% complete for Stage 4.1.** All twelve media decisions are frozen in [policy `rp-media-v1`](architecture/media-policy.md), covering photo/file/type/dimension limits, SVG/animation rejection, metadata removal, malware-control trade-off, abandoned/rejected/removed retention and fixed private variants under the Free constraint. [Handoff and verification](../instructions/ROOM_POINT_PHASE_4_STAGE_4_1_MEDIA_POLICY.md).
+
+This is policy-definition completion. Trusted upload/re-encoding/provenance, private quarantine, reservation accounting, physical Storage cleanup, cache controls and frontend integration are not implemented by this change. **Stages 4.2–4.4 and the full Phase 4 media exit gate remain pending.** Current database constraints and 60-second signing are existing foundation controls, not evidence of a working byte-processing pipeline. Real login stays disabled and Pages remains static/mock.
 
 ## Completed: Phase 0 backend decisions and integration contract
 

@@ -5,7 +5,7 @@
 **Frontend display name:** Roommx  
 **Repository:** missingo01/room-point  
 **Frontend hosting:** GitHub Pages at https://missingo01.github.io/room-point/  
-**Plan status:** Phase 0 frozen. Phase 1 deployed. Phase 2 disabled-login foundation deployed and verified in both environments at `b154978`; production run `51967041290` succeeded on 27 December 2026. Phase 3 Stages 3.1–3.5 are 100% complete for the approved disabled-login scope, deployed and verified in staging and production at `e3a5a22`; owner-approved production run `52054051127` completed at 04:21:18Z on 27 December 2026. Real login remains disabled. [Phase 3 acceptance and production evidence](ROOM_POINT_PHASE_3_LISTING_DOMAIN.md).
+**Plan status:** Phase 0 frozen. Phase 1 deployed. Phase 2 disabled-login foundation deployed and verified in both environments at `b154978`; production run `51967041290` succeeded on 27 December 2026. Phase 3 Stages 3.1–3.5 are 100% complete for the approved disabled-login scope, deployed and verified in staging and production at `e3a5a22`; owner-approved production run `52054051127` completed at 04:21:18Z on 27 December 2026. Real login remains disabled. Phase 4 Stage 4.1 media policy definition is 100% complete; Stages 4.2–4.4 implementation/acceptance remain pending. [Phase 3 evidence](ROOM_POINT_PHASE_3_LISTING_DOMAIN.md); [Stage 4.1 policy handoff](ROOM_POINT_PHASE_4_STAGE_4_1_MEDIA_POLICY.md).
 
 **Fresh release check — 26 December 2026 UTC:** Run `51962465551`, attempt 2, succeeded at `b154978`, with all 12 CI checks successful. Staging's ledger reaches `20261226125804`, and its 141 hosted policy assertions passed. Downloaded source confirms ACTIVE `api` version 2 and matching unchanged `retention` version 1. Live disabled-login, health/CORS, access-denial and authorized retention checks passed. This historical staging-only checkpoint was superseded by successful production run `51967041290` on 27 December 2026. [Completed staging evidence and production boundary](ROOM_POINT_PHASE_2_STAGING_RELEASE.md)
 
@@ -822,6 +822,8 @@ Use query plans with representative synthetic data. Do not add indexes only beca
 **Goal:** Move property photos from browser previews to controlled, validated storage.
 
 ## Stage 4.1 — Define media policy
+
+**Status: COMPLETE — 100% of the policy-definition scope (27 December 2026).** All twelve decisions below are frozen in [media policy `rp-media-v1`](../docs/architecture/media-policy.md), with values, reasons, compatibility/enforcement boundaries and verification in the [Stage 4.1 handoff](ROOM_POINT_PHASE_4_STAGE_4_1_MEDIA_POLICY.md). No upload processor, new bucket, Storage cleanup, hosted deployment or frontend integration is claimed by this stage. Real login remains disabled; Stages 4.2–4.4 and the Phase 4 live media exit gate remain pending.
 
 Decide:
 

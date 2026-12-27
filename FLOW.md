@@ -298,6 +298,18 @@ The database RPC checks live actor/role and listing eligibility inside the trans
 
 The verifier then checks Auth providers remain disabled, Auth/API health, empty public browse, anonymous private/base-table denial, invalid typed public-query rejection and environment CORS. It downloads API/retention source and compares five normalized source files to the checkout. Publishable verification keys stay in memory; temporary paths are validated before cleanup. Production permits only the schema/health/privacy/source portion; requesting synthetic policies there fails before creating a workspace or connecting. Existing retention verification separately checks protected secret digests and unsigned 404/authorized 200 responses.
 
+## Stage 4.1 media policy reference (definition complete)
+
+The backend plan's twelve Stage 4.1 questions resolve to [`rp-media-v1`](docs/architecture/media-policy.md); the [Stage 4.1 handoff](instructions/ROOM_POINT_PHASE_4_STAGE_4_1_MEDIA_POLICY.md) records the compatibility/verification matrix. This is a documentation contract, not a module currently imported by an upload handler.
+
+Actual current execution remains:
+
+- Demo owner photo selection → browser FileReader/data-URL preview/local state; it does not perform trusted normalization or hosted upload.
+- External signed-media GET → `authorized_media_path` → private Storage `createSignedUrl(..., 60)` → transient URL response. Existing role/revision/readiness checks apply; variant lookup and dedicated cache headers are not implemented yet.
+- Protected retention POST → `run_retention_jobs` → expiry of database enquiry/report/audit/idempotency/rate-limit records. It does not delete Storage bytes.
+
+Stage 4.2 must implement the policy's owner/draft-bound reservation → separate private quarantine → bounded trusted decode/metadata removal → fixed display/thumbnail JPEG outputs → provenance/atomic finalization and independent moderation. Cleanup must recheck references/holds and remove every Storage derivative by its deadline. These arrows are the required next-stage contract, not an executing pipeline or a claimed passing staging media test. Stages 4.3/4.4 supply actual byte/security/expiration/deletion and Pages image acceptance. Real login remains disabled and Pages stays static/mock.
+
 ## Storage access flow
 
 1. A client requests a media resource through the signed-media API route.

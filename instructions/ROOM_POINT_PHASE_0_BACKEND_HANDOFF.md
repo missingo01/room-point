@@ -151,6 +151,9 @@ Important documented constraints for the selected runtime include:
 
 The v1 media plan therefore uses provider Storage upload controls and provider image transformation capabilities where suitable. If a later media pipeline requires a worker that cannot run within Edge limits, that is a separately approved Phase 4 architecture change; it is not hidden inside the Phase 0 API contract.
 
+**Dated clarification — 27 December 2026, Phase 4 Stage 4.1:** The current Free policy does not use Supabase's Pro-only image transformations or introduce a paid worker/scanner. [Media policy `rp-media-v1`](../docs/architecture/media-policy.md) fixes five photos, 5 MiB input, bounded trusted normalization into two private JPEG variants, metadata stripping and the existing 24-hour/30-day retention rules. Quarantine, actual processing, physical cleanup and runtime feasibility acceptance belong to Stage 4.2 onward. Existing deployed schema/signing is not a processed-upload pipeline; this policy clarification makes no hosted change and keeps real login disabled. Untrusted raw image bytes may temporarily contain metadata inside private quarantine; no GPS coordinate is extracted into application records/logs, originals are never served or held, and the absolute raw-input deletion deadline is 24 hours. Scrubbed outputs and the listing data model retain no precise GPS field. [Stage 4.1 handoff](ROOM_POINT_PHASE_4_STAGE_4_1_MEDIA_POLICY.md).
+
+
 Reference: [Supabase Edge Function limits](https://supabase.com/docs/guides/functions/limits).
 
 ### OAuth and authentication support
