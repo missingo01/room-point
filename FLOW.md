@@ -8,6 +8,8 @@ Public API listing rows expose approved media IDs → residential/commercial car
 
 SDK identity/session events also drop old pixels immediately and queue reauthorization outside the Auth callback lock; cleanup unsubscribes and cancels that callback. INITIAL_SESSION is ignored, and no login provider is activated. Relative lease timing uses a monotonic clock. The staging build subprocess receives public configuration after operator tokens/secrets have been removed from its environment.
 
+The browser rehearsal serves ordinary static files without a Referrer-Policy override, so zero-referrer evidence tests the shipped client controls independently of server configuration.
+
 Local mock images pass `localPhotoSource()` and receive the base path once; permitted browser-local JPEG/PNG/WebP demo previews remain separate from backend authority. `verify:pages` also scans static documents for private paths or signed capabilities. Existing provider/RLS/processing authority is unchanged and real login remains disabled. Exact local/browser/staging acceptance will be recorded in the Stage 4.4 handoff.
 
 ### Stage 4.3 security acceptance (accepted locally, in staging and CI)

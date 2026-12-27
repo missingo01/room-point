@@ -32,7 +32,9 @@ async function startStatic(){
       const path=decodeURIComponent(url.pathname);if(!path.startsWith("/room-point/"))throw Error();
       let target=resolve(out,path.slice("/room-point/".length));if(relative(out,target).startsWith(".."))throw Error();
       if(statSync(target).isDirectory())target=join(target,"index.html");const bytes=readFileSync(target),ext=target.slice(target.lastIndexOf("."));
-      res.writeHead(200,{"Content-Type":types[ext]||"application/octet-stream","Cache-Control":"no-store","Referrer-Policy":"no-referrer"});res.end(req.method==="HEAD"?undefined:bytes);
+      // No server referrer override: privacy must come from the static client,
+      // since GitHub Pages does not provide custom application response headers.
+      res.writeHead(200,{"Content-Type":types[ext]||"application/octet-stream","Cache-Control":"no-store"});res.end(req.method==="HEAD"?undefined:bytes);
     }catch{res.writeHead(404,{"Cache-Control":"no-store"});res.end("Unavailable");}
   });
   await new Promise((done,reject)=>{server.once("error",reject);server.listen(3001,"localhost",done);});
