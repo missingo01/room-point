@@ -26,7 +26,25 @@ paths:
         - {name: category, in: query, schema: {type: string, enum: [pg, private_room, whole_apartment, shop]}}
         - {name: locality, in: query, schema: {type: string}}
       responses:
-        '200': {description: Cursor-paginated public listings}
+        '200':
+          description: Cursor-paginated approved revision projection; pending edits do not change public content or sort time. Photo IDs require the signed-media route. No owner, storage path or review-note fields.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data: {type: array, items: {$ref: '#/components/schemas/PublicListing'}}
+                  meta: {type: object, description: 'limit, has_more, next_cursor, request_id and version'}
+        '503': {description: Backend unavailable}
+  /v1/listings/{slug}:
+    get:
+      security: []
+      parameters:
+        - {name: slug, in: path, required: true, schema: {type: string}}
+      responses:
+        '200': {description: Same approved PublicListing projection as browse}
+        '404': {description: No eligible published revision}
         '503': {description: Backend unavailable}
   /v1/listings/{id}/enquiries:
     post:
@@ -88,6 +106,34 @@ components:
       scheme: bearer
       bearerFormat: JWT
   schemas:
+    PublicListing:
+      type: object
+      additionalProperties: false
+      required: [id, slug, kind, category, title, city, locality, rent, deposit, description, amenities, house_rules, availability, approved_photo_ids, reviewed_for_publication, updated_at]
+      properties:
+        id: {type: string, format: uuid}
+        slug: {type: string}
+        kind: {type: string, enum: [residential, shop]}
+        category: {type: string, enum: [pg, private_room, whole_apartment, shop]}
+        title: {type: string}
+        city: {type: string}
+        locality: {type: string}
+        rent: {type: integer, minimum: 1}
+        deposit: {type: integer, minimum: 0}
+        occupancy: {type: string, nullable: true}
+        bedrooms: {type: string, nullable: true}
+        meals: {type: string, nullable: true}
+        furnishing: {type: string, nullable: true}
+        description: {type: string}
+        amenities: {type: array, items: {type: string}}
+        house_rules: {type: array, items: {type: string}}
+        availability: {type: string, enum: [available_now, available_from]}
+        available_from: {type: string, format: date, nullable: true}
+        shop_category: {type: string, nullable: true}
+        business_hours: {type: string, nullable: true}
+        reviewed_for_publication: {type: boolean, enum: [true]}
+        approved_photo_ids: {type: array, minItems: 1, maxItems: 5, items: {type: string, format: uuid}}
+        updated_at: {type: string, format: date-time}
     MessageInput:
       type: object
       required: [message]

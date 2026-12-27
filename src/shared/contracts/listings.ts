@@ -13,5 +13,7 @@ export type PublicListing = {
   meals?: string | null;
   furnishing?: string | null;
   availability: string;
+  approved_photo_ids: string[];
+  reviewed_for_publication: boolean;
   updated_at: string;
 };

@@ -13,7 +13,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test:pages-boundary": "node --test tests/unit/pages-boundary.test.mjs",
-    "test:backend": "node --test tests/unit/backend-validation.test.mjs tests/unit/staff-operator.test.mjs tests/unit/authorization.test.mjs",
+    "test:backend": "node --test tests/unit/backend-validation.test.mjs tests/unit/staff-operator.test.mjs tests/unit/authorization.test.mjs tests/unit/public-listing.test.mjs",
     "test:auth": "node --test tests/unit/auth-provider.test.mjs tests/unit/static-session.test.mjs",
     "test:authorization": "pwsh -NoProfile -File scripts/verify-stage2-authorization.ps1",
     "test:auth:integration": "node --test --test-concurrency=1 tests/integration/auth-provider.test.mjs tests/integration/profile-records.test.mjs tests/integration/authorization.test.mjs",

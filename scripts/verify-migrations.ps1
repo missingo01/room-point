@@ -134,6 +134,9 @@ select current_setting('server_version') || '|' || (
       Invoke-DatabaseSql $container $fixtureSql | Out-Null
       Invoke-DatabaseSql $container $profileStaffFixture | Out-Null
       Invoke-DatabaseSql $container $authorizationFixture | Out-Null
+      if ($Baseline -cge '20261226125804' -and $Baseline -clt '20261227040000') {
+        Invoke-DatabaseSql $container (Get-Content -LiteralPath (Join-Path $root 'tests/integration/listing-domain-upgrade-fixture.sql') -Raw) | Out-Null
+      }
       $before = Invoke-DatabaseSql $container $snapshotSql
 
       if ($Baseline -clt '20261225000000') {
@@ -157,6 +160,13 @@ select has_table_privilege('service_role', 'public.listings', 'SELECT');
     Invoke-DatabaseSql $container $schemaSql | Out-Null
     Invoke-LocalSupabase $workspace @('db', 'lint', '--schema', 'public,private', '--level', 'warning', '--fail-on', 'warning')
     Write-Host "$label passed schema, index, constraint, and permission checks."
+    if (-not $Baseline) {
+      $rpPlans = @(Invoke-DatabaseSql $container (Get-Content -LiteralPath (Join-Path $root 'tests/integration/listing-query-plans.sql') -Raw))
+      foreach ($rpPlan in $rpPlans) {
+        $rpMeasured = $rpPlan | ConvertFrom-Json
+        Write-Host "Measured query plan: $($rpMeasured.query); execution $($rpMeasured.plan[0].'Execution Time') ms."
+      }
+    }
 
     if ($Baseline) {
       Invoke-LocalSupabase $workspace @('migration', 'up')

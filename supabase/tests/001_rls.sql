@@ -3,6 +3,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 select plan(9);
+\ir helpers/domain.inc
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('e1150000-0000-4000-8000-000000000001', 'ci-owner@example.test', '{"role":"owner"}'),
@@ -15,10 +16,13 @@ from public.cities c join public.localities l on l.city_id = c.id
 cross join (values ('ci-rls-public', 'published'), ('ci-rls-draft', 'draft')) as f(slug, status)
 where c.name = 'Meerut' and l.name = 'Daurli';
 
+select pg_temp.publish_fixture(id) from public.listings where slug = 'ci-rls-public';
+set constraints all immediate;
+set constraints all deferred;
 set local role anon;
-select is((select count(*) from public.listings where slug in ('ci-rls-public', 'ci-rls-draft')), 1::bigint,
+select is((select count(*) from public.public_listings where slug in ('ci-rls-public', 'ci-rls-draft')), 1::bigint,
   'anonymous access includes the published fixture and excludes the draft');
-select is((select count(*) from public.listings where slug = 'ci-rls-draft'), 0::bigint,
+select is((select count(*) from public.public_listings where slug = 'ci-rls-draft'), 0::bigint,
   'anonymous access cannot read a draft by slug');
 select ok(not has_function_privilege(current_user, 'public.run_retention_jobs()', 'EXECUTE'),
   'anonymous access cannot invoke retention');

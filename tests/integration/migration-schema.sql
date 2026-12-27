@@ -1,5 +1,19 @@
 do $$
 begin
+  if has_table_privilege('anon','public.listings','SELECT') or
+    not has_table_privilege('anon','public.public_listings','SELECT') or
+    has_function_privilege('authenticated','public.transition_listing(uuid,uuid,bigint,text,jsonb,uuid,bigint,text)','EXECUTE') then
+    raise exception 'Phase 3 public projection or domain writer boundary missing';
+  end if;
+  if exists(select 1 from public.listings where slug='phase3-legacy-publication') then
+    if not exists(select 1 from public.listings where slug='phase3-legacy-publication'
+      and status='hidden' and published_revision_id is null) or
+      not exists(select 1 from public.listing_revisions where id='e1309000-0000-4000-8000-000000000002'
+      and schema_version=0 and attested_at is null and approved_at is null
+      and payload='{"legacy":"PRESERVE VERBATIM","title":"Unproven legacy review"}'::jsonb) then
+      raise exception 'Legacy publication was not safely quarantined with its original snapshot';
+    end if;
+  end if;
   if exists (
     select 1 from unnest(array[
       'profiles', 'staff_memberships', 'cities', 'localities', 'listings',

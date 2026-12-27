@@ -25,21 +25,13 @@ This file documents how code execution moves between entry points, components, a
 
 ### Production release preparation
 
-The owner approved Phase 2 source `b154978` for production. `export-stage1-database.ps1 -Environment production` produced three encrypted exports and verified decryption. Read-only baseline checks found zero users/listings/objects and a private media bucket. The source-pinning controls above preserve the exact approved payload despite later documentation on main.
+Protected run `51967041290` used workflow controls `2d11c1e` and application payload `b154978`. After fresh encrypted exports and owner authentication, credential metadata confirmed the save; the owner-authorized environment approval released the job. The resolver, all 12 checks and deployment succeeded. Readback verified six migrations, API v2/retention v1, health/CORS/access-denial/retention checks and empty production data. Login remains disabled. [Completed verification](instructions/ROOM_POINT_PHASE_2_PRODUCTION_RELEASE.md).
 
-```text
-workflow main @ 2d11c1e -> approved payload b154978
-  -> source resolver and all 12 CI checks pass (run 51967041290)
-  -> production environment waits for owner review
-  -> approved production-only deployment token created
-  -> GitHub secret editor requires Confirm access
-  -> secret timestamp remains old; deployment approval not submitted
-  -> owner authentication is required before credential readback and deployment
-```
+### Listing domain and public read flow (Phase 3 implementation)
 
-The [production handoff](instructions/ROOM_POINT_PHASE_2_PRODUCTION_RELEASE.md) records this live checkpoint and the instruction to finish Phase 2 before Phase 3. Reading the Phase 3 plan is preparation, not implementation or acceptance. No production application deployment has run at this checkpoint.
+`create_listing_draft` validates the active owner, whitelist snapshot and active city/locality. `transition_listing` locks the actor, listing, revision and staff membership in order; checks current versions; saves a draft revision, freezes its snapshot at submission, and permits an independent active reviewer to approve/reject. Approval moves `published_revision_id` and public update time atomically; pending/rejected proposals preserve the prior pointer. Pause, unavailable, hide and archive remove public visibility; reopening needs a fresh approved revision. Each command emits its audit event in the same transaction.
 
-On the 27 December resumption, the saved-secret timestamp remained unchanged after a fresh submission and the passkey confirmation was still waiting. GitHub's offered authenticator method now presents an explicit verification-code field and Verify button in the preserved browser. Owner code entry/submission must finish before secret readback, the existing production approval and Phase 3 implementation can proceed in the requested order.
+Public Edge list/detail handlers use anonymous credentials for `browse_listings`, a typed, capped read service returning the `public_listings` barrier view row type. `browse_listings` validates filter/cursor arguments and executes the private whitelist query with bound parameters and a 51-row maximum, so indexes and pagination run before revision/photo expansion. `public-listing.ts` performs a second explicit response projection. The direct view remains restricted to approved public fields and photo IDs. Anonymous base-table SELECT is revoked. The view checks active owner/location, published lifecycle, same-listing approved schema-1 revision and processed/approved photo metadata. Public signed-media access accepts only the current published revision; owners/staff retain private review access. Pages remains static and mock mode stays enabled. Actual upload/re-encoding and feature-specific writer screens remain later phases.
 
 ### Phase 2 release-readiness verification
 

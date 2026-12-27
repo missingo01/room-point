@@ -65,3 +65,18 @@ Refreshing and resubmitting the production secret still reopened GitHub **Confir
 ## Authorized continuation through Phase 3
 
 The owner has also requested completing Phase 2 first, then all of Phase 3, with real login remaining disabled. Phase 3 has been read from the backend development plan but is not implemented or marked complete at this checkpoint. Its required work is Stages 3.1–3.5: durable listing/revision/photo/location schema; canonical lifecycle states and transitions; database/application invariants; an explicit approved public projection with no anonymous listings-table exposure; and indexes verified with representative synthetic query plans. Its exit gate requires fresh/upgrade migrations, invariant/lifecycle acceptance and proof that public projection excludes drafts and private fields. Keep the order explicit; do not label the later phase complete while production Phase 2 is still waiting for this authentication step.
+
+## Completed release — 27 December 2026, 03:23 UTC
+
+The preceding authentication checkpoints are historical and superseded. GitHub confirmed saving the approved production-only credential at **03:19:18Z**. Protected production run [51967041290](https://github.com/missingo01/room-point/actions/runs/51967041290) completed successfully at **03:23:10Z**, after owner-authorized approval. Workflow controls were `2d11c1e86aa0811cbe4381086048dd990c482878`; the resolver, all 12 CI checks and deploy job used application payload **b154978e3ba9239496803285d5acb13a9207d759**.
+
+Verified independently after deployment:
+
+- Production migration ledger contains all six versions through `20261226125804`, including profiles/staff and authorization predicates.
+- API ACTIVE v2, retention ACTIVE v1. Provider bundle hashes match staging: API `94ede3d5fc24c39f4ddcd94052c708372d637201b4b1308c6dac1d5fd420b89f`; retention `599a453a5e47e9f636f81bb12f7fa16018d47edcc788590cd510ed4584fb0d6c`.
+- Auth and Room Point API health return 200; public listings remain empty. All eight tested anonymous private routes return 401; both server-only authorization RPCs reject direct anonymous access. Production CORS is `https://missingo01.github.io`.
+- Retention secret/CORS digests match protected environment storage. Unsigned retention request returns 404; authorized smoke request returns 200.
+- Read-only database counts: zero Auth users, listings, Storage objects and staff memberships; media bucket remains private. Real login, signup, email and Google remain disabled.
+- Fresh predeployment roles/schema/data export at local protected backup directory suffix `production/xlixjbcuvlpkdjdysqaw/20261227T032018742Z` passed encrypted-file/decryption comparison. SHA-256 values: roles `590B9E2AD81E3175EAF96750BA3DB372BDAC60BFFA801289B51A1A6812A6B51B`; schema `E9C1E59CB0A295393CAD55A37FF258D036348722A16C488A5B638479F844E7C6`; data `1741F1A96CC371D71ECBC1E4A30C9D365B7FBB73DF751216B9E889C6431EDE1F`. DPAPI CurrentUser encryption; this verifies exports, not a fresh restore or Storage-byte backup.
+
+Phase 2 is complete as a deployed **disabled-login foundation** in both hosted environments. This is not real-user authentication activation or launch approval. The previously recorded 141 staging policy assertions and full disposable local acceptance remain scoped to their recorded run. Phase 3 now proceeds separately; its acceptance must be recorded from new tests.

@@ -1,12 +1,12 @@
 # Room Point implementation status
 
-Last verified: 26 December 2026 UTC for the completed protected staging release, downloaded Edge source comparisons and live disabled-login smoke checks. Other results retain their per-stage verification scope and dates.
+Last verified: 27 December 2026 UTC for the completed protected staging release, downloaded Edge source comparisons and live disabled-login smoke checks. Other results retain their per-stage verification scope and dates.
 
 ## Current Phase 2 release status
 
-**Production continuation:** The owner has approved payload `b154978`. Protected run `51967041290` uses workflow controls `2d11c1e`; its source resolver and all 12 CI checks passed. Application deployment is still held at the production environment gate while GitHub requires account confirmation to save the approved production-only credential. The backup was refreshed and decryption-verified at `20261226T180312157Z`. Production still has no users/listings/objects and remains at migration `20261225181556`. See the [live production checkpoint and ordered Phase 3 continuation](../instructions/ROOM_POINT_PHASE_2_PRODUCTION_RELEASE.md). Phase 3 has been scoped from the plan but is not implemented or accepted yet.
+Phase 2 is complete for the approved disabled-login foundation in staging and production. Protected production run `51967041290` succeeded on 27 December 2026 at 03:23:10Z, using workflow controls `2d11c1e` and exact payload `b154978`. Both hosted migration ledgers reach `20261226125804`; API v2 and retention v1 are active. Production health, CORS, anonymous route/RPC denials, retention secret checks and empty-data/private-bucket boundaries passed. Fresh encrypted predeployment exports passed decryption comparison. Real login/signup/email/Google remain disabled. See the [production verification record](../instructions/ROOM_POINT_PHASE_2_PRODUCTION_RELEASE.md).
 
-Phase 2 is **not production complete**. The approved disabled-login **staging release is complete** at `b154978`: protected run `51962465551`, attempt 2, succeeded with all 12 CI checks successful. Staging has migrations `20261226042054` and `20261226125804`; its 141 hosted policy assertions passed. `api` is ACTIVE version 2, and matching unchanged `retention` remains ACTIVE version 1. Downloaded API/retention/shared-helper source matches the approved source. Post-deployment health, disabled login/signup, CORS, private-route/malformed-token/media/RPC denial and authorized retention checks passed. The credential save is resolved; no credential was committed. Production remains on the four Phase 1 migrations and original functions, with no production dispatch. Real login stays disabled. See the [completed staging handoff](../instructions/ROOM_POINT_PHASE_2_STAGING_RELEASE.md).
+Phase 3 implementation and acceptance are in progress; no completion claim yet.
 
 ## Completed: Phase 0 backend decisions and integration contract
 

@@ -17,6 +17,25 @@ Do not log trivial formatting-only edits. If a decision changes a previous decis
 
 ## Decision entries
 
+### 2026-12-27 — Cap public reads inside the database and verify real query plans
+
+- **Decision:** Retain a restricted barrier view, but route public Edge reads through typed `browse_listings` with an internal limit and bound filters. Reuse the exact private query text in the synthetic EXPLAIN verifier. Require ready metadata for 1–5 photos before submission; freeze submitted attachment identity and require fresh review when a listing reopens.
+- **Reason:** A 20,000-listing benchmark showed the barrier view sorting all candidates before outer pagination (~19 seconds). Internal LIMIT permits indexed access before revision/photo expansion. Unknown snapshot fields and unapproved material remain outside both read paths.
+- **Alternatives:** Remove the barrier, force planner switches, cache private rows in the browser, or add unmeasured indexes. Those either weaken privacy or hide the actual query cost.
+- **Trade-off:** A private SQL query string uses dynamic execution with typed USING parameters for per-filter planning; no user text becomes SQL. The function and view share a row type and explicit field contract, with tests guarding privacy. Generated staff status preserves the existing active/revoked authority. Legacy invalid foreign-key rows are quarantined rather than guessed; new writes are checked and clean environments validate the constraints.
+- **Verified:** Nine backend units, eleven Auth/session units, 185 policy assertions, 35 real backend cases (38 with parent groups), fresh/previous/initial upgrades with strict lint and twelve measured index paths passed. Latest public synthetic measurements: 1.147–7.955 ms; support paths 0.022–0.054 ms. This is not a hosted load guarantee.
+- **Operational decision:** An automatic review initially rejected new encrypted exports as potentially sensitive egress. Read-only counts proved staging had only one reserved synthetic user/two known drafts and production had no users/listings/messages/staff/objects; the reviewed, already-authorized backups then ran normally. Both DPAPI exports passed decryption comparison. No review bypass or plaintext backup was used.
+- **Affected files:** Phase 3 migration, public Edge adapter/contract, `public-listing.ts`, migration/policy/integration/query-plan tests, `verify-migrations.ps1` and the Phase 3 handoff.
+
+### 2026-12-27 — Complete Phase 2 and build revision-based publication
+
+- **Decision:** Release exact approved `b154978` through protected run `51967041290` after saved-credential readback and a fresh encrypted export. Keep real login disabled. Build Phase 3 around immutable submitted snapshots, a same-listing approved-revision pointer, a restricted public view and transactional versioned domain commands.
+- **Reason:** Hosted production now matches verified staging. Publishing mutable base rows risks exposing unreviewed changes. Strictly validated JSON snapshots extend the existing revision model without a second copy of every revision field.
+- **Alternatives:** Amend deployed migrations, publish base rows, invent attestation or processing evidence during backfill, or enable login to test.
+- **Trade-off:** Historical schema-0 revisions stay private; historical publications require a fresh review. Photo readiness metadata is a prerequisite, not the Phase 4 processing pipeline. Keep canonical `listing_media` for the plan's photo records rather than splitting identity and authorization across duplicate tables. Snapshot validation and explicit whitelist projection remain mandatory.
+- **Affected systems:** Forward migration `20261227040000`, Edge public readers, shared listing contract, policy/integration fixtures, Phase 2 production record and Phase 3 handoff. Fresh/upgrade, lifecycle/privacy and representative query-plan acceptance must pass before completion.
+
+
 ### 2026-12-26 — Hold production until the approved credential is actually stored
 
 - **Decision.** Preserve the passing source-pinned production run at its review gate until GitHub confirms saving the owner-approved production-only credential. Keep login disabled and retain the owner's instruction to finish Phase 2 before Phase 3.

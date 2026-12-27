@@ -2,6 +2,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 select no_plan();
+\ir helpers/domain.inc
 insert into auth.users(id, email, email_confirmed_at, raw_user_meta_data) values
  ('e1240000-0000-4000-8000-000000000001', 'authz-owner-a@example.test', now(), '{"role":"owner"}'),
  ('e1240000-0000-4000-8000-000000000002', 'authz-owner-b@example.test', now(), '{"role":"owner"}'),
@@ -26,8 +27,8 @@ insert into public.listing_revisions(id, listing_id, submitted_by, payload, stat
  ('e1242000-0000-4000-8000-000000000004', 'e1241000-0000-4000-8000-000000000001', 'e1240000-0000-4000-8000-000000000001', '{}', 'pending_review');
 insert into public.listing_media(id, listing_id, revision_id, uploaded_by, storage_path, mime_type, byte_size, approved) values
  ('e1244000-0000-4000-8000-000000000001', 'e1241000-0000-4000-8000-000000000001', 'e1242000-0000-4000-8000-000000000003', 'e1240000-0000-4000-8000-000000000001', 'authz/approved.jpg', 'image/jpeg', 10, true),
- ('e1244000-0000-4000-8000-000000000002', 'e1241000-0000-4000-8000-000000000001', 'e1242000-0000-4000-8000-000000000004', 'e1240000-0000-4000-8000-000000000001', 'authz/pending.jpg', 'image/jpeg', 10, true),
- ('e1244000-0000-4000-8000-000000000003', 'e1241000-0000-4000-8000-000000000001', 'e1242000-0000-4000-8000-000000000002', 'e1240000-0000-4000-8000-000000000001', 'authz/cross-listing.jpg', 'image/jpeg', 10, true);
+ ('e1244000-0000-4000-8000-000000000002', 'e1241000-0000-4000-8000-000000000001', 'e1242000-0000-4000-8000-000000000004', 'e1240000-0000-4000-8000-000000000001', 'authz/pending.jpg', 'image/jpeg', 10, true);
+-- Cross-listing media is prevented by the new composite FK (tested in 006).
 insert into storage.objects(bucket_id, name, owner_id) values ('listing-media', 'authz/approved.jpg', 'e1240000-0000-4000-8000-000000000001');
 insert into public.enquiries(id, listing_id, student_id, owner_id, message, state) values
  ('e1243000-0000-4000-8000-000000000001', 'e1241000-0000-4000-8000-000000000001', 'e1240000-0000-4000-8000-000000000003', 'e1240000-0000-4000-8000-000000000001', 'Synthetic private message A', 'open'),
@@ -38,8 +39,12 @@ do $$begin
  perform private.grant_staff_membership('e1240000-0000-4000-8000-000000000005', 'moderator', null, 'Synthetic reviewer test', 'TEST-AUTHZ-MOD');
 end$$;
 
+select pg_temp.publish_fixture('e1241000-0000-4000-8000-000000000001',null,'e1244000-0000-4000-8000-000000000001');
+select pg_temp.publish_fixture(id) from public.listings where slug in ('authz-unavailable','authz-public-b');
+set constraints all immediate;
+set constraints all deferred;
 set local role anon;
-select is((select count(*) from public.listings where slug like 'authz-%'), 2::bigint, 'only published available listings are public');
+select is((select count(*) from public.public_listings where slug like 'authz-%'), 2::bigint, 'only published available listings are public');
 select ok(not public.can_access('unknown', null), 'unknown actions deny by default');
 select ok(not public.can_access('enquiry.read', 'e1243000-0000-4000-8000-000000000001'), 'anonymous private enquiry predicate denies');
 reset role;

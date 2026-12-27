@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.57.4";
+import { publicListing as mapListing } from "../_shared/public-listing.ts";
 import { listingPageLimit, stringField } from "../_shared/validation.ts";
 import { authorizationContext, bearerCredential, expectedVersion, type AuthorizationContext } from "../_shared/authorization.ts";
 
@@ -103,54 +104,26 @@ function cursorEncode(value: { updated_at: string; id: string } | null) {
   return value ? btoa(JSON.stringify(value)) : null;
 }
 
-function mapListing(row: Record<string, unknown>) {
-  const city = Array.isArray(row.cities) ? row.cities[0] : row.cities;
-  const locality = Array.isArray(row.localities) ? row.localities[0] : row.localities;
-  return {
-    id: row.id,
-    slug: row.slug,
-    kind: row.kind,
-    category: row.category,
-    title: row.title,
-    city: (city as Record<string, unknown> | null)?.name || "Meerut",
-    locality: (locality as Record<string, unknown> | null)?.name || "",
-    broad_landmark: row.broad_landmark,
-    rent: row.monthly_rent,
-    deposit: row.security_deposit,
-    occupancy: row.occupancy,
-    bedrooms: row.bedrooms,
-    meals: row.meals,
-    furnishing: row.furnishing,
-    amenities: row.amenities,
-    house_rules: row.house_rules,
-    availability: row.availability,
-    available_from: row.available_from,
-    description: row.description,
-    shop_category: row.shop_category,
-    business_hours: row.business_hours,
-    reviewed_for_publication: Boolean(row.reviewed_at),
-    updated_at: row.updated_at,
-  };
-}
-
 async function publicListings(request: Request, admin: SupabaseClient) {
   admin = database();
   const url = new URL(request.url);
   const limit = listingPageLimit(url.searchParams.get("limit"));
   const cursor = cursorDecode(url.searchParams.get("cursor"));
-  let query = admin.from("listings").select("id,slug,kind,category,title,city_id,locality_id,broad_landmark,monthly_rent,security_deposit,occupancy,bedrooms,meals,furnishing,amenities,house_rules,availability,available_from,description,shop_category,business_hours,reviewed_at,updated_at,cities(name),localities(name)").eq("status", "published").is("deleted_at", null).order("updated_at", { ascending: false }).order("id", { ascending: false }).limit(limit + 1);
-  const category = url.searchParams.get("category");
-  if (["pg", "private_room", "whole_apartment", "shop"].includes(category || "")) query = query.eq("category", category!);
+  const categoryValue = url.searchParams.get("category");
+  const category = ["pg", "private_room", "whole_apartment", "shop"].includes(categoryValue || "") ? categoryValue : null;
+  let localityIds: string[] | null = null;
   const locality = url.searchParams.get("locality");
   if (locality) {
-    const { data: localityRows } = await admin.from("localities").select("id").ilike("name", `%${locality}%`).eq("active", true);
-    const localityIds = (localityRows || []).map((row) => row.id as string);
+    const { data: rows, error } = await admin.from("localities").select("id").ilike("name", `%${locality}%`).eq("active", true);
+    if (error) return fail(request, 503, "LISTINGS_UNAVAILABLE", "Listings are temporarily unavailable.");
+    localityIds = (rows || []).map((row) => row.id as string);
     if (!localityIds.length) return ok(request, [], 200, undefined, { limit, has_more: false, next_cursor: null });
-    query = query.in("locality_id", localityIds);
   }
-  if (cursor) query = query.or(`updated_at.lt.${cursor.updated_at},and(updated_at.eq.${cursor.updated_at},id.lt.${cursor.id})`);
-  const { data, error } = await query;
-  if (error) return fail(request, 500, "LISTINGS_UNAVAILABLE", "Listings are temporarily unavailable.");
+  const { data, error } = await admin.rpc("browse_listings", {
+    p_limit: limit + 1, p_category: category, p_locality_ids: localityIds,
+    p_before_time: cursor?.updated_at || null, p_before_id: cursor?.id || null,
+  });
+  if (error) return fail(request, 503, "LISTINGS_UNAVAILABLE", "Listings are temporarily unavailable.");
   const rows = (data || []) as Record<string, unknown>[];
   const hasMore = rows.length > limit;
   const visible = rows.slice(0, limit);
@@ -160,9 +133,10 @@ async function publicListings(request: Request, admin: SupabaseClient) {
 
 async function listingBySlug(request: Request, admin: SupabaseClient, slug: string) {
   admin = database();
-  const { data, error } = await admin.from("listings").select("id,slug,kind,category,title,city_id,locality_id,broad_landmark,monthly_rent,security_deposit,occupancy,bedrooms,meals,furnishing,amenities,house_rules,availability,available_from,description,shop_category,business_hours,reviewed_at,updated_at,cities(name),localities(name)").eq("slug", slug).eq("status", "published").is("deleted_at", null).maybeSingle();
-  if (error || !data) return fail(request, 404, "LISTING_NOT_FOUND", "The listing could not be found.");
-  return ok(request, mapListing(data as Record<string, unknown>));
+  const { data, error } = await admin.rpc("browse_listings", { p_slug: slug, p_limit: 1 });
+  if (error) return fail(request, 503, "LISTINGS_UNAVAILABLE", "Listings are temporarily unavailable.");
+  if (!data?.length) return fail(request, 404, "LISTING_NOT_FOUND", "The listing could not be found.");
+  return ok(request, mapListing(data[0] as Record<string, unknown>));
 }
 
 async function requireRole(request: Request, _admin: SupabaseClient, user: User, role: "student" | "owner") {

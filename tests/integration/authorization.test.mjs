@@ -52,6 +52,7 @@ test("authorization predicates through real Auth, RLS and Edge requests", { skip
   let membership;
   let enquiry;
   let racedEnquiry;
+  let domainListing;
   const request = async (account, path, method = "GET", body, extra = {}) => {
     const headers = { apikey: key, "Content-Type": "application/json", ...extra };
     if (account) headers.Authorization = "Bearer " + accounts[account].token;
@@ -73,7 +74,8 @@ test("authorization predicates through real Auth, RLS and Edge requests", { skip
     }
     membership = operate(["-Action", "grant", "-UserId", accounts.moderator.id, "-StaffRole", "moderator"]);
     operate(["-Action", "grant", "-UserId", accounts.ownerA.id, "-StaffRole", "admin"]);
-    sql(`insert into public.listings(id, owner_id, slug, category, title, city_id, locality_id, monthly_rent, description, status, availability)
+    sql(readFileSync("supabase/tests/helpers/domain.inc", "utf8") + `begin;
+insert into public.listings(id, owner_id, slug, category, title, city_id, locality_id, monthly_rent, description, status, availability)
       select f.id::uuid, '${accounts.ownerA.id}', f.slug, 'pg', 'Synthetic authorization property', c.id, l.id, 5000,
       'Synthetic property used only for authorization integration.', 'published', f.availability
       from public.cities c join public.localities l on l.city_id = c.id cross join (values
@@ -91,7 +93,65 @@ test("authorization predicates through real Auth, RLS and Edge requests", { skip
       from public.cities c join public.localities l on l.city_id = c.id cross join (values
         ('${draftA}', '${accounts.ownerA.id}', '${slug}-draft-a'),
         ('${draftB}', '${accounts.ownerB.id}', '${slug}-draft-b')) f(id,owner_id,slug)
-      where c.name = 'Meerut' and l.name = 'Daurli';`);
+      where c.name = 'Meerut' and l.name = 'Daurli';
+select pg_temp.publish_fixture('${listing}',null,'${approvedMedia}');
+select pg_temp.publish_fixture('${unavailable}');
+commit;`);
+
+    await t.test("Phase 3 public projection and actual concurrent domain commands preserve reviewed content", async () => {
+      const location = await admin.from("listings").select("city_id,locality_id").eq("id", listing).single();
+      assert.equal(location.error, null);
+      const snapshot = { ...location.data, title: "Synthetic Phase 3 domain listing", description: "Synthetic listing for transactional domain acceptance only.",
+        kind: "residential", category: "pg", monthly_rent: 5000, security_deposit: 0, occupancy: "Single",
+        amenities: [], house_rules: [], availability: "available_now", authorization_attested: true };
+      const created = await admin.rpc("create_listing_draft", { p_actor_id: accounts.ownerA.id,
+        p_slug: slug + "-domain", p_snapshot: snapshot });
+      assert.equal(created.error, null);
+      domainListing = created.data.id;
+      const save = await admin.rpc("transition_listing", { p_actor_id: accounts.ownerA.id,
+        p_listing_id: domainListing, p_expected_version: 1, p_action: "save_revision", p_snapshot: snapshot });
+      assert.equal(save.error, null);
+      const race = await Promise.all(["First synthetic candidate", "Second synthetic candidate"].map((title) =>
+        admin.rpc("transition_listing", { p_actor_id: accounts.ownerA.id, p_listing_id: domainListing,
+          p_expected_version: save.data.version, p_action: "save_revision", p_snapshot: { ...snapshot, title },
+          p_revision_id: save.data.revision_id, p_expected_revision_version: save.data.revision_version })));
+      assert.equal(race.filter((r) => !r.error).length, 1);
+      assert.equal(race.filter((r) => r.error?.code === "40001").length, 1);
+      let state = race.find((r) => !r.error).data;
+      const command = async (action, actor = "ownerA", extra = {}) => {
+        const result = await admin.rpc("transition_listing", { p_actor_id: accounts[actor].id, p_listing_id: domainListing,
+          p_expected_version: state.version, p_revision_id: state.revision_id,
+          p_expected_revision_version: state.revision_version, p_action: action, ...extra });
+        assert.equal(result.error, null, JSON.stringify(result.error));
+        state = result.data;
+      };
+      sql(`insert into public.listing_media(listing_id,revision_id,uploaded_by,storage_path,mime_type,byte_size,
+        processing_state,width,height,checksum) values('${domainListing}','${state.revision_id}','${accounts.ownerA.id}',
+        'synthetic-domain/${state.revision_id}.jpg','image/jpeg',100,'ready',640,480,repeat('b',64));`);
+      await command("submit");
+      assert.equal((await request(null, `listings/${slug}-domain`)).status, 404);
+      const selfApproval = await admin.rpc("transition_listing", { p_actor_id: accounts.ownerA.id,
+        p_listing_id: domainListing, p_expected_version: state.version, p_revision_id: state.revision_id,
+        p_expected_revision_version: state.revision_version, p_action: "approve" });
+      assert.equal(selfApproval.error?.code, "42501");
+      await command("approve", "moderator");
+      const published = await request(null, `listings/${slug}-domain`);
+      assert.equal(published.status, 200);
+      assert.match(published.payload.data.title, /^(First|Second) synthetic candidate$/);
+      assert.equal(published.payload.data.approved_photo_ids.length, 1);
+      assert.equal("owner_id" in published.payload.data, false);
+      assert.equal("payload" in published.payload.data, false);
+      const raw = await createClient(gateway, key, options).from("listings").select("*").eq("id", domainListing);
+      assert.equal(raw.error?.code, "42501");
+      const publicBase = await accounts.studentA.sdk.from("listings").select("*").eq("id", domainListing);
+      assert.equal(publicBase.error, null);
+      assert.deepEqual(publicBase.data, []);
+      await command("save_revision", "ownerA", { p_revision_id: null, p_expected_revision_version: null,
+        p_snapshot: { ...snapshot, title: "PRIVATE PENDING CANARY" } });
+      assert.equal((await request(null, `listings/${slug}-domain`)).payload.data.title, published.payload.data.title);
+      await command("archive");
+      assert.equal((await request(null, `listings/${slug}-domain`)).status, 404);
+    });
 
     await t.test("anonymous, malformed and wrong-role calls cannot enter private routes", async () => {
       assert.equal((await request(null, "me/enquiries")).status, 401);
@@ -211,7 +271,7 @@ test("authorization predicates through real Auth, RLS and Edge requests", { skip
       assert.equal(replay.status, 201);
       assert.deepEqual(replay.payload.data, created.payload.data);
       assert.equal((await request("studentB", `listings/${listing}/enquiries`, "POST", { message }, { "idempotency-key": "blocked-" + crypto.randomUUID() })).status, 409);
-      sql(`update public.listings set status = 'published' where id = '${listing}';`);
+      sql(readFileSync('supabase/tests/helpers/domain.inc','utf8') + `select pg_temp.publish_fixture('${listing}');`);
       assert.equal((await request(null, `listings/${slug}-unavailable`)).status, 404);
       assert.equal((await request("studentB", `listings/${unavailable}/enquiries`, "POST", { message }, { "idempotency-key": "blocked-" + crypto.randomUUID() })).status, 409);
     });
@@ -256,9 +316,15 @@ test("authorization predicates through real Auth, RLS and Edge requests", { skip
       assert.equal((await request("ownerB", `media/${pendingMedia}`)).status, 404);
       const allowed = await admin.rpc("authorized_media_path", { p_actor_id: null, p_media_id: approvedMedia });
       assert.equal(allowed.error, null);
-      assert.equal(allowed.data, slug + "/approved.jpg");
-      sql(`update public.listing_media set deleted_at = now() where id = '${approvedMedia}';`);
-      assert.equal((await request(null, `media/${approvedMedia}`)).status, 404);
+      assert.equal(allowed.data, null, "Replaced approved revisions are no longer public media.");
+      const current = await admin.from("public_listings").select("approved_photo_ids").eq("id", listing).single();
+      assert.equal(current.error, null);
+      const currentMedia = current.data.approved_photo_ids[0];
+      const visible = await admin.rpc("authorized_media_path", { p_actor_id: null, p_media_id: currentMedia });
+      assert.equal(visible.error, null);
+      assert.match(visible.data, /^synthetic-fixture\//);
+      sql(`update public.listing_media set deleted_at = now() where id = '${currentMedia}';`);
+      assert.equal((await request(null, `media/${currentMedia}`)).status, 404);
     });
 
     await t.test("suspension denies existing bearer sessions and private RLS reads", async () => {
@@ -320,7 +386,7 @@ test("authorization predicates through real Auth, RLS and Edge requests", { skip
     sql(`delete from public.idempotency_keys where user_id in (select id from auth.users where email like 'authz-%@example.test');
       delete from public.listing_reports where listing_id in ('${listing}', '${unavailable}');
       delete from public.enquiries where listing_id in ('${listing}', '${unavailable}');
-      delete from public.listings where id in ('${listing}', '${unavailable}', '${draftA}', '${draftB}');`);
+      delete from public.listings where id in ('${listing}', '${unavailable}', '${draftA}', '${draftB}', '${domainListing || "00000000-0000-4000-8000-000000000000"}');`);
     for (const account of Object.values(accounts)) {
       assert.equal((await admin.auth.admin.deleteUser(account.id)).error, null);
       await account.sdk.auth.dispose();
