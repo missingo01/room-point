@@ -46,7 +46,7 @@ npm run verify:pages
 
 Local acceptance creates its own temporary project/ports, applies all ten migrations, runs 224 pgTAP assertions and the existing protected staff-operator rehearsal, then runs the security matrix. Its temporary Auth is enabled only inside that disposable stack. The staging wrapper is fixed to `ggoqxphkqmivoikxolgt`; it uses the existing CLI login and DPAPI credential without writing keys/tokens to the repository, command arguments or logs. Public hosted signup/email/Google stay disabled; privileged admin-generated sessions are synthetic test infrastructure only.
 
-Each case removes its own Storage bytes before deleting its listings and identity. The finalizer closes uploads first, retries cleanup of tracked identities, compares original user/listing/object/upload/variant/staff counts and rechecks disabled hosted Auth. This is fixture cleanup, not a staging reset and never a production operation.
+Each case removes its own Storage bytes before deleting its listings and identity. The finalizer closes uploads first, retries cleanup of tracked identities, compares original user/listing/object/upload/variant/staff counts and rechecks disabled hosted Auth. Synthetic audit events and transient rate/idempotency records follow normal retention rather than erasing the audit trail. This is fixture cleanup, not a staging reset and never a production operation.
 
 ## Findings and verification boundaries
 
@@ -62,3 +62,4 @@ Each case removes its own Storage bytes before deleting its listings and identit
 - Media/source/operator unit suite: 15 nodes passed. Backend units: 9 passed. Auth/session units: 11 passed; disabled facade makes no network request. Lint and TypeScript passed.
 - Pages build/export and five boundary unit tests passed: ten required routes, 39 browser chunks and 291 exported files. No deployed/browser entry imports the new Node-only test infrastructure.
 - Hosted staging acceptance is running. Final source/CI evidence, hosted results, cleanup counts and any limitations will be recorded before completion.
+- Initial published source `fd70418`, CI run `52099789329`: the security and existing Auth/upload jobs failed on HTTP 503 between rapid sequential worker calls; strict gates remained failed. The other evidence is not relabeled a full pass. Both fixture helpers now wait 200 ms after a response to allow the documented 100 ms worker retirement. Concurrent requests remain simultaneous, all expected statuses/counts remain strict and no 503 retry/acceptance was added. The corrected source requires its own passing CI record.

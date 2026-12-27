@@ -57,6 +57,9 @@ test("staged media through actual Auth, Edge WASM and private Storage", { skip: 
   }
   async function final(state, ticket) {
     const r = await api("owner", `owner/media-uploads/${ticket.id}/finalize`, "POST", versions(state));
+    // The single-job decoder retires after a 100 ms response drain. Pace
+    // independent fixtures without masking a 503 or retrying failed processing.
+    await new Promise(resolve => setTimeout(resolve, 200));
     if (r.status === 200) Object.assign(state, versions(r.body.data)); return r;
   }
   async function signed(name, id, variant = "display", expected = 200) {

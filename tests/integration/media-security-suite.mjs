@@ -28,7 +28,13 @@ export async function runMediaSecurity(t,h){
   }
   async function ticket(s,bytes=jpeg,extra={}){const r=await reserve(s,bytes,extra);assert.equal(r.status,201,r.body.error?.code);uuid(r.body.data.id);return r.body.data;}
   const put=(u,bytes=jpeg,who)=>who.sdk.storage.from("listing-media-quarantine").upload(u.upload.path,bytes,{contentType:u.mime_type||"image/jpeg",cacheControl:"0",upsert:false});
-  const final=(s,u,who=s.owner)=>h.api(who,`owner/media-uploads/${u.id}/finalize`,"POST",versions(s));
+  async function final(s,u,who=s.owner){
+    const response=await h.api(who,`owner/media-uploads/${u.id}/finalize`,"POST",versions(s));
+    // A processor deliberately retires 100 ms after its response. Respect the
+    // drain between independent fixtures; never retry/accept a 503 as success.
+    // Promise.all callers still issue simultaneous requests before this wait.
+    await delay(200);return response;
+  }
   async function finalize(s,u){
     let r;
     for(let n=0;n<8;n++){r=await final(s,u);if(r.status!==409||r.body.error?.code!=="MEDIA_BUSY")break;await delay(200);}
