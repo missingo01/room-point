@@ -210,10 +210,12 @@
   },
   "rollout_status": {
     "published": true,
-    "protected_ci_run": 52144128611,
+    "protected_ci_run": 52144696042,
     "staging_stage5_deployed": false,
     "production_stage5_deployed": false,
-    "next_step": "Resolve protected scanner finding; rerun protected CI before any staging apply; separate production approval"
+    "next_step": "Complete GitHub administrative access confirmation and verify staging secret metadata; rerun failed protected deployment only, then verify staging; production excluded",
+    "tested_source_commit": "5487dac1b58aa37234f63d6271a7a464a16ee3c1",
+    "ci_checks_passed": 14
   },
   "out_of_scope": [
     "Phase 5 decision/publication/audit mutation stages",
@@ -231,5 +233,61 @@
       "correction": "Represent source hashes as path/sha256 records; scanner rules, allowlists and failure behavior unchanged",
       "source_or_migration_changed": false
     }
-  ]
+  ],
+  "protected_staging_checkpoint": {
+    "source": "5487dac1b58aa37234f63d6271a7a464a16ee3c1",
+    "run": 52144696042,
+    "url": "https://github.com/missingo01/room-point/actions/runs/52144696042",
+    "ci_checks_passed": 14,
+    "deployment_job": 161243672863,
+    "deployment_attempt_result": "Failed before migration: CLI reported IPv6 unavailable while the independently confirmed old scoped token was expired",
+    "readback_latest_migration": "20261227080000",
+    "retention_secret_unchanged": true,
+    "new_access_token": {
+      "name": "Room Point staging Stage 5.1 CI",
+      "owner_approved_creation_and_github_storage": true,
+      "created": true,
+      "project_ref": "ggoqxphkqmivoikxolgt",
+      "lifetime_hours": 24,
+      "read_write": [
+        "Database",
+        "Edge Functions"
+      ],
+      "read_only": [
+        "Project settings",
+        "Connection pooling"
+      ],
+      "production_access": false,
+      "auth_config_access": false,
+      "secret_management_access": false,
+      "github_staging_secret_saved": false,
+      "blocker": "GitHub Confirm access administrative authentication dialog; no credential value included"
+    }
+  },
+  "staging_predeployment_backup": {
+    "directory": "%LOCALAPPDATA%/RoomPoint/backups/staging/ggoqxphkqmivoikxolgt/20261227T172024141Z",
+    "encryption": "Windows DPAPI CurrentUser; no plaintext SQL written",
+    "original_byte_decryption_comparison": true,
+    "independent_sql_structure_readback": true,
+    "full_restore_rehearsal_claimed": false,
+    "storage_bytes_included": false,
+    "files": [
+      {
+        "name": "roles.sql.dpapi",
+        "encrypted_bytes": 518,
+        "sha256": "28BFD1DFCBD3C2B6AEAE533A05143EAB90D190B9F9CA0A0E56BC3F12B6D5BA6D"
+      },
+      {
+        "name": "schema.sql.dpapi",
+        "encrypted_bytes": 154518,
+        "sha256": "A69E4458BF29849F15556AFFF3CBF6ED8AB936B9A84BDE00A74FE6E753E394E5"
+      },
+      {
+        "name": "data.sql.dpapi",
+        "encrypted_bytes": 62902,
+        "sha256": "272E6DA52044C7008AEA86B3A1C0F36D10ACDCE14EC3FD2C25E258E50F7D77EA"
+      }
+    ],
+    "notes": "Roles/Phase 4 schema/COPY structures verified in memory; queue absent before deployment. Account-bound export, circular listing/revision FK warning, no portable off-site/full restore claim."
+  }
 }

@@ -1,6 +1,6 @@
 # Phase 5 Stage 5.1 — Staff moderation queue
 
-Status: **Stage 5.1 implementation and local acceptance 100% complete**, verified 27 December 2026 UTC. This is a disabled-login backend foundation. Hosted projects remain on the accepted Phase 4 release until a separately authorized protected rollout; no hosted Stage 5.1 deployment is claimed. Real frontend login, signup/email/Google and uploads remain disabled; default Pages stays mock.
+Status: **Stage 5.1 implementation and local acceptance 100% complete**, verified 27 December 2026 UTC. This is a disabled-login backend foundation. The owner authorized publishing and staging rollout. All fourteen protected checks pass at `5487dac`, but the staging credential save awaits GitHub administrative confirmation; no hosted Stage 5.1 deployment is claimed. Both projects remain on the accepted Phase 4 release. Real frontend login, signup/email/Google and uploads remain disabled; default Pages stays mock.
 
 Baseline: `b478034`. Authority: backend-plan Stage 5.1, existing authorization predicates and media policy `rp-media-v1`.
 
@@ -75,3 +75,14 @@ both test helpers inlined, private/no-store queue denials and all twelve executa
 deployment, run `pwsh -NoProfile -File scripts/verify-stage4-hosted.ps1 -Environment staging -RunPolicyTests`.
 Its hosted Stage 5.1 path has not been run before deployment; the old Phase 4 checkout retains the previous verifier.
 Synthetic hosted policies remain forbidden for production.
+
+
+## Current protected staging checkpoint
+
+- Approved implementation `b76f3c9` and documentation-only scanner correction `5487dac` are published on main. Backend/migration executable bytes are unchanged by the correction.
+- [Protected staging run 52144696042](https://github.com/missingo01/room-point/actions/runs/52144696042) passed its resolver and all fourteen CI checks, including the unchanged secret scanner. Deployment job `161243672863` stopped before migration apply with the CLI IPv6/pooler diagnostic. Independent readback still shows `20261227080000`.
+- Supabase independently shows the old staging CI token expired. The owner approved creation/storage of a replacement: `Room Point staging Stage 5.1 CI`, 24 hours, staging ref only; Database/Edge Functions read-write and project/pooler metadata read-only. Production, Auth config and secret-management scopes are excluded. The token was created and retained only in the browser session memory; it is not committed or printed.
+- The attempted protected GitHub secret update is paused at the site's **Confirm access** administrative authentication dialog. Metadata still shows the old `SUPABASE_ACCESS_TOKEN` update time (`2026-12-26T15:03:10Z`), so the save is not claimed. Complete that confirmation, verify metadata changed, then rerun only the failed protected deployment at the same tested `5487dac` and perform hosted acceptance. Do not substitute the broad local CLI credential, bypass the workflow, enable real login/uploads or deploy production.
+- Predeployment roles/schema/data exports at `%LOCALAPPDATA%/RoomPoint/backups/staging/ggoqxphkqmivoikxolgt/20261227T172024141Z` passed original-byte decryption comparison and independent SQL-structure readback. Encrypted bytes: 518 / 154,518 / 62,902; hashes are in the sanitized evidence. Restricted-shell DPAPI access could not decrypt them; normal approved execution in the same Windows user context verified all three in memory. No plaintext SQL was written. These account-bound database exports exclude Storage bytes and are not a full recovery/off-site portability claim; the circular listing/revision FK dump warning remains documented.
+
+Remaining Stage 5.1 staging work: complete the GitHub administrative confirmation/save, retry protected apply, verify the new ledger/RPC/private/no-store/Auth/upload/source boundaries and all 256 rollback policy assertions, confirm original synthetic counts and update this record. Production remains excluded and unchanged.
