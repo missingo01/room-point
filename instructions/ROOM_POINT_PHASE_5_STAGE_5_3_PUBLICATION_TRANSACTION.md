@@ -1,6 +1,8 @@
 # Phase 5 Stage 5.3 — Publication transaction
 
-Status: **Stage 5.3 implementation and local acceptance are 100% complete. Publishing/protected staging rollout and hosted Stage 5.3 acceptance are pending an explicit publishing decision.** No Stage 5.3 hosted migration has been applied. Real login/uploads remain disabled and production is independently verified unchanged.
+Status: **Stage 5.3 implementation and local acceptance are 100% complete. The owner approved publishing `448ea32` and the staging-only migration rollout.** `448ea32` is on main; deployment is paused at the required CI gate described below. No Stage 5.3 hosted migration has been applied. Real login/uploads remain disabled and production is independently verified unchanged.
+
+Publication CI `52262361223` identified one generic-api-key match in the evidence JSON: the SHA-256 digest under the `scripts/verify-stage2-auth.ps1` property. A clean-source reproduction confirmed that the value is exactly that script's checksum. The evidence now uses explicit `{path, sha256}` records, preserving every digest and all implementation/migration/workflow bytes. No scanner allowlist, baseline suppression or CI bypass is added. The documentation checkpoint will run all required checks before the identical approved migration is promoted through protected staging CI.
 
 ## Implemented contract
 

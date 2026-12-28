@@ -151,18 +151,40 @@
   "hosted_baseline_evidence": "instructions/evidence/PHASE_5_STAGE_5_3_HOSTED_BASELINE.json",
   "hosted_next_step": "After explicit publishing approval: verified staging encrypted export, publish reviewed payload, protected migration-only CI, hosted 582 rolled-back assertions, strict lint and unchanged gates/Edge bundles; production excluded.",
   "fixtures": "Synthetic metadata only in task-created disposable stacks; no image-byte upload in publication tests; synthetic Auth accounts confined to disposable stack.",
-  "implementation_sha256": {
-    "supabase/migrations/20261228040000_publication_transaction.sql": "03262bd3887633f332f7ed1712482872c855f0488e9e81dfce094561238a654e",
-    "supabase/tests/011_publication_transaction.sql": "fc2d082cf34130c9cccd92c6f102bddba3e87edb877fb5bddd625886880aadc5",
-    "tests/integration/publication-transaction.test.mjs": "e7ba8f211ab20a767e9c19202085487e4174914897e79e042a853fbeb0fbde59",
-    "tests/integration/migration-schema.sql": "7f9c6791a1571e8b7c53cba399c538af371f15ea1d2c6ff3c049a1e80576179b",
-    "package.json": "4a17101eee6716827ed2b22300ab16382b45c55c5d994bac6da3d0d79a3ef4a2",
-    "scripts/verify-stage2-auth.ps1": "9f6f9ec3d7d4271e72e0251d834e1b52b987b90d953e7b83c45b36293b68ef65",
-    "scripts/verify-stage4-hosted.ps1": "6ba958c96eab8188cc5de288c6e1b096162df121a928e3c77e63a28b8ed52ffa"
-  },
+  "implementation_sha256": [
+    {
+      "path": "supabase/migrations/20261228040000_publication_transaction.sql",
+      "sha256": "03262bd3887633f332f7ed1712482872c855f0488e9e81dfce094561238a654e"
+    },
+    {
+      "path": "supabase/tests/011_publication_transaction.sql",
+      "sha256": "fc2d082cf34130c9cccd92c6f102bddba3e87edb877fb5bddd625886880aadc5"
+    },
+    {
+      "path": "tests/integration/publication-transaction.test.mjs",
+      "sha256": "e7ba8f211ab20a767e9c19202085487e4174914897e79e042a853fbeb0fbde59"
+    },
+    {
+      "path": "tests/integration/migration-schema.sql",
+      "sha256": "7f9c6791a1571e8b7c53cba399c538af371f15ea1d2c6ff3c049a1e80576179b"
+    },
+    {
+      "path": "package.json",
+      "sha256": "4a17101eee6716827ed2b22300ab16382b45c55c5d994bac6da3d0d79a3ef4a2"
+    },
+    {
+      "path": "scripts/verify-stage2-auth.ps1",
+      "sha256": "9f6f9ec3d7d4271e72e0251d834e1b52b987b90d953e7b83c45b36293b68ef65"
+    },
+    {
+      "path": "scripts/verify-stage4-hosted.ps1",
+      "sha256": "6ba958c96eab8188cc5de288c6e1b096162df121a928e3c77e63a28b8ed52ffa"
+    }
+  ],
   "local_log_sha256": {
     "room-point-stage5-3-authorization-final.log": "c593a3102d9f7ec40b6d6dd709a15acd72e77b040686ee2999da53ee7ae41d44",
     "room-point-stage5-3-migrations.log": "cf0cbeb5aae3b6f0b4fac8c905db8f40e0311e87dd15f7ece6c642949a4fa61d",
     "room-point-stage5-3-pages.log": "813fe8b572773f56e8812531c1ceeb2279b9bb5c148551070e5b493c6f3c58fa"
-  }
+  },
+  "evidence_format_note": "The original path-keyed SHA-256 map triggered generic-api-key on a verified script digest. Explicit path/sha256 records preserve every byte hash without a scanner allowlist or runtime change."
 }
