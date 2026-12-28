@@ -1,5 +1,15 @@
 # Room Point Execution Flow
 
+### Stage 5.2 protected staging release and audit-grant correction
+
+Owner approval for exact `9809492` → normal main fast-forward → publication CI `52209190598` (fourteen checks) → encrypted staging roles/schema/data export with original-byte and independent SQL-structure verification → protected workflow `52209460185` → immutable source resolution and fourteen fresh CI gates → staging-only apply of `20261228023000`, API/retention/processor deployment and protected closed-upload configuration. All sixteen job results succeeded. The deployment logged the full SHA at 02:32:22Z, applied the migration at 02:32:29Z and completed at 02:33:00Z.
+
+Hosted rollback policy execution → 532 assertions reached → audit RLS positive control attempts SELECT as authenticated → SQL `42501` because the hosted table grant is missing → reject full acceptance and automatically roll back the transaction. Independent non-policy verification still passes thirteen source files/exact WASM, strict public/private lint, health/CORS/private denials, validated FK/RPC/bucket boundaries and disabled Auth/uploads. The original one-owner/two-draft baseline remains intact; production is read only and unchanged.
+
+Prepared forward migration `20261228023500` → revoke provider/default audit privileges → authenticated SELECT constrained by the existing staff/report-owner RLS → service-role INSERT only. Existing transactional writers and definer retention remain authoritative; browser writes/truncation have no grants. Fresh/upgrade/repeat verification now checks exact ACLs and reproduces the hosted missing-SELECT/residual-TRUNCATE baseline; five added policies bring the local total to 557. Publication and staging migration-only apply of this correction require a new explicit decision; no grant is applied out of band.
+
+After that correction is approved and deployed, the prepared fixed-staging live probe can create privileged synthetic test sessions without opening public providers, exercise eight real moderation groups, and remove all test identities/domain/media metadata with baseline checks. It has only passed syntax preparation so far; no live-case acceptance is claimed. [Current release result, backups and remaining gate](instructions/ROOM_POINT_PHASE_5_STAGE_5_2_MODERATION_DECISIONS.md).
+
 ### Stage 5.2 moderation decisions
 
 `POST /v1/moderation/listings/{id}/decisions` → existing provider JWT verification and live `authorization_context` → staff gate → reject query parameters/non-JSON → bounded 4096-byte `mediaJson()` → `moderationDecisionInput()` whitelist and positive safe versions → fail-closed staff mutation bucket (30/minute) → caller-JWT `moderation_decision()` → lock actor account, parent listing, named revision and live membership → independent staff/owner checks → current state/both versions/current revision anchor. Pending revision is the anchor; otherwise use published pointer, otherwise latest canonical revision number. No request supplies an actor, staff role, snapshot or publication pointer.
@@ -14,7 +24,7 @@ Report-related audit reads use the same staff-owner conflict, resolving the even
 
 Required `test:authorization` and focused `test:moderation` → disposable synthetic Auth/database/Edge stack → all pgTAP plus queue/decision HTTP/Data API tests → teardown; migration verifier rehearses fresh/Stage 5.1/original baseline/repeat with pre-existing report preservation and strict application lint. The executable-source comparator includes the new helper. No Pages execution path or real login/upload gate changes. [Verified results and release boundary](instructions/ROOM_POINT_PHASE_5_STAGE_5_2_MODERATION_DECISIONS.md).
 
-Final local flow acceptance passed all 552 policies and 81 integration nodes with zero skips, including 27 decision cases; frozen-source fresh/upgrade/repeat and twelve query plans passed with existing report data preserved. Disposable stacks/workspaces were removed. Hosted settings, ledgers/empty production data and approval protection were read without a release; publication/protected staging rollout is pending the explicit owner decision. The current production backend remains Phase 4 and staging remains Stage 5.1.
+The original pre-publication local checkpoint passed all 552 policies and 81 integration nodes with zero skips, including 27 decision cases, plus migration/query-plan checks. That checkpoint initially left staging at Stage 5.1. The subsequent approved `9809492` staging deployment and audit-grant acceptance blocker are recorded above; production remains Phase 4. The forward correction additionally passed 557 local policies, 81 nodes and the hosted-drift upgrade rehearsal, but is not yet applied.
 
 ### Stage 5.1 moderation queue (accepted locally, in CI and hosted staging)
 

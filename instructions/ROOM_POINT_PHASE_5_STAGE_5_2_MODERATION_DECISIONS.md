@@ -1,6 +1,36 @@
 # Phase 5 Stage 5.2 — Server-side moderation decisions
 
-Status: **100% complete for local implementation and acceptance**, verified 28 December 2026 UTC. Final required acceptance passed all 552 policy assertions and 81 integration nodes with zero skips, including all 27 decision cases. The final frozen-source fresh/Stage 5.1/original-baseline upgrade/repeat rehearsals passed, with strict application lint, twelve query-plan checks and existing-report preservation. **Protected CI and hosted Stage 5.2 staging rollout await an explicit publishing decision.** Baseline `17a68f9`, following accepted staging source `5487dac`. No frontend login, owner/staff dashboard, Pages API mode or upload gate is activated. Production remains unchanged.
+Status: **requested `9809492` publication and protected staging deployment succeeded; complete hosted Stage 5.2 acceptance is blocked by an audit-table grant mismatch.** Owner-approved `9809492` is on main and deployed in staging, with all fourteen publication checks and all sixteen protected-run jobs passed. Hosted source, health, gates, strict lint and verified encrypted backups passed. The hosted policy suite stopped at missing authenticated audit SELECT; it is not accepted as a complete pass. Forward migration `20261228023500` is prepared locally and awaits a new explicit publishing/staging migration-only decision. No frontend login, owner/staff dashboard, Pages API mode or upload gate is activated. Production remains unchanged.
+
+## Protected release and remaining acceptance gate
+
+- Exact payload: `9809492a6df82db7167ce447b3a71a82e1a93483`, published from `17a68f9` by normal fast-forward.
+- [Publication CI 52209190598](https://github.com/missingo01/room-point/actions/runs/52209190598): all fourteen checks passed.
+- [Protected staging run 52209460185](https://github.com/missingo01/room-point/actions/runs/52209460185): all sixteen jobs passed, attempt 1. Deployment job `161451922326` logged exact source at `02:32:22Z`, applied `20261228023000` at `02:32:29Z` and completed at `02:33:00Z` on 28 December 2026 UTC.
+- Staging: twelve migrations, ACTIVE API v7/retention v3/processor v2; private buckets, 50,000,000-byte budget, fifteen-minute cleanup and uploads false. Unchanged retention/processor bundles retain their provider versions. Signup/email/Google and frontend real login remain disabled; Pages remains mock.
+- Independent hosted verification passed all thirteen executable files plus exact processor WASM, strict public/private lint, validated links/RPC grants, private base rows, health 200, expected CORS and anonymous/private/no-store controls. Original counts remain one synthetic owner/two drafts, zero staff/reports/revisions/media/objects/uploads/variants.
+- Full hosted policy acceptance **failed**: 532 assertions completed before SQL `42501` on authenticated SELECT from `audit_events`. The transaction rolled back. Read-only inspection confirmed SELECT absent and residual TRUNCATE grants present for anon/authenticated/service_role. No live synthetic Auth/session rehearsal was started.
+
+Correction `20261228023500_explicit_audit_privileges.sql` explicitly revokes all audit-table grants from PUBLIC/anon/authenticated/service_role, then grants authenticated SELECT under existing staff/conflict RLS and service_role INSERT for existing Edge writers. It changes no API/frontend code or RLS predicate. No applied migration is edited, no hosted grant is patched manually and no assertion is weakened. Five new privilege assertions bring the local matrix to **557**; the full **81** integration nodes passed again with zero skips. Fresh/upgrade/repeat rehearsals passed, including explicit reproduction of the hosted ACL drift, strict application lint, twelve query-plan checks and preservation of existing reports/data. The correction is not published/applied until separately approved because the prior approval named `9809492`.
+
+Production remains Phase 4: ten migrations through `20261227080000`, ACTIVE API v4/retention v2/processor v1 and the same bundles/timestamps, function/RLS fingerprints and zero domain/identity/media counts as before. Both hosted Auth/API health checks returned 200; signup/email/Google remain off. CORS remains `http://localhost:3001` for staging and `https://missingo01.github.io` for production. No production mutation, secret rotation or deployment occurred.
+
+## Verified encrypted exports
+
+Both sets passed original-byte decryption comparison, encrypted byte/hash checks and independent in-memory SQL/COPY structure validation. No plaintext export or credential was written/printed. Direct CLI database operations ran serially.
+
+| Export | Directory beneath `%LOCALAPPDATA%/RoomPoint/backups/staging/ggoqxphkqmivoikxolgt/` | Encrypted bytes, roles/schema/data |
+| --- | --- | --- |
+| Before deployment | `20261228T022415726Z` | 518 / 158806 / 72054 |
+| After deployment | `20261228T023941392Z` | 518 / 172486 / 72198 |
+
+The pre-export schema has the queue but no decision RPC; the post-export includes the decision RPC, shared approval guard and existing media provenance. Full per-file SHA-256 metadata is in the [release evidence](evidence/PHASE_5_STAGE_5_2_STAGING_RELEASE.json). These are Windows-account-bound database exports; Storage bytes/provider secrets and complete restore/off-site portability remain separate recovery work. The circular listing/revision FK dump warning is preserved; no full restore rehearsal is claimed.
+
+## Verification of the forward correction
+
+The local correction passes 557 policy assertions, 81 full integration nodes, lint/types and append-only history checks. Fresh/upgrade/repeat strict schema checks, three strict public/private lint rehearsals and twelve query-plan checks passed. The upgrade harness explicitly removes the local authenticated audit SELECT and restores residual TRUNCATE permissions at the `20261228023000` baseline, then requires the forward migration to restore least privilege while preserving existing synthetic data/reports. The prepared eight-group fixed-staging probe passed syntax checks only and deliberately retains its audit SELECT preflight and RLS assertions; execution waits for the protected correction. Source for the currently deployed API remains exact `9809492`.
+
+The following sections preserve the implementation contract and original local `9809492` acceptance; the release status above supersedes their former pending-publication checkpoint.
 
 ## Requirement mapping and chosen workflow
 
@@ -65,7 +95,7 @@ Only synthetic disposable identities and SQL media metadata are used for decisio
 | API contract/operator verifier | OpenAPI parsed with closed decision schemas; PowerShell verifier parsed without errors |
 | Pages build/boundary/environment/privacy | Passed: ten required routes, 39 browser chunks, 292 files, six boundary units, 242 documents free of private media |
 | Append-only/fresh/upgrade/repeat migration | Passed against frozen final source: fresh, Stage 5.1 and original-baseline upgrades, repeat/idempotency, strict public/private lint, twelve query plans and existing-report preservation |
-| Hosted protected CI / Stage 5.2 apply | Not run; requires explicit publication/staging decision |
+| Hosted protected CI / Stage 5.2 apply | Exact `9809492` deployed successfully; full hosted acceptance is blocked as recorded above |
 
 Local live tests cover missing/forged identities, anonymous/service/nonstaff RPC denial, exact actor binding, body/query/size/type validation, reasons, stale/cross-listing revisions, live suspension/provider bans/revocation without refreshing JWTs, initial/shop/edit approvals, initial/edit rejection, provenance failure rollback, actual staff concurrency, hide/reopen plus fresh owner submission, every restore state, pending/public/latest anchor order, keep-unavailable, report reason/version/outcome/relationship/author guards, duplicate resolution, 30th/31st request boundary, fail-closed 503 and exact limiter restoration, safe output and unchanged media gate/objects. Rollback pgTAP additionally verifies failed audit insertion rolls back every publication/report write, archived/deleted/inactive-owner/schema-0 report resolution, and owner/staff report/audit privacy with independent-staff and unrelated-audit positive controls.
 
@@ -75,4 +105,4 @@ The initial 526-assertion run correctly failed two new regressions: a preexistin
 
 Verification logs remain in `%TEMP%/room-point-stage5-2-authorization-accepted.log`, `room-point-stage5-2-migrations-accepted.log`, `room-point-stage5-2-pages.log` and `room-point-stage5-2-hosted-health.json`. The [sanitized evidence record](evidence/PHASE_5_STAGE_5_2_MODERATION_DECISIONS.json) binds accepted counts and source digests without credentials or capabilities.
 
-Publishing requires the repository's explicit decision under `ROOM_POINT_REMAINING_PROJECT_DETAILS.md:1217`. No production publishing/deployment is included in this stage. The final evidence record will distinguish local acceptance from protected CI and hosted staging acceptance; Phase 5 Stages 5.3–5.5 and full launch are not claimed complete by this handoff.
+The user-approved `9809492` publication/deployment is complete. Publishing/applying the new forward correction requires a new explicit decision under `ROOM_POINT_REMAINING_PROJECT_DETAILS.md:1217`, because it changes the approved release. No production deployment is included. Phase 5 Stages 5.3–5.5 and full launch are not claimed complete by this handoff.

@@ -2,7 +2,7 @@
   "stage": "5.2",
   "verified_at_utc": "2026-12-28T02:17:22.119542+00:00",
   "baseline_commit": "17a68f9e1dee75badafa855c2c81c80e595ff827",
-  "status": "implementation_and_local_acceptance_complete; publication_and_protected_staging_rollout_approval_pending",
+  "status": "original_9809492_local_acceptance_passed; publication_and_protected_deployment_succeeded; full_hosted_acceptance_blocked_by_missing_audit_SELECT; forward_fix_awaiting_new_approval",
   "migration": "20261228023000",
   "local": {
     "backend_units": 17,
@@ -123,13 +123,17 @@
     "production_changed": false
   },
   "release": {
-    "pushed": false,
-    "protected_ci_run": null,
-    "staging_deployed": false,
+    "pushed": true,
+    "protected_ci_run": 52209460185,
+    "staging_deployed": true,
     "production_deployment_authorized": false,
     "new_secrets_required": false,
     "remote_main_before_publication": "17a68f9e1dee75badafa855c2c81c80e595ff827",
-    "production_required_review_preserved": true
+    "production_required_review_preserved": true,
+    "staging_acceptance_complete": false,
+    "blocker": "audit_table_acl_missing_authenticated_SELECT",
+    "forward_fix_migration": "20261228023500",
+    "forward_fix_applied": false
   },
   "corrections": [
     "Two paused/unavailable approval regressions retained and fixed in command and legacy-writer trigger.",
@@ -217,5 +221,6 @@
       "path": "%TEMP%/room-point-stage5-2-migrations-accepted.log",
       "sha256": "70e4b38f592d2f7937f45c30d0a40cc32175f3caefe3bcb93f46c03fe531d1c7"
     }
-  ]
+  ],
+  "verification_source_commit": "9809492a6df82db7167ce447b3a71a82e1a93483"
 }
