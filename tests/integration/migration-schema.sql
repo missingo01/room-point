@@ -1,6 +1,14 @@
 do $$
 begin
   if not exists(select 1 from pg_trigger t join pg_proc p on p.oid=t.tgfoid
+     where t.tgrelid='public.listing_revisions'::regclass and t.tgname='revision_submission_safety'
+       and t.tgenabled='O' and p.oid='private.guard_revision_safety()'::regprocedure
+       and p.prosecdef and p.proconfig @> array['search_path=""']) or
+     exists(select 1 from unnest(array['anon','authenticated','service_role']) actor
+       where has_function_privilege(actor,'private.guard_revision_safety()','EXECUTE')) then
+    raise exception 'Canonical submission guard must be active, isolated and inaccessible to API roles';
+  end if;
+  if not exists(select 1 from pg_trigger t join pg_proc p on p.oid=t.tgfoid
      where t.tgrelid='public.listing_revisions'::regclass and t.tgname='revision_reviewable_approval'
        and t.tgenabled='O' and p.oid='private.guard_reviewable_approval()'::regprocedure
        and p.prosecdef and p.proconfig @> array['search_path=""']) or

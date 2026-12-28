@@ -27,6 +27,14 @@ begin
    case when action='save_revision' and r.status is distinct from 'draft' then null else r.id end,
    r.version,reason);
 end;$$;
+create function pg_temp.domain_reopen() returns jsonb language plpgsql as $$
+declare l public.listings;r public.listing_revisions;
+begin
+ select * into strict l from public.listings where id=(select listing_id from domain_state);
+ select * into strict r from public.listing_revisions where id=l.published_revision_id;
+ perform set_config('request.jwt.claim.sub','e1300000-0000-4000-8000-000000000003',true);
+ return public.moderation_decision(l.id,r.id,l.version,r.version,l.status,'reopen','Synthetic explicit staff reopening');
+end;$$;
 create function pg_temp.add_domain_photo() returns void language plpgsql as $$
 declare media uuid;
 begin
@@ -127,6 +135,7 @@ select pg_temp.domain_command('hide',null,'Synthetic moderation hide','e1300000-
 select is((select count(*) from public.public_listings where slug='phase3-domain-acceptance'),0::bigint,'hidden listing is private');
 select pg_temp.domain_command('save_revision',(select snapshot from domain_state));
 select pg_temp.add_domain_photo();
+select pg_temp.domain_reopen();
 select pg_temp.domain_command('submit');
 select pg_temp.domain_command('approve',null,null,'e1300000-0000-4000-8000-000000000003');
 select pg_temp.domain_command('unavailable');

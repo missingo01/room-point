@@ -73,6 +73,10 @@ where f.name in ('anchor_published','anchor_latest');
 update public.listing_revisions r set status='rejected',review_reason='Synthetic replacement',
  reviewed_by=pg_temp.decision_actor(4),reviewed_at=now(),rejected_at=now()
 from decision_fixtures f where r.id=(f.body->>'revision_id')::uuid and f.name='approve_unavailable';
+-- Match the complete rejected lifecycle state before assembling a replacement
+-- draft. The original rejection fixture had changed only the child revision.
+update public.listings l set status='rejected' from decision_fixtures f
+where l.id=(f.body->>'listing_id')::uuid and f.name='approve_unavailable';
 insert into public.listing_revisions(listing_id,submitted_by,payload,status,schema_version,attested_at)
 select r.listing_id,r.submitted_by,r.payload||'{"availability":"unavailable"}'::jsonb,'draft',1,now()
 from decision_fixtures f join public.listing_revisions r on r.id=(f.body->>'revision_id')::uuid
@@ -88,6 +92,9 @@ where f.name='approve_unavailable' and r.status='draft';
 update public.listing_revisions r set status='pending_review',submitted_at=now()
 from decision_fixtures f where r.listing_id=(f.body->>'listing_id')::uuid
 and f.name='approve_unavailable' and r.status='draft';
+-- Complete the submission's parent transition as the real domain writer does.
+update public.listings l set status='pending_review' from decision_fixtures f
+where l.id=(f.body->>'listing_id')::uuid and f.name='approve_unavailable';
 -- Retain a genuine schema-0 fixture without manufacturing canonical evidence.
 insert into decision_fixtures(name,body)
 select 'schema_zero',jsonb_build_object('listing_id',

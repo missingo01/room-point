@@ -1,0 +1,208 @@
+{
+  "stage": "Phase 5 Stage 5.4",
+  "recorded_at_utc": "2026-12-28T09:56:30.8129414Z",
+  "status": "local implementation and required acceptance complete; publishing/protected staging rollout and hosted acceptance pending explicit publishing decision",
+  "baseline_commit": "e2d1517bcb9b44f3d7d2067ca8bf86c573117c4b",
+  "new_migration": "20261228093400",
+  "applied_migrations_edited": false,
+  "findings": {
+    "negative_control": {
+      "policy_files": 12,
+      "assertions": 646,
+      "failures": 4,
+      "expected": true,
+      "failed_cases": [
+        "hidden owner service submit: residential",
+        "hidden owner service submit: shop",
+        "direct pending insert against hidden parent: residential",
+        "direct pending insert against hidden parent: shop"
+      ],
+      "unexpected_success_rolled_back": true
+    },
+    "prior_fixture_corrections": [
+      "Phase 3 hidden lifecycle now calls the real staff reopen command before submit.",
+      "Unavailable replacement fixture now completes both rejected and pending parent transitions, matching the domain writer."
+    ],
+    "assertions_removed": 0,
+    "guard_allowlist_weakened": false
+  },
+  "verification": {
+    "command": "npm run test:authorization",
+    "backend_units": 17,
+    "auth_session_units": 11,
+    "policy_assertions": 657,
+    "policy_files": 12,
+    "new_revision_sql_assertions": 75,
+    "integration_nodes": 142,
+    "integration_failures": 0,
+    "integration_skips": 0,
+    "new_revision_scenarios": [
+      "pg: pending/rejected edits preserve public content and rejection feedback follows live owner RLS",
+      "pg: approval selects only the candidate and approved history rejects every business edit",
+      "pg: hidden submission is denied atomically until staff reopen and a fresh independent review",
+      "pg: pause cannot reuse a pre-pause approval proposal or the old public pointer",
+      "shop: pending/rejected edits preserve public content and rejection feedback follows live owner RLS",
+      "shop: approval selects only the candidate and approved history rejects every business edit",
+      "shop: hidden submission is denied atomically until staff reopen and a fresh independent review",
+      "shop: pause cannot reuse a pre-pause approval proposal or the old public pointer",
+      "two concurrent owner saves accept one version and preserve the published snapshot",
+      "owner edit versus submit cannot alter the captured pending snapshot",
+      "owner submit versus staff hide has one winner and cannot implicitly reopen a hidden listing",
+      "canonical draft IDs stay immutable before media attachment"
+    ],
+    "new_revision_parent_nodes": 1,
+    "retained_publication_subcases": 47,
+    "owner_feedback": "Actual provider-JWT HTTPS Data API/RLS read; active owner and intended staff read succeed, other owner/student/anonymous/suspended owner denied; no public reason leakage",
+    "migration_command": "pwsh -NoProfile -File scripts/verify-migrations.ps1 -BaseRef e2d1517",
+    "fresh_migration_count": 15,
+    "upgrade_baselines": [
+      "20261228040000",
+      "20261223000000"
+    ],
+    "repeat_and_fixture_preservation": true,
+    "strict_database_lint": "public/private; warnings fatal: pass",
+    "query_plans": [
+      {
+        "query": "public recent",
+        "execution_ms": 27.333
+      },
+      {
+        "query": "public category",
+        "execution_ms": 27.814
+      },
+      {
+        "query": "public location/rent",
+        "execution_ms": 16.489
+      },
+      {
+        "query": "public rent only",
+        "execution_ms": 6.292
+      },
+      {
+        "query": "public slug",
+        "execution_ms": 2.643
+      },
+      {
+        "query": "public cursor",
+        "execution_ms": 29.984
+      },
+      {
+        "query": "owner",
+        "execution_ms": 0.311
+      },
+      {
+        "query": "review queue",
+        "execution_ms": 0.388
+      },
+      {
+        "query": "student enquiries",
+        "execution_ms": 0.096
+      },
+      {
+        "query": "owner listing enquiries",
+        "execution_ms": 0.026
+      },
+      {
+        "query": "reports",
+        "execution_ms": 0.083
+      },
+      {
+        "query": "entity audit",
+        "execution_ms": 0.024
+      }
+    ],
+    "eslint": "pass",
+    "typescript": "pass",
+    "syntax": "pass",
+    "diff_check": "pass",
+    "pages": {
+      "build": "pass",
+      "required_routes": 10,
+      "boundary_units": 6,
+      "browser_chunks": 39,
+      "exported_files": 292,
+      "private_media_free_documents": 242,
+      "backend_mode": "mock",
+      "server_runtime_added": false
+    },
+    "secret_scan": "gitleaks v8.30.0; clean tracked-source archive with final candidate overlay; passed with zero leaks and no rule suppression"
+  },
+  "preserved_scope": {
+    "real_login_enabled": false,
+    "hosted_signup": false,
+    "enabled_external_providers": [],
+    "hosted_uploads": false,
+    "production_mutated": false,
+    "staging_mutated": false,
+    "hosted_stage54_deployed": false,
+    "edge_implementation_changed": false,
+    "new_dependency": false,
+    "root_stack_migrated": false
+  },
+  "hosted_baseline_evidence": "instructions/evidence/PHASE_5_STAGE_5_4_HOSTED_BASELINE.json",
+  "next_step": "After explicit publishing approval: verified encrypted staging export, publish reviewed source, all required protected CI, migration-only staging deployment of 20261228093400, hosted 657 rollback assertions/source/privacy/health/CORS/isolation checks and verified post export. Production excluded.",
+  "implementation_file_digests": [
+    {
+      "path": "supabase/migrations/20261228093400_revision_safety.sql",
+      "sha256": "c1281faa7932e907f8b773778457648484265f46c449c67a0dbf3be67ce5001c"
+    },
+    {
+      "path": "supabase/tests/012_revision_safety.sql",
+      "sha256": "e26f8c2bc5ef2bf8dbe4c9555583ef9e35d845d03c02c8a87827932dded7ba76"
+    },
+    {
+      "path": "supabase/tests/006_listing_domain.sql",
+      "sha256": "856909cc67dc41e310a518c11bc0986f5a4d1e189c0e13b0fc5cd1825b605a2a"
+    },
+    {
+      "path": "supabase/tests/010_moderation_decisions.sql",
+      "sha256": "4175056f176250e258ad2701690b2efa4cb9eaf34fa085daa409e3ee3cab3ff0"
+    },
+    {
+      "path": "tests/integration/revision-safety.test.mjs",
+      "sha256": "accb561678d1ed34017109ba24b85257eee1cbc97249583d4e24e0554fa96c7e"
+    },
+    {
+      "path": "tests/integration/migration-schema.sql",
+      "sha256": "3ada6b2a17c2ff0be84cfb74ea8d4f76342bdff15045d2c53111631893fb8b08"
+    },
+    {
+      "path": "package.json",
+      "sha256": "c26b687a91f2d92474a6e9d60185e02f37daaf9f4a93508cfad5c60b85bdabb0"
+    },
+    {
+      "path": "scripts/verify-stage2-auth.ps1",
+      "sha256": "d826d403bf958f925da083a0c1ebd2e731782c0db2c04f954c7b8408a7a45dae"
+    },
+    {
+      "path": "scripts/verify-stage4-hosted.ps1",
+      "sha256": "c0220ee62cc0031fd2896641c99d1f8d747afef7e3f4d434fcdd238b0b30d272"
+    }
+  ],
+  "local_log_digests": [
+    {
+      "path": "%TEMP%/room-point-stage5-4-negative-control.log",
+      "sha256": "cb4d83e5344568a1f3171fc8b6469cdabf5a7806a79113d04273719ff33d655a"
+    },
+    {
+      "path": "%TEMP%/room-point-stage5-4-authorization.log",
+      "sha256": "867025704e65b0875f1d3a17d71701c885640744468973bd38c67f89579bad01"
+    },
+    {
+      "path": "%TEMP%/room-point-stage5-4-authorization-final.log",
+      "sha256": "2d75c1486e456c4054a0fc457d605ab96f4254d1d74f557da0b0f85c5c3162e3"
+    },
+    {
+      "path": "%TEMP%/room-point-stage5-4-acceptance.log",
+      "sha256": "e08426d14e0608ed8a3e82d76f92f6ea1d36e7127b69b8f668753fd88978a183"
+    },
+    {
+      "path": "%TEMP%/room-point-stage5-4-migrations.log",
+      "sha256": "a48631af7962f5f84e91b583c74b85dc34eb5aed1d0398d43fd52a4ae629ce01"
+    },
+    {
+      "path": "%TEMP%/room-point-stage5-4-pages.log",
+      "sha256": "5ef9e1a1f79bd2929dd0b50e88449f3fadcab685378856e672aa8b6bbbdbe3bb"
+    }
+  ]
+}

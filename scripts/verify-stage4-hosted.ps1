@@ -29,7 +29,7 @@ select (select max(version) from supabase_migrations.schema_migrations) latest,
  (select count(*) from public.enquiries) enquiries,(select count(*) from public.listing_reports) reports,
  (select count(*) from public.staff_memberships) staff,(select count(*) from storage.objects) storage_objects;
 '@
-  if ($rpBoundary.latest -ne '20261228040000' -or -not $rpBoundary.base_private -or
+  if ($rpBoundary.latest -ne '20261228093400' -or -not $rpBoundary.base_private -or
     -not $rpBoundary.projection_granted -or -not $rpBoundary.validated_links -or
     -not $rpBoundary.browser_writer_denied -or -not $rpBoundary.private_bucket) { throw 'Hosted schema boundary failed.' }
   if ($Environment -eq 'production' -and ($rpBoundary.auth_users -ne 0 -or $rpBoundary.listings -ne 0 -or
@@ -104,11 +104,11 @@ select has_table_privilege('authenticated','public.audit_events','SELECT') staff
       $rpExit=$LASTEXITCODE
     } finally { $PSNativeCommandUseErrorActionPreference=$rpNativePreference }
     $rpText=$rpOutput -join "`n"
-    if ($rpExit -ne 0 -or $rpText -notmatch 'Tests=582\b' -or $rpText -notmatch 'Result: PASS') {
+    if ($rpExit -ne 0 -or $rpText -notmatch 'Tests=657\b' -or $rpText -notmatch 'Result: PASS') {
       $rpSummary=($rpOutput|Where-Object { $_ -match 'not ok|Failed|ERROR|Non-zero|Files=|Result:' }) -join "`n"
-      throw "Hosted pgTAP did not pass all 582 assertions. $rpSummary"
+      throw "Hosted pgTAP did not pass all 657 assertions. $rpSummary"
     }
-    Write-Output 'Hosted staging: all 582 pgTAP assertions in eleven files passed and rolled back.'
+    Write-Output 'Hosted staging: all 657 pgTAP assertions in twelve files passed and rolled back.'
     $rpAfter=Invoke-RpQuery 'select (select count(*) from auth.users) auth_users,(select count(*) from public.listings) listings,(select count(*) from public.staff_memberships) staff;'
     if ($rpAfter.auth_users -ne $rpBoundary.auth_users -or $rpAfter.listings -ne $rpBoundary.listings -or $rpAfter.staff -ne $rpBoundary.staff) {
       throw 'Hosted rollback did not preserve environment fixture counts.'

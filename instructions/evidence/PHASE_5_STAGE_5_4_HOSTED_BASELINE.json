@@ -1,0 +1,121 @@
+{
+  "stage": "Phase 5 Stage 5.4",
+  "checked_at_utc": "2026-12-28T09:48:08.5889574Z",
+  "mode": "read-only; no Stage 5.4 deployment or configuration changes",
+  "environments": {
+    "staging": {
+      "project_ref": "ggoqxphkqmivoikxolgt",
+      "boundary": {
+        "application_function_hash": "63b3a8ba2ce5ffff94ec92445781f37f",
+        "byte_limit": 50000000,
+        "deletions": 1,
+        "latest": "20261228040000",
+        "listings": 2,
+        "media": 0,
+        "migrations": 14,
+        "objects": 0,
+        "original_listing_hash": "ad032d7dbf78fc71b735e738419bcfe2",
+        "original_profile_hash": "9f0c946aceaefc2f9199a2e17fd07e0d",
+        "policy_hash": "c84fd91d3b7985add81f4e9e5d9ae98c",
+        "private_buckets": true,
+        "profiles": 1,
+        "reports": 0,
+        "revisions": 0,
+        "staff": 0,
+        "stage54_guard_absent": true,
+        "uploads": 0,
+        "uploads_enabled": false,
+        "users": 1,
+        "variants": 0
+      },
+      "functions": [
+        {
+          "slug": "api",
+          "status": "ACTIVE",
+          "version": 7,
+          "updated_at": 1798425169147,
+          "ezbr_sha256": "b847a9d91c7d8813066ea54b2eb23e9810e63e8ed1485e1911cc22f388b05fb3"
+        },
+        {
+          "slug": "media-processor",
+          "status": "ACTIVE",
+          "version": 2,
+          "updated_at": 1798351552179,
+          "ezbr_sha256": "addb8d964f79e947c21ba2c981e5d413f19c196a385525f4b8c96b8fc003c6fc"
+        },
+        {
+          "slug": "retention",
+          "status": "ACTIVE",
+          "version": 3,
+          "updated_at": 1798350289329,
+          "ezbr_sha256": "761276e2a0bba4c08eefe5d10b5fc5199fc50195704e61bedee238237807554c"
+        }
+      ],
+      "signup_disabled": true,
+      "enabled_external_providers": [],
+      "health": {
+        "/auth/v1/health": 200,
+        "/functions/v1/api/v1/health": 200
+      },
+      "cors": "http://localhost:3001",
+      "matches_accepted_stage53_baseline": true
+    },
+    "production": {
+      "project_ref": "xlixjbcuvlpkdjdysqaw",
+      "boundary": {
+        "application_function_hash": "9fa7953ed9f1cdac3e61213713b66bd4",
+        "byte_limit": 750000000,
+        "deletions": 0,
+        "latest": "20261227080000",
+        "listings": 0,
+        "media": 0,
+        "migrations": 10,
+        "objects": 0,
+        "original_listing_hash": "d41d8cd98f00b204e9800998ecf8427e",
+        "original_profile_hash": "d41d8cd98f00b204e9800998ecf8427e",
+        "policy_hash": "c84fd91d3b7985add81f4e9e5d9ae98c",
+        "private_buckets": true,
+        "profiles": 0,
+        "reports": 0,
+        "revisions": 0,
+        "staff": 0,
+        "stage54_guard_absent": true,
+        "uploads": 0,
+        "uploads_enabled": false,
+        "users": 0,
+        "variants": 0
+      },
+      "functions": [
+        {
+          "slug": "api",
+          "status": "ACTIVE",
+          "version": 4,
+          "updated_at": 1798389627975,
+          "ezbr_sha256": "9aa795e506512c1189264bf21f5df4dc3d9b88f97b1c5860e6ff001b557fb2d6"
+        },
+        {
+          "slug": "media-processor",
+          "status": "ACTIVE",
+          "version": 1,
+          "updated_at": 1798389637285,
+          "ezbr_sha256": "addb8d964f79e947c21ba2c981e5d413f19c196a385525f4b8c96b8fc003c6fc"
+        },
+        {
+          "slug": "retention",
+          "status": "ACTIVE",
+          "version": 2,
+          "updated_at": 1798389630484,
+          "ezbr_sha256": "761276e2a0bba4c08eefe5d10b5fc5199fc50195704e61bedee238237807554c"
+        }
+      ],
+      "signup_disabled": true,
+      "enabled_external_providers": [],
+      "health": {
+        "/auth/v1/health": 200,
+        "/functions/v1/api/v1/health": 200
+      },
+      "cors": "https://missingo01.github.io",
+      "matches_accepted_stage53_baseline": true
+    }
+  }
+}

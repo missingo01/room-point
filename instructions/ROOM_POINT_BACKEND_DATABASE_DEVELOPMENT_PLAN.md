@@ -969,6 +969,8 @@ If any part fails, no partial publication is visible.
 
 ## Stage 5.4 — Revision safety
 
+**28 December 2026 local acceptance: Stage 5.4 implementation and local acceptance are 100% complete; publishing/protected staging rollout and hosted acceptance are pending an explicit publishing decision.** New append-only migration `20261228093400` makes canonical UUIDs immutable and closes service-submit/direct-pending-insert paths against hidden parents, matching the existing authorization predicate. Correction drafts remain private until explicit staff reopen → paused → fresh owner submit → independent approval. The prior-version negative control reproduced four residential/shop hidden-parent bypass assertions. Final acceptance passed all 657 SQL assertions, 142 integration nodes, backend/Auth units, all 47 retained publication subcases, fresh/prior/original/repeat rehearsals, strict lint, twelve query plans and fresh Pages checks. Existing RLS/Data API owner rejection feedback is verified with actual sessions; no frontend/login/upload activation or new Edge endpoint is introduced. Read-only hosted checks prove staging remains Stage 5.3 and production Phase 4, with unchanged data/functions/policies/bundles/gates/health/CORS. [Requirement mapping, exact observed evidence and release boundary](ROOM_POINT_PHASE_5_STAGE_5_4_REVISION_SAFETY.md).
+
 Required behavior:
 
 - Existing published revision remains public during pending review.
