@@ -3,12 +3,11 @@ import { initializeImageMagick } from "@imagemagick/magick-wasm";
 import { constrainDecoder, normalizePhoto } from "../_shared/media/normalize.ts";
 import { boundedBytes } from "../_shared/media/io.ts";
 import { inspectImage, MediaError, mediaPolicy, sha256 } from "../_shared/media/policy.ts";
+import { correlationId } from "../_shared/audit-history.ts";
 
 const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const workerSecret = Deno.env.get("RETENTION_CRON_SECRET");
 const base = Deno.env.get("SUPABASE_URL")!;
-const admin = createClient(base, service, { auth: { persistSession: false, autoRefreshToken: false },
-  global: { fetch: (input, init) => fetch(input, { ...init, signal: AbortSignal.timeout(20000) }) } });
 let initialized: Promise<void> | undefined;
 let busy = false;
 function json(status: number, data: unknown) {
@@ -27,6 +26,9 @@ const workerId = crypto.randomUUID();
 Deno.serve(async request => {
   if (request.method !== "POST" || !service || !workerSecret || request.headers.get("x-media-processor-secret") !== workerSecret) return json(404, { error: "not found" });
   if (busy) return json(409, { error: { code: "MEDIA_BUSY" } });
+  const admin = createClient(base, service, { auth: { persistSession: false, autoRefreshToken: false },
+    global: { headers: { "x-request-id": correlationId(request.headers.get("x-request-id")) },
+      fetch: (input, init) => fetch(input, { ...init, signal: AbortSignal.timeout(20000) }) } });
   busy = true;
   let id: string | undefined, lease: string | undefined;
   try {

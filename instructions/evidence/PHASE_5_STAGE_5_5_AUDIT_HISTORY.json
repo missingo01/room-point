@@ -1,0 +1,291 @@
+{
+  "stage": "Phase 5 Stage 5.5",
+  "recorded_at_utc": "2026-12-28T15:21:56.0410285Z",
+  "status": "100_percent_implementation_and_required_local_disposable_acceptance; publishing_and_hosted_staging_acceptance_pending_explicit_decision",
+  "baseline_commit": "5559d3d0c59d18d3c60bfed9eab6278a72f85b04",
+  "new_migration": "20261228150000",
+  "applied_migrations_edited": false,
+  "implemented": [
+    "Version 1 actor-role/server-time/revision/UUID correlation envelopes on existing audit INSERT writers",
+    "Typed metadata only; no new free-form audit reasons/body/capability copies",
+    "Legacy fields preserved/version 0; unknown historical envelope values not invented",
+    "Atomic first report submission event; idempotent replay appends nothing",
+    "Confirmed path-free physical media deletion audit; logical removal/finalization retain action names",
+    "No UPDATE/TRUNCATE; existing 24-month strict-expiry deletion only",
+    "Noncascading pseudonymous actor/revision references survive account/resource deletion",
+    "Database-derived immutable complaint owner-conflict context survives source deletion",
+    "Caller-JWT staff history, direct RLS conflict enforcement, bounded keysets/filters, no-store, fail-closed rate/outage behavior",
+    "Ingress correlation forwarded through service/caller Data API clients and actual media worker"
+  ],
+  "verification": {
+    "command": "npm run test:authorization",
+    "backend_units": 21,
+    "auth_session_units": 11,
+    "policy_assertions": 711,
+    "policy_files": 13,
+    "new_audit_sql_assertions": 54,
+    "integration_nodes": 153,
+    "integration_failures": 0,
+    "integration_skips": 0,
+    "new_audit_scenarios": 10,
+    "new_audit_parent_nodes": 1,
+    "retained_publication_subcases": 47,
+    "retained_revision_scenarios": 12,
+    "actual_media_completion_correlation_and_idempotent_event": "passed",
+    "media_units": 15,
+    "media_security_cases": 17,
+    "media_security_nodes": 18,
+    "media_security": "passed; actual 67-second expiry, cleanup/holds/retries/provenance, original counts restored and gate closed",
+    "migrations": {
+      "command": "pwsh scripts/verify-migrations.ps1 -BaseRef 5559d3d",
+      "count": 16,
+      "fresh": true,
+      "upgrades_from": [
+        "20261228093400",
+        "20261223000000"
+      ],
+      "repeat_idempotency": true,
+      "locked_append_only_history": true,
+      "legacy_event_fields_preserved": true,
+      "legacy_auxiliary_conflict_marker_verified": true,
+      "original_fixtures_preserved": true,
+      "strict_public_private_lint": "passed without schema warnings",
+      "query_plans": [
+        {
+          "query": "public recent",
+          "milliseconds": 41.823
+        },
+        {
+          "query": "public category",
+          "milliseconds": 33.117
+        },
+        {
+          "query": "public location/rent",
+          "milliseconds": 15.271
+        },
+        {
+          "query": "public rent only",
+          "milliseconds": 8.485
+        },
+        {
+          "query": "public slug",
+          "milliseconds": 3.73
+        },
+        {
+          "query": "public cursor",
+          "milliseconds": 36.63
+        },
+        {
+          "query": "owner",
+          "milliseconds": 0.117
+        },
+        {
+          "query": "review queue",
+          "milliseconds": 0.46
+        },
+        {
+          "query": "student enquiries",
+          "milliseconds": 0.087
+        },
+        {
+          "query": "owner listing enquiries",
+          "milliseconds": 0.103
+        },
+        {
+          "query": "reports",
+          "milliseconds": 0.12
+        },
+        {
+          "query": "entity audit",
+          "milliseconds": 0.05
+        },
+        {
+          "query": "audit global keyset",
+          "milliseconds": 0.041
+        },
+        {
+          "query": "audit entity keyset",
+          "milliseconds": 0.039
+        },
+        {
+          "query": "audit correlation",
+          "milliseconds": 0.028
+        }
+      ]
+    },
+    "static": {
+      "lint": "passed; no warnings",
+      "typecheck": "passed",
+      "executable_source_syntax_files": 14,
+      "node_powershell_syntax": "passed",
+      "git_diff_check": "passed",
+      "secret_scan": "gitleaks v8.30.0; clean tracked archive plus candidate overlay; zero leaks; no suppressed rules"
+    },
+    "pages": {
+      "fresh_build": true,
+      "required_routes": 10,
+      "boundary_units": 6,
+      "browser_chunks": 39,
+      "exported_files": 292,
+      "private_media_free_documents": 242,
+      "backend_mode": "mock",
+      "server_runtime_added": false
+    }
+  },
+  "findings_and_corrections": [
+    "Strict lint: explicit JSONB initializer and STABLE sanitizer classification; no warning suppression",
+    "New report fixture now uses canonical category and correct restricted-FK cleanup order",
+    "Pagination fixture now creates real pause/unavailable history before asserting multiple pages",
+    "Remove redundant old time/entity index prefixes; measured compound/correlation index checks passed",
+    "Retain private complaint-owner context after source deletion; actual before/after API/RLS acceptance passed",
+    "Read-only CLI function-list adapter uses .functions envelope and compares exact fields; no hosted drift"
+  ],
+  "preserved_scope": {
+    "real_login_enabled": false,
+    "hosted_signup": false,
+    "enabled_external_providers": [],
+    "hosted_uploads": false,
+    "frontend_backend_mode": "mock",
+    "production_mutated": false,
+    "staging_mutated": false,
+    "hosted_stage55_deployed": false,
+    "root_stack_migrated": false,
+    "new_dependency": false,
+    "new_paid_service": false,
+    "hosted_backup_or_secret_created": false,
+    "admin_configuration_feature_added": false,
+    "frontend_staff_workflow_activated": false
+  },
+  "hosted_baseline_evidence": "instructions/evidence/PHASE_5_STAGE_5_5_HOSTED_BASELINE.json",
+  "limitations": [
+    "No hosted Stage 5.5 deployment/acceptance claimed before explicit publishing/staging approval",
+    "No authenticated frontend activation or production promotion",
+    "No full backup recovery/off-site portability claim; hosted projects were read-only",
+    "Existing enquiry append transaction redesign remains the later enquiry phase",
+    "Legacy ownership cannot be reconstructed where the source relation was already missing",
+    "Privileged database DDL/trigger disabling is outside the application append-only boundary",
+    "Synthetic measured query plans are not a production capacity benchmark"
+  ],
+  "next_step": "After explicit approval of the completed commit: publish to main; verified encrypted staging export; protected CI and full migration plus matching API/retention/processor rollout; hosted 711 policies/14-source/WASM/privacy/health/CORS/live audit acceptance and cleanup; verified post-export. Not migration-only: older API duplicates report append. Keep login/uploads disabled and production excluded.",
+  "digest_normalization": "Implementation SHA-256 over UTF-8 text with CRLF normalized to LF; log digests over original bytes",
+  "implementation_file_digests": [
+    {
+      "path": "package.json",
+      "sha256": "f4cdf7c06d51e3b180e694467990a8f78cb9015b7ff7a8bbb179c0dd272910ca"
+    },
+    {
+      "path": "scripts/manage-staff-membership.ps1",
+      "sha256": "4cceca0b637a06eac26b52395d15b5d28a2913c68f5219c889aa54b9e5fb9c01"
+    },
+    {
+      "path": "scripts/verify-media-source.mjs",
+      "sha256": "f813538838286e87e68178b965c15b1f34eed04a25c4bfecef034e6291133f40"
+    },
+    {
+      "path": "scripts/verify-migrations.ps1",
+      "sha256": "a10a86432adec8bb2a0504454bdebc8dbcf13a049a8b43ec21ab3c4a0484531f"
+    },
+    {
+      "path": "scripts/verify-stage2-auth.ps1",
+      "sha256": "fa2e5e9103e4c4d9648e69270355cebe0fc1c180fa0382cb4013b1d543af57ed"
+    },
+    {
+      "path": "scripts/verify-stage4-hosted.ps1",
+      "sha256": "46ffcd387a61c2a20a4ff568ef2647d1773907c2884345e75d3755b6e05cd685"
+    },
+    {
+      "path": "supabase/functions/_shared/audit-history.ts",
+      "sha256": "00f95438467f30f9a214cc214b879f3fe04f793fabaf2f6809b498933773e0b3"
+    },
+    {
+      "path": "supabase/functions/api/index.ts",
+      "sha256": "b2fd487b89ba1248bd6f50c48fc6e0b4f2cbb006e53570b34d1c4e319898cafc"
+    },
+    {
+      "path": "supabase/functions/media-processor/index.ts",
+      "sha256": "4858c71c29196c10c3d057fb8b2660b1b67872a79ff6df59c4f78621a6cbab77"
+    },
+    {
+      "path": "supabase/functions/retention/index.ts",
+      "sha256": "38840899249c3daf1f0462780ecdeee1c279074ac569068f4b22e182261f00f9"
+    },
+    {
+      "path": "supabase/migrations/20261228150000_audit_history.sql",
+      "sha256": "63ca138d32daf57a46a0c15edfc99108761eb6f7672cf6dc046e46565763b212"
+    },
+    {
+      "path": "supabase/tests/013_audit_history.sql",
+      "sha256": "5c6b4d9eecd34c14e3ec592fb0328e584577d047a6641de46bd18a6e90e52cd8"
+    },
+    {
+      "path": "tests/integration/audit-history.test.mjs",
+      "sha256": "461246533d8bef09874715ac167985eddf3af787dfead9da54aaf4a5101fc209"
+    },
+    {
+      "path": "tests/integration/listing-query-plans.sql",
+      "sha256": "eb7ce1844d420fab5835450a24b04c57ade023805b82daaccd11e56121b31203"
+    },
+    {
+      "path": "tests/integration/media-upload.test.mjs",
+      "sha256": "9ec0f1bdeafbab7fce71af0e3ea018f40019ed4224bb3ad2d780fdf5b7737daf"
+    },
+    {
+      "path": "tests/integration/migration-schema.sql",
+      "sha256": "c1ab016bc69630828f76a24af9b653d900d7b294bf5028a176d6f70951f869f7"
+    },
+    {
+      "path": "tests/unit/audit-history.test.mjs",
+      "sha256": "90ecab17012ae808a73aed272813d17df19cc74184f9af34670a6f38a55431ba"
+    }
+  ],
+  "local_log_digests": [
+    {
+      "path": "%TEMP%/room-point-stage5-5-authorization-initial.log",
+      "sha256": "91465ae9b7c57df64c08da6d035aa38b44db66265472989ed684a237787af408"
+    },
+    {
+      "path": "%TEMP%/room-point-stage5-5-authorization-final.log",
+      "sha256": "fe6ee4dab6cddc9146bb0d10e2b291848543bcc40445aef5cc6333ec66970be4"
+    },
+    {
+      "path": "%TEMP%/room-point-stage5-5-authorization-accepted.log",
+      "sha256": "1c019769b4a11c8b630e48d0bb81747f0c2910aef99f37bd4aefc8ff826dc014"
+    },
+    {
+      "path": "%TEMP%/room-point-stage5-5-authorization-complete.log",
+      "sha256": "7cc5ce5f2c1bdf55abd87e25907812f841cd73c762671c5873820278d42c4893"
+    },
+    {
+      "path": "%TEMP%/room-point-stage5-5-migrations.log",
+      "sha256": "adb1d702b0fde035157d3ab66d80fa8c8471dd749888e018a2ac0871dc2653e6"
+    },
+    {
+      "path": "%TEMP%/room-point-stage5-5-migrations-final.log",
+      "sha256": "a0bab26843d13e9bcf6c17c5e55f8b0a573da3ad33560ba832dd4d476ec24de3"
+    },
+    {
+      "path": "%TEMP%/room-point-stage5-5-migrations-accepted.log",
+      "sha256": "30ef34f54bfb647a977e3ea22daadbae61842623d11999435d956c7a75183df0"
+    },
+    {
+      "path": "%TEMP%/room-point-stage5-5-migrations-complete.log",
+      "sha256": "23178c8bc323fc6571284aa0f016c2c616af44454ec0c901efac4aae67563edd"
+    },
+    {
+      "path": "%TEMP%/room-point-stage5-5-media-unit.log",
+      "sha256": "bea77e4c6540bf9842660486593d664a7aadc1fef1efd58a247ad3a391b8a01b"
+    },
+    {
+      "path": "%TEMP%/room-point-stage5-5-media-security.log",
+      "sha256": "2eee005c80c89ac39f902451522b30652328414f92b73d50868bdaaf02367170"
+    },
+    {
+      "path": "%TEMP%/room-point-stage5-5-static-final.log",
+      "sha256": "4492b3b7ffdda140259c283471e77cf483ef1a1f7d737b3fd0068ec7d2bb446d"
+    },
+    {
+      "path": "%TEMP%/room-point-stage5-5-pages.log",
+      "sha256": "85f36aed92d2ae85d11954908b57a671ec0ad044d3442db35bd481f3623e8093"
+    }
+  ]
+}

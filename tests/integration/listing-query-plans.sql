@@ -96,5 +96,8 @@ select pg_temp.assert_plan('review queue','select id from public.listing_revisio
 select pg_temp.assert_plan('student enquiries',format('select id from public.enquiries where student_id=%L order by created_at desc,id desc limit 20',md5('phase3-plan-owner:64')::uuid),array['enquiries_student_idx']);
 select pg_temp.assert_plan('owner listing enquiries',format('select id from public.enquiries where owner_id=%L and listing_id=%L order by created_at desc,id desc limit 20',md5('phase3-plan-owner:1')::uuid,md5('phase3-plan-listing:1')::uuid),array['enquiries_owner_listing_idx']);
 select pg_temp.assert_plan('reports','select id from public.listing_reports where status=''open'' order by created_at desc limit 20',array['listing_reports_queue_idx']);
-select pg_temp.assert_plan('entity audit',format('select id from public.audit_events where target_type=''listing'' and target_id=%L order by created_at desc limit 20',md5('phase3-plan-listing:1')::uuid),array['audit_events_target_idx']);
+select pg_temp.assert_plan('entity audit',format('select id from public.audit_events where target_type=''listing'' and target_id=%L order by created_at desc limit 20',md5('phase3-plan-listing:1')::uuid),array['audit_events_target_idx','audit_events_entity_history_idx']);
+select pg_temp.assert_plan('audit global keyset','select id from public.audit_events order by created_at desc,id desc limit 21',array['audit_events_history_idx']);
+select pg_temp.assert_plan('audit entity keyset',format('select id from public.audit_events where target_type=''listing'' and target_id=%L order by created_at desc,id desc limit 21',md5('phase3-plan-listing:1')::uuid),array['audit_events_entity_history_idx']);
+select pg_temp.assert_plan('audit correlation',format('select id from public.audit_events where request_id=%L order by created_at desc,id desc limit 21',(select request_id from public.audit_events limit 1)),array['audit_events_request_idx']);
 rollback;

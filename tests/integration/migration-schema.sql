@@ -1,5 +1,28 @@
 do $$
 begin
+  if not exists(select 1 from pg_trigger where tgrelid='public.audit_events'::regclass
+     and tgname='audit_prepare' and tgenabled='O') or
+     not exists(select 1 from pg_trigger where tgrelid='public.audit_events'::regclass and tgname='audit_immutable' and tgenabled='O') or
+     not exists(select 1 from pg_trigger where tgrelid='public.audit_events'::regclass and tgname='audit_no_truncate' and tgenabled='O') or
+     exists(select 1 from pg_constraint where conrelid='public.audit_events'::regclass and contype='f') or
+     not has_function_privilege('authenticated','public.audit_history(integer,text,uuid,text,uuid,timestamptz,uuid)','EXECUTE') or
+     has_function_privilege('service_role','public.audit_history(integer,text,uuid,text,uuid,timestamptz,uuid)','EXECUTE') or
+     has_function_privilege('anon','public.audit_history(integer,text,uuid,text,uuid,timestamptz,uuid)','EXECUTE') then
+    raise exception 'Audit immutable/enrichment triggers, noncascading identifiers and caller-only staff history boundary are required';
+  end if;
+  if exists(select 1 from public.audit_events where id='e1559000-0000-4000-8000-000000000001') and
+    not exists(select 1 from public.audit_events where id='e1559000-0000-4000-8000-000000000001'
+     and event_version=0 and actor_role='legacy_unknown' and revision_id is null and request_id is null
+     and action='listing.legacy_upgrade' and reason='SYNTHETIC LEGACY REASON: preserve verbatim'
+     and metadata='{"legacy":"SYNTHETIC PRESERVE VERBATIM"}'::jsonb and created_at='2026-01-01T00:00:00Z') then
+    raise exception 'Legacy audit values must survive upgrade verbatim without fabricated historical role/correlation';
+  end if;
+  if exists(select 1 from public.audit_events where id='e1559000-0000-4000-8000-000000000002') and
+    not exists(select 1 from public.audit_events where id='e1559000-0000-4000-8000-000000000002'
+     and event_version=0 and actor_role='legacy_unknown' and request_id is null
+     and conflict_owner_id='e1100000-0000-4000-8000-000000000001') then
+    raise exception 'Legacy complaint history must retain its source-owner conflict marker';
+  end if;
   if not exists(select 1 from pg_trigger t join pg_proc p on p.oid=t.tgfoid
      where t.tgrelid='public.listing_revisions'::regclass and t.tgname='revision_submission_safety'
        and t.tgenabled='O' and p.oid='private.guard_revision_safety()'::regprocedure
@@ -139,8 +162,8 @@ begin
       ('listings_public_idx', false), ('listings_owner_idx', false),
       ('listing_revisions_queue_idx', false), ('listing_media_listing_idx', false),
       ('enquiries_student_idx', false), ('enquiries_owner_idx', false),
-      ('listing_reports_queue_idx', false), ('audit_events_target_idx', false),
-      ('audit_events_created_idx', false), ('listings_owner_slug_idx', true),
+      ('listing_reports_queue_idx', false), ('audit_events_entity_history_idx', false),
+      ('audit_events_history_idx', false), ('audit_events_request_idx', false), ('listings_owner_slug_idx', true),
       ('one_open_enquiry_per_student_listing', true), ('one_open_report_per_student_listing', true)
     ) as expected(name, partial_unique)
     where not exists (

@@ -6,6 +6,7 @@ import { mediaJson } from "../_shared/media/io.ts";
 import { uploadInput } from "../_shared/media/policy.ts";
 import { moderationCursor, moderationQuery, moderationQueueItem } from "../_shared/moderation-queue.ts";
 import { decisionKeys, moderationDecisionInput, moderationDecisionResult } from "../_shared/moderation-decision.ts";
+import { auditCursor, auditItem, auditQuery, correlationId } from "../_shared/audit-history.ts";
 
 const jsonHeaders = { "Content-Type": "application/json; charset=utf-8", "Vary": "Origin" };
 const apiVersion = "v1";
@@ -45,10 +46,11 @@ function fail(request: Request, status: number, code: string, message: string, d
   return new Response(JSON.stringify({ error: { code, message, details, request_id: requestId } }), { status, headers: responseHeaders(request, extra) });
 }
 
-function clients() {
+function clients(request: Request) {
   const url = Deno.env.get("SUPABASE_URL")!;
   const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-  return { admin: createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } }) };
+  return { admin: createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false },
+    global: { headers: { "x-request-id": request.headers.get("x-request-id")! } } }) };
 }
 
 // A verified user reads through their own JWT/RLS, never the service bypass.
@@ -56,7 +58,7 @@ function database(request?: Request) {
   const token = request ? bearerCredential(request.headers.get("authorization")).token : null;
   return createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
     auth: { persistSession: false, autoRefreshToken: false },
-    ...(token ? { global: { headers: { Authorization: `Bearer ${token}` } } } : {}),
+    ...(request ? { global: { headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), "x-request-id": request.headers.get("x-request-id")! } } } : {}),
   });
 }
 
@@ -231,7 +233,7 @@ async function createReport(request: Request, admin: SupabaseClient, user: User,
   const { data, error } = await admin.rpc("create_listing_report", { p_listing_id: listingId, p_reporter_id: user.id, p_category: category, p_explanation: explanation || "", p_idempotency_key: idempotencyKey, p_request_hash: requestHash });
   if (error) return databaseError(request, error);
   const result = data as { status: number; data: unknown };
-  await admin.from("audit_events").insert({ actor_id: user.id, action: "listing.reported", target_type: "listing", target_id: listingId, request_id: request.headers.get("x-request-id") || crypto.randomUUID(), metadata: { category } });
+  // The report INSERT trigger records its event atomically, once on first write.
   return ok(request, result.data, result.status || 201);
 }
 
@@ -302,7 +304,7 @@ async function finalizeMedia(request: Request, admin: SupabaseClient, user: User
   let response: Response;
   try {
     response = await fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/media-processor`, { method: "POST",
-      headers: { Authorization: `Bearer ${service}`, apikey: service, "x-media-processor-secret": workerSecret, "Content-Type": "application/json" },
+      headers: { Authorization: `Bearer ${service}`, apikey: service, "x-media-processor-secret": workerSecret, "Content-Type": "application/json", "x-request-id": request.headers.get("x-request-id")! },
       body: JSON.stringify({ id, lease_id: begun.data.lease_id }), signal: AbortSignal.timeout(110000) });
   } catch { return fail(request, 503, "MEDIA_PROCESSING_PENDING", "Check the upload status before retrying finalization.", {}, noStore); }
   const result = await response.json().catch(() => null);
@@ -384,6 +386,29 @@ async function moderationDecision(request: Request, admin: SupabaseClient, user:
   catch { return fail(request, 503, "MODERATION_UNAVAILABLE", "Reload the record to confirm its decision state."); }
 }
 
+async function auditHistory(request: Request, admin: SupabaseClient, user: User) {
+  let query;
+  try { query = auditQuery(new URL(request.url).searchParams); }
+  catch { return fail(request, 400, "INVALID_AUDIT_QUERY", "Choose a valid history filter or cursor."); }
+  const limited = await admin.rpc("consume_rate_limit", { p_bucket_key: `audit-history:${user.id}`, p_limit: 60, p_window_seconds: 60 }).maybeSingle();
+  if (limited.error || !limited.data) return fail(request, 503, "AUDIT_UNAVAILABLE", "Audit history is temporarily unavailable.");
+  if (!limited.data.allowed) return fail(request, 429, "RATE_LIMITED", "Try again shortly.", {}, { "Retry-After": String(limited.data.retry_after_seconds) });
+  const { data, error } = await database(request).rpc("audit_history", { p_limit: query.limit + 1, p_target_type: query.target_type,
+    p_target_id: query.target_id, p_action: query.action, p_request_id: query.request_id,
+    p_before_time: query.before?.created_at || null, p_before_id: query.before?.id || null });
+  if (error) {
+    if (error.code === "42501") return fail(request, 403, "STAFF_REQUIRED", "Staff authorization is required for this action.");
+    if (["22023", "22007", "22008"].includes(error.code)) return fail(request, 400, "INVALID_AUDIT_QUERY", "Choose a valid history filter or cursor.");
+    return fail(request, 503, "AUDIT_UNAVAILABLE", "Audit history is temporarily unavailable.");
+  }
+  try {
+    if (!Array.isArray(data) || data.length > query.limit + 1) throw new Error();
+    const items = data.map(auditItem), more = items.length > query.limit;
+    return ok(request, items.slice(0, query.limit), 200, noStore, { limit: query.limit, has_more: more,
+      next_cursor: more ? auditCursor(data[query.limit - 1], query) : null });
+  } catch { return fail(request, 503, "AUDIT_UNAVAILABLE", "Audit history is temporarily unavailable."); }
+}
+
 function databaseError(request: Request, error: { message?: string; code?: string }) {
   const code = error.message || "";
   if (error.code === "42501") return fail(request, 403, "AUTHORIZATION_DENIED", "This account cannot perform that action.");
@@ -401,10 +426,13 @@ function databaseError(request: Request, error: { message?: string; code?: strin
 }
 
 Deno.serve(async (request) => {
+  const headers = new Headers(request.headers);
+  headers.set("x-request-id", correlationId(headers.get("x-request-id")));
+  request = new Request(request, { headers });
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: responseHeaders(request) });
   const url = new URL(request.url);
   const path = url.pathname.replace(/^\/api/, "").replace(/\/$/, "") || "/";
-  const { admin } = clients();
+  const { admin } = clients(request);
   if (path === `/${apiVersion}/health` && request.method === "GET") return ok(request, { status: "ok", service: "room-point-api" });
   try {
     const maybeUser = await authenticated(request, admin, false);
@@ -433,6 +461,7 @@ Deno.serve(async (request) => {
     if (path.startsWith(`/${apiVersion}/moderation/`)) {
       const staffError = await requireStaff(request, admin, protectedUser);
       if (staffError) return staffError;
+      if (path === `/${apiVersion}/moderation/audit-events` && request.method === "GET") return await auditHistory(request, admin, protectedUser);
       if (path === `/${apiVersion}/moderation/listings` && request.method === "GET") {
         return moderationQueue(request, admin, protectedUser);
       }

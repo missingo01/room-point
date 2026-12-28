@@ -29,7 +29,7 @@ select (select max(version) from supabase_migrations.schema_migrations) latest,
  (select count(*) from public.enquiries) enquiries,(select count(*) from public.listing_reports) reports,
  (select count(*) from public.staff_memberships) staff,(select count(*) from storage.objects) storage_objects;
 '@
-  if ($rpBoundary.latest -ne '20261228093400' -or -not $rpBoundary.base_private -or
+  if ($rpBoundary.latest -ne '20261228150000' -or -not $rpBoundary.base_private -or
     -not $rpBoundary.projection_granted -or -not $rpBoundary.validated_links -or
     -not $rpBoundary.browser_writer_denied -or -not $rpBoundary.private_bucket) { throw 'Hosted schema boundary failed.' }
   if ($Environment -eq 'production' -and ($rpBoundary.auth_users -ne 0 -or $rpBoundary.listings -ne 0 -or
@@ -81,6 +81,18 @@ select has_table_privilege('authenticated','public.audit_events','SELECT') staff
 '@
   if (-not $rpAudit.staff_read -or -not $rpAudit.anon_denied -or -not $rpAudit.staff_write_denied -or
       -not $rpAudit.service_insert -or -not $rpAudit.service_other_denied) { throw 'Hosted explicit audit privilege boundary failed.' }
+  $rpHistory=Invoke-RpQuery @'
+select has_function_privilege('authenticated','public.audit_history(integer,text,uuid,text,uuid,timestamptz,uuid)','EXECUTE') caller_granted,
+ not has_function_privilege('anon','public.audit_history(integer,text,uuid,text,uuid,timestamptz,uuid)','EXECUTE') anon_denied,
+ not has_function_privilege('service_role','public.audit_history(integer,text,uuid,text,uuid,timestamptz,uuid)','EXECUTE') service_denied,
+ (select count(*)=3 from pg_trigger where tgrelid='public.audit_events'::regclass and tgenabled='O'
+   and tgname in ('audit_prepare','audit_immutable','audit_no_truncate')) audit_triggers,
+ not exists(select 1 from pg_constraint where conrelid='public.audit_events'::regclass and contype='f') stable_identifiers,
+ to_regclass('public.audit_events_history_idx') is not null history_index,
+ to_regclass('public.audit_events_entity_history_idx') is not null entity_index,
+ to_regclass('public.audit_events_request_idx') is not null correlation_index;
+'@
+  if (@($rpHistory.PSObject.Properties | Where-Object { -not $_.Value }).Count) { throw 'Hosted Stage 5.5 history grant/trigger/index boundary failed.' }
   if ($RunPolicyTests) {
     $rpHelper=Get-Content -LiteralPath (Join-Path $rpRoot 'supabase/tests/helpers/domain.inc') -Raw
     $rpQueueHelper=Get-Content -LiteralPath (Join-Path $rpRoot 'supabase/tests/helpers/moderation.inc') -Raw
@@ -104,11 +116,11 @@ select has_table_privilege('authenticated','public.audit_events','SELECT') staff
       $rpExit=$LASTEXITCODE
     } finally { $PSNativeCommandUseErrorActionPreference=$rpNativePreference }
     $rpText=$rpOutput -join "`n"
-    if ($rpExit -ne 0 -or $rpText -notmatch 'Tests=657\b' -or $rpText -notmatch 'Result: PASS') {
+    if ($rpExit -ne 0 -or $rpText -notmatch 'Tests=711\b' -or $rpText -notmatch 'Result: PASS') {
       $rpSummary=($rpOutput|Where-Object { $_ -match 'not ok|Failed|ERROR|Non-zero|Files=|Result:' }) -join "`n"
-      throw "Hosted pgTAP did not pass all 657 assertions. $rpSummary"
+      throw "Hosted pgTAP did not pass all 711 assertions. $rpSummary"
     }
-    Write-Output 'Hosted staging: all 657 pgTAP assertions in twelve files passed and rolled back.'
+    Write-Output 'Hosted staging: all 711 pgTAP assertions in thirteen files passed and rolled back.'
     $rpAfter=Invoke-RpQuery 'select (select count(*) from auth.users) auth_users,(select count(*) from public.listings) listings,(select count(*) from public.staff_memberships) staff;'
     if ($rpAfter.auth_users -ne $rpBoundary.auth_users -or $rpAfter.listings -ne $rpBoundary.listings -or $rpAfter.staff -ne $rpBoundary.staff) {
       throw 'Hosted rollback did not preserve environment fixture counts.'
@@ -127,10 +139,10 @@ select has_table_privilege('authenticated','public.audit_events','SELECT') staff
     if ($rpResponse.StatusCode -ne 200) { throw "Hosted health failed: $rpPath" }
     if ($rpPath.EndsWith('/listings') -and @(($rpResponse.Content|ConvertFrom-Json).data).Count -ne 0) { throw 'Expected no public fixtures.' }
   }
-  foreach ($rpPath in @('me/enquiries','owner/enquiries','moderation/listings')) {
+  foreach ($rpPath in @('me/enquiries','owner/enquiries','moderation/listings','moderation/audit-events')) {
     $rpResponse=Invoke-WebRequest "$rpBase/functions/v1/api/v1/$rpPath" -Headers $rpHeaders -SkipHttpErrorCheck -TimeoutSec 25
     if ($rpResponse.StatusCode -ne 401) { throw "Anonymous private access not denied: $rpPath" }
-    if ($rpPath -eq 'moderation/listings') {
+    if ($rpPath -like 'moderation/*') {
       $rpCache=([string]$rpResponse.Headers['Cache-Control']) -split ',\s*'
       if ('private' -notin $rpCache -or 'no-store' -notin $rpCache) { throw 'Staff queue denial must be private/no-store.' }
     }

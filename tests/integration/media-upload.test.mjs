@@ -115,7 +115,11 @@ test("staged media through actual Auth, Edge WASM and private Storage", { skip: 
     });
     await t.test("actual worker normalization commits provenance once and revokes raw upload", async () => {
       const r = await final(state, ticket); assert.equal(r.status, 200, JSON.stringify(r.body)); assert.equal(r.body.data.status, "ready");
+      const audit = JSON.parse(sql(`select jsonb_build_object('actor',actor_id,'role',actor_role,'revision',revision_id,'request',request_id,'version',event_version)
+        from public.audit_events where action='media.processed' and target_id='${ticket.id}';`));
+      assert.deepEqual(audit, { actor: accounts.owner.id, role: "owner", revision: state.revision, request: r.body.meta.request_id, version: 1 });
       const replay = await final(state, ticket); assert.equal(replay.status, 200); assert.equal(replay.body.data.status, "ready");
+      assert.equal(Number(sql(`select count(*) from public.audit_events where action='media.processed' and target_id='${ticket.id}';`)), 1);
       const variants = await admin.from("media_variants").select("*").eq("media_id", ticket.id); assert.equal(variants.error, null); assert.equal(variants.data.length, 2);
       stored.push(...variants.data.map(v => v.storage_path));
       assert.equal(Number(sql(`select count(*) from storage.objects where bucket_id='listing-media-quarantine' and name='${ticket.upload.path}'`)), 0);

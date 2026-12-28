@@ -37,8 +37,8 @@ $rpCall = if ($Action -eq 'grant') {
 } else {
   "private.revoke_staff_membership('$MembershipId'::uuid, $rpActor, $rpReason, $rpReference)"
 }
-$rpContext = if ($Environment -eq 'local') { "local:$([Environment]::UserName)" }
-  else { "github:$env:GITHUB_ACTOR/run:$env:GITHUB_RUN_ID" }
+$rpContext = if ($Environment -eq 'local') { 'local:operator' }
+  else { "github:run:$env:GITHUB_RUN_ID" }
 $rpContextSql = ConvertTo-RpSqlText $rpContext
 $rpSql = "begin; set local standard_conforming_strings = on; set local room_point.operator_context = $rpContextSql; select $rpCall as membership_id; commit;"
 if ($Environment -eq 'local') {

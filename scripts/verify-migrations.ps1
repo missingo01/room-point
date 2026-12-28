@@ -152,6 +152,16 @@ grant truncate on public.audit_events to anon,authenticated,service_role;
       if ($Baseline -cge '20261226125804' -and $Baseline -clt '20261227040000') {
         Invoke-DatabaseSql $container (Get-Content -LiteralPath (Join-Path $root 'tests/integration/listing-domain-upgrade-fixture.sql') -Raw) | Out-Null
       }
+      if ($Baseline -clt '20261228150000') {
+        Invoke-DatabaseSql $container @'
+insert into public.audit_events(id,action,target_type,reason,metadata,created_at)
+values('e1559000-0000-4000-8000-000000000001','listing.legacy_upgrade','listing',
+ 'SYNTHETIC LEGACY REASON: preserve verbatim','{"legacy":"SYNTHETIC PRESERVE VERBATIM"}','2026-01-01T00:00:00Z');
+insert into public.audit_events(id,action,target_type,target_id,metadata)
+select 'e1559000-0000-4000-8000-000000000002','listing.reported','listing',id,'{"category":"other_concern"}'
+from public.listings where slug='stage1-synthetic-pg';
+'@ | Out-Null
+      }
       $before = Invoke-DatabaseSql $container $snapshotSql
 
       if ($Baseline -clt '20261225000000') {
