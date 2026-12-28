@@ -1,7 +1,7 @@
 {
   "stage": "Phase 5 Stage 5.4",
   "recorded_at_utc": "2026-12-28T09:56:30.8129414Z",
-  "status": "local implementation and required acceptance complete; publishing/protected staging rollout and hosted acceptance pending explicit publishing decision",
+  "status": "local acceptance preserved; subsequent protected staging deployment and hosted acceptance complete",
   "baseline_commit": "e2d1517bcb9b44f3d7d2067ca8bf86c573117c4b",
   "new_migration": "20261228093400",
   "applied_migrations_edited": false,
@@ -127,20 +127,8 @@
     },
     "secret_scan": "gitleaks v8.30.0; clean tracked-source archive with final candidate overlay; passed with zero leaks and no rule suppression"
   },
-  "preserved_scope": {
-    "real_login_enabled": false,
-    "hosted_signup": false,
-    "enabled_external_providers": [],
-    "hosted_uploads": false,
-    "production_mutated": false,
-    "staging_mutated": false,
-    "hosted_stage54_deployed": false,
-    "edge_implementation_changed": false,
-    "new_dependency": false,
-    "root_stack_migrated": false
-  },
   "hosted_baseline_evidence": "instructions/evidence/PHASE_5_STAGE_5_4_HOSTED_BASELINE.json",
-  "next_step": "After explicit publishing approval: verified encrypted staging export, publish reviewed source, all required protected CI, migration-only staging deployment of 20261228093400, hosted 657 rollback assertions/source/privacy/health/CORS/isolation checks and verified post export. Production excluded.",
+  "next_step": "Approved exact c755b19 published; migration 20261228093400 accepted in protected staging run 52312460990. All hosted checks/cleanup/encrypted pre/post exports passed; no staging redeployment needed. Real login/uploads remain disabled and production unchanged. Stage 5.5 and any production promotion are separate work.",
   "implementation_file_digests": [
     {
       "path": "supabase/migrations/20261228093400_revision_safety.sql",
@@ -204,5 +192,20 @@
       "path": "%TEMP%/room-point-stage5-4-pages.log",
       "sha256": "5ef9e1a1f79bd2929dd0b50e88449f3fadcab685378856e672aa8b6bbbdbe3bb"
     }
-  ]
+  ],
+  "local_checkpoint_status": "local implementation and required acceptance complete; publishing/protected staging rollout and hosted acceptance pending explicit publishing decision",
+  "preserved_scope_at_local_checkpoint": {
+    "real_login_enabled": false,
+    "hosted_signup": false,
+    "enabled_external_providers": [],
+    "hosted_uploads": false,
+    "production_mutated": false,
+    "staging_mutated": false,
+    "hosted_stage54_deployed": false,
+    "edge_implementation_changed": false,
+    "new_dependency": false,
+    "root_stack_migrated": false
+  },
+  "reconciled_at_utc": "2026-12-28T14:37:56.4084170Z",
+  "hosted_release_evidence": "instructions/evidence/PHASE_5_STAGE_5_4_STAGING_RELEASE.json"
 }

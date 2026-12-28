@@ -1,0 +1,32 @@
+
+  await group(9,'stage54_owner_feedback_hidden_submission_identity_and_fresh_review',async()=>{
+   const rejected=state('editReject').revisions.find(r=>r.status==='rejected');ok(rejected,'REJECTED_FEEDBACK_FIXTURE');
+   const feedback=actor=>accounts[actor].sdk.from('listing_revisions').select('id,status,review_reason').eq('id',rejected.id);
+   const own=value(await feedback('owner'),'OWNER_FEEDBACK_READ');eq(own.length,1,'OWNER_FEEDBACK_ONE_ROW');eq(own[0].review_reason,reason,'EXACT_OWNER_FEEDBACK');
+   for(const actor of ['other','student'])eq(value(await feedback(actor),'PRIVATE_FEEDBACK_READ'),[],'OTHER_ACCOUNT_FEEDBACK_DENIED');
+   eq((await anonymous.from('listing_revisions').select('review_reason').eq('id',rejected.id)).error?.code,'42501','ANON_FEEDBACK_DENIED');
+   eq(value(await feedback('admin'),'STAFF_FEEDBACK_READ')[0]?.review_reason,reason,'STAFF_FEEDBACK_AUTHORITY_PRESERVED');
+   write("update public.profiles set status='suspended' where id='"+accounts.owner.id+"';");
+   try{eq(value(await feedback('owner'),'SUSPENDED_FEEDBACK_READ'),[],'SUSPENDED_OWNER_FEEDBACK_DENIED');}
+   finally{write("update public.profiles set status='active' where id='"+accounts.owner.id+"';");}
+   eq(value(await feedback('owner'),'RESTORED_OWNER_FEEDBACK')[0]?.review_reason,reason,'OWNER_FEEDBACK_RESTORED');await visible('editReject');
+   let s=state('revisionSafety');const preHide=body(s),payload={...anchor(s).payload,title:'Reviewed revision safety correction',monthly_rent:9900};
+   s=await decide('moderator','revisionSafety','hide',s);eq(s.listing.status,'hidden','STAGE54_PARENT_HIDDEN');
+   const saved=value(await admin.rpc('transition_listing',{p_actor_id:accounts.owner.id,p_listing_id:fixtures.revisionSafety.id,p_expected_version:s.listing.version,p_action:'save_revision',p_snapshot:payload}),'HIDDEN_PRIVATE_DRAFT_SAVE');
+   const rid=saved.revision_id,mid=crypto.randomUUID();ok(rid&&rid!==preHide.revision_id,'FRESH_HIDDEN_DRAFT');
+   write(helper+"insert into public.listing_media(id,listing_id,revision_id,uploaded_by,storage_path,mime_type,byte_size) values('"+mid+"','"+fixtures.revisionSafety.id+"','"+rid+"','"+accounts.owner.id+"','synthetic-stage54/"+mid+".jpg','image/jpeg',100);select pg_temp.attest_media_fixture('"+mid+"');");
+   s=state('revisionSafety');const draft=s.revisions.find(r=>r.id===rid);ok(draft&&draft.status==='draft','READY_DRAFT_STILL_PRIVATE');
+   const denied=await admin.rpc('transition_listing',{p_actor_id:accounts.owner.id,p_listing_id:fixtures.revisionSafety.id,p_expected_version:s.listing.version,p_revision_id:rid,p_expected_revision_version:draft.version,p_action:'submit'});
+   eq(denied.error?.code,'55000','HIDDEN_FRESH_VERSION_SUBMISSION_DENIED');eq(state('revisionSafety'),s,'HIDDEN_DENIAL_COMPLETE_ROLLBACK');eq(await visible('revisionSafety'),[],'HIDDEN_NO_PUBLIC_PROPOSAL');
+   write("do $identity$ begin begin update public.listing_revisions set id=gen_random_uuid() where id='"+rid+"';raise exception 'EXPECTED_IDENTITY_GUARD';exception when check_violation then if sqlerrm<>'REVISION_IDENTITY_IMMUTABLE' then raise;end if;end;end; $identity$;");
+   eq(state('revisionSafety'),s,'IDENTITY_DENIAL_COMPLETE_ROLLBACK');
+   s=await decide('admin','revisionSafety','reopen',s);eq([s.listing.status,s.listing.published_revision_id],['paused',null],'REOPEN_PAUSED_WITHOUT_PUBLICATION');eq(await visible('revisionSafety'),[],'REOPEN_NOT_PUBLISHED');
+   const ready=s.revisions.find(r=>r.id===rid);value(await admin.rpc('transition_listing',{p_actor_id:accounts.owner.id,p_listing_id:fixtures.revisionSafety.id,p_expected_version:s.listing.version,p_revision_id:rid,p_expected_revision_version:ready.version,p_action:'submit'}),'REOPENED_OWNER_SUBMISSION');
+   s=state('revisionSafety');eq(anchor(s).id,rid,'NEW_PENDING_TARGET');eq(await visible('revisionSafety'),[],'PENDING_NOT_PUBLIC');
+   s=await decide('moderator','revisionSafety','approve',s);eq(s.listing.published_revision_id,rid,'FRESH_APPROVED_POINTER');eq((await visible('revisionSafety'))[0]?.monthly_rent,9900,'REVIEWED_SNAPSHOT_PUBLIC');
+   eq((await request('admin','revisionSafety',preHide)).status,409,'PRE_HIDE_APPROVAL_CANNOT_REPLAY');
+   eq((await accounts.owner.sdk.from('listing_revisions').update({payload:{title:'UNREVIEWED'}}).eq('id',rid)).error?.code,'42501','OWNER_RAW_APPROVED_EDIT_DENIED');
+   write("do $immutable$ begin begin update public.listing_revisions set payload=jsonb_set(payload,'{title}',to_jsonb('UNREVIEWED'::text)) where id='"+rid+"';raise exception 'EXPECTED_APPROVED_IMMUTABILITY';exception when check_violation then if sqlerrm<>'SUBMITTED_REVISION_IMMUTABLE' then raise;end if;end;end; $immutable$;");
+   eq(state('revisionSafety'),s,'APPROVED_HISTORY_UNCHANGED');
+   return {owner_feedback:'verified_provider_JWT_RLS',hidden_submit:'55000_with_fresh_versions',canonical_identity:'23514_REVISION_IDENTITY_IMMUTABLE',approved_edit:'23514_SUBMITTED_REVISION_IMMUTABLE',new_pointer_only:true};
+  });

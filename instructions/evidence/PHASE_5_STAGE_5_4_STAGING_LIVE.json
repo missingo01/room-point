@@ -1,0 +1,154 @@
+{
+  "type": "summary",
+  "project": "ggoqxphkqmivoikxolgt",
+  "sourcecommit": "c755b19ad4bcdaf52ac1adb7e92ea0ba8d59c7b8",
+  "stage52_commit": "9809492a6df82db7167ce447b3a71a82e1a93483",
+  "run": "a4b0b53b-50f8-4253-a8c5-00aca9a4ff02",
+  "cases": [
+    {
+      "id": 1,
+      "name": "authorization_input_and_rpc_denial",
+      "status": "passed",
+      "assertions": 60,
+      "ms": 21821
+    },
+    {
+      "id": 2,
+      "name": "initial_approval_projection_atomic_audit",
+      "status": "passed",
+      "assertions": 43,
+      "ms": 18702
+    },
+    {
+      "id": 3,
+      "name": "concurrent_independent_staff_one_winner",
+      "status": "passed",
+      "assertions": 39,
+      "ms": 17894
+    },
+    {
+      "id": 4,
+      "name": "pending_edits_reject_old_approve_new",
+      "status": "passed",
+      "assertions": 69,
+      "ms": 34635
+    },
+    {
+      "id": 5,
+      "name": "hide_reopen_fresh_owner_submit_independent_review",
+      "status": "passed",
+      "assertions": 118,
+      "ms": 68514
+    },
+    {
+      "id": 6,
+      "name": "keep_unavailable_report_versions_outcomes_and_rls",
+      "status": "passed",
+      "assertions": 180,
+      "ms": 71230
+    },
+    {
+      "id": 7,
+      "name": "existing_jwt_live_suspension_and_revocation",
+      "status": "passed",
+      "assertions": 65,
+      "ms": 65209
+    },
+    {
+      "id": 8,
+      "name": "finally_cleanup_exact_baseline_and_closed_gates",
+      "status": "passed",
+      "assertions": 41,
+      "ms": 35388,
+      "baseline_verified": true
+    },
+    {
+      "id": 9,
+      "name": "stage54_owner_feedback_hidden_submission_identity_and_fresh_review",
+      "status": "passed",
+      "assertions": 172,
+      "ms": 129802,
+      "owner_feedback": "verified_provider_JWT_RLS",
+      "hidden_submit": "55000_with_fresh_versions",
+      "canonical_identity": "23514_REVISION_IDENTITY_IMMUTABLE",
+      "approved_edit": "23514_SUBMITTED_REVISION_IMMUTABLE",
+      "new_pointer_only": true
+    }
+  ],
+  "media_provenance": "synthetic_metadata_only_no_image_processing_or_storage_bytes",
+  "gates": {
+    "before": {
+      "auth": {
+        "disable_signup": true,
+        "email": false,
+        "google": false
+      },
+      "media": {
+        "byte_limit": 50000000,
+        "project_ref": "ggoqxphkqmivoikxolgt",
+        "uploads_enabled": false
+      }
+    },
+    "after": {
+      "auth": {
+        "disable_signup": true,
+        "email": false,
+        "google": false
+      },
+      "media": {
+        "byte_limit": 50000000,
+        "project_ref": "ggoqxphkqmivoikxolgt",
+        "uploads_enabled": false
+      }
+    }
+  },
+  "counts": {
+    "before": {
+      "deletions": 1,
+      "drafts": 2,
+      "enquiries": 0,
+      "holds": 0,
+      "listings": 2,
+      "media": 0,
+      "objects": 0,
+      "profiles": 1,
+      "reports": 0,
+      "revisions": 0,
+      "staff": 0,
+      "uploads": 0,
+      "users": 1,
+      "variants": 0
+    },
+    "after": {
+      "deletions": 1,
+      "drafts": 2,
+      "enquiries": 0,
+      "holds": 0,
+      "listings": 2,
+      "media": 0,
+      "objects": 0,
+      "profiles": 1,
+      "reports": 0,
+      "revisions": 0,
+      "staff": 0,
+      "uploads": 0,
+      "users": 1,
+      "variants": 0
+    },
+    "synthetic_remaining": {
+      "listings": 0,
+      "profiles": 0,
+      "rates": 0,
+      "users": 0
+    }
+  },
+  "fixtures": 10,
+  "stage54_extension": true,
+  "base_normalized_sha256": "6fa6e9768721128914162517b76d2f908530703036e3f7aaaaaeb65c6863fca8",
+  "original_preserved": true,
+  "cleanup_errors": [],
+  "audit_retention": "retained_under_normal_retention_no_operator_audit_deletion",
+  "status": "passed",
+  "sql_calls": 56,
+  "completed_at": "2026-12-28T14:30:40.581Z"
+}
