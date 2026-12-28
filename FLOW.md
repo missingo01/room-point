@@ -8,6 +8,8 @@ Hosted rollback policy execution → 532 assertions reached → audit RLS positi
 
 Prepared forward migration `20261228023500` → revoke provider/default audit privileges → authenticated SELECT constrained by the existing staff/report-owner RLS → service-role INSERT only. Existing transactional writers and definer retention remain authoritative; browser writes/truncation have no grants. Fresh/upgrade/repeat verification now checks exact ACLs and reproduces the hosted missing-SELECT/residual-TRUNCATE baseline; five added policies bring the local total to 557. Publication and staging migration-only apply of this correction require a new explicit decision; no grant is applied out of band.
 
+The correction's approved release path will be exact candidate on main → protected resolver/fourteen CI checks → staging job with `migrations_only=true` → `db push --skip-vault` → new audit ACL migration only. This existing workflow path skips Edge deployment, media configuration and secret/Vault updates, retaining the `9809492` executable payload. Current hosted ledger remains `20261228023000` until approval; published checkpoint `36211cc` records that boundary.
+
 After that correction is approved and deployed, the prepared fixed-staging live probe can create privileged synthetic test sessions without opening public providers, exercise eight real moderation groups, and remove all test identities/domain/media metadata with baseline checks. It has only passed syntax preparation so far; no live-case acceptance is claimed. [Current release result, backups and remaining gate](instructions/ROOM_POINT_PHASE_5_STAGE_5_2_MODERATION_DECISIONS.md).
 
 ### Stage 5.2 moderation decisions

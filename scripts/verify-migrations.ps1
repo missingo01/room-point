@@ -134,11 +134,19 @@ select current_setting('server_version') || '|' || (
       Invoke-DatabaseSql $container $fixtureSql | Out-Null
       Invoke-DatabaseSql $container $profileStaffFixture | Out-Null
       Invoke-DatabaseSql $container $authorizationFixture | Out-Null
-      if ($Baseline -clt '20261228023000') {
+      if ($Baseline -clt '20261228023500') {
         Invoke-DatabaseSql $container @'
 insert into public.listing_reports(id,listing_id,reporter_id,category,explanation)
 select 'e1529000-0000-4000-8000-000000000001',id,owner_id,'other_concern','SYNTHETIC UPGRADE REPORT: preserve verbatim'
 from public.listings where slug='stage1-synthetic-pg';
+'@ | Out-Null
+      }
+      if ($Baseline -ceq '20261228023000') {
+        # Reproduce the independently observed hosted audit ACL drift before
+        # the forward fix: SELECT absent, residual TRUNCATE defaults present.
+        Invoke-DatabaseSql $container @'
+revoke select on public.audit_events from authenticated;
+grant truncate on public.audit_events to anon,authenticated,service_role;
 '@ | Out-Null
       }
       if ($Baseline -cge '20261226125804' -and $Baseline -clt '20261227040000') {

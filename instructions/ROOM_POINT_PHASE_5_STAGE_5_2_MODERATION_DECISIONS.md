@@ -30,6 +30,8 @@ The pre-export schema has the queue but no decision RPC; the post-export include
 
 The local correction passes 557 policy assertions, 81 full integration nodes, lint/types and append-only history checks. Fresh/upgrade/repeat strict schema checks, three strict public/private lint rehearsals and twelve query-plan checks passed. The upgrade harness explicitly removes the local authenticated audit SELECT and restores residual TRUNCATE permissions at the `20261228023000` baseline, then requires the forward migration to restore least privilege while preserving existing synthetic data/reports. The prepared eight-group fixed-staging probe passed syntax checks only and deliberately retains its audit SELECT preflight and RLS assertions; execution waits for the protected correction. Source for the currently deployed API remains exact `9809492`.
 
+Documentation checkpoint `36211cc` is published on main with the actual deployment results and remaining blocker. The next approval concerns only the separate local audit correction: publish its candidate, run all protected CI gates, then staging `migrations_only=true`. That path skips Edge/retention/media deployment and Vault/configuration changes. Production and the currently deployed `9809492` Edge bundles remain unchanged.
+
 The following sections preserve the implementation contract and original local `9809492` acceptance; the release status above supersedes their former pending-publication checkpoint.
 
 ## Requirement mapping and chosen workflow

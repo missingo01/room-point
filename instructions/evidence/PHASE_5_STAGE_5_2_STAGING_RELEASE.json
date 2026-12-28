@@ -506,7 +506,9 @@
         "path": "scripts/verify-stage4-hosted.ps1",
         "sha256": "927d6b1dc20fc9c9dc737ada5d3240c16d4b08683d675fe965461b04d6bcc70e"
       }
-    ]
+    ],
+    "requested_release_mode": "protected_staging_migrations_only_true",
+    "retained_edge_payload": "9809492a6df82db7167ce447b3a71a82e1a93483"
   },
   "preserved_gates": {
     "real_login_enabled": false,
@@ -548,5 +550,6 @@
     "sha256": "9b626ac11cd891eb6343f6dfcf5a6bfe29b7e9331a707eef5ff7ff1e62607eb7",
     "syntax_check": "passed",
     "executed": false
-  }
+  },
+  "documentation_checkpoint_commit": "36211cc7d8fcb9650eb604c869ad066baf2c9b27"
 }

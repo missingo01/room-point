@@ -3,6 +3,11 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path=public,extensions;
 select no_plan();
+select ok(has_table_privilege('authenticated','public.audit_events','SELECT'),'authenticated audit SELECT is explicit; row access still requires live independent staff');
+select ok(not has_table_privilege('anon','public.audit_events','SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER'),'anonymous audit grants are completely revoked');
+select ok(not has_table_privilege('authenticated','public.audit_events','INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER'),'authenticated audit writes, truncation and DDL-related grants are revoked');
+select ok(has_table_privilege('service_role','public.audit_events','INSERT'),'existing Edge audit insertion remains available');
+select ok(not has_table_privilege('service_role','public.audit_events','SELECT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER'),'service audit role cannot read, mutate, truncate or change references/triggers');
 \ir helpers/domain.inc
 \ir helpers/moderation.inc
 

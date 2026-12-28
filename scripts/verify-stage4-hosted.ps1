@@ -29,7 +29,7 @@ select (select max(version) from supabase_migrations.schema_migrations) latest,
  (select count(*) from public.enquiries) enquiries,(select count(*) from public.listing_reports) reports,
  (select count(*) from public.staff_memberships) staff,(select count(*) from storage.objects) storage_objects;
 '@
-  if ($rpBoundary.latest -ne '20261228023000' -or -not $rpBoundary.base_private -or
+  if ($rpBoundary.latest -ne '20261228023500' -or -not $rpBoundary.base_private -or
     -not $rpBoundary.projection_granted -or -not $rpBoundary.validated_links -or
     -not $rpBoundary.browser_writer_denied -or -not $rpBoundary.private_bucket) { throw 'Hosted schema boundary failed.' }
   if ($Environment -eq 'production' -and ($rpBoundary.auth_users -ne 0 -or $rpBoundary.listings -ne 0 -or
@@ -72,6 +72,15 @@ select has_function_privilege('authenticated','public.moderation_decision(uuid,u
 '@
   if (-not $rpDecisions.caller_granted -or -not $rpDecisions.anon_denied -or -not $rpDecisions.service_denied -or
       -not $rpDecisions.report_versions -or -not $rpDecisions.reviewable_approval) { throw 'Hosted Stage 5.2 decision boundary failed.' }
+  $rpAudit=Invoke-RpQuery @'
+select has_table_privilege('authenticated','public.audit_events','SELECT') staff_read,
+ not has_table_privilege('anon','public.audit_events','SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER') anon_denied,
+ not has_table_privilege('authenticated','public.audit_events','INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER') staff_write_denied,
+ has_table_privilege('service_role','public.audit_events','INSERT') service_insert,
+ not has_table_privilege('service_role','public.audit_events','SELECT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER') service_other_denied;
+'@
+  if (-not $rpAudit.staff_read -or -not $rpAudit.anon_denied -or -not $rpAudit.staff_write_denied -or
+      -not $rpAudit.service_insert -or -not $rpAudit.service_other_denied) { throw 'Hosted explicit audit privilege boundary failed.' }
   if ($RunPolicyTests) {
     $rpHelper=Get-Content -LiteralPath (Join-Path $rpRoot 'supabase/tests/helpers/domain.inc') -Raw
     $rpQueueHelper=Get-Content -LiteralPath (Join-Path $rpRoot 'supabase/tests/helpers/moderation.inc') -Raw
@@ -95,11 +104,11 @@ select has_function_privilege('authenticated','public.moderation_decision(uuid,u
       $rpExit=$LASTEXITCODE
     } finally { $PSNativeCommandUseErrorActionPreference=$rpNativePreference }
     $rpText=$rpOutput -join "`n"
-    if ($rpExit -ne 0 -or $rpText -notmatch 'Tests=552\b' -or $rpText -notmatch 'Result: PASS') {
+    if ($rpExit -ne 0 -or $rpText -notmatch 'Tests=557\b' -or $rpText -notmatch 'Result: PASS') {
       $rpSummary=($rpOutput|Where-Object { $_ -match 'not ok|Failed|ERROR|Non-zero|Files=|Result:' }) -join "`n"
-      throw "Hosted pgTAP did not pass all 552 assertions. $rpSummary"
+      throw "Hosted pgTAP did not pass all 557 assertions. $rpSummary"
     }
-    Write-Output 'Hosted staging: all 552 pgTAP assertions in ten files passed and rolled back.'
+    Write-Output 'Hosted staging: all 557 pgTAP assertions in ten files passed and rolled back.'
     $rpAfter=Invoke-RpQuery 'select (select count(*) from auth.users) auth_users,(select count(*) from public.listings) listings,(select count(*) from public.staff_memberships) staff;'
     if ($rpAfter.auth_users -ne $rpBoundary.auth_users -or $rpAfter.listings -ne $rpBoundary.listings -or $rpAfter.staff -ne $rpBoundary.staff) {
       throw 'Hosted rollback did not preserve environment fixture counts.'

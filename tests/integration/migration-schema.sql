@@ -1,5 +1,12 @@
 do $$
 begin
+  if not has_table_privilege('authenticated','public.audit_events','SELECT') or
+     has_table_privilege('anon','public.audit_events','SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER') or
+     has_table_privilege('authenticated','public.audit_events','INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER') or
+     not has_table_privilege('service_role','public.audit_events','INSERT') or
+     has_table_privilege('service_role','public.audit_events','SELECT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER') then
+    raise exception 'Explicit audit read/insert-only privileges are missing or provider defaults leaked destructive access';
+  end if;
   if exists(select 1 from public.listing_reports where id='e1529000-0000-4000-8000-000000000001') and
     not exists(select 1 from public.listing_reports where id='e1529000-0000-4000-8000-000000000001'
       and version=1 and status='open' and resolved_at is null and resolution_reason is null
