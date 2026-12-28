@@ -1,7 +1,7 @@
 {
   "stage": "Phase 5 Stage 5.3",
   "recorded_at_utc": "2026-12-28T09:00:54.1365853Z",
-  "status": "local implementation and required acceptance complete; publishing and protected staging rollout pending explicit approval",
+  "status": "local acceptance preserved; approved hosted staging acceptance subsequently completed",
   "baseline_commit": "59310b1f1db1938eec47414bc8e7892203f73cd2",
   "new_migration": "20261228040000",
   "existing_migrations_modified": false,
@@ -149,7 +149,7 @@
     "new_secret_created": false
   },
   "hosted_baseline_evidence": "instructions/evidence/PHASE_5_STAGE_5_3_HOSTED_BASELINE.json",
-  "hosted_next_step": "After explicit publishing approval: verified staging encrypted export, publish reviewed payload, protected migration-only CI, hosted 582 rolled-back assertions, strict lint and unchanged gates/Edge bundles; production excluded.",
+  "hosted_next_step": "Completed through protected migration-only run 52263375279 at the documentation-only checkpoint c896a23, with unchanged implementation/migration bytes from approved 448ea32. Production remains unchanged.",
   "fixtures": "Synthetic metadata only in task-created disposable stacks; no image-byte upload in publication tests; synthetic Auth accounts confined to disposable stack.",
   "implementation_sha256": [
     {
@@ -186,5 +186,7 @@
     "room-point-stage5-3-migrations.log": "cf0cbeb5aae3b6f0b4fac8c905db8f40e0311e87dd15f7ece6c642949a4fa61d",
     "room-point-stage5-3-pages.log": "813fe8b572773f56e8812531c1ceeb2279b9bb5c148551070e5b493c6f3c58fa"
   },
-  "evidence_format_note": "The original path-keyed SHA-256 map triggered generic-api-key on a verified script digest. Explicit path/sha256 records preserve every byte hash without a scanner allowlist or runtime change."
+  "evidence_format_note": "The original path-keyed SHA-256 map triggered generic-api-key on a verified script digest. Explicit path/sha256 records preserve every byte hash without a scanner allowlist or runtime change.",
+  "hosted_release_evidence": "instructions/evidence/PHASE_5_STAGE_5_3_STAGING_RELEASE.json",
+  "hosted_reconciled_at_utc": "2026-12-28T09:27:56.9664742Z"
 }
