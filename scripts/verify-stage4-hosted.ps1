@@ -29,7 +29,7 @@ select (select max(version) from supabase_migrations.schema_migrations) latest,
  (select count(*) from public.enquiries) enquiries,(select count(*) from public.listing_reports) reports,
  (select count(*) from public.staff_memberships) staff,(select count(*) from storage.objects) storage_objects;
 '@
-  if ($rpBoundary.latest -ne '20261227180000' -or -not $rpBoundary.base_private -or
+  if ($rpBoundary.latest -ne '20261228023000' -or -not $rpBoundary.base_private -or
     -not $rpBoundary.projection_granted -or -not $rpBoundary.validated_links -or
     -not $rpBoundary.browser_writer_denied -or -not $rpBoundary.private_bucket) { throw 'Hosted schema boundary failed.' }
   if ($Environment -eq 'production' -and ($rpBoundary.auth_users -ne 0 -or $rpBoundary.listings -ne 0 -or
@@ -63,6 +63,15 @@ select has_function_privilege('authenticated','public.moderation_queue(integer,t
   if (-not $rpQueue.caller_granted -or -not $rpQueue.anon_denied -or -not $rpQueue.service_denied -or -not $rpQueue.queue_index) {
     throw 'Hosted Stage 5.1 queue privilege/index boundary failed.'
   }
+  $rpDecisions=Invoke-RpQuery @'
+select has_function_privilege('authenticated','public.moderation_decision(uuid,uuid,bigint,bigint,text,text,text,uuid,bigint,text,uuid)','EXECUTE') caller_granted,
+ not has_function_privilege('anon','public.moderation_decision(uuid,uuid,bigint,bigint,text,text,text,uuid,bigint,text,uuid)','EXECUTE') anon_denied,
+ not has_function_privilege('service_role','public.moderation_decision(uuid,uuid,bigint,bigint,text,text,text,uuid,bigint,text,uuid)','EXECUTE') service_denied,
+ exists(select 1 from pg_trigger where tgrelid='public.listing_reports'::regclass and tgname='listing_reports_bump_version') report_versions,
+ exists(select 1 from pg_trigger where tgrelid='public.listing_revisions'::regclass and tgname='revision_reviewable_approval') reviewable_approval;
+'@
+  if (-not $rpDecisions.caller_granted -or -not $rpDecisions.anon_denied -or -not $rpDecisions.service_denied -or
+      -not $rpDecisions.report_versions -or -not $rpDecisions.reviewable_approval) { throw 'Hosted Stage 5.2 decision boundary failed.' }
   if ($RunPolicyTests) {
     $rpHelper=Get-Content -LiteralPath (Join-Path $rpRoot 'supabase/tests/helpers/domain.inc') -Raw
     $rpQueueHelper=Get-Content -LiteralPath (Join-Path $rpRoot 'supabase/tests/helpers/moderation.inc') -Raw
@@ -86,11 +95,11 @@ select has_function_privilege('authenticated','public.moderation_queue(integer,t
       $rpExit=$LASTEXITCODE
     } finally { $PSNativeCommandUseErrorActionPreference=$rpNativePreference }
     $rpText=$rpOutput -join "`n"
-    if ($rpExit -ne 0 -or $rpText -notmatch 'Tests=256\b' -or $rpText -notmatch 'Result: PASS') {
+    if ($rpExit -ne 0 -or $rpText -notmatch 'Tests=552\b' -or $rpText -notmatch 'Result: PASS') {
       $rpSummary=($rpOutput|Where-Object { $_ -match 'not ok|Failed|ERROR|Non-zero|Files=|Result:' }) -join "`n"
-      throw "Hosted pgTAP did not pass all 256 assertions. $rpSummary"
+      throw "Hosted pgTAP did not pass all 552 assertions. $rpSummary"
     }
-    Write-Output 'Hosted staging: all 256 pgTAP assertions in nine files passed and rolled back.'
+    Write-Output 'Hosted staging: all 552 pgTAP assertions in ten files passed and rolled back.'
     $rpAfter=Invoke-RpQuery 'select (select count(*) from auth.users) auth_users,(select count(*) from public.listings) listings,(select count(*) from public.staff_memberships) staff;'
     if ($rpAfter.auth_users -ne $rpBoundary.auth_users -or $rpAfter.listings -ne $rpBoundary.listings -or $rpAfter.staff -ne $rpBoundary.staff) {
       throw 'Hosted rollback did not preserve environment fixture counts.'
@@ -119,6 +128,11 @@ select has_function_privilege('authenticated','public.moderation_queue(integer,t
   }
   $rpResponse=Invoke-WebRequest "$rpBase/rest/v1/listings?select=*&limit=1" -Headers $rpHeaders -SkipHttpErrorCheck -TimeoutSec 25
   if ($rpResponse.StatusCode -notin @(401,403)) { throw 'Anonymous base table must be denied.' }
+  $rpResponse=Invoke-WebRequest "$rpBase/functions/v1/api/v1/moderation/listings/00000000-0000-4000-8000-000000000001/decisions" `
+    -Method Post -Body '{}' -ContentType application/json -Headers $rpHeaders -SkipHttpErrorCheck -TimeoutSec 25
+  if ($rpResponse.StatusCode -ne 401 -or ([string]$rpResponse.Headers['Cache-Control']) -notmatch 'no-store') {
+    throw 'Anonymous moderation mutation must be denied and not cached.'
+  }
   foreach ($rpBody in @('{"p_limit":1000}','{"p_category":"pg; select 1"}')) {
     $rpResponse=Invoke-WebRequest "$rpBase/rest/v1/rpc/browse_listings" -Method Post -Body $rpBody -ContentType application/json -Headers $rpHeaders -SkipHttpErrorCheck -TimeoutSec 25
     if ($rpResponse.StatusCode -ne 400 -or ($rpResponse.Content|ConvertFrom-Json).code -ne '22023') { throw 'Typed public query did not reject invalid parameters.' }

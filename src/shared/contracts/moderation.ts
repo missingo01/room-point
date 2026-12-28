@@ -28,3 +28,30 @@ export type ModerationQueueMeta = {
   has_more: boolean;
   next_cursor: string | null;
 };
+
+export type ModerationDecisionAction = "approve" | "reject" | "hide" | "restore" | "reopen" | "keep_unavailable" | "resolve_report";
+export type ModerationDecisionInput = {
+  action: ModerationDecisionAction;
+  expected_state: ModerationQueueItem["listing_status"] | "archived";
+  revision_id: string;
+  listing_version: number;
+  revision_version: number;
+  /** Required for every action except approve; private staff/owner review text. */
+  reason?: string;
+  /** These three fields are required only for resolve_report. */
+  report_id?: string;
+  report_version?: number;
+  report_outcome?: "resolved" | "dismissed";
+};
+
+export type ModerationDecisionResult = {
+  id: string;
+  version: number;
+  status: ModerationDecisionInput["expected_state"];
+  revision_id: string;
+  revision_version: number;
+  published_revision_id: string | null;
+  report_id: string | null;
+  report_version: number | null;
+  report_status: "resolved" | "dismissed" | null;
+};

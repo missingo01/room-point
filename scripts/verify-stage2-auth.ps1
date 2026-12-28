@@ -116,7 +116,7 @@ select jsonb_build_object(
   }
   Push-Location -LiteralPath $root
   try {
-    if ($ModerationOnly) { node --test --test-concurrency=1 tests/integration/moderation-queue.test.mjs }
+    if ($ModerationOnly) { node --test --test-concurrency=1 tests/integration/moderation-queue.test.mjs tests/integration/moderation-decisions.test.mjs }
     elseif ($MediaSecurityOnly) { node --test --test-concurrency=1 tests/integration/media-security.test.mjs }
     elseif ($MediaOnly) { node --test --test-concurrency=1 tests/integration/media-upload.test.mjs }
     else { npm run test:auth:integration }

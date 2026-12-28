@@ -5,6 +5,7 @@ import { authorizationContext, bearerCredential, expectedVersion, type Authoriza
 import { mediaJson } from "../_shared/media/io.ts";
 import { uploadInput } from "../_shared/media/policy.ts";
 import { moderationCursor, moderationQuery, moderationQueueItem } from "../_shared/moderation-queue.ts";
+import { decisionKeys, moderationDecisionInput, moderationDecisionResult } from "../_shared/moderation-decision.ts";
 
 const jsonHeaders = { "Content-Type": "application/json; charset=utf-8", "Vary": "Origin" };
 const apiVersion = "v1";
@@ -353,6 +354,36 @@ async function moderationQueue(request: Request, admin: SupabaseClient, user: Us
   } catch { return fail(request, 503, "MODERATION_UNAVAILABLE", "Moderation data is temporarily unavailable."); }
 }
 
+async function moderationDecision(request: Request, admin: SupabaseClient, user: User, listingId: string) {
+  if (new URL(request.url).search) return fail(request, 400, "INVALID_MODERATION_DECISION", "Decision query parameters are not supported.");
+  if (!/^application\/json(?:\s*;|$)/i.test(request.headers.get("content-type") || "")) {
+    return fail(request, 400, "INVALID_MODERATION_DECISION", "A JSON decision is required.");
+  }
+  let command;
+  try { command = moderationDecisionInput(await mediaJson(request, decisionKeys)); }
+  catch { return fail(request, 400, "INVALID_MODERATION_DECISION", "Provide a supported decision and current state, revision and versions."); }
+  const limited = await admin.rpc("consume_rate_limit", { p_bucket_key: `moderation-decision:${user.id}`, p_limit: 30, p_window_seconds: 60 }).maybeSingle();
+  if (limited.error || !limited.data) return fail(request, 503, "MODERATION_UNAVAILABLE", "Moderation is temporarily unavailable.");
+  if (!limited.data.allowed) return fail(request, 429, "RATE_LIMITED", "Try again shortly.", {}, { "Retry-After": String(limited.data.retry_after_seconds) });
+  const incoming = request.headers.get("x-request-id"), requestId = incoming && uuidPattern.test(incoming) ? incoming : crypto.randomUUID();
+  const { data, error } = await database(request).rpc("moderation_decision", {
+    p_listing_id: listingId, p_revision_id: command.revision_id, p_expected_listing_version: command.listing_version,
+    p_expected_revision_version: command.revision_version, p_expected_state: command.expected_state, p_action: command.action,
+    p_reason: command.reason, p_report_id: command.report_id, p_expected_report_version: command.report_version,
+    p_report_outcome: command.report_outcome, p_request_id: requestId,
+  });
+  if (error) {
+    if (error.code === "42501") return fail(request, 403, "AUTHORIZATION_DENIED", "This account cannot perform that decision.");
+    if (error.code === "40001") return fail(request, 409, "VERSION_CONFLICT", "This record changed. Reload it before deciding.");
+    if (error.code === "55000") return fail(request, 409, "STATE_NOT_ALLOWED", "This state no longer permits that decision.");
+    if (["22023", "22P02"].includes(error.code)) return fail(request, 400, "INVALID_MODERATION_DECISION", "Check the decision and its preconditions.");
+    if (["23514", "23503"].includes(error.code)) return fail(request, 422, "INVALID_APPROVAL", "The revision does not meet publication requirements.");
+    return fail(request, 503, "MODERATION_UNAVAILABLE", "Moderation is temporarily unavailable.");
+  }
+  try { return ok(request, moderationDecisionResult(data), 200, noStore, { request_id: requestId }); }
+  catch { return fail(request, 503, "MODERATION_UNAVAILABLE", "Reload the record to confirm its decision state."); }
+}
+
 function databaseError(request: Request, error: { message?: string; code?: string }) {
   const code = error.message || "";
   if (error.code === "42501") return fail(request, 403, "AUTHORIZATION_DENIED", "This account cannot perform that action.");
@@ -404,6 +435,10 @@ Deno.serve(async (request) => {
       if (staffError) return staffError;
       if (path === `/${apiVersion}/moderation/listings` && request.method === "GET") {
         return moderationQueue(request, admin, protectedUser);
+      }
+      const decision = path.match(/^\/v1\/moderation\/listings\/([0-9a-f-]{36})\/decisions$/i);
+      if (decision && uuidPattern.test(decision[1]) && request.method === "POST") {
+        return moderationDecision(request, admin, protectedUser, decision[1]);
       }
     }
     return fail(request, 404, "NOT_FOUND", "The requested API resource was not found.");

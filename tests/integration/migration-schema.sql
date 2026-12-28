@@ -1,5 +1,18 @@
 do $$
 begin
+  if exists(select 1 from public.listing_reports where id='e1529000-0000-4000-8000-000000000001') and
+    not exists(select 1 from public.listing_reports where id='e1529000-0000-4000-8000-000000000001'
+      and version=1 and status='open' and resolved_at is null and resolution_reason is null
+      and explanation='SYNTHETIC UPGRADE REPORT: preserve verbatim') then
+    raise exception 'Stage 5.2 upgrade changed an existing report instead of adding its initial version';
+  end if;
+  if not has_function_privilege('authenticated','public.moderation_decision(uuid,uuid,bigint,bigint,text,text,text,uuid,bigint,text,uuid)','EXECUTE') or
+    has_function_privilege('anon','public.moderation_decision(uuid,uuid,bigint,bigint,text,text,text,uuid,bigint,text,uuid)','EXECUTE') or
+    has_function_privilege('service_role','public.moderation_decision(uuid,uuid,bigint,bigint,text,text,text,uuid,bigint,text,uuid)','EXECUTE') or
+    not exists(select 1 from information_schema.columns where table_schema='public' and table_name='listing_reports' and column_name='version') or
+    not exists(select 1 from pg_trigger where tgrelid='public.listing_reports'::regclass and tgname='listing_reports_bump_version') then
+    raise exception 'Stage 5.2 JWT decision and report-version boundary missing';
+  end if;
   if not has_function_privilege('authenticated','public.moderation_queue(integer,text,uuid,timestamptz,uuid)','EXECUTE') or
     has_function_privilege('anon','public.moderation_queue(integer,text,uuid,timestamptz,uuid)','EXECUTE') or
     has_function_privilege('service_role','public.moderation_queue(integer,text,uuid,timestamptz,uuid)','EXECUTE') or

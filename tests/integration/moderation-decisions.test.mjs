@@ -121,7 +121,10 @@ test("Stage 5.2 decisions with actual Auth, Data API and Edge; synthetic disposa
     return response.payload.data;
   }
   async function publicRows(f) {
-    const r = await anonymous.from("public_listings").select("id,title,monthly_rent,locality_name,approved_photo_ids").eq("id", f.listing_id);
+    // Browse through the guarded public Data API RPC. The barrier view's
+    // can_access helper deliberately has no direct anonymous EXECUTE grant.
+    const slug = sql(`select slug from public.listings where id='${f.listing_id}';`);
+    const r = await anonymous.rpc("browse_listings", { p_slug: slug, p_limit: 1 });
     assert.equal(r.error, null);
     assert.equal(JSON.stringify(r.data).includes("PRIVATE"), false);
     return r.data;

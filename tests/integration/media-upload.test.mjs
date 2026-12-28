@@ -197,6 +197,9 @@ test("staged media through actual Auth, Edge WASM and private Storage", { skip: 
         assert.ok(result.elapsed_ms < 2000, "Cold initialization plus single-thread processing must fit the CPU upper bound");
         assert.ok(result.worker_id && !workers.has(result.worker_id), "Each job must retire its decoder worker"); workers.add(result.worker_id);
         console.log("Edge media benchmark " + JSON.stringify({ format, width, height, depth, ...result }));
+        // The one-job decoder retires its listener 100 ms after replying.
+        // Sequential independent jobs must let it drain, as finalize fixtures do.
+        await new Promise(resolve => setTimeout(resolve, 200));
       }
     });
   } finally {

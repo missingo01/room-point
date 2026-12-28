@@ -134,6 +134,13 @@ select current_setting('server_version') || '|' || (
       Invoke-DatabaseSql $container $fixtureSql | Out-Null
       Invoke-DatabaseSql $container $profileStaffFixture | Out-Null
       Invoke-DatabaseSql $container $authorizationFixture | Out-Null
+      if ($Baseline -clt '20261228023000') {
+        Invoke-DatabaseSql $container @'
+insert into public.listing_reports(id,listing_id,reporter_id,category,explanation)
+select 'e1529000-0000-4000-8000-000000000001',id,owner_id,'other_concern','SYNTHETIC UPGRADE REPORT: preserve verbatim'
+from public.listings where slug='stage1-synthetic-pg';
+'@ | Out-Null
+      }
       if ($Baseline -cge '20261226125804' -and $Baseline -clt '20261227040000') {
         Invoke-DatabaseSql $container (Get-Content -LiteralPath (Join-Path $root 'tests/integration/listing-domain-upgrade-fixture.sql') -Raw) | Out-Null
       }

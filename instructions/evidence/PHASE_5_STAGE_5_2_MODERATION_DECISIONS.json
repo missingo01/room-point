@@ -1,0 +1,221 @@
+{
+  "stage": "5.2",
+  "verified_at_utc": "2026-12-28T02:17:22.119542+00:00",
+  "baseline_commit": "17a68f9e1dee75badafa855c2c81c80e595ff827",
+  "status": "implementation_and_local_acceptance_complete; publication_and_protected_staging_rollout_approval_pending",
+  "migration": "20261228023000",
+  "local": {
+    "backend_units": 17,
+    "auth_session_units": 11,
+    "pgtap_original": 256,
+    "pgtap_decisions": 296,
+    "pgtap_total": 552,
+    "pgtap_files": 10,
+    "integration_nodes": 81,
+    "integration_skipped": 0,
+    "decision_cases": 27,
+    "lint": "passed",
+    "typecheck": "passed",
+    "openapi_parse": "passed",
+    "hosted_verifier_syntax": "passed",
+    "source_comparator_units": 3,
+    "pages": {
+      "required_routes": 10,
+      "browser_chunks": 39,
+      "files": 292,
+      "boundary_units": 6,
+      "private_media_free_documents": 242,
+      "mode": "mock"
+    },
+    "migration_rehearsal": {
+      "state": "passed",
+      "target": "20261228023000",
+      "baselines": [
+        "fresh",
+        "20261227180000",
+        "20261223000000"
+      ],
+      "repeat": true,
+      "existing_report_preserved": true,
+      "strict_lint_schemas": [
+        "public",
+        "private"
+      ],
+      "query_plans_passed": 12
+    }
+  },
+  "decision_cases": [
+    "anonymous, invalid credentials, owners, students and forged metadata cannot decide",
+    "Data API denies anonymous, service and nonstaff callers and has no actor argument",
+    "unknown actor, state and projection fields and all query parameters are rejected",
+    "required fields, positive integer versions, UUIDs, states and actions are strict",
+    "reasons are trimmed and bounded, with report fields restricted to report decisions",
+    "malformed and non-JSON bodies and bodies over 4096 UTF-8 bytes fail without writes",
+    "stale listing/state/revision versions and cross-listing or missing revisions conflict",
+    "staff cannot review their own listing through Edge or direct authenticated RPC",
+    "suspended, provider-banned and revoked staff lose access with the same existing JWT",
+    "moderators approve initial pending revisions with safe versions and caller-bound audit",
+    "admins can decide shop candidates directly with an authenticated JWT and safe projection",
+    "initial rejection is private, versioned and stores only the trimmed private reason",
+    "pending public edits preserve the approved snapshot and rejection preserves public content",
+    "approving a public pending edit switches only to the reviewed candidate snapshot",
+    "publication requires complete photo provenance and failed approval rolls back atomically",
+    "two independent staff making concurrent decisions yield exactly one success and one conflict",
+    "hide rejects pending edits and reopen needs a fresh owner submission and independent review",
+    "restore and reopen from every allowed state produce paused listings without publication",
+    "reopen and restore cannot bypass an outstanding pending revision",
+    "nonpending anchors prefer the published pointer then the latest schema-1 revision number",
+    "keep_unavailable rejects the pending proposal and cannot revive the old public snapshot",
+    "report resolution requires reason, outcome, report identity and a positive report version",
+    "report resolution checks listing ownership, reporter independence and stale report versions",
+    "resolved and dismissed outcomes are private and versioned without changing visibility or reviews",
+    "the thirtieth staff request is allowed and the next is 429 with Retry-After and no write",
+    "unavailable rate storage fails closed with 503 and the original function is restored",
+    "all decision paths leave the media gate and Storage object baseline unchanged"
+  ],
+  "hosted_read_only": {
+    "staging": {
+      "latest_migration": "20261227180000",
+      "users": 1,
+      "listings": 2,
+      "staff": 0,
+      "objects": 0,
+      "uploads_enabled": false,
+      "buckets_private": true
+    },
+    "production": {
+      "latest_migration": "20261227080000",
+      "users": 0,
+      "listings": 0,
+      "staff": 0,
+      "objects": 0,
+      "uploads_enabled": false,
+      "decision_rpc_present": false
+    },
+    "health_and_provider_settings": [
+      {
+        "signup_disabled": true,
+        "checked_at": "2026-12-28T02:07:58.7973249Z",
+        "environment": "staging",
+        "api_health": 200,
+        "auth_health": 200,
+        "google_enabled": false,
+        "email_enabled": false
+      },
+      {
+        "signup_disabled": true,
+        "checked_at": "2026-12-28T02:08:05.3029209Z",
+        "environment": "production",
+        "api_health": 200,
+        "auth_health": 200,
+        "google_enabled": false,
+        "email_enabled": false
+      }
+    ]
+  },
+  "preserved_gates": {
+    "real_login_enabled": false,
+    "hosted_signup_enabled": false,
+    "hosted_email_enabled": false,
+    "hosted_google_enabled": false,
+    "uploads_enabled": false,
+    "pages_backend_mode": "mock",
+    "production_changed": false
+  },
+  "release": {
+    "pushed": false,
+    "protected_ci_run": null,
+    "staging_deployed": false,
+    "production_deployment_authorized": false,
+    "new_secrets_required": false,
+    "remote_main_before_publication": "17a68f9e1dee75badafa855c2c81c80e595ff827",
+    "production_required_review_preserved": true
+  },
+  "corrections": [
+    "Two paused/unavailable approval regressions retained and fixed in command and legacy-writer trigger.",
+    "Report and audit RLS close staff-owner complaint path; reporter own-report/outcome access stays compatible.",
+    "Historical report resolution changes only report/audit.",
+    "Independent sequential worker benchmark waits 200 ms for existing 100 ms retirement; all runtime/resource/status assertions retained.",
+    "Anonymous public reads use guarded browse_listings RPC rather than widening the barrier-view helper grants."
+  ],
+  "source_files": [
+    {
+      "path": "supabase/migrations/20261228023000_moderation_decisions.sql",
+      "sha256": "91b66ab5337175165caffebefa83ebe33865d6e72516690712ba16324cc68cea"
+    },
+    {
+      "path": "supabase/functions/api/index.ts",
+      "sha256": "6f3c1fbd7498c73a078fb5fd51f725ce335ca4dd104341304c5bff451a0ef700"
+    },
+    {
+      "path": "supabase/functions/_shared/moderation-decision.ts",
+      "sha256": "82f6cea62a2f421995127bf9e2911b48191971149795d55ec763c7942285d890"
+    },
+    {
+      "path": "src/shared/contracts/moderation.ts",
+      "sha256": "252a703ba71ebe4b0d63f92411718847f54678bc2bf40047c1275c8383c1b3bd"
+    },
+    {
+      "path": "docs/api/openapi.yaml",
+      "sha256": "2d63ee8804655a09c7b123ba5eeb5b321edc26674abf18c7753e4c49d5192021"
+    },
+    {
+      "path": "package.json",
+      "sha256": "20a1f78d91a623e8308298ae6bd2f9d95df3b47446c53c438107754c813c895c"
+    },
+    {
+      "path": "supabase/tests/010_moderation_decisions.sql",
+      "sha256": "68c93e8a69bcb64fc6a0e3935c46e9d8a6897a6a493531dfa97d0fd30e9dd657"
+    },
+    {
+      "path": "tests/unit/moderation-decision.test.mjs",
+      "sha256": "cff96add440ea0891a5c6dcbbdc4c64acd35af9629210e5334c15eae082d519c"
+    },
+    {
+      "path": "tests/integration/moderation-decisions.test.mjs",
+      "sha256": "8da88fb17909490fc135195b15e185c3ef1f8fe11d0e33dc13e934f2a87324c2"
+    },
+    {
+      "path": "tests/integration/media-upload.test.mjs",
+      "sha256": "1d1fdbfba0bb08670a8414f25d88903616b7edee53e891d63e5e87bc460b1d52"
+    },
+    {
+      "path": "tests/integration/migration-schema.sql",
+      "sha256": "665d941547abf0ab46ac867d9a1119de4ac775ba1acee18a733b5d3696a2ec77"
+    },
+    {
+      "path": "scripts/verify-stage2-auth.ps1",
+      "sha256": "cb4d3af27b531944f1c9692f0ef92317c3313c0b2b413cc4f75dcf0f6b51c196"
+    },
+    {
+      "path": "scripts/verify-migrations.ps1",
+      "sha256": "ad1509332922b94ff9476473e5e9a12605dd458096ff39d8f33d01f3e2b55a9a"
+    },
+    {
+      "path": "scripts/verify-media-source.mjs",
+      "sha256": "6bc025d1c6ad3cb9c050df16fbe30c25fed32bcb69fc191c057a5f76819cf99a"
+    },
+    {
+      "path": "scripts/verify-stage4-hosted.ps1",
+      "sha256": "f443a6647df38fa892670cd229ff4d64303efaf70638dca3b63aa26f2e8739bf"
+    }
+  ],
+  "local_logs": [
+    {
+      "path": "%TEMP%/room-point-stage5-2-authorization-accepted.log",
+      "sha256": "43e14b08d9aa7ef8b014801e33144f74c1ce10ff9b17d258b2333ad792b283c0"
+    },
+    {
+      "path": "%TEMP%/room-point-stage5-2-pages.log",
+      "sha256": "4e15d628bdd3494a3d2b4aef057bbdbd38c79688cb800a68500b46a1ba1dc438"
+    },
+    {
+      "path": "%TEMP%/room-point-stage5-2-hosted-health.json",
+      "sha256": "7c4e47dccb1a8942d9feff2a799ed8cdbce92b3f71fcdc919fa12c98b1b5f143"
+    },
+    {
+      "path": "%TEMP%/room-point-stage5-2-migrations-accepted.log",
+      "sha256": "70e4b38f592d2f7937f45c30d0a40cc32175f3caefe3bcb93f46c03fe531d1c7"
+    }
+  ]
+}

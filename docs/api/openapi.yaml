@@ -185,6 +185,50 @@ paths:
         '403': {description: No live active staff authority}
         '429': {description: Per-staff rate limit reached; Retry-After provided}
         '503': {description: Queue, authorization or rate-limit store unavailable; fails closed}
+  /v1/moderation/listings/{id}/decisions:
+    post:
+      summary: Version-guarded active-staff moderation decision
+      description: >-
+        Actor identity is derived from the verified JWT; live independent staff membership is
+        checked in both Edge and the locked database command. No actor, role, publication pointer,
+        snapshot or arbitrary state write is accepted. Every command names the current listing
+        state, revision and both versions. Approve/reject target the pending candidate; other
+        commands target pending, else published, else latest canonical revision in that order.
+        Reject, hide, restore, reopen, keep_unavailable and resolve_report require a private reason.
+        Hide/keep_unavailable reject pending proposals and remove public visibility. Restore/reopen
+        only enter paused; fresh owner submission and independent review are required to publish.
+        Report resolution requires open report/version and resolved or dismissed outcome; never
+        changes listing visibility. The listing owner and report author cannot decide their own case.
+        Commands and audit commit atomically. Retry with stale preconditions returns conflict;
+        reload after an uncertain response. Unknown fields/query parameters are rejected; JSON body
+        maximum 4096 bytes. All replies are private, no-store. Thirty requests per actor per minute,
+        fail closed on limiter/database outage. Public login and uploads remain disabled.
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+        - {name: X-Request-Id, in: header, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ModerationDecisionInput'}
+      responses:
+        '200':
+          description: Atomic decision; safe IDs, state and current versions only
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data: {$ref: '#/components/schemas/ModerationDecisionResult'}
+                  meta: {type: object, description: 'request_id and version; same correlation ID is recorded in the audit event'}
+        '400': {description: Invalid/missing preconditions, reason, JSON, command fields or inactive/mismatched location}
+        '401': {description: Missing/invalid verified provider session}
+        '403': {description: No active independent staff authority or inaccessible target}
+        '409': {description: Stale state, listing/revision/report version, revision target or invalid lifecycle}
+        '422': {description: Snapshot or media publication invariants failed}
+        '429': {description: Per-staff mutation rate exceeded; Retry-After provided}
+        '503': {description: Moderation/authorization/rate store unavailable; reload to confirm any uncertain result}
   /v1/owner/media-uploads/{id}/remove:
     post:
       description: Version-guarded draft removal. Revokes new access immediately and queues scrubbed unreferenced variants for policy retention; live processing must finish or expire first.
@@ -205,6 +249,34 @@ components:
       scheme: bearer
       bearerFormat: JWT
   schemas:
+    ModerationDecisionInput:
+      type: object
+      additionalProperties: false
+      required: [action, expected_state, revision_id, listing_version, revision_version]
+      properties:
+        action: {type: string, enum: [approve, reject, hide, restore, reopen, keep_unavailable, resolve_report]}
+        expected_state: {type: string, enum: [draft, pending_review, published, rejected, paused, unavailable, hidden, archived]}
+        revision_id: {type: string, format: uuid}
+        listing_version: {type: integer, minimum: 1, maximum: 9007199254740991}
+        revision_version: {type: integer, minimum: 1, maximum: 9007199254740991}
+        reason: {type: string, minLength: 1, maxLength: 500, description: 'Trimmed; required except for approve. Private, excluded from response and safe audit metadata.'}
+        report_id: {type: string, format: uuid, description: Required only for resolve_report}
+        report_version: {type: integer, minimum: 1, maximum: 9007199254740991, description: Required only for resolve_report}
+        report_outcome: {type: string, enum: [resolved, dismissed], description: Required only for resolve_report}
+    ModerationDecisionResult:
+      type: object
+      additionalProperties: false
+      required: [id, version, status, revision_id, revision_version, published_revision_id, report_id, report_version, report_status]
+      properties:
+        id: {type: string, format: uuid}
+        version: {type: integer, minimum: 1}
+        status: {type: string, enum: [draft, pending_review, published, rejected, paused, unavailable, hidden, archived]}
+        revision_id: {type: string, format: uuid}
+        revision_version: {type: integer, minimum: 1}
+        published_revision_id: {type: string, format: uuid, nullable: true}
+        report_id: {type: string, format: uuid, nullable: true}
+        report_version: {type: integer, minimum: 1, nullable: true}
+        report_status: {type: string, enum: [resolved, dismissed], nullable: true}
     ModerationQueueItem:
       type: object
       additionalProperties: false
