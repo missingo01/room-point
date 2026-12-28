@@ -1,5 +1,13 @@
 do $$
 begin
+  if not exists(select 1 from pg_trigger t join pg_proc p on p.oid=t.tgfoid
+     where t.tgrelid='public.listing_revisions'::regclass and t.tgname='revision_reviewable_approval'
+       and t.tgenabled='O' and p.oid='private.guard_reviewable_approval()'::regprocedure
+       and p.prosecdef and p.proconfig @> array['search_path=""']) or
+     exists(select 1 from unnest(array['anon','authenticated','service_role']) actor
+       where has_function_privilege(actor,'private.guard_reviewable_approval()','EXECUTE')) then
+    raise exception 'Shared publication guard must be active, isolated and inaccessible to API roles';
+  end if;
   if not has_table_privilege('authenticated','public.audit_events','SELECT') or
      has_table_privilege('anon','public.audit_events','SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER') or
      has_table_privilege('authenticated','public.audit_events','INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER') or

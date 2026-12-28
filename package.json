@@ -21,7 +21,7 @@
     "test:media:client": "node --test tests/unit/media-delivery.test.mjs",
     "test:media:pages": "node scripts/verify-pages-media.mjs",
     "test:authorization": "pwsh -NoProfile -File scripts/verify-stage2-authorization.ps1",
-    "test:auth:integration": "node --test --test-concurrency=1 tests/integration/auth-provider.test.mjs tests/integration/profile-records.test.mjs tests/integration/authorization.test.mjs tests/integration/media-upload.test.mjs tests/integration/moderation-queue.test.mjs tests/integration/moderation-decisions.test.mjs",
+    "test:auth:integration": "node --test --test-concurrency=1 tests/integration/auth-provider.test.mjs tests/integration/profile-records.test.mjs tests/integration/authorization.test.mjs tests/integration/media-upload.test.mjs tests/integration/moderation-queue.test.mjs tests/integration/moderation-decisions.test.mjs tests/integration/publication-transaction.test.mjs",
     "test:moderation": "pwsh -NoProfile -File scripts/verify-stage2-auth.ps1 -VerifyDatabasePolicies -ModerationOnly",
     "test:api": "node --test tests/integration/local-api.test.mjs",
     "test:e2e": "playwright test"

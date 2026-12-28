@@ -1,5 +1,9 @@
 # Room Point implementation status
 
+## Stage 5.3 publication transaction
+
+**Stage 5.3 implementation and local acceptance are 100% complete; publishing/protected staging rollout and hosted acceptance remain pending an explicit publishing decision.** Migration `20261228040000` adds retained media/upload/variant evidence locks to both approval writers without changing the public API or editing applied migrations. All 47 publication subcases, 582 database assertions, 129 integration nodes, 17 backend/11 Auth units, fresh/upgrade/repeat rehearsals, strict lint, twelve query plans and Pages checks passed. Fresh hosted read-only checks match the accepted staging Stage 5.2/production Phase 4 data, ledgers and exact Edge versions/bundles/timestamps, with login/uploads disabled. No Stage 5.3 hosted change or production mutation has occurred. [Stage 5.3 handoff and verified release boundary](../instructions/ROOM_POINT_PHASE_5_STAGE_5_3_PUBLICATION_TRANSACTION.md).
+
 ## Stage 5.2 implementation and acceptance
 
 **Stage 5.2 is 100% complete for the approved disabled-login/backend-staging scope.** Exact API payload `9809492` and separately approved audit ACL correction `2b07402` deployed through protected runs `52209460185` and `52212624046`, each with fourteen CI gates plus resolver/deploy passed. Staging has thirteen migrations through `20261228023500`, ACTIVE API v7/retention v3/processor v2. All 557 hosted policies, eight live groups, thirteen source/exact-WASM comparisons, strict lint, health/CORS/privacy checks, original fixture restoration and four encrypted export sets passed. The initial hosted grant mismatch is resolved by the protected forward correction; no assertion was waived. Real login/uploads remain disabled, Pages stays mock and production data/functions/policies/bundles remain unchanged. [Accepted handoff](../instructions/ROOM_POINT_PHASE_5_STAGE_5_2_MODERATION_DECISIONS.md).

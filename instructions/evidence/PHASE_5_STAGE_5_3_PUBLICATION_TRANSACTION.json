@@ -1,0 +1,168 @@
+{
+  "stage": "Phase 5 Stage 5.3",
+  "recorded_at_utc": "2026-12-28T09:00:54.1365853Z",
+  "status": "local implementation and required acceptance complete; publishing and protected staging rollout pending explicit approval",
+  "baseline_commit": "59310b1f1db1938eec47414bc8e7892203f73cd2",
+  "new_migration": "20261228040000",
+  "existing_migrations_modified": false,
+  "verification": {
+    "authorization_command": "npm run test:authorization",
+    "backend_units": 17,
+    "auth_session_units": 11,
+    "policy_assertions": 582,
+    "policy_files": 11,
+    "integration_nodes": 129,
+    "integration_failures": 0,
+    "integration_skips": 0,
+    "publication_subcases": [
+      "jwt/initial: media failure rolls every publication write back",
+      "jwt/initial: decision failure rolls every publication write back",
+      "jwt/initial: pointer failure rolls every publication write back",
+      "jwt/initial: audit_before failure rolls every publication write back",
+      "jwt/initial: audit_after failure rolls every publication write back",
+      "jwt/initial: deferred_validation failure rolls every publication write back",
+      "jwt/initial: readers see no partial commit",
+      "jwt/initial: readers see no partial rollback",
+      "jwt/replacement: media failure rolls every publication write back",
+      "jwt/replacement: decision failure rolls every publication write back",
+      "jwt/replacement: pointer failure rolls every publication write back",
+      "jwt/replacement: audit_before failure rolls every publication write back",
+      "jwt/replacement: audit_after failure rolls every publication write back",
+      "jwt/replacement: deferred_validation failure rolls every publication write back",
+      "jwt/replacement: readers see no partial commit",
+      "jwt/replacement: readers see no partial rollback",
+      "jwt: media revocation waits until publication commits, then reads fail closed",
+      "jwt: media revocation committed ahead of approval causes complete rollback",
+      "jwt: upload revocation waits until publication commits, then reads fail closed",
+      "jwt: upload revocation committed ahead of approval causes complete rollback",
+      "jwt: variant revocation waits until publication commits, then reads fail closed",
+      "jwt: variant revocation committed ahead of approval causes complete rollback",
+      "jwt: suspended owner cannot be published through either writer",
+      "legacy/initial: media failure rolls every publication write back",
+      "legacy/initial: decision failure rolls every publication write back",
+      "legacy/initial: pointer failure rolls every publication write back",
+      "legacy/initial: audit_before failure rolls every publication write back",
+      "legacy/initial: audit_after failure rolls every publication write back",
+      "legacy/initial: deferred_validation failure rolls every publication write back",
+      "legacy/initial: readers see no partial commit",
+      "legacy/initial: readers see no partial rollback",
+      "legacy/replacement: media failure rolls every publication write back",
+      "legacy/replacement: decision failure rolls every publication write back",
+      "legacy/replacement: pointer failure rolls every publication write back",
+      "legacy/replacement: audit_before failure rolls every publication write back",
+      "legacy/replacement: audit_after failure rolls every publication write back",
+      "legacy/replacement: deferred_validation failure rolls every publication write back",
+      "legacy/replacement: readers see no partial commit",
+      "legacy/replacement: readers see no partial rollback",
+      "legacy: media revocation waits until publication commits, then reads fail closed",
+      "legacy: media revocation committed ahead of approval causes complete rollback",
+      "legacy: upload revocation waits until publication commits, then reads fail closed",
+      "legacy: upload revocation committed ahead of approval causes complete rollback",
+      "legacy: variant revocation waits until publication commits, then reads fail closed",
+      "legacy: variant revocation committed ahead of approval causes complete rollback",
+      "legacy: suspended owner cannot be published through either writer",
+      "stale competing reviewer waits for commit and cannot create a second decision or audit"
+    ],
+    "publication_parent_nodes": 1,
+    "migration_command": "pwsh -NoProfile -File scripts/verify-migrations.ps1 -BaseRef 59310b1",
+    "fresh_migration_count": 14,
+    "upgrade_baselines": [
+      "20261228023500",
+      "20261223000000"
+    ],
+    "repeat_and_fixture_preservation": true,
+    "strict_database_lint": "public/private, warnings fatal: pass",
+    "query_plans": [
+      {
+        "query": "public recent",
+        "execution_ms": 29.254
+      },
+      {
+        "query": "public category",
+        "execution_ms": 30.492
+      },
+      {
+        "query": "public location/rent",
+        "execution_ms": 16.641
+      },
+      {
+        "query": "public rent only",
+        "execution_ms": 11.096
+      },
+      {
+        "query": "public slug",
+        "execution_ms": 2.998
+      },
+      {
+        "query": "public cursor",
+        "execution_ms": 32.395
+      },
+      {
+        "query": "owner",
+        "execution_ms": 0.107
+      },
+      {
+        "query": "review queue",
+        "execution_ms": 0.102
+      },
+      {
+        "query": "student enquiries",
+        "execution_ms": 0.072
+      },
+      {
+        "query": "owner listing enquiries",
+        "execution_ms": 0.027
+      },
+      {
+        "query": "reports",
+        "execution_ms": 0.072
+      },
+      {
+        "query": "entity audit",
+        "execution_ms": 0.064
+      }
+    ],
+    "eslint": "pass, zero warnings",
+    "typescript": "pass",
+    "powershell_parse": "pass",
+    "diff_check": "pass",
+    "pages": {
+      "build": "pass",
+      "required_routes": 10,
+      "boundary_units": 6,
+      "browser_chunks": 39,
+      "exported_files": 292,
+      "private_media_free_documents": 242,
+      "backend_mode": "mock",
+      "server_runtime_added": false
+    },
+    "initial_run_correction": "Legacy suspended-owner denial maps SQLSTATE 55000 to HTTP 500 in PostgREST; corrected new test expectation from 400 and now require exact 55000. Public Edge retains 409. All rollback/serialization assertions retained."
+  },
+  "preserved_gates": {
+    "real_login": false,
+    "hosted_signup": false,
+    "hosted_email": false,
+    "hosted_google": false,
+    "hosted_uploads": false,
+    "production_mutated": false,
+    "hosted_migration_applied": false,
+    "new_secret_created": false
+  },
+  "hosted_baseline_evidence": "instructions/evidence/PHASE_5_STAGE_5_3_HOSTED_BASELINE.json",
+  "hosted_next_step": "After explicit publishing approval: verified staging encrypted export, publish reviewed payload, protected migration-only CI, hosted 582 rolled-back assertions, strict lint and unchanged gates/Edge bundles; production excluded.",
+  "fixtures": "Synthetic metadata only in task-created disposable stacks; no image-byte upload in publication tests; synthetic Auth accounts confined to disposable stack.",
+  "implementation_sha256": {
+    "supabase/migrations/20261228040000_publication_transaction.sql": "03262bd3887633f332f7ed1712482872c855f0488e9e81dfce094561238a654e",
+    "supabase/tests/011_publication_transaction.sql": "fc2d082cf34130c9cccd92c6f102bddba3e87edb877fb5bddd625886880aadc5",
+    "tests/integration/publication-transaction.test.mjs": "e7ba8f211ab20a767e9c19202085487e4174914897e79e042a853fbeb0fbde59",
+    "tests/integration/migration-schema.sql": "7f9c6791a1571e8b7c53cba399c538af371f15ea1d2c6ff3c049a1e80576179b",
+    "package.json": "4a17101eee6716827ed2b22300ab16382b45c55c5d994bac6da3d0d79a3ef4a2",
+    "scripts/verify-stage2-auth.ps1": "9f6f9ec3d7d4271e72e0251d834e1b52b987b90d953e7b83c45b36293b68ef65",
+    "scripts/verify-stage4-hosted.ps1": "6ba958c96eab8188cc5de288c6e1b096162df121a928e3c77e63a28b8ed52ffa"
+  },
+  "local_log_sha256": {
+    "room-point-stage5-3-authorization-final.log": "c593a3102d9f7ec40b6d6dd709a15acd72e77b040686ee2999da53ee7ae41d44",
+    "room-point-stage5-3-migrations.log": "cf0cbeb5aae3b6f0b4fac8c905db8f40e0311e87dd15f7ece6c642949a4fa61d",
+    "room-point-stage5-3-pages.log": "813fe8b572773f56e8812531c1ceeb2279b9bb5c148551070e5b493c6f3c58fa"
+  }
+}

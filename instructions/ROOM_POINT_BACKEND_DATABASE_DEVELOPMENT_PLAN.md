@@ -949,6 +949,8 @@ Do not trust a decision supplied by the browser.
 
 ## Stage 5.3 — Publication transaction
 
+**28 December 2026 acceptance: Stage 5.3 implementation and local acceptance are 100% complete; publishing/protected staging rollout and hosted acceptance are pending an explicit publishing decision.** Append-only migration `20261228040000` retains media/upload/variant evidence locks across the existing atomic publication transaction for both approval writers. All 47 publication subcases, 582 database assertions, 129 integration nodes, 17 backend/11 Auth units, fresh/previous-version/original-baseline upgrades/repeats, strict database lint, twelve query plans and static Pages checks passed. Fresh read-only hosted checks confirm staging remains Stage 5.2 and production remains Phase 4, with matching data counts/Edge bundles/timestamps and closed real-login/upload gates. No Stage 5.3 hosted migration, secret/configuration change or production mutation has been made. [Requirement mapping, evidence and release boundary](ROOM_POINT_PHASE_5_STAGE_5_3_PUBLICATION_TRANSACTION.md).
+
 Approval must be atomic:
 
 1. Lock or version-check the listing.
