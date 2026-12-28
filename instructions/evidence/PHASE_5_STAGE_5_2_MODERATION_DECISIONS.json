@@ -2,7 +2,7 @@
   "stage": "5.2",
   "verified_at_utc": "2026-12-28T02:17:22.119542+00:00",
   "baseline_commit": "17a68f9e1dee75badafa855c2c81c80e595ff827",
-  "status": "original_9809492_local_acceptance_passed; publication_and_protected_deployment_succeeded; full_hosted_acceptance_blocked_by_missing_audit_SELECT; forward_fix_awaiting_new_approval",
+  "status": "original9809492_local_and_ci_accepted; protected_staging_deployment_and_approved2b07402_audit_correction_completed; final557_hosted_policies_and8_live_groups_passed",
   "migration": "20261228023000",
   "local": {
     "backend_units": 17,
@@ -130,10 +130,14 @@
     "new_secrets_required": false,
     "remote_main_before_publication": "17a68f9e1dee75badafa855c2c81c80e595ff827",
     "production_required_review_preserved": true,
-    "staging_acceptance_complete": false,
-    "blocker": "audit_table_acl_missing_authenticated_SELECT",
+    "staging_acceptance_complete": true,
+    "blocker": null,
     "forward_fix_migration": "20261228023500",
-    "forward_fix_applied": false
+    "forward_fix_applied": true,
+    "audit_correction_source_commit": "2b07402c42b505d90ac2c2d1bdda21391dc29a6f",
+    "audit_correction_protected_ci_run": 52212624046,
+    "final_hosted_pgtap": 557,
+    "final_live_groups": 8
   },
   "corrections": [
     "Two paused/unavailable approval regressions retained and fixed in command and legacy-writer trigger.",
