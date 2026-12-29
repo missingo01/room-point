@@ -1,7 +1,7 @@
 {
   "stage": "Phase 5 Stage 5.5",
   "recorded_at_utc": "2026-12-28T15:21:56.0410285Z",
-  "status": "100_percent_implementation_and_required_local_disposable_acceptance; publishing_and_hosted_staging_acceptance_pending_explicit_decision",
+  "status": "local acceptance preserved; subsequent approved full staging deployment and hosted acceptance complete",
   "baseline_commit": "5559d3d0c59d18d3c60bfed9eab6278a72f85b04",
   "new_migration": "20261228150000",
   "applied_migrations_edited": false,
@@ -140,22 +140,6 @@
     "Retain private complaint-owner context after source deletion; actual before/after API/RLS acceptance passed",
     "Read-only CLI function-list adapter uses .functions envelope and compares exact fields; no hosted drift"
   ],
-  "preserved_scope": {
-    "real_login_enabled": false,
-    "hosted_signup": false,
-    "enabled_external_providers": [],
-    "hosted_uploads": false,
-    "frontend_backend_mode": "mock",
-    "production_mutated": false,
-    "staging_mutated": false,
-    "hosted_stage55_deployed": false,
-    "root_stack_migrated": false,
-    "new_dependency": false,
-    "new_paid_service": false,
-    "hosted_backup_or_secret_created": false,
-    "admin_configuration_feature_added": false,
-    "frontend_staff_workflow_activated": false
-  },
   "hosted_baseline_evidence": "instructions/evidence/PHASE_5_STAGE_5_5_HOSTED_BASELINE.json",
   "limitations": [
     "No hosted Stage 5.5 deployment/acceptance claimed before explicit publishing/staging approval",
@@ -166,7 +150,7 @@
     "Privileged database DDL/trigger disabling is outside the application append-only boundary",
     "Synthetic measured query plans are not a production capacity benchmark"
   ],
-  "next_step": "After explicit approval of the completed commit: publish to main; verified encrypted staging export; protected CI and full migration plus matching API/retention/processor rollout; hosted 711 policies/14-source/WASM/privacy/health/CORS/live audit acceptance and cleanup; verified post-export. Not migration-only: older API duplicates report append. Keep login/uploads disabled and production excluded.",
+  "next_step": "Approved exact 53e95fe published and fully deployed in protected staging run 52329521492. All 711 hosted policies, 14 source/WASM comparisons, 1051 live assertions, cleanup/original audit preservation, retention execution and verified pre/post exports passed. No staging redeployment needed. Real login/uploads remain disabled and production remains unchanged. Later frontend integration/production promotion are separate work.",
   "digest_normalization": "Implementation SHA-256 over UTF-8 text with CRLF normalized to LF; log digests over original bytes",
   "implementation_file_digests": [
     {
@@ -287,5 +271,24 @@
       "path": "%TEMP%/room-point-stage5-5-pages.log",
       "sha256": "85f36aed92d2ae85d11954908b57a671ec0ad044d3442db35bd481f3623e8093"
     }
-  ]
+  ],
+  "local_checkpoint_status": "100_percent_implementation_and_required_local_disposable_acceptance; publishing_and_hosted_staging_acceptance_pending_explicit_decision",
+  "preserved_scope_at_local_checkpoint": {
+    "real_login_enabled": false,
+    "hosted_signup": false,
+    "enabled_external_providers": [],
+    "hosted_uploads": false,
+    "frontend_backend_mode": "mock",
+    "production_mutated": false,
+    "staging_mutated": false,
+    "hosted_stage55_deployed": false,
+    "root_stack_migrated": false,
+    "new_dependency": false,
+    "new_paid_service": false,
+    "hosted_backup_or_secret_created": false,
+    "admin_configuration_feature_added": false,
+    "frontend_staff_workflow_activated": false
+  },
+  "reconciled_at_utc": "2026-12-29T04:06:27.138Z",
+  "hosted_release_evidence": "instructions/evidence/PHASE_5_STAGE_5_5_STAGING_RELEASE.json"
 }

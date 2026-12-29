@@ -1,0 +1,67 @@
+async function auditRequest(actor,query='',headers={}){
+ const r=await http(BASE+'/functions/v1/api/v1/moderation/audit-events'+query,{headers:{apikey:key,Origin:'http://localhost:3001',...(actor?{Authorization:'Bearer '+accounts[actor].token}:{}),...headers}});
+ eq((r.headers.get('cache-control')||'').split(/,\s*/).sort(),['no-store','private'],'AUDIT_PRIVATE_NO_STORE');
+ let p;try{p=await r.json();}catch{throw new Failure('AUDIT_JSON',r.status);}
+ ok(!JSON.stringify(p).includes('PRIVATE')&&!JSON.stringify(p).includes('token=secret'),'AUDIT_SAFE_HTTP_PROJECTION');return {status:r.status,p,headers:r.headers};
+}
+// STAGE55_GROUP_START
+  await group(10,'stage55_atomic_correlated_safe_immutable_staff_history_and_retained_privacy',async()=>{
+   eq((await auditRequest(null)).status,401,'AUDIT_ANON_401');
+   for(const actor of ['owner','other','student'])eq((await auditRequest(actor)).status,403,'AUDIT_ORDINARY_ACCOUNT_403');
+   eq((await anonymous.rpc('audit_history')).error?.code,'42501','AUDIT_ANON_RPC_DENIED');
+   eq((await admin.rpc('audit_history')).error?.code,'42501','AUDIT_SERVICE_RPC_DENIED');
+   const before=state('initial'),correlation=crypto.randomUUID(),idem='s55-'+crypto.randomUUID();
+   const report=async()=>{
+    const r=await http(BASE+'/functions/v1/api/v1/listings/'+fixtures.initial.id+'/reports',{method:'POST',headers:{apikey:key,Authorization:'Bearer '+accounts.student.token,Origin:'http://localhost:3001','Content-Type':'application/json','idempotency-key':idem,'x-request-id':correlation},body:JSON.stringify({category:'other_concern',explanation:'PRIVATE REPORT BODY https://example.invalid/?token=secret'})});
+    const p=await r.json();eq(r.status,201,'REPORT_HTTP_CREATED');eq(p.meta.request_id,correlation,'REPORT_INGRESS_CORRELATION');ok(!JSON.stringify(p).includes('PRIVATE'),'REPORT_RESPONSE_PRIVATE');return p;
+   };
+   const first=await report(),retry=await report();eq(retry.data,first.data,'REPORT_REPLAY_SAME_RESOURCE');
+   const reported=state('initial').audit.filter(a=>a.action==='listing.reported');eq(reported.length,1,'ONE_ATOMIC_REPORT_EVENT');
+   eq(reported[0].actor_id,accounts.student.id,'REPORT_ACTOR');eq(reported[0].actor_role,'student','REPORT_ROLE');eq(reported[0].request_id,correlation,'REPORT_DATABASE_CORRELATION');eq(reported[0].metadata.report_id,first.data.id,'REPORT_EVENT_ID');
+   ok(reported[0].event_version===1&&reported[0].reason===null&&!JSON.stringify(reported[0]).includes('PRIVATE'),'REPORT_SAFE_VERSIONED_EVENT');
+   const correlated=await auditRequest('admin','?request_id='+correlation);eq(correlated.status,200,'AUDIT_CORRELATION_200');eq(correlated.p.data.map(a=>a.id),[reported[0].id],'AUDIT_CORRELATION_EXACT');
+   const probeId=crypto.randomUUID(),probeRequest=crypto.randomUUID();
+   write(`insert into public.audit_events(id,actor_id,actor_role,action,target_type,target_id,request_id,reason,metadata,created_at)
+    values('${probeId}','${accounts.owner.id}','admin','listing.audit_probe','listing','${fixtures.initial.id}','${probeRequest}',
+    'PRIVATE FREE TEXT',jsonb_build_object('password','PRIVATE PASSWORD','access_token','PRIVATE TOKEN','signed_url','https://example.invalid/?token=secret','message','PRIVATE ENQUIRY','explanation','PRIVATE REPORT','nested',jsonb_build_object('private','PRIVATE'),'version',7),now()-interval '30 months');`);
+   const proof=state('initial').audit.find(a=>a.id===probeId);ok(proof,'AUDIT_PROBE_EXISTS');eq(proof.actor_role,'owner','AUDIT_ROLE_IS_DATABASE_RESOLVED');eq(proof.event_version,1,'AUDIT_ENVELOPE_V1');eq(proof.reason,null,'AUDIT_NO_FREE_TEXT_REASON');
+   eq(proof.metadata,{version:7,actor_role:'owner',reason_present:true},'AUDIT_TYPED_ALLOWLIST_ONLY');ok(Date.parse(proof.created_at)>=Date.parse(reported[0].created_at),'AUDIT_SERVER_TIME_NOT_BACKDATED');
+   for(const statement of [
+    `update public.audit_events set action=action where id='${probeId}'`,
+    `delete from public.audit_events where id='${probeId}'`,
+    'truncate public.audit_events']){
+    write(`do $s55$ begin begin ${statement};raise exception using errcode='P9999',message='UNEXPECTED_AUDIT_MUTATION';exception when sqlstate '42501' then null;end;end $s55$;`);
+   }
+   eq(state('initial').audit.find(a=>a.id===probeId),proof,'OPERATOR_MUTATIONS_DENIED_ATOMICALLY');
+   for(const sdk of [admin,accounts.admin.sdk]){
+    eq((await sdk.from('audit_events').update({metadata:{}}).eq('id',probeId)).error?.code,'42501','AUDIT_API_UPDATE_DENIED');
+    eq((await sdk.from('audit_events').delete().eq('id',probeId)).error?.code,'42501','AUDIT_API_DELETE_DENIED');
+   }
+   const filter='target_type=listing&target_id='+fixtures.initial.id;
+   const expected=state('initial').audit.slice().sort((a,b)=>b.created_at.localeCompare(a.created_at)||b.id.localeCompare(a.id)).map(a=>a.id);
+   ok(expected.length>=4,'PAGINATION_HAS_REAL_HISTORY');
+   const page=await auditRequest('admin','?limit=1&'+filter);eq(page.status,200,'AUDIT_FIRST_PAGE_200');eq(page.p.data.length,1,'AUDIT_BOUNDED_PAGE');eq(page.p.meta.has_more,true,'AUDIT_MORE_TRUE');
+   const rowKeys=['id','actor_id','actor_role','action','target_type','target_id','revision_id','created_at','request_id','event_version','metadata'].sort();
+   for(const row of page.p.data)eq(Object.keys(row).sort(),rowKeys,'AUDIT_EXACT_SAFE_FIELDS');
+   write(`insert into public.audit_events(actor_id,action,target_type,target_id) values('${accounts.owner.id}','listing.concurrent','listing','${fixtures.initial.id}');`);
+   const seen=page.p.data.map(a=>a.id);let cursor=page.p.meta.next_cursor;
+   while(cursor){const next=await auditRequest('admin','?limit=1&'+filter+'&cursor='+encodeURIComponent(cursor));eq(next.status,200,'AUDIT_NEXT_PAGE_200');eq(next.p.data.length,1,'AUDIT_NEXT_PAGE_BOUNDED');for(const row of next.p.data)eq(Object.keys(row).sort(),rowKeys,'AUDIT_EXACT_NEXT_FIELDS');seen.push(...next.p.data.map(a=>a.id));cursor=next.p.meta.next_cursor;ok(seen.length<=expected.length,'AUDIT_NO_CURSOR_LOOP');}
+   eq(seen,expected,'AUDIT_NO_DUPLICATES_OR_SKIPS_WITH_CONCURRENT_APPEND');eq(new Set(seen).size,seen.length,'AUDIT_UNIQUE_IDS');
+   eq((await auditRequest('admin','?limit=1&'+filter+'&action=listing.created&cursor='+encodeURIComponent(page.p.meta.next_cursor))).status,400,'AUDIT_FILTER_BOUND_CURSOR');
+   for(const query of ['?limit=0','?limit=51','?limit=1&limit=2','?cursor=bad','?request_id=bad','?actor_id='+accounts.owner.id])eq((await auditRequest('admin',query)).status,400,'AUDIT_STRICT_QUERY_400');
+   const invalid=await auditRequest('admin','',{'x-request-id':'PRIVATE BAD CORRELATION'});eq(invalid.status,200,'AUDIT_INVALID_CORRELATION_REPLACED');ok(/^[0-9a-f-]{36}$/.test(invalid.p.meta.request_id),'AUDIT_NORMALIZED_UUID');
+   const direct=value(await accounts.admin.sdk.rpc('audit_history',{p_target_type:'listing',p_target_id:fixtures.initial.id}),'STAFF_AUDIT_DIRECT_RPC');eq(direct.length,expected.length+1,'DIRECT_RPC_PARITY');
+   const ownQuery='?target_type=listing&target_id='+fixtures.staffOwner.id+'&action=listing.reported';
+   eq((await auditRequest('moderator',ownQuery)).p.data,[],'STAFF_OWNER_COMPLAINT_DENIED');const independent=await auditRequest('admin',ownQuery);eq(independent.status,200,'INDEPENDENT_STAFF_HISTORY_200');ok(independent.p.data.length>=2,'INDEPENDENT_STAFF_COMPLAINTS_VISIBLE');
+   const retained=state('staffOwner').audit.map(a=>({id:a.id,conflict_owner_id:a.conflict_owner_id}));ok(retained.some(a=>a.conflict_owner_id===accounts.moderator.id),'PRIVATE_CONFLICT_MARKER_PRESENT');
+   write(`delete from public.listing_reports where listing_id='${fixtures.staffOwner.id}';delete from public.listings where id='${fixtures.staffOwner.id}' and owner_id='${accounts.moderator.id}';`);
+   eq((await auditRequest('moderator',ownQuery)).p.data,[],'DELETED_SOURCE_STAFF_OWNER_HISTORY_DENIED');
+   eq(value(await accounts.moderator.sdk.from('audit_events').select('id').in('id',auditIds),'DELETED_SOURCE_OWNER_RLS_READ'),[],'DELETED_SOURCE_RAW_RLS_DENIED');
+   const remaining=await auditRequest('admin',ownQuery);eq(remaining.p.data.map(a=>a.id),independent.p.data.map(a=>a.id),'DELETED_SOURCE_INDEPENDENT_HISTORY_RETAINED');
+   for(const row of remaining.p.data)ok(!Object.hasOwn(row,'conflict_owner_id'),'PRIVATE_MARKER_NOT_PROJECTED');
+   write(`insert into public.rate_limit_buckets(bucket_key,window_started_at,request_count,updated_at) values('audit-history:${accounts.admin.id}',now(),60,now()) on conflict(bucket_key) do update set window_started_at=now(),request_count=60,updated_at=now();`);
+   const limited=await auditRequest('admin');eq(limited.status,429,'AUDIT_RATE_LIMIT_429');ok(Number(limited.headers.get('retry-after'))>0,'AUDIT_RETRY_AFTER');
+   write(`delete from public.rate_limit_buckets where bucket_key='audit-history:${accounts.admin.id}';`);eq((await auditRequest('admin','?'+filter)).status,200,'AUDIT_RATE_RECOVERY');
+   eq(core(state('initial')),core(before),'AUDIT_AND_REPORT_NEVER_CHANGE_PUBLICATION');eq((await visible('initial')).length,1,'APPROVED_PUBLIC_SNAPSHOT_PRESERVED');
+   return {scope:'actual HTTP report idempotency, safe actor/revision/correlation history, immutable operator/API denials, pagination/rates, retained source-deletion complaint privacy; no uploads or source changes'};
+  });

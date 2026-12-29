@@ -1,0 +1,164 @@
+{
+  "type": "summary",
+  "project": "ggoqxphkqmivoikxolgt",
+  "sourcecommit": "53e95fe898f537368815cc6169afb2469ef62110",
+  "stage52_commit": "9809492a6df82db7167ce447b3a71a82e1a93483",
+  "run": "ce237d9d-e651-4a88-8cdd-98e4a1aed926",
+  "cases": [
+    {
+      "id": 1,
+      "name": "authorization_input_and_rpc_denial",
+      "status": "passed",
+      "assertions": 60,
+      "ms": 16159
+    },
+    {
+      "id": 2,
+      "name": "initial_approval_projection_atomic_audit",
+      "status": "passed",
+      "assertions": 43,
+      "ms": 15910
+    },
+    {
+      "id": 3,
+      "name": "concurrent_independent_staff_one_winner",
+      "status": "passed",
+      "assertions": 39,
+      "ms": 15917
+    },
+    {
+      "id": 4,
+      "name": "pending_edits_reject_old_approve_new",
+      "status": "passed",
+      "assertions": 69,
+      "ms": 29352
+    },
+    {
+      "id": 5,
+      "name": "hide_reopen_fresh_owner_submit_independent_review",
+      "status": "passed",
+      "assertions": 118,
+      "ms": 62633
+    },
+    {
+      "id": 6,
+      "name": "keep_unavailable_report_versions_outcomes_and_rls",
+      "status": "passed",
+      "assertions": 180,
+      "ms": 58813
+    },
+    {
+      "id": 7,
+      "name": "existing_jwt_live_suspension_and_revocation",
+      "status": "passed",
+      "assertions": 81,
+      "ms": 54989
+    },
+    {
+      "id": 8,
+      "name": "finally_cleanup_exact_baseline_and_closed_gates",
+      "status": "passed",
+      "assertions": 41,
+      "ms": 27754,
+      "baseline_verified": true
+    },
+    {
+      "id": 9,
+      "name": "stage54_owner_feedback_hidden_submission_identity_and_fresh_review",
+      "status": "passed",
+      "assertions": 172,
+      "ms": 111835,
+      "owner_feedback": "verified_provider_JWT_RLS",
+      "hidden_submit": "55000_with_fresh_versions",
+      "canonical_identity": "23514_REVISION_IDENTITY_IMMUTABLE",
+      "approved_edit": "23514_SUBMITTED_REVISION_IMMUTABLE",
+      "new_pointer_only": true
+    },
+    {
+      "id": 10,
+      "name": "stage55_atomic_correlated_safe_immutable_staff_history_and_retained_privacy",
+      "status": "passed",
+      "assertions": 248,
+      "ms": 110980,
+      "scope": "actual HTTP report idempotency, safe actor/revision/correlation history, immutable operator/API denials, pagination/rates, retained source-deletion complaint privacy; no uploads or source changes"
+    }
+  ],
+  "media_provenance": "synthetic_metadata_only_no_image_processing_or_storage_bytes",
+  "gates": {
+    "before": {
+      "auth": {
+        "disable_signup": true,
+        "email": false,
+        "google": false
+      },
+      "media": {
+        "byte_limit": 50000000,
+        "project_ref": "ggoqxphkqmivoikxolgt",
+        "uploads_enabled": false
+      }
+    },
+    "after": {
+      "auth": {
+        "disable_signup": true,
+        "email": false,
+        "google": false
+      },
+      "media": {
+        "byte_limit": 50000000,
+        "project_ref": "ggoqxphkqmivoikxolgt",
+        "uploads_enabled": false
+      }
+    }
+  },
+  "counts": {
+    "before": {
+      "deletions": 1,
+      "drafts": 2,
+      "enquiries": 0,
+      "holds": 0,
+      "listings": 2,
+      "media": 0,
+      "objects": 0,
+      "profiles": 1,
+      "reports": 0,
+      "revisions": 0,
+      "staff": 0,
+      "uploads": 0,
+      "users": 1,
+      "variants": 0
+    },
+    "after": {
+      "deletions": 1,
+      "drafts": 2,
+      "enquiries": 0,
+      "holds": 0,
+      "listings": 2,
+      "media": 0,
+      "objects": 0,
+      "profiles": 1,
+      "reports": 0,
+      "revisions": 0,
+      "staff": 0,
+      "uploads": 0,
+      "users": 1,
+      "variants": 0
+    },
+    "synthetic_remaining": {
+      "listings": 0,
+      "profiles": 0,
+      "rates": 0,
+      "users": 0
+    }
+  },
+  "fixtures": 10,
+  "stage54_extension": true,
+  "stage55_extension": true,
+  "stage54_base_sha256": "ed3d51c49233568bcc1070db7e3fc3abace3f8c4e9661b6c729d37fa82aa8918",
+  "base_normalized_sha256": "6fa6e9768721128914162517b76d2f908530703036e3f7aaaaaeb65c6863fca8",
+  "original_preserved": true,
+  "cleanup_errors": [],
+  "audit_retention": "retained_under_normal_retention_no_operator_audit_deletion",
+  "status": "passed",
+  "sql_calls": 71,
+  "completed_at": "2026-12-28T16:07:01.256Z"
+}

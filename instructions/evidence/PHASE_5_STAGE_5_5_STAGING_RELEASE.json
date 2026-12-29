@@ -1,0 +1,2892 @@
+{
+  "stage": "Phase 5 Stage 5.5",
+  "status": "accepted_100_percent_approved_backend_staging_disabled_login_and_upload_scope",
+  "approved_source": "53e95fe898f537368815cc6169afb2469ef62110",
+  "migration": "20261228150000",
+  "checked_at_utc": "2026-12-28T15:44:10.6864607Z",
+  "full_deployment": true,
+  "production_excluded": true,
+  "pre_environments": {
+    "staging": {
+      "project_ref": "ggoqxphkqmivoikxolgt",
+      "boundary": {
+        "application_function_hash": "6516cf6fb48aa97c6bcc2cb72913e177",
+        "byte_limit": 50000000,
+        "deletions": 1,
+        "enquiries": 0,
+        "existing_function_hash": "63b3a8ba2ce5ffff94ec92445781f37f",
+        "existing_trigger_hash": "9db805c2aae949e46c6c1d7a8c8e5756",
+        "latest": "20261228093400",
+        "ledger": [
+          "20261223000000",
+          "20261224000000",
+          "20261225000000",
+          "20261225181556",
+          "20261226042054",
+          "20261226125804",
+          "20261227040000",
+          "20261227070000",
+          "20261227070100",
+          "20261227080000",
+          "20261227180000",
+          "20261228023000",
+          "20261228023500",
+          "20261228040000",
+          "20261228093400"
+        ],
+        "listings": 2,
+        "media": 0,
+        "migrations": 15,
+        "new_guard_body_md5": "712937c378acac4f79ad761647b0a435",
+        "new_trigger_active": true,
+        "objects": 0,
+        "original_listing_hash": "ad032d7dbf78fc71b735e738419bcfe2",
+        "original_profile_hash": "9f0c946aceaefc2f9199a2e17fd07e0d",
+        "original_user_hash": "ef3b61b589b439dbc84d78978bedea75",
+        "policy_hash": "c84fd91d3b7985add81f4e9e5d9ae98c",
+        "private_buckets": true,
+        "profiles": 1,
+        "reports": 0,
+        "revisions": 0,
+        "staff": 0,
+        "uploads": 0,
+        "uploads_enabled": false,
+        "users": 1,
+        "variants": 0
+      },
+      "functions": [
+        {
+          "slug": "api",
+          "status": "ACTIVE",
+          "version": 7,
+          "updated_at": 1798425169147,
+          "ezbr_sha256": "b847a9d91c7d8813066ea54b2eb23e9810e63e8ed1485e1911cc22f388b05fb3"
+        },
+        {
+          "slug": "media-processor",
+          "status": "ACTIVE",
+          "version": 2,
+          "updated_at": 1798351552179,
+          "ezbr_sha256": "addb8d964f79e947c21ba2c981e5d413f19c196a385525f4b8c96b8fc003c6fc"
+        },
+        {
+          "slug": "retention",
+          "status": "ACTIVE",
+          "version": 3,
+          "updated_at": 1798350289329,
+          "ezbr_sha256": "761276e2a0bba4c08eefe5d10b5fc5199fc50195704e61bedee238237807554c"
+        }
+      ],
+      "extra": {
+        "audit_count": 469,
+        "audit_old_fields_hash": "cb892a12bcb99f30b6768db1e3f66a89",
+        "audit_v1_column_present": false,
+        "original_deletion_queue_hash": "87006983983b3550e614591299ca2118",
+        "unchanged_function_hash": "4334d7e6b0ac834fdf6736d48377926c",
+        "unchanged_trigger_hash": "fefa0cdae49f0c765bbe33b3dbe56d9a",
+        "predicate_body_md5": "556d0b69f633b348be048fdb4f4a9a22"
+      }
+    },
+    "production": {
+      "project_ref": "xlixjbcuvlpkdjdysqaw",
+      "boundary": {
+        "application_function_hash": "9fa7953ed9f1cdac3e61213713b66bd4",
+        "byte_limit": 750000000,
+        "deletions": 0,
+        "enquiries": 0,
+        "existing_function_hash": "9fa7953ed9f1cdac3e61213713b66bd4",
+        "existing_trigger_hash": "83201838f5830df98badd092eb49e44a",
+        "latest": "20261227080000",
+        "ledger": [
+          "20261223000000",
+          "20261224000000",
+          "20261225000000",
+          "20261225181556",
+          "20261226042054",
+          "20261226125804",
+          "20261227040000",
+          "20261227070000",
+          "20261227070100",
+          "20261227080000"
+        ],
+        "listings": 0,
+        "media": 0,
+        "migrations": 10,
+        "new_guard_body_md5": null,
+        "new_trigger_active": false,
+        "objects": 0,
+        "original_listing_hash": "d41d8cd98f00b204e9800998ecf8427e",
+        "original_profile_hash": "d41d8cd98f00b204e9800998ecf8427e",
+        "original_user_hash": "d41d8cd98f00b204e9800998ecf8427e",
+        "policy_hash": "c84fd91d3b7985add81f4e9e5d9ae98c",
+        "private_buckets": true,
+        "profiles": 0,
+        "reports": 0,
+        "revisions": 0,
+        "staff": 0,
+        "uploads": 0,
+        "uploads_enabled": false,
+        "users": 0,
+        "variants": 0
+      },
+      "functions": [
+        {
+          "slug": "api",
+          "status": "ACTIVE",
+          "version": 4,
+          "updated_at": 1798389627975,
+          "ezbr_sha256": "9aa795e506512c1189264bf21f5df4dc3d9b88f97b1c5860e6ff001b557fb2d6"
+        },
+        {
+          "slug": "media-processor",
+          "status": "ACTIVE",
+          "version": 1,
+          "updated_at": 1798389637285,
+          "ezbr_sha256": "addb8d964f79e947c21ba2c981e5d413f19c196a385525f4b8c96b8fc003c6fc"
+        },
+        {
+          "slug": "retention",
+          "status": "ACTIVE",
+          "version": 2,
+          "updated_at": 1798389630484,
+          "ezbr_sha256": "761276e2a0bba4c08eefe5d10b5fc5199fc50195704e61bedee238237807554c"
+        }
+      ],
+      "extra": {
+        "audit_count": 93,
+        "audit_old_fields_hash": "aa7ce5a72566ac7f9fa8d139c5b5c973",
+        "audit_v1_column_present": false,
+        "original_deletion_queue_hash": "d41d8cd98f00b204e9800998ecf8427e",
+        "unchanged_function_hash": "1323eb2240f60803d1130cd82af72734",
+        "unchanged_trigger_hash": "83201838f5830df98badd092eb49e44a",
+        "predicate_body_md5": "d27ce71240dcc9d658344545d4660196"
+      }
+    }
+  },
+  "backups": [
+    {
+      "phase": "before staging deployment",
+      "timestamp": "20261228T154237268Z",
+      "relative_directory": "%LOCALAPPDATA%/RoomPoint/backups/staging/ggoqxphkqmivoikxolgt/20261228T154237268Z",
+      "files": [
+        {
+          "file": "roles.sql.dpapi",
+          "encrypted_bytes": 518,
+          "encrypted_sha256": "5c3c4586d3c1612e1e2ac87d9828aa658a5db9a80876d6ac70024eb038d9005e",
+          "independent_decryption": true,
+          "expected_sql_content": true
+        },
+        {
+          "file": "schema.sql.dpapi",
+          "encrypted_bytes": 175750,
+          "encrypted_sha256": "1b99b8b37403662f7cc37246e56614bf13a7eb477e23576a81075415b3a71c01",
+          "independent_decryption": true,
+          "expected_sql_content": true
+        },
+        {
+          "file": "data.sql.dpapi",
+          "encrypted_bytes": 115670,
+          "encrypted_sha256": "3401fa5e962b763d558648cebc5493a46f21c5de26afddd808e82ec81b579332",
+          "independent_decryption": true,
+          "expected_sql_content": true
+        }
+      ],
+      "encryption": "Windows CurrentUser DPAPI; encrypted before filesystem write",
+      "limitations": "Database export only; account-bound; Storage bytes/provider secrets/full restore/off-site portability not claimed"
+    },
+    {
+      "phase": "after hosted acceptance and cleanup",
+      "timestamp": "20261229T040515449Z",
+      "relative_directory": "%LOCALAPPDATA%/RoomPoint/backups/staging/ggoqxphkqmivoikxolgt/20261229T040515449Z",
+      "files": [
+        {
+          "file": "roles.sql.dpapi",
+          "encrypted_bytes": 518,
+          "encrypted_sha256": "43a96fa9919a3b2c5a3d0e0210dfb7ec8a50b9a9db9f3602f41126dc9f2920d6",
+          "independent_decryption": true,
+          "expected_sql_content": true
+        },
+        {
+          "file": "schema.sql.dpapi",
+          "encrypted_bytes": 187462,
+          "encrypted_sha256": "d84a672dea8869e8cb34d5b1344ea0dd795d0a737b5bd2eee4b950c344228de6",
+          "independent_decryption": true,
+          "expected_sql_content": true
+        },
+        {
+          "file": "data.sql.dpapi",
+          "encrypted_bytes": 154326,
+          "encrypted_sha256": "983f466b29cdd76dd9086bf23491569ac5a364bc2bce79504fa9f0d8d45dcb66",
+          "independent_decryption": true,
+          "expected_sql_content": true
+        }
+      ],
+      "encryption": "Windows CurrentUser DPAPI; encrypted before filesystem write",
+      "limitations": "Database export only; account-bound; Storage bytes/provider secrets/full restore/off-site portability not claimed"
+    }
+  ],
+  "publication": {
+    "conclusion": "success",
+    "createdAt": "2026-12-28T15:41:33Z",
+    "databaseId": 52328501930,
+    "event": "push",
+    "headSha": "53e95fe898f537368815cc6169afb2469ef62110",
+    "jobs": [
+      {
+        "completedAt": "2026-12-28T15:41:58Z",
+        "conclusion": "success",
+        "databaseId": 161841168862,
+        "name": "Backend unit tests",
+        "startedAt": "2026-12-28T15:41:40Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-12-28T15:41:41Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-12-28T15:41:41Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:41:42Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@v4",
+            "number": 2,
+            "startedAt": "2026-12-28T15:41:41Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:41:43Z",
+            "conclusion": "success",
+            "name": "Run actions/setup-node@v4",
+            "number": 3,
+            "startedAt": "2026-12-28T15:41:42Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:41:56Z",
+            "conclusion": "success",
+            "name": "Run npm run test:backend",
+            "number": 4,
+            "startedAt": "2026-12-28T15:41:43Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:41:56Z",
+            "conclusion": "skipped",
+            "name": "Fail this check during a release rehearsal",
+            "number": 5,
+            "startedAt": "2026-12-28T15:41:56Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:41:56Z",
+            "conclusion": "success",
+            "name": "Post Run actions/setup-node@v4",
+            "number": 9,
+            "startedAt": "2026-12-28T15:41:56Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:41:56Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@v4",
+            "number": 10,
+            "startedAt": "2026-12-28T15:41:56Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:41:56Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 11,
+            "startedAt": "2026-12-28T15:41:56Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/missingo01/room-point/actions/runs/52328501930/job/161841168862"
+      },
+      {
+        "completedAt": "2026-12-28T15:41:55Z",
+        "conclusion": "success",
+        "databaseId": 161841169419,
+        "name": "Media normalization and byte-policy tests",
+        "startedAt": "2026-12-28T15:41:38Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-12-28T15:41:39Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-12-28T15:41:39Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:41:40Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@v4",
+            "number": 2,
+            "startedAt": "2026-12-28T15:41:39Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:41:48Z",
+            "conclusion": "success",
+            "name": "Run ./.github/actions/install-frontend",
+            "number": 3,
+            "startedAt": "2026-12-28T15:41:40Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:41:48Z",
+            "conclusion": "success",
+            "name": "Run node scripts/prepare-media-processor.mjs",
+            "number": 4,
+            "startedAt": "2026-12-28T15:41:48Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:41:53Z",
+            "conclusion": "success",
+            "name": "Run npm run test:media",
+            "number": 5,
+            "startedAt": "2026-12-28T15:41:48Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:41:53Z",
+            "conclusion": "success",
+            "name": "Run npm run test:media:client",
+            "number": 6,
+            "startedAt": "2026-12-28T15:41:53Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:41:53Z",
+            "conclusion": "success",
+            "name": "Post Run ./.github/actions/install-frontend",
+            "number": 11,
+            "startedAt": "2026-12-28T15:41:53Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:41:54Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@v4",
+            "number": 12,
+            "startedAt": "2026-12-28T15:41:53Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:41:54Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 13,
+            "startedAt": "2026-12-28T15:41:54Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/missingo01/room-point/actions/runs/52328501930/job/161841169419"
+      },
+      {
+        "completedAt": "2026-12-28T15:43:34Z",
+        "conclusion": "success",
+        "databaseId": 161841169421,
+        "name": "Local API integration tests",
+        "startedAt": "2026-12-28T15:41:39Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-12-28T15:41:53Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-12-28T15:41:40Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:41:54Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@v4",
+            "number": 2,
+            "startedAt": "2026-12-28T15:41:53Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:41:58Z",
+            "conclusion": "success",
+            "name": "Run supabase/setup-cli@v3",
+            "number": 3,
+            "startedAt": "2026-12-28T15:41:54Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:41:59Z",
+            "conclusion": "success",
+            "name": "Run actions/setup-node@v4",
+            "number": 4,
+            "startedAt": "2026-12-28T15:41:58Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:43:30Z",
+            "conclusion": "success",
+            "name": "Start the local API stack",
+            "number": 5,
+            "startedAt": "2026-12-28T15:41:59Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:43:31Z",
+            "conclusion": "success",
+            "name": "Run supabase db query --file supabase/fixtures/stage1.sql",
+            "number": 6,
+            "startedAt": "2026-12-28T15:43:30Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:43:32Z",
+            "conclusion": "success",
+            "name": "Run npm run test:api",
+            "number": 7,
+            "startedAt": "2026-12-28T15:43:31Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:43:32Z",
+            "conclusion": "success",
+            "name": "Post Run actions/setup-node@v4",
+            "number": 12,
+            "startedAt": "2026-12-28T15:43:32Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:43:32Z",
+            "conclusion": "success",
+            "name": "Post Run supabase/setup-cli@v3",
+            "number": 13,
+            "startedAt": "2026-12-28T15:43:32Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:43:32Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@v4",
+            "number": 14,
+            "startedAt": "2026-12-28T15:43:32Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:43:32Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 15,
+            "startedAt": "2026-12-28T15:43:32Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/missingo01/room-point/actions/runs/52328501930/job/161841169421"
+      },
+      {
+        "completedAt": "2026-12-28T15:45:16Z",
+        "conclusion": "success",
+        "databaseId": 161841169542,
+        "name": "Disabled Auth and disposable provider tests",
+        "startedAt": "2026-12-28T15:41:39Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-12-28T15:41:41Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-12-28T15:41:40Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:41:42Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@v4",
+            "number": 2,
+            "startedAt": "2026-12-28T15:41:41Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:41:54Z",
+            "conclusion": "success",
+            "name": "Run ./.github/actions/install-frontend",
+            "number": 3,
+            "startedAt": "2026-12-28T15:41:42Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:41:57Z",
+            "conclusion": "success",
+            "name": "Run supabase/setup-cli@v3",
+            "number": 4,
+            "startedAt": "2026-12-28T15:41:54Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:45:14Z",
+            "conclusion": "success",
+            "name": "Verify required Auth and authorization acceptance using synthetic accounts",
+            "number": 5,
+            "startedAt": "2026-12-28T15:41:57Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:45:14Z",
+            "conclusion": "success",
+            "name": "Post Run supabase/setup-cli@v3",
+            "number": 8,
+            "startedAt": "2026-12-28T15:45:14Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:45:14Z",
+            "conclusion": "success",
+            "name": "Post Run ./.github/actions/install-frontend",
+            "number": 9,
+            "startedAt": "2026-12-28T15:45:14Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:45:14Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@v4",
+            "number": 10,
+            "startedAt": "2026-12-28T15:45:14Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:45:14Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 11,
+            "startedAt": "2026-12-28T15:45:14Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/missingo01/room-point/actions/runs/52328501930/job/161841169542"
+      },
+      {
+        "completedAt": "2026-12-28T15:42:41Z",
+        "conclusion": "success",
+        "databaseId": 161841169572,
+        "name": "Browser acceptance tests",
+        "startedAt": "2026-12-28T15:41:39Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-12-28T15:41:40Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-12-28T15:41:40Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:41:41Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@v4",
+            "number": 2,
+            "startedAt": "2026-12-28T15:41:40Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:41:52Z",
+            "conclusion": "success",
+            "name": "Run ./.github/actions/install-frontend",
+            "number": 3,
+            "startedAt": "2026-12-28T15:41:41Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:42:00Z",
+            "conclusion": "success",
+            "name": "Run npm run build",
+            "number": 4,
+            "startedAt": "2026-12-28T15:41:52Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:42:19Z",
+            "conclusion": "success",
+            "name": "Run npx playwright install --with-deps chromium",
+            "number": 5,
+            "startedAt": "2026-12-28T15:42:00Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:42:39Z",
+            "conclusion": "success",
+            "name": "Run npm run test:e2e -- --workers=2",
+            "number": 6,
+            "startedAt": "2026-12-28T15:42:19Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:42:39Z",
+            "conclusion": "success",
+            "name": "Post Run ./.github/actions/install-frontend",
+            "number": 11,
+            "startedAt": "2026-12-28T15:42:39Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:42:40Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@v4",
+            "number": 12,
+            "startedAt": "2026-12-28T15:42:39Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:42:40Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 13,
+            "startedAt": "2026-12-28T15:42:40Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/missingo01/room-point/actions/runs/52328501930/job/161841169572"
+      },
+      {
+        "completedAt": "2026-12-28T15:42:51Z",
+        "conclusion": "success",
+        "databaseId": 161841169597,
+        "name": "Row-level security tests",
+        "startedAt": "2026-12-28T15:41:41Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-12-28T15:41:43Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-12-28T15:41:42Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:41:44Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@v4",
+            "number": 2,
+            "startedAt": "2026-12-28T15:41:43Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:41:51Z",
+            "conclusion": "success",
+            "name": "Run supabase/setup-cli@v3",
+            "number": 3,
+            "startedAt": "2026-12-28T15:41:44Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:42:43Z",
+            "conclusion": "success",
+            "name": "Prepare the local database",
+            "number": 4,
+            "startedAt": "2026-12-28T15:41:51Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:42:48Z",
+            "conclusion": "success",
+            "name": "Run supabase test db",
+            "number": 5,
+            "startedAt": "2026-12-28T15:42:43Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:42:49Z",
+            "conclusion": "success",
+            "name": "Post Run supabase/setup-cli@v3",
+            "number": 9,
+            "startedAt": "2026-12-28T15:42:48Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:42:49Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@v4",
+            "number": 10,
+            "startedAt": "2026-12-28T15:42:49Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:42:49Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 11,
+            "startedAt": "2026-12-28T15:42:49Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/missingo01/room-point/actions/runs/52328501930/job/161841169597"
+      },
+      {
+        "completedAt": "2026-12-28T15:44:57Z",
+        "conclusion": "success",
+        "databaseId": 161841169633,
+        "name": "Fresh and upgrade database migrations",
+        "startedAt": "2026-12-28T15:41:45Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-12-28T15:41:47Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-12-28T15:41:45Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:41:49Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@v4",
+            "number": 2,
+            "startedAt": "2026-12-28T15:41:47Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:41:56Z",
+            "conclusion": "success",
+            "name": "Run supabase/setup-cli@v3",
+            "number": 3,
+            "startedAt": "2026-12-28T15:41:49Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:44:54Z",
+            "conclusion": "success",
+            "name": "Validate append-only history and rehearse migrations",
+            "number": 4,
+            "startedAt": "2026-12-28T15:41:56Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:44:54Z",
+            "conclusion": "success",
+            "name": "Post Run supabase/setup-cli@v3",
+            "number": 7,
+            "startedAt": "2026-12-28T15:44:54Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:44:55Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@v4",
+            "number": 8,
+            "startedAt": "2026-12-28T15:44:54Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:44:55Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 9,
+            "startedAt": "2026-12-28T15:44:55Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/missingo01/room-point/actions/runs/52328501930/job/161841169633"
+      },
+      {
+        "completedAt": "2026-12-28T15:42:05Z",
+        "conclusion": "success",
+        "databaseId": 161841169674,
+        "name": "Frontend production build",
+        "startedAt": "2026-12-28T15:41:39Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-12-28T15:41:40Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-12-28T15:41:40Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:41:41Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@v4",
+            "number": 2,
+            "startedAt": "2026-12-28T15:41:40Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:41:54Z",
+            "conclusion": "success",
+            "name": "Run ./.github/actions/install-frontend",
+            "number": 3,
+            "startedAt": "2026-12-28T15:41:41Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:42:03Z",
+            "conclusion": "success",
+            "name": "Run npm run build",
+            "number": 4,
+            "startedAt": "2026-12-28T15:41:54Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:42:03Z",
+            "conclusion": "success",
+            "name": "Post Run ./.github/actions/install-frontend",
+            "number": 7,
+            "startedAt": "2026-12-28T15:42:03Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:42:03Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@v4",
+            "number": 8,
+            "startedAt": "2026-12-28T15:42:03Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:42:03Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 9,
+            "startedAt": "2026-12-28T15:42:03Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/missingo01/room-point/actions/runs/52328501930/job/161841169674"
+      },
+      {
+        "completedAt": "2026-12-28T15:41:59Z",
+        "conclusion": "success",
+        "databaseId": 161841169691,
+        "name": "Dependency advisory scan",
+        "startedAt": "2026-12-28T15:41:40Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-12-28T15:41:42Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-12-28T15:41:41Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:41:43Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@v4",
+            "number": 2,
+            "startedAt": "2026-12-28T15:41:42Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:41:55Z",
+            "conclusion": "success",
+            "name": "Run ./.github/actions/install-frontend",
+            "number": 3,
+            "startedAt": "2026-12-28T15:41:43Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:41:56Z",
+            "conclusion": "success",
+            "name": "Run npm audit --audit-level=high",
+            "number": 4,
+            "startedAt": "2026-12-28T15:41:55Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:41:56Z",
+            "conclusion": "success",
+            "name": "Post Run ./.github/actions/install-frontend",
+            "number": 7,
+            "startedAt": "2026-12-28T15:41:56Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:41:56Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@v4",
+            "number": 8,
+            "startedAt": "2026-12-28T15:41:56Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:41:56Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 9,
+            "startedAt": "2026-12-28T15:41:56Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/missingo01/room-point/actions/runs/52328501930/job/161841169691"
+      },
+      {
+        "completedAt": "2026-12-28T15:42:28Z",
+        "conclusion": "success",
+        "databaseId": 161841169723,
+        "name": "Frontend Pages build",
+        "startedAt": "2026-12-28T15:41:39Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-12-28T15:41:40Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-12-28T15:41:40Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:41:41Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@v4",
+            "number": 2,
+            "startedAt": "2026-12-28T15:41:40Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:41:51Z",
+            "conclusion": "success",
+            "name": "Run ./.github/actions/install-frontend",
+            "number": 3,
+            "startedAt": "2026-12-28T15:41:41Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:42:09Z",
+            "conclusion": "success",
+            "name": "Run npx playwright install --with-deps chromium",
+            "number": 4,
+            "startedAt": "2026-12-28T15:41:51Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:42:24Z",
+            "conclusion": "success",
+            "name": "Run npm run test:media:pages",
+            "number": 5,
+            "startedAt": "2026-12-28T15:42:09Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:42:25Z",
+            "conclusion": "success",
+            "name": "Run npm run verify:pages",
+            "number": 6,
+            "startedAt": "2026-12-28T15:42:24Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:42:25Z",
+            "conclusion": "success",
+            "name": "Post Run ./.github/actions/install-frontend",
+            "number": 11,
+            "startedAt": "2026-12-28T15:42:25Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:42:26Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@v4",
+            "number": 12,
+            "startedAt": "2026-12-28T15:42:25Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:42:26Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 13,
+            "startedAt": "2026-12-28T15:42:26Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/missingo01/room-point/actions/runs/52328501930/job/161841169723"
+      },
+      {
+        "completedAt": "2026-12-28T15:41:51Z",
+        "conclusion": "success",
+        "databaseId": 161841169726,
+        "name": "Source secret scan",
+        "startedAt": "2026-12-28T15:41:39Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-12-28T15:41:41Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-12-28T15:41:40Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:41:41Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@v4",
+            "number": 2,
+            "startedAt": "2026-12-28T15:41:41Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:41:49Z",
+            "conclusion": "success",
+            "name": "Scan the checked-out source",
+            "number": 3,
+            "startedAt": "2026-12-28T15:41:41Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:41:49Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@v4",
+            "number": 6,
+            "startedAt": "2026-12-28T15:41:49Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:41:49Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 7,
+            "startedAt": "2026-12-28T15:41:49Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/missingo01/room-point/actions/runs/52328501930/job/161841169726"
+      },
+      {
+        "completedAt": "2026-12-28T15:42:02Z",
+        "conclusion": "success",
+        "databaseId": 161841169749,
+        "name": "Frontend type-check",
+        "startedAt": "2026-12-28T15:41:41Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-12-28T15:41:42Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-12-28T15:41:41Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:41:43Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@v4",
+            "number": 2,
+            "startedAt": "2026-12-28T15:41:42Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:41:55Z",
+            "conclusion": "success",
+            "name": "Run ./.github/actions/install-frontend",
+            "number": 3,
+            "startedAt": "2026-12-28T15:41:43Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:42:00Z",
+            "conclusion": "success",
+            "name": "Run npm run typecheck",
+            "number": 4,
+            "startedAt": "2026-12-28T15:41:55Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:42:00Z",
+            "conclusion": "success",
+            "name": "Post Run ./.github/actions/install-frontend",
+            "number": 7,
+            "startedAt": "2026-12-28T15:42:00Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:42:00Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@v4",
+            "number": 8,
+            "startedAt": "2026-12-28T15:42:00Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:42:01Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 9,
+            "startedAt": "2026-12-28T15:42:00Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/missingo01/room-point/actions/runs/52328501930/job/161841169749"
+      },
+      {
+        "completedAt": "2026-12-28T15:44:48Z",
+        "conclusion": "success",
+        "databaseId": 161841169857,
+        "name": "Media security acceptance",
+        "startedAt": "2026-12-28T15:41:39Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-12-28T15:41:41Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-12-28T15:41:40Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:41:42Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@v4",
+            "number": 2,
+            "startedAt": "2026-12-28T15:41:41Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:41:51Z",
+            "conclusion": "success",
+            "name": "Run ./.github/actions/install-frontend",
+            "number": 3,
+            "startedAt": "2026-12-28T15:41:42Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:41:55Z",
+            "conclusion": "success",
+            "name": "Run supabase/setup-cli@v3",
+            "number": 4,
+            "startedAt": "2026-12-28T15:41:51Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:44:44Z",
+            "conclusion": "success",
+            "name": "Verify all media security cases with actual Auth, Edge, private Storage and real URL expiry",
+            "number": 5,
+            "startedAt": "2026-12-28T15:41:55Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:44:45Z",
+            "conclusion": "success",
+            "name": "Post Run supabase/setup-cli@v3",
+            "number": 8,
+            "startedAt": "2026-12-28T15:44:44Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:44:45Z",
+            "conclusion": "success",
+            "name": "Post Run ./.github/actions/install-frontend",
+            "number": 9,
+            "startedAt": "2026-12-28T15:44:45Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:44:45Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@v4",
+            "number": 10,
+            "startedAt": "2026-12-28T15:44:45Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:44:45Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 11,
+            "startedAt": "2026-12-28T15:44:45Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/missingo01/room-point/actions/runs/52328501930/job/161841169857"
+      },
+      {
+        "completedAt": "2026-12-28T15:41:59Z",
+        "conclusion": "success",
+        "databaseId": 161841169863,
+        "name": "Frontend lint",
+        "startedAt": "2026-12-28T15:41:38Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-12-28T15:41:40Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-12-28T15:41:39Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:41:41Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@v4",
+            "number": 2,
+            "startedAt": "2026-12-28T15:41:40Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:41:53Z",
+            "conclusion": "success",
+            "name": "Run ./.github/actions/install-frontend",
+            "number": 3,
+            "startedAt": "2026-12-28T15:41:41Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:41:57Z",
+            "conclusion": "success",
+            "name": "Run npm run lint",
+            "number": 4,
+            "startedAt": "2026-12-28T15:41:53Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:41:57Z",
+            "conclusion": "success",
+            "name": "Post Run ./.github/actions/install-frontend",
+            "number": 7,
+            "startedAt": "2026-12-28T15:41:57Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:41:57Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@v4",
+            "number": 8,
+            "startedAt": "2026-12-28T15:41:57Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:41:57Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 9,
+            "startedAt": "2026-12-28T15:41:57Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/missingo01/room-point/actions/runs/52328501930/job/161841169863"
+      }
+    ],
+    "status": "completed",
+    "updatedAt": "2026-12-28T15:45:16Z",
+    "url": "https://github.com/missingo01/room-point/actions/runs/52328501930"
+  },
+  "staging_probe": {
+    "path": "C:\\Users\\Asus\\AppData\\Local\\Temp/room-point-stage5-5-staging-live.mjs",
+    "base_normalized_sha256": "ed3d51c49233568bcc1070db7e3fc3abace3f8c4e9661b6c729d37fa82aa8918",
+    "derived_sha256": "34ff12f237af19681d04cac8ca88d51424d88348a060b6bca6b49332e45974d1",
+    "groups": 10,
+    "synthetic_actors": 5,
+    "synthetic_listings": 10,
+    "additions": "instructions/evidence/PHASE_5_STAGE_5_5_STAGING_ADDITIONS.txt",
+    "syntax": "passed",
+    "scope": "Accepted nine-group regression plus actual audit/read/idempotency/immutability/retained-privacy/rate controls; metadata only, no uploads opened"
+  },
+  "protected_run_requested": 52329521492,
+  "protected_staging": {
+    "conclusion": "success",
+    "createdAt": "2026-12-28T15:47:12Z",
+    "databaseId": 52329521492,
+    "event": "workflow_dispatch",
+    "headSha": "53e95fe898f537368815cc6169afb2469ef62110",
+    "jobs": [
+      {
+        "completedAt": "2026-12-28T15:47:39Z",
+        "conclusion": "success",
+        "databaseId": 161844665022,
+        "name": "resolve_release",
+        "startedAt": "2026-12-28T15:47:20Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-12-28T15:47:22Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-12-28T15:47:21Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:47:23Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@v4",
+            "number": 2,
+            "startedAt": "2026-12-28T15:47:22Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:47:24Z",
+            "conclusion": "success",
+            "name": "Run actions/setup-node@v4",
+            "number": 3,
+            "startedAt": "2026-12-28T15:47:23Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:47:35Z",
+            "conclusion": "success",
+            "name": "Verify source resolution against a disposable Git history",
+            "number": 4,
+            "startedAt": "2026-12-28T15:47:24Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:47:36Z",
+            "conclusion": "success",
+            "name": "Resolve an immutable source from main history",
+            "number": 5,
+            "startedAt": "2026-12-28T15:47:35Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:47:36Z",
+            "conclusion": "success",
+            "name": "Post Run actions/setup-node@v4",
+            "number": 9,
+            "startedAt": "2026-12-28T15:47:36Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:47:36Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@v4",
+            "number": 10,
+            "startedAt": "2026-12-28T15:47:36Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:47:36Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 11,
+            "startedAt": "2026-12-28T15:47:36Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/missingo01/room-point/actions/runs/52329521492/job/161844665022"
+      },
+      {
+        "completedAt": "2026-12-28T15:48:14Z",
+        "conclusion": "success",
+        "databaseId": 161844925730,
+        "name": "ci / Frontend production build",
+        "startedAt": "2026-12-28T15:47:45Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-12-28T15:47:47Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-12-28T15:47:46Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:47:48Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@v4",
+            "number": 2,
+            "startedAt": "2026-12-28T15:47:47Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:48:03Z",
+            "conclusion": "success",
+            "name": "Run ./.github/actions/install-frontend",
+            "number": 3,
+            "startedAt": "2026-12-28T15:47:48Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:48:12Z",
+            "conclusion": "success",
+            "name": "Run npm run build",
+            "number": 4,
+            "startedAt": "2026-12-28T15:48:03Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:48:12Z",
+            "conclusion": "success",
+            "name": "Post Run ./.github/actions/install-frontend",
+            "number": 7,
+            "startedAt": "2026-12-28T15:48:12Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:48:13Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@v4",
+            "number": 8,
+            "startedAt": "2026-12-28T15:48:12Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:48:13Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 9,
+            "startedAt": "2026-12-28T15:48:13Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/missingo01/room-point/actions/runs/52329521492/job/161844925730"
+      },
+      {
+        "completedAt": "2026-12-28T15:49:14Z",
+        "conclusion": "success",
+        "databaseId": 161844925758,
+        "name": "ci / Frontend Pages build",
+        "startedAt": "2026-12-28T15:48:01Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-12-28T15:48:03Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-12-28T15:48:01Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:48:04Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@v4",
+            "number": 2,
+            "startedAt": "2026-12-28T15:48:03Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:48:23Z",
+            "conclusion": "success",
+            "name": "Run ./.github/actions/install-frontend",
+            "number": 3,
+            "startedAt": "2026-12-28T15:48:04Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:48:55Z",
+            "conclusion": "success",
+            "name": "Run npx playwright install --with-deps chromium",
+            "number": 4,
+            "startedAt": "2026-12-28T15:48:23Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:49:10Z",
+            "conclusion": "success",
+            "name": "Run npm run test:media:pages",
+            "number": 5,
+            "startedAt": "2026-12-28T15:48:55Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:49:11Z",
+            "conclusion": "success",
+            "name": "Run npm run verify:pages",
+            "number": 6,
+            "startedAt": "2026-12-28T15:49:10Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:49:11Z",
+            "conclusion": "success",
+            "name": "Post Run ./.github/actions/install-frontend",
+            "number": 11,
+            "startedAt": "2026-12-28T15:49:11Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:49:11Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@v4",
+            "number": 12,
+            "startedAt": "2026-12-28T15:49:11Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:49:11Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 13,
+            "startedAt": "2026-12-28T15:49:11Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/missingo01/room-point/actions/runs/52329521492/job/161844925758"
+      },
+      {
+        "completedAt": "2026-12-28T15:50:56Z",
+        "conclusion": "success",
+        "databaseId": 161844925768,
+        "name": "ci / Disabled Auth and disposable provider tests",
+        "startedAt": "2026-12-28T15:47:46Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-12-28T15:47:49Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-12-28T15:47:47Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:47:50Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@v4",
+            "number": 2,
+            "startedAt": "2026-12-28T15:47:49Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:48:03Z",
+            "conclusion": "success",
+            "name": "Run ./.github/actions/install-frontend",
+            "number": 3,
+            "startedAt": "2026-12-28T15:47:50Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:48:08Z",
+            "conclusion": "success",
+            "name": "Run supabase/setup-cli@v3",
+            "number": 4,
+            "startedAt": "2026-12-28T15:48:03Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:50:52Z",
+            "conclusion": "success",
+            "name": "Verify required Auth and authorization acceptance using synthetic accounts",
+            "number": 5,
+            "startedAt": "2026-12-28T15:48:08Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:50:53Z",
+            "conclusion": "success",
+            "name": "Post Run supabase/setup-cli@v3",
+            "number": 8,
+            "startedAt": "2026-12-28T15:50:52Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:50:53Z",
+            "conclusion": "success",
+            "name": "Post Run ./.github/actions/install-frontend",
+            "number": 9,
+            "startedAt": "2026-12-28T15:50:53Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:50:53Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@v4",
+            "number": 10,
+            "startedAt": "2026-12-28T15:50:53Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:50:53Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 11,
+            "startedAt": "2026-12-28T15:50:53Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/missingo01/room-point/actions/runs/52329521492/job/161844925768"
+      },
+      {
+        "completedAt": "2026-12-28T15:48:03Z",
+        "conclusion": "success",
+        "databaseId": 161844925783,
+        "name": "ci / Backend unit tests",
+        "startedAt": "2026-12-28T15:47:45Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-12-28T15:47:47Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-12-28T15:47:46Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:47:48Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@v4",
+            "number": 2,
+            "startedAt": "2026-12-28T15:47:47Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:47:49Z",
+            "conclusion": "success",
+            "name": "Run actions/setup-node@v4",
+            "number": 3,
+            "startedAt": "2026-12-28T15:47:48Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:48:00Z",
+            "conclusion": "success",
+            "name": "Run npm run test:backend",
+            "number": 4,
+            "startedAt": "2026-12-28T15:47:49Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:48:00Z",
+            "conclusion": "skipped",
+            "name": "Fail this check during a release rehearsal",
+            "number": 5,
+            "startedAt": "2026-12-28T15:48:00Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:48:00Z",
+            "conclusion": "success",
+            "name": "Post Run actions/setup-node@v4",
+            "number": 9,
+            "startedAt": "2026-12-28T15:48:00Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:48:01Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@v4",
+            "number": 10,
+            "startedAt": "2026-12-28T15:48:00Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:48:01Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 11,
+            "startedAt": "2026-12-28T15:48:01Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/missingo01/room-point/actions/runs/52329521492/job/161844925783"
+      },
+      {
+        "completedAt": "2026-12-28T15:48:00Z",
+        "conclusion": "success",
+        "databaseId": 161844925784,
+        "name": "ci / Frontend type-check",
+        "startedAt": "2026-12-28T15:47:44Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-12-28T15:47:45Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-12-28T15:47:45Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:47:46Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@v4",
+            "number": 2,
+            "startedAt": "2026-12-28T15:47:45Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:47:55Z",
+            "conclusion": "success",
+            "name": "Run ./.github/actions/install-frontend",
+            "number": 3,
+            "startedAt": "2026-12-28T15:47:46Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:47:58Z",
+            "conclusion": "success",
+            "name": "Run npm run typecheck",
+            "number": 4,
+            "startedAt": "2026-12-28T15:47:55Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:47:58Z",
+            "conclusion": "success",
+            "name": "Post Run ./.github/actions/install-frontend",
+            "number": 7,
+            "startedAt": "2026-12-28T15:47:58Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:47:58Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@v4",
+            "number": 8,
+            "startedAt": "2026-12-28T15:47:58Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:47:58Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 9,
+            "startedAt": "2026-12-28T15:47:58Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/missingo01/room-point/actions/runs/52329521492/job/161844925784"
+      },
+      {
+        "completedAt": "2026-12-28T15:52:49Z",
+        "conclusion": "success",
+        "databaseId": 161844925795,
+        "name": "ci / Fresh and upgrade database migrations",
+        "startedAt": "2026-12-28T15:47:46Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-12-28T15:47:48Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-12-28T15:47:46Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:47:48Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@v4",
+            "number": 2,
+            "startedAt": "2026-12-28T15:47:48Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:47:56Z",
+            "conclusion": "success",
+            "name": "Run supabase/setup-cli@v3",
+            "number": 3,
+            "startedAt": "2026-12-28T15:47:48Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:52:47Z",
+            "conclusion": "success",
+            "name": "Validate append-only history and rehearse migrations",
+            "number": 4,
+            "startedAt": "2026-12-28T15:47:56Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:52:47Z",
+            "conclusion": "success",
+            "name": "Post Run supabase/setup-cli@v3",
+            "number": 7,
+            "startedAt": "2026-12-28T15:52:47Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:52:47Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@v4",
+            "number": 8,
+            "startedAt": "2026-12-28T15:52:47Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:52:47Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 9,
+            "startedAt": "2026-12-28T15:52:47Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/missingo01/room-point/actions/runs/52329521492/job/161844925795"
+      },
+      {
+        "completedAt": "2026-12-28T15:48:06Z",
+        "conclusion": "success",
+        "databaseId": 161844925809,
+        "name": "ci / Dependency advisory scan",
+        "startedAt": "2026-12-28T15:47:46Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-12-28T15:47:47Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-12-28T15:47:46Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:47:48Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@v4",
+            "number": 2,
+            "startedAt": "2026-12-28T15:47:47Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:48:02Z",
+            "conclusion": "success",
+            "name": "Run ./.github/actions/install-frontend",
+            "number": 3,
+            "startedAt": "2026-12-28T15:47:48Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:48:03Z",
+            "conclusion": "success",
+            "name": "Run npm audit --audit-level=high",
+            "number": 4,
+            "startedAt": "2026-12-28T15:48:02Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:48:03Z",
+            "conclusion": "success",
+            "name": "Post Run ./.github/actions/install-frontend",
+            "number": 7,
+            "startedAt": "2026-12-28T15:48:03Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:48:03Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@v4",
+            "number": 8,
+            "startedAt": "2026-12-28T15:48:03Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:48:03Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 9,
+            "startedAt": "2026-12-28T15:48:03Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/missingo01/room-point/actions/runs/52329521492/job/161844925809"
+      },
+      {
+        "completedAt": "2026-12-28T15:49:10Z",
+        "conclusion": "success",
+        "databaseId": 161844925843,
+        "name": "ci / Local API integration tests",
+        "startedAt": "2026-12-28T15:47:44Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-12-28T15:47:46Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-12-28T15:47:45Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:47:47Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@v4",
+            "number": 2,
+            "startedAt": "2026-12-28T15:47:46Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:47:50Z",
+            "conclusion": "success",
+            "name": "Run supabase/setup-cli@v3",
+            "number": 3,
+            "startedAt": "2026-12-28T15:47:47Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:47:51Z",
+            "conclusion": "success",
+            "name": "Run actions/setup-node@v4",
+            "number": 4,
+            "startedAt": "2026-12-28T15:47:50Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:49:06Z",
+            "conclusion": "success",
+            "name": "Start the local API stack",
+            "number": 5,
+            "startedAt": "2026-12-28T15:47:51Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:49:07Z",
+            "conclusion": "success",
+            "name": "Run supabase db query --file supabase/fixtures/stage1.sql",
+            "number": 6,
+            "startedAt": "2026-12-28T15:49:06Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:49:08Z",
+            "conclusion": "success",
+            "name": "Run npm run test:api",
+            "number": 7,
+            "startedAt": "2026-12-28T15:49:07Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:49:08Z",
+            "conclusion": "success",
+            "name": "Post Run actions/setup-node@v4",
+            "number": 12,
+            "startedAt": "2026-12-28T15:49:08Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:49:08Z",
+            "conclusion": "success",
+            "name": "Post Run supabase/setup-cli@v3",
+            "number": 13,
+            "startedAt": "2026-12-28T15:49:08Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:49:08Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@v4",
+            "number": 14,
+            "startedAt": "2026-12-28T15:49:08Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:49:08Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 15,
+            "startedAt": "2026-12-28T15:49:08Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/missingo01/room-point/actions/runs/52329521492/job/161844925843"
+      },
+      {
+        "completedAt": "2026-12-28T15:48:49Z",
+        "conclusion": "success",
+        "databaseId": 161844925952,
+        "name": "ci / Browser acceptance tests",
+        "startedAt": "2026-12-28T15:47:45Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-12-28T15:47:46Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-12-28T15:47:45Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:47:47Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@v4",
+            "number": 2,
+            "startedAt": "2026-12-28T15:47:46Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:47:58Z",
+            "conclusion": "success",
+            "name": "Run ./.github/actions/install-frontend",
+            "number": 3,
+            "startedAt": "2026-12-28T15:47:47Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:48:07Z",
+            "conclusion": "success",
+            "name": "Run npm run build",
+            "number": 4,
+            "startedAt": "2026-12-28T15:47:58Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:48:29Z",
+            "conclusion": "success",
+            "name": "Run npx playwright install --with-deps chromium",
+            "number": 5,
+            "startedAt": "2026-12-28T15:48:07Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:48:47Z",
+            "conclusion": "success",
+            "name": "Run npm run test:e2e -- --workers=2",
+            "number": 6,
+            "startedAt": "2026-12-28T15:48:29Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:48:47Z",
+            "conclusion": "success",
+            "name": "Post Run ./.github/actions/install-frontend",
+            "number": 11,
+            "startedAt": "2026-12-28T15:48:47Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:48:48Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@v4",
+            "number": 12,
+            "startedAt": "2026-12-28T15:48:47Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:48:48Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 13,
+            "startedAt": "2026-12-28T15:48:48Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/missingo01/room-point/actions/runs/52329521492/job/161844925952"
+      },
+      {
+        "completedAt": "2026-12-28T15:51:36Z",
+        "conclusion": "success",
+        "databaseId": 161844925993,
+        "name": "ci / Media security acceptance",
+        "startedAt": "2026-12-28T15:47:45Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-12-28T15:47:47Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-12-28T15:47:45Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:47:47Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@v4",
+            "number": 2,
+            "startedAt": "2026-12-28T15:47:47Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:47:57Z",
+            "conclusion": "success",
+            "name": "Run ./.github/actions/install-frontend",
+            "number": 3,
+            "startedAt": "2026-12-28T15:47:47Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:48:01Z",
+            "conclusion": "success",
+            "name": "Run supabase/setup-cli@v3",
+            "number": 4,
+            "startedAt": "2026-12-28T15:47:57Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:51:30Z",
+            "conclusion": "success",
+            "name": "Verify all media security cases with actual Auth, Edge, private Storage and real URL expiry",
+            "number": 5,
+            "startedAt": "2026-12-28T15:48:01Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:51:31Z",
+            "conclusion": "success",
+            "name": "Post Run supabase/setup-cli@v3",
+            "number": 8,
+            "startedAt": "2026-12-28T15:51:30Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:51:31Z",
+            "conclusion": "success",
+            "name": "Post Run ./.github/actions/install-frontend",
+            "number": 9,
+            "startedAt": "2026-12-28T15:51:31Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:51:31Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@v4",
+            "number": 10,
+            "startedAt": "2026-12-28T15:51:31Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:51:31Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 11,
+            "startedAt": "2026-12-28T15:51:31Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/missingo01/room-point/actions/runs/52329521492/job/161844925993"
+      },
+      {
+        "completedAt": "2026-12-28T15:48:04Z",
+        "conclusion": "success",
+        "databaseId": 161844925995,
+        "name": "ci / Source secret scan",
+        "startedAt": "2026-12-28T15:47:53Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-12-28T15:47:55Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-12-28T15:47:53Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:47:56Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@v4",
+            "number": 2,
+            "startedAt": "2026-12-28T15:47:55Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:48:02Z",
+            "conclusion": "success",
+            "name": "Scan the checked-out source",
+            "number": 3,
+            "startedAt": "2026-12-28T15:47:56Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:48:02Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@v4",
+            "number": 6,
+            "startedAt": "2026-12-28T15:48:02Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:48:03Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 7,
+            "startedAt": "2026-12-28T15:48:03Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/missingo01/room-point/actions/runs/52329521492/job/161844925995"
+      },
+      {
+        "completedAt": "2026-12-28T15:50:10Z",
+        "conclusion": "success",
+        "databaseId": 161844925999,
+        "name": "ci / Row-level security tests",
+        "startedAt": "2026-12-28T15:47:45Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-12-28T15:47:46Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-12-28T15:47:45Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:47:47Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@v4",
+            "number": 2,
+            "startedAt": "2026-12-28T15:47:46Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:47:51Z",
+            "conclusion": "success",
+            "name": "Run supabase/setup-cli@v3",
+            "number": 3,
+            "startedAt": "2026-12-28T15:47:47Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:49:49Z",
+            "conclusion": "success",
+            "name": "Prepare the local database",
+            "number": 4,
+            "startedAt": "2026-12-28T15:47:51Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:50:08Z",
+            "conclusion": "success",
+            "name": "Run supabase test db",
+            "number": 5,
+            "startedAt": "2026-12-28T15:49:49Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:50:08Z",
+            "conclusion": "success",
+            "name": "Post Run supabase/setup-cli@v3",
+            "number": 9,
+            "startedAt": "2026-12-28T15:50:08Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:50:08Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@v4",
+            "number": 10,
+            "startedAt": "2026-12-28T15:50:08Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:50:09Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 11,
+            "startedAt": "2026-12-28T15:50:08Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/missingo01/room-point/actions/runs/52329521492/job/161844925999"
+      },
+      {
+        "completedAt": "2026-12-28T15:48:02Z",
+        "conclusion": "success",
+        "databaseId": 161844926169,
+        "name": "ci / Frontend lint",
+        "startedAt": "2026-12-28T15:47:44Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-12-28T15:47:45Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-12-28T15:47:45Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:47:46Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@v4",
+            "number": 2,
+            "startedAt": "2026-12-28T15:47:45Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:47:55Z",
+            "conclusion": "success",
+            "name": "Run ./.github/actions/install-frontend",
+            "number": 3,
+            "startedAt": "2026-12-28T15:47:46Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:48:00Z",
+            "conclusion": "success",
+            "name": "Run npm run lint",
+            "number": 4,
+            "startedAt": "2026-12-28T15:47:55Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:48:00Z",
+            "conclusion": "success",
+            "name": "Post Run ./.github/actions/install-frontend",
+            "number": 7,
+            "startedAt": "2026-12-28T15:48:00Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:48:00Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@v4",
+            "number": 8,
+            "startedAt": "2026-12-28T15:48:00Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:48:00Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 9,
+            "startedAt": "2026-12-28T15:48:00Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/missingo01/room-point/actions/runs/52329521492/job/161844926169"
+      },
+      {
+        "completedAt": "2026-12-28T15:48:11Z",
+        "conclusion": "success",
+        "databaseId": 161844926203,
+        "name": "ci / Media normalization and byte-policy tests",
+        "startedAt": "2026-12-28T15:47:46Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-12-28T15:47:47Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-12-28T15:47:47Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:47:48Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@v4",
+            "number": 2,
+            "startedAt": "2026-12-28T15:47:47Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:48:00Z",
+            "conclusion": "success",
+            "name": "Run ./.github/actions/install-frontend",
+            "number": 3,
+            "startedAt": "2026-12-28T15:47:48Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:48:00Z",
+            "conclusion": "success",
+            "name": "Run node scripts/prepare-media-processor.mjs",
+            "number": 4,
+            "startedAt": "2026-12-28T15:48:00Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:48:08Z",
+            "conclusion": "success",
+            "name": "Run npm run test:media",
+            "number": 5,
+            "startedAt": "2026-12-28T15:48:00Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:48:09Z",
+            "conclusion": "success",
+            "name": "Run npm run test:media:client",
+            "number": 6,
+            "startedAt": "2026-12-28T15:48:08Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:48:09Z",
+            "conclusion": "success",
+            "name": "Post Run ./.github/actions/install-frontend",
+            "number": 11,
+            "startedAt": "2026-12-28T15:48:09Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:48:09Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@v4",
+            "number": 12,
+            "startedAt": "2026-12-28T15:48:09Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:48:09Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 13,
+            "startedAt": "2026-12-28T15:48:09Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/missingo01/room-point/actions/runs/52329521492/job/161844926203"
+      },
+      {
+        "completedAt": "2026-12-28T15:54:08Z",
+        "conclusion": "success",
+        "databaseId": 161848071879,
+        "name": "deploy",
+        "startedAt": "2026-12-28T15:52:58Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-12-28T15:53:01Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-12-28T15:52:58Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:53:01Z",
+            "conclusion": "skipped",
+            "name": "Confirm approved rehearsal",
+            "number": 2,
+            "startedAt": "2026-12-28T15:53:01Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:53:02Z",
+            "conclusion": "success",
+            "name": "Check out the exact CI-tested commit",
+            "number": 3,
+            "startedAt": "2026-12-28T15:53:01Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:53:07Z",
+            "conclusion": "success",
+            "name": "Install the tested Supabase CLI",
+            "number": 4,
+            "startedAt": "2026-12-28T15:53:02Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:53:20Z",
+            "conclusion": "success",
+            "name": "Install pinned media processor dependencies",
+            "number": 5,
+            "startedAt": "2026-12-28T15:53:07Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:53:20Z",
+            "conclusion": "success",
+            "name": "Prepare verified processor WASM asset",
+            "number": 6,
+            "startedAt": "2026-12-28T15:53:20Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:54:05Z",
+            "conclusion": "success",
+            "name": "Apply the selected Supabase release",
+            "number": 7,
+            "startedAt": "2026-12-28T15:53:20Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:54:05Z",
+            "conclusion": "success",
+            "name": "Post Install pinned media processor dependencies",
+            "number": 12,
+            "startedAt": "2026-12-28T15:54:05Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:54:05Z",
+            "conclusion": "success",
+            "name": "Post Install the tested Supabase CLI",
+            "number": 13,
+            "startedAt": "2026-12-28T15:54:05Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:54:05Z",
+            "conclusion": "success",
+            "name": "Post Check out the exact CI-tested commit",
+            "number": 14,
+            "startedAt": "2026-12-28T15:54:05Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-28T15:54:05Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 15,
+            "startedAt": "2026-12-28T15:54:05Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/missingo01/room-point/actions/runs/52329521492/job/161848071879"
+      }
+    ],
+    "status": "completed",
+    "updatedAt": "2026-12-28T15:54:09Z",
+    "url": "https://github.com/missingo01/room-point/actions/runs/52329521492"
+  },
+  "applied_migration": "20261228150000",
+  "applied_at_utc": "2026-12-28T15:53:29Z",
+  "full_deployment_completed_at_utc": "2026-12-28T15:54:05Z",
+  "edge_functions_deployed": [
+    "api",
+    "retention",
+    "media-processor"
+  ],
+  "vault_configuration": "Existing protected retention credential re-applied; same 15-minute schedule and closed 50MB upload gate; no new credential created",
+  "deployed_functions": [
+    {
+      "slug": "api",
+      "status": "ACTIVE",
+      "version": 8,
+      "updated_at": 1798473229953,
+      "ezbr_sha256": "6335ea6b1f2c842a38e1b7c2372bd27f7dbb2d5c3357e3d8d9c09515163cbc88"
+    },
+    {
+      "slug": "media-processor",
+      "status": "ACTIVE",
+      "version": 3,
+      "updated_at": 1798473237130,
+      "ezbr_sha256": "6196b7ae76167253cb91036bc5a879641e21c8fe3a6ea9ff421fd92795a5a4e5"
+    },
+    {
+      "slug": "retention",
+      "status": "ACTIVE",
+      "version": 4,
+      "updated_at": 1798473232780,
+      "ezbr_sha256": "bdacccea9f53312d769b8d2b7517dc3c7d9783c1d22c5bc93d7e8f7365414697"
+    }
+  ],
+  "hosted_verification": {
+    "policy_assertions": 711,
+    "policy_files": 13,
+    "policy_transactions_rolled_back": true,
+    "strict_public_private_lint": "passed; no schema errors",
+    "executable_source_comparisons": 14,
+    "media_wasm_sha256": "c4a8388424d5cd4989918ac953bb977d6c7ddccc1a76ad2a95fe3eeda86c0157",
+    "live_acceptance": "passed",
+    "original_audit_preservation": "passed; all 469 pre-existing staging and 93 pre-existing production event fields unchanged",
+    "live_groups": 10,
+    "live_assertions": 1051,
+    "new_audit_assertions": 248,
+    "synthetic_actors": 5,
+    "synthetic_listings": 10,
+    "storage_bytes_created": 0,
+    "all_rehearsal_artifacts_removed": true,
+    "original_data_and_cleanup_entry_preserved": true,
+    "reviewed_function_bodies": 7,
+    "unchanged_previous_authorization_body": true,
+    "live_evidence": "instructions/evidence/PHASE_5_STAGE_5_5_STAGING_LIVE.json",
+    "audit_retention": "normal retention; no operator audit deletion"
+  },
+  "retention_execution": {
+    "project_ref": "ggoqxphkqmivoikxolgt",
+    "started_at_utc": "2026-12-29T04:02:10.588683Z",
+    "provider_request_id": 188,
+    "http_status": 200,
+    "timed_out": false,
+    "versioned_system_audit_events": 1,
+    "safe_envelope_verified": true,
+    "vault_secret_returned_to_operator": false,
+    "uploads_opened": false
+  },
+  "post_environments": {
+    "staging": {
+      "checked_at_utc": "2026-12-29T04:04:15.8480781Z",
+      "project_ref": "ggoqxphkqmivoikxolgt",
+      "boundary": {
+        "application_function_hash": "abfa8ff801ec8aa3d2b43c8a62d90f46",
+        "byte_limit": 50000000,
+        "deletions": 1,
+        "enquiries": 0,
+        "existing_function_hash": "a533b1eba32c1d37bbf97878b2e08d3b",
+        "existing_trigger_hash": "b89795a2643efbf2d4bc06e24ec77016",
+        "latest": "20261228150000",
+        "ledger": [
+          "20261223000000",
+          "20261224000000",
+          "20261225000000",
+          "20261225181556",
+          "20261226042054",
+          "20261226125804",
+          "20261227040000",
+          "20261227070000",
+          "20261227070100",
+          "20261227080000",
+          "20261227180000",
+          "20261228023000",
+          "20261228023500",
+          "20261228040000",
+          "20261228093400",
+          "20261228150000"
+        ],
+        "listings": 2,
+        "media": 0,
+        "migrations": 16,
+        "new_guard_body_md5": "712937c378acac4f79ad761647b0a435",
+        "new_trigger_active": true,
+        "objects": 0,
+        "original_listing_hash": "ad032d7dbf78fc71b735e738419bcfe2",
+        "original_profile_hash": "9f0c946aceaefc2f9199a2e17fd07e0d",
+        "original_user_hash": "ef3b61b589b439dbc84d78978bedea75",
+        "policy_hash": "c84fd91d3b7985add81f4e9e5d9ae98c",
+        "private_buckets": true,
+        "profiles": 1,
+        "reports": 0,
+        "revisions": 0,
+        "staff": 0,
+        "uploads": 0,
+        "uploads_enabled": false,
+        "users": 1,
+        "variants": 0
+      },
+      "extra": {
+        "audit_count": 561,
+        "audit_old_fields_hash": "c71da920547e1b76bfd03c96e43d8a11",
+        "audit_v1_column_present": true,
+        "original_deletion_queue_hash": "87006983983b3550e614591299ca2118",
+        "unchanged_function_hash": "4334d7e6b0ac834fdf6736d48377926c",
+        "unchanged_trigger_hash": "fefa0cdae49f0c765bbe33b3dbe56d9a",
+        "predicate_body_md5": "f8646be229526dc81fc584c48016536b"
+      },
+      "original_audit_records_preserved": true,
+      "original_audit_count": 469,
+      "original_audit_old_fields_hash": "cb892a12bcb99f30b6768db1e3f66a89",
+      "reviewed_function_bodies": [
+        {
+          "body_md5": "be5ac866f18263c043a791fe63cdb9a2",
+          "fixed_search_path": true,
+          "name": "private.audit_media_deletion"
+        },
+        {
+          "body_md5": "fb5cfad5896f2be47fe66e5657087c2f",
+          "fixed_search_path": true,
+          "name": "private.audit_report_submission"
+        },
+        {
+          "body_md5": "f8646be229526dc81fc584c48016536b",
+          "fixed_search_path": true,
+          "name": "private.can_access"
+        },
+        {
+          "body_md5": "090d0bee9e6a50f9c4dc9b800dfe6e3e",
+          "fixed_search_path": true,
+          "name": "private.guard_audit_history"
+        },
+        {
+          "body_md5": "45160e8f39dcf98bc67aeb474c16502d",
+          "fixed_search_path": true,
+          "name": "private.prepare_audit_event"
+        },
+        {
+          "body_md5": "2223ab910062f8db89f552d65c47aec1",
+          "fixed_search_path": true,
+          "name": "private.safe_audit_metadata"
+        },
+        {
+          "body_md5": "bdf0b84c28b730198734805e6430a9f6",
+          "fixed_search_path": true,
+          "name": "public.audit_history"
+        }
+      ],
+      "functions": [
+        {
+          "slug": "api",
+          "status": "ACTIVE",
+          "version": 8,
+          "updated_at": 1798473229953,
+          "ezbr_sha256": "6335ea6b1f2c842a38e1b7c2372bd27f7dbb2d5c3357e3d8d9c09515163cbc88"
+        },
+        {
+          "slug": "media-processor",
+          "status": "ACTIVE",
+          "version": 3,
+          "updated_at": 1798473237130,
+          "ezbr_sha256": "6196b7ae76167253cb91036bc5a879641e21c8fe3a6ea9ff421fd92795a5a4e5"
+        },
+        {
+          "slug": "retention",
+          "status": "ACTIVE",
+          "version": 4,
+          "updated_at": 1798473232780,
+          "ezbr_sha256": "bdacccea9f53312d769b8d2b7517dc3c7d9783c1d22c5bc93d7e8f7365414697"
+        }
+      ],
+      "signup_disabled": true,
+      "enabled_external_providers": [],
+      "health": {
+        "/auth/v1/health": 200,
+        "/functions/v1/api/v1/health": 200,
+        "/functions/v1/api/v1/listings": 200
+      },
+      "cors": "http://localhost:3001"
+    },
+    "production": {
+      "checked_at_utc": "2026-12-29T04:04:45.5120317Z",
+      "project_ref": "xlixjbcuvlpkdjdysqaw",
+      "boundary": {
+        "application_function_hash": "9fa7953ed9f1cdac3e61213713b66bd4",
+        "byte_limit": 750000000,
+        "deletions": 0,
+        "enquiries": 0,
+        "existing_function_hash": "9fa7953ed9f1cdac3e61213713b66bd4",
+        "existing_trigger_hash": "83201838f5830df98badd092eb49e44a",
+        "latest": "20261227080000",
+        "ledger": [
+          "20261223000000",
+          "20261224000000",
+          "20261225000000",
+          "20261225181556",
+          "20261226042054",
+          "20261226125804",
+          "20261227040000",
+          "20261227070000",
+          "20261227070100",
+          "20261227080000"
+        ],
+        "listings": 0,
+        "media": 0,
+        "migrations": 10,
+        "new_guard_body_md5": null,
+        "new_trigger_active": false,
+        "objects": 0,
+        "original_listing_hash": "d41d8cd98f00b204e9800998ecf8427e",
+        "original_profile_hash": "d41d8cd98f00b204e9800998ecf8427e",
+        "original_user_hash": "d41d8cd98f00b204e9800998ecf8427e",
+        "policy_hash": "c84fd91d3b7985add81f4e9e5d9ae98c",
+        "private_buckets": true,
+        "profiles": 0,
+        "reports": 0,
+        "revisions": 0,
+        "staff": 0,
+        "uploads": 0,
+        "uploads_enabled": false,
+        "users": 0,
+        "variants": 0
+      },
+      "extra": {
+        "audit_count": 143,
+        "audit_old_fields_hash": "d0a9771f62d43db63b3982ed0258857d",
+        "audit_v1_column_present": false,
+        "original_deletion_queue_hash": "d41d8cd98f00b204e9800998ecf8427e",
+        "unchanged_function_hash": "1323eb2240f60803d1130cd82af72734",
+        "unchanged_trigger_hash": "83201838f5830df98badd092eb49e44a",
+        "predicate_body_md5": "d27ce71240dcc9d658344545d4660196"
+      },
+      "original_audit_records_preserved": true,
+      "original_audit_count": 93,
+      "original_audit_old_fields_hash": "aa7ce5a72566ac7f9fa8d139c5b5c973",
+      "reviewed_function_bodies": [],
+      "functions": [
+        {
+          "slug": "api",
+          "status": "ACTIVE",
+          "version": 4,
+          "updated_at": 1798389627975,
+          "ezbr_sha256": "9aa795e506512c1189264bf21f5df4dc3d9b88f97b1c5860e6ff001b557fb2d6"
+        },
+        {
+          "slug": "media-processor",
+          "status": "ACTIVE",
+          "version": 1,
+          "updated_at": 1798389637285,
+          "ezbr_sha256": "addb8d964f79e947c21ba2c981e5d413f19c196a385525f4b8c96b8fc003c6fc"
+        },
+        {
+          "slug": "retention",
+          "status": "ACTIVE",
+          "version": 2,
+          "updated_at": 1798389630484,
+          "ezbr_sha256": "761276e2a0bba4c08eefe5d10b5fc5199fc50195704e61bedee238237807554c"
+        }
+      ],
+      "signup_disabled": true,
+      "enabled_external_providers": [],
+      "health": {
+        "/auth/v1/health": 200,
+        "/functions/v1/api/v1/health": 200,
+        "/functions/v1/api/v1/listings": 200
+      },
+      "cors": "https://missingo01.github.io"
+    }
+  },
+  "production_unchanged": true,
+  "original_audit_fields_preserved": true,
+  "real_login_uploads_disabled": true,
+  "completed_at_utc": "2026-12-29T04:06:27.138Z",
+  "preserved_gates": {
+    "frontend_real_login": false,
+    "frontend_backend_mode": "mock",
+    "signup_enabled": false,
+    "enabled_external_providers": [],
+    "uploads_enabled": false,
+    "private_storage_buckets": true,
+    "production_deployed": false,
+    "new_deployment_credential_created": false,
+    "retention_credential": "existing value re-applied through protected configuration; not returned to operator"
+  },
+  "backup_summary": "Two staging database export sets/six encrypted files independently verified; CurrentUser DPAPI; circular-FK warning retained; no full restore/off-site portability/Storage-byte/provider-secret recovery claimed.",
+  "documentation_release": "Final notes/evidence-only publication; no backend redeployment required.",
+  "hosted_log_digests": [
+    {
+      "path": "%TEMP%/room-point-stage5-5-protected-deployment.log",
+      "sha256": "cff46a2b0c0e5c9a3a89c1f6ee00f426da1012f27528c62aa6b5d63e40ac9c7b"
+    },
+    {
+      "path": "%TEMP%/room-point-stage5-5-staging-pre-backup.log",
+      "sha256": "3a711494eb71f12c28a7f70e1b20827925cd3f8b6f5a75485dda802a583909c8"
+    },
+    {
+      "path": "%TEMP%/room-point-stage5-5-hosted-verification.log",
+      "sha256": "ebf5023afbaf9b278f36a40d03e533e61a75dab8ddecf6030db85f8882c599b4"
+    },
+    {
+      "path": "%TEMP%/room-point-stage5-5-hosted-lint.log",
+      "sha256": "b4faeae083c747d40eed9f532e929b94b3ef61ff1b56ece3f2b95f881810db0e"
+    },
+    {
+      "path": "%TEMP%/room-point-stage5-5-staging-live.log",
+      "sha256": "440bcb44a007d9b933a78c04e36d8b54639181e8b2d678788076bb23ae1aed52"
+    },
+    {
+      "path": "%TEMP%/room-point-stage5-5-retention.log",
+      "sha256": "5fdb89e2fbc8af2f9ceff5e0e8e5f17f6c5aff7839c51f35782193e2646fee0c"
+    },
+    {
+      "path": "%TEMP%/room-point-stage5-5-post-verification.log",
+      "sha256": "775a085c46df804fcbb9ed868a6d5b3d6378367785467cf82ae1b6bcfe1445e5"
+    },
+    {
+      "path": "%TEMP%/room-point-stage5-5-staging-post-backup.log",
+      "sha256": "2b62e83bb77cffe110858487731aaa03f2df15f6a3f28d2fa1c07b0c258930ab"
+    }
+  ],
+  "record_format_correction": {
+    "rule": "generic-api-key",
+    "matches": 4,
+    "classification": "Verified pg_proc procedure-source fingerprints, not credentials",
+    "field_before": "old_can_access_body_md5",
+    "field_after": "predicate_body_md5",
+    "values_changed": false,
+    "scanner_rules_changed": false,
+    "implementation_changed": false
+  },
+  "final_record_checks": {
+    "json_valid": true,
+    "implementation_digests_match": true,
+    "runtime_diff_from_approved_source": false,
+    "git_diff_check": "passed",
+    "secret_scan": "gitleaks v8.30.0; clean HEAD archive plus complete candidate overlay; zero findings; unchanged rules",
+    "notes_only": true
+  }
+}
