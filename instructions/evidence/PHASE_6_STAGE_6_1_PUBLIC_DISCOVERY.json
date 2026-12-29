@@ -1,0 +1,354 @@
+{
+  "stage": "Phase 6 Stage 6.1",
+  "recorded_at_utc": "2026-12-29T12:36:57.098Z",
+  "status": "local implementation and acceptance complete; publishing/protected staging rollout pending approval",
+  "baseline_commit": "8c15b9efb9ed1f9d9199d3df95ba783bcb4d75cf",
+  "new_migration": "20261229043000",
+  "applied_migrations_edited": false,
+  "verification": {
+    "backend_units": 25,
+    "auth_session_units": 11,
+    "media_units": 15,
+    "policy_assertions": 784,
+    "policy_files": 14,
+    "new_policy_assertions": 73,
+    "integration_nodes": 162,
+    "new_discovery_nodes": 9,
+    "legacy_api_tests": 5,
+    "failures": 0,
+    "skips": 0,
+    "migration_count": 17,
+    "upgrade_baselines": [
+      "20261228150000",
+      "20261223000000"
+    ],
+    "repeat_preservation": true,
+    "strict_application_lint": true,
+    "measured_query_plans": [
+      {
+        "query": "discovery recent",
+        "execution_ms": 30.038
+      },
+      {
+        "query": "discovery rent ascending",
+        "execution_ms": 31.331
+      },
+      {
+        "query": "discovery rent descending",
+        "execution_ms": 76.369
+      },
+      {
+        "query": "discovery location and rent",
+        "execution_ms": 89.262
+      },
+      {
+        "query": "discovery category",
+        "execution_ms": 29.086
+      },
+      {
+        "query": "public recent",
+        "execution_ms": 27.288
+      },
+      {
+        "query": "public category",
+        "execution_ms": 20.175
+      },
+      {
+        "query": "public location/rent",
+        "execution_ms": 9.015
+      },
+      {
+        "query": "public rent only",
+        "execution_ms": 5.158
+      },
+      {
+        "query": "public slug",
+        "execution_ms": 5.654
+      },
+      {
+        "query": "public cursor",
+        "execution_ms": 20.721
+      },
+      {
+        "query": "owner",
+        "execution_ms": 0.3
+      },
+      {
+        "query": "review queue",
+        "execution_ms": 0.062
+      },
+      {
+        "query": "student enquiries",
+        "execution_ms": 0.066
+      },
+      {
+        "query": "owner listing enquiries",
+        "execution_ms": 0.018
+      },
+      {
+        "query": "reports",
+        "execution_ms": 0.087
+      },
+      {
+        "query": "entity audit",
+        "execution_ms": 0.029
+      },
+      {
+        "query": "audit global keyset",
+        "execution_ms": 0.026
+      },
+      {
+        "query": "audit entity keyset",
+        "execution_ms": 0.021
+      },
+      {
+        "query": "audit correlation",
+        "execution_ms": 0.047
+      }
+    ],
+    "pages": {
+      "routes": 10,
+      "boundary_units": 6,
+      "browser_chunks": 39,
+      "exported_files": 292,
+      "private_media_free_documents": 242,
+      "mode": "mock"
+    },
+    "lint": true,
+    "frontend_types": true,
+    "strict_discovery_projection_types": true,
+    "openapi_yaml_and_references": true,
+    "powershell_node_syntax": true,
+    "secret_scan": {
+      "version": "8.30.0",
+      "findings": 0,
+      "report_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "rules_unchanged": true
+    }
+  },
+  "scope": {
+    "real_login_enabled": false,
+    "uploads_enabled": false,
+    "hosted_writes": false,
+    "production_changes": false,
+    "default_frontend_api_mode_enabled": false,
+    "root_stack_migrated": false,
+    "protected_source_files_unchanged": [
+      "supabase/config.toml",
+      "src/features/auth/provider.ts",
+      "scripts/build-pages.mjs",
+      ".env.example"
+    ],
+    "staging_last_accepted": "Stage 5.5 / 53e95fe / migration 20261228150000",
+    "production_last_accepted": "Phase 4 / e50f65b / migration 20261227080000",
+    "hosted_verification_freshly_rerun": false,
+    "publication_and_staging": "pending explicit owner approval",
+    "production_rollout": "excluded"
+  },
+  "corrections": [
+    "Started installed Docker engine after its missing pipe stopped the first attempt.",
+    "Replaced illegal post-publication timestamp rewrites with test-only optional publication time and real fresh revisions/terminal fixtures; no guards disabled.",
+    "Separated local Kong wildcard CORS and Nginx percent-syntax rejection from app origin/UTF8 JSON/no-store checks.",
+    "Used asynchronous built-in netcat because wget omits error headers and synchronous stdin EOF can terminate nc before its response; preserved every assertion.",
+    "A diagnostic printed temporary local test keys; that disposable stack was destroyed. No hosted credentials or key values were copied into repository/evidence."
+  ],
+  "source_digests": [
+    {
+      "path": "Decisions.md",
+      "sha256": "2dd7366d04db1dae2f7c7c4c096340cc8eb05353a306fd5d7bc79262a182a926",
+      "normalization": "UTF-8 LF"
+    },
+    {
+      "path": "FLOW.md",
+      "sha256": "849b23afb5eabddf5d8e9ef875cde3682915590ea41d1d36f8a092f64b1795ff",
+      "normalization": "UTF-8 LF"
+    },
+    {
+      "path": "docs/api/openapi.yaml",
+      "sha256": "584bddff063ed24ddc2d34e95220108f7acd42c6b3d1b1420df37f185a039da8",
+      "normalization": "UTF-8 LF"
+    },
+    {
+      "path": "docs/architecture/public-discovery.md",
+      "sha256": "929bf8641f7c5f104ef4e9aeb8f6630e85e9ac98a4112a93b937cc1194f5637a",
+      "normalization": "UTF-8 LF"
+    },
+    {
+      "path": "docs/implementation-status.md",
+      "sha256": "c822d5e27853ca289f40d43154577432b0b422966dcf537eb7c62e340fe52767",
+      "normalization": "UTF-8 LF"
+    },
+    {
+      "path": "instructions/ROOM_POINT_BACKEND_DATABASE_DEVELOPMENT_PLAN.md",
+      "sha256": "83631a5504c1915c7886862733d1c017909ac37163d91f2f2ada04f5595ac789",
+      "normalization": "UTF-8 LF"
+    },
+    {
+      "path": "instructions/ROOM_POINT_PHASE_6_STAGE_6_1_PUBLIC_DISCOVERY.md",
+      "sha256": "a012fca4e6eb56d062f335057fca5d304456106c4c86c54ea67b8bb0327c28e1",
+      "normalization": "UTF-8 LF"
+    },
+    {
+      "path": "package.json",
+      "sha256": "f33d59644b4823be581fdfbd0dba898cb54c6b9f27ce7dd760f527f28ca62c5b",
+      "normalization": "UTF-8 LF"
+    },
+    {
+      "path": "scripts/verify-media-source.mjs",
+      "sha256": "3782f5b691951538c5a8d89f8d77e748927e8ce71147a922603e3175b904c6e9",
+      "normalization": "UTF-8 LF"
+    },
+    {
+      "path": "scripts/verify-stage2-auth.ps1",
+      "sha256": "aa4d621f316076e0145d863b94855d3ba4b0ece591c5746342faa94af0101f89",
+      "normalization": "UTF-8 LF"
+    },
+    {
+      "path": "scripts/verify-stage4-hosted.ps1",
+      "sha256": "84d98ab3bbda853bdcd1f5e9d2af68fdebd0c62b986a2818a8c85d5f9d07b09a",
+      "normalization": "UTF-8 LF"
+    },
+    {
+      "path": "supabase/functions/_shared/discovery.ts",
+      "sha256": "7728a09df7dd1e3f5c9528c1fac2caaa59d9f420b246e952291428d4f8a66b99",
+      "normalization": "UTF-8 LF"
+    },
+    {
+      "path": "supabase/functions/_shared/public-listing.ts",
+      "sha256": "9ccea4005ff60b06c8ac4c1b34fc6ae59dcf8f071ca26b673e43a55844aa4c46",
+      "normalization": "UTF-8 LF"
+    },
+    {
+      "path": "supabase/functions/api/index.ts",
+      "sha256": "b4a7d485daea7547890e9c837d87cdfd34d6642704aa4cf632e534925e264a3b",
+      "normalization": "UTF-8 LF"
+    },
+    {
+      "path": "supabase/migrations/20261229043000_public_discovery.sql",
+      "sha256": "aa6d5ccbff99f4c2a70e012a915c5707c15d48a00f33dad7195eaf9eadd45cd4",
+      "normalization": "UTF-8 LF"
+    },
+    {
+      "path": "supabase/tests/014_public_discovery.sql",
+      "sha256": "0a6e002d4f23d933958f22cbe2d5259bb5d26ce10306df34b1e02322c7d1eeeb",
+      "normalization": "UTF-8 LF"
+    },
+    {
+      "path": "supabase/tests/helpers/discovery.inc",
+      "sha256": "a7029f338d33c482834371a72e911839d1b15b347befef7e6f520d633bddf58c",
+      "normalization": "UTF-8 LF"
+    },
+    {
+      "path": "supabase/tests/helpers/domain.inc",
+      "sha256": "49e673db89ba2a2416654bc6bacdd381dba35b80a386c3cfbbde63870f039506",
+      "normalization": "UTF-8 LF"
+    },
+    {
+      "path": "tests/integration/listing-query-plans.sql",
+      "sha256": "d9be791fd3a2adf20c0fdd872ae6651b375df9d4787a7a37efed0a1712f5e8ca",
+      "normalization": "UTF-8 LF"
+    },
+    {
+      "path": "tests/integration/local-api.test.mjs",
+      "sha256": "690a51ac9293355cd6a09bde7c3d69db196e0c7897bd08b8f3f794263f459d12",
+      "normalization": "UTF-8 LF"
+    },
+    {
+      "path": "tests/integration/migration-schema.sql",
+      "sha256": "14df5a192df3bf70b48fa6dd0569b59005bbfdd40d0f56458cb24f4d57533272",
+      "normalization": "UTF-8 LF"
+    },
+    {
+      "path": "tests/integration/public-discovery.test.mjs",
+      "sha256": "36f2f51e570b0e8b23aaca649663d7815f4865edb25b7cea3df72e1ad55854c2",
+      "normalization": "UTF-8 LF"
+    },
+    {
+      "path": "tests/unit/discovery.test.mjs",
+      "sha256": "b13c188e764d8f13ab3ef678fd47e93e027b3dbd640d0439864ac30d146a6ae8",
+      "normalization": "UTF-8 LF"
+    },
+    {
+      "path": "tests/unit/public-listing.test.mjs",
+      "sha256": "b46fb0342815a6c818b2e195e041f1dfaac7b6822f2bba5c88ef01a98c3d140f",
+      "normalization": "UTF-8 LF"
+    }
+  ],
+  "log_digests": [
+    {
+      "path": "test-results/stage6-1/authorization.log",
+      "sha256": "ff7b9fbbf43800c68aacd1775d3205765fe16814ac88bc3e746fad6894d01c21",
+      "normalization": "raw bytes"
+    },
+    {
+      "path": "test-results/stage6-1/backend-units.log",
+      "sha256": "75f746c3aa7b947c790ac75e6bc77443ac81c5fea109ed6f927af72f9d5b04bd",
+      "normalization": "raw bytes"
+    },
+    {
+      "path": "test-results/stage6-1/media-units.log",
+      "sha256": "9909739b2e227b788fb60119f549af8be095f70b83ab7dbcbada7033b4e14999",
+      "normalization": "raw bytes"
+    },
+    {
+      "path": "test-results/stage6-1/backend-types.log",
+      "sha256": "c7365f4213057451f15797bc72152bafe596b40fb3f1172783b3333b4cf2928b",
+      "normalization": "raw bytes"
+    },
+    {
+      "path": "test-results/stage6-1/migrations.log",
+      "sha256": "b160651c2b53aacb478023269e659076e71b4b43f4a8307a32038e5f6e555e30",
+      "normalization": "raw bytes"
+    },
+    {
+      "path": "test-results/stage6-1/migration-history.log",
+      "sha256": "4bf4453e549028b094b3f5d7ed6442541b886ab3410b6a16381ce9981a52ac7b",
+      "normalization": "raw bytes"
+    },
+    {
+      "path": "test-results/stage6-1/pages.log",
+      "sha256": "44b759abe5606448c017f9fb56f550e3f3ee978e634bb4eaeffb5470066a180f",
+      "normalization": "raw bytes"
+    },
+    {
+      "path": "test-results/stage6-1/pages-final.log",
+      "sha256": "71612d8b8c6596d9ff04001032a6586acc6de6a4e8a8b5f771070cb66d9ad3d2",
+      "normalization": "raw bytes"
+    },
+    {
+      "path": "test-results/stage6-1/lint.log",
+      "sha256": "90298be68327a25f0de6913d9c3ccff7bd9731e9df4d70332ba2581afcff4e4f",
+      "normalization": "raw bytes"
+    },
+    {
+      "path": "test-results/stage6-1/openapi.log",
+      "sha256": "98119d3184987364d3744bafd41904abbfcb3c8d12f6525c91f63ff889f08b60",
+      "normalization": "raw bytes"
+    },
+    {
+      "path": "test-results/stage6-1/authorization-fixture-failure.log",
+      "sha256": "e03993a6e5d295248fa9fe6510d220d34eedb246012051bf8865be7848d7ebd6",
+      "normalization": "raw bytes"
+    },
+    {
+      "path": "test-results/stage6-1/authorization-cors-fixture-failure.log",
+      "sha256": "b8884fd82535c697d87b25e2bc15eadc39280ce4fb466471ba3a0c5b1b87461e",
+      "normalization": "raw bytes"
+    },
+    {
+      "path": "test-results/stage6-1/discovery.log",
+      "sha256": "bac05b0ac50f739ab315e60153cd1bf01f8e283265e0f6631a700b4206b93e13",
+      "normalization": "raw bytes"
+    },
+    {
+      "path": "test-results/stage6-1/authorization-wget-probe-failure.log",
+      "sha256": "ddb2f1a4fee24586a320f329a38b7db643bfc9076c52ddfd73df979e90c62bf2",
+      "normalization": "raw bytes"
+    },
+    {
+      "path": "test-results/stage6-1/authorization-nc-pipe-failure.log",
+      "sha256": "4238e261f974f7e13dd83aa8d52c0d670182232fb9ec066fc8ba5647652a4af6",
+      "normalization": "raw bytes"
+    }
+  ]
+}

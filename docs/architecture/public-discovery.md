@@ -1,0 +1,33 @@
+# Public discovery contract — Stage 6.1
+
+These external HTTPS API contracts are implemented locally. The Stage 6.1 handoff records acceptance and deployment status. Pages remains static/mock; real login and uploads remain disabled. No Next.js server route or server action is introduced.
+
+`GET /v1/listings` returns `{data: PublicListing[], meta: {version, request_id, limit, has_more, next_cursor}}`. The data fields match the existing public listing DTO. `GET /v1/listings/{encoded-slug}` returns one identical DTO or `404 LISTING_NOT_FOUND`. Encode the entire slug as one URL segment. The valid slug `filters` and previously accepted long slugs remain usable. Extra path segments return 404; malformed encoding/control characters and detail query parameters return 400. A gateway can reject malformed HTTP/percent syntax before Edge; those transport-level errors use the provider's envelope/headers. The application contract below applies once the request reaches its handler.
+
+| Browse parameter | Meaning |
+| --- | --- |
+| `kind` | `residential` (default) or `shop` |
+| `category` | `pg`, `private_room`, `whole_apartment` for residential; `shop` infers shop if kind omitted |
+| `city_id` or `city` | UUID or exact case-insensitive normalized city name; mutually exclusive |
+| `locality_id` or `locality` | UUID or exact case-insensitive normalized locality name; mutually exclusive |
+| `min_rent`, `max_rent` | Inclusive integer bounds 0–10,000,000; min must not exceed max |
+| `meals` | Residential only: `included`, `available`, `not_included` |
+| `sort` | `recent` (default), `rent_asc`, `rent_desc` |
+| `limit` | Canonical integer 1–50; default 20 |
+| `cursor` | Opaque version 1 base64url UTF-8 cursor from the previous response |
+
+Names are trimmed, repeated spaces collapsed and lowercased, maximum 120 characters; controls/empty names are rejected. Names are bound values, never wildcard SQL. Meals match only the exact normalized approved text `Meals included`, `Meals available`, `Meals not included`; unknown/null descriptions are omitted by an active meals filter. No new meal schema or guesses about arbitrary legacy text are introduced.
+
+Unknown, duplicate, malformed, contradictory or unbounded parameters fail with `400 INVALID_DISCOVERY_QUERY`, including a cursor reused with different normalized filters or sort. Changing the page limit is allowed. Invalid database parameter values are also rejected by the typed RPC. A valid query without matches returns 200 and an empty array, `has_more=false`, `next_cursor=null`; there is no demo fallback. Provider failures or invalid public projections return sanitized `503 LISTINGS_UNAVAILABLE`. Error envelope remains `{error:{code,message,details:{},request_id}}`.
+
+Ordering is `(public_updated_at DESC,id DESC)` for recent, `(monthly_rent ASC,id ASC)` for rent ascending, and `(monthly_rent DESC,id DESC)` for rent descending. The API fetches limit+1 (maximum 51) for lookahead and emits a cursor from the last returned row only when another exists. Cursors preserve PostgreSQL microseconds, bind every filter and contain no private data. They are continuation hints, not authorization credentials; they are intentionally unsigned. Inserts ahead of the cursor do not duplicate or displace unchanged rows on later pages. Concurrent changes to a listing's sort key/visibility can move or remove it; this is live keyset traversal, not a frozen snapshot. Refresh to see newly published rows.
+
+`GET /v1/listing-filters` is the plan's equivalent metadata endpoint, avoiding reservation of an existing listing slug. It accepts only `kind`, `city_id` or `city`, `limit`, `cursor`. Without a city it pages cities; with a city it pages localities, ordered `(normalized_name,id) ASC`. Names, limits, duplicate/unknown rejection and filter-bound UTF-8 cursors follow browse rules. The envelope data is `{kind,categories,meals,sorts,cities,localities}`; metadata adds `mode: cities|localities`. Cities expose only `{id,name,state}`; localities only `{id,name,city_id}`. The inactive branch is an empty array. Only active locations having at least one currently eligible approved listing of the selected kind are offered. Empty/unmatched cities return empty localities. No private inventory counts, candidate-only locations or hidden-only locations are returned.
+
+Every public route executes before session resolution and uses a fresh anonymous Supabase client. Valid/expired/malformed Authorization headers cannot change public visibility or cause an Auth-context dependency. Signed-media/private routes retain their existing authorization paths. PostgreSQL `discover_listings` and `listing_filter_options` are fixed-search-path definer functions granted to anon/authenticated/service_role. Their explicit public projection and `private.public_listing` predicate apply identically to every caller. The internal SQL builder is inaccessible to API roles; only three constant ordering/continuation branches supply SQL syntax, with all user values bound.
+
+Approved schema/version, independent review, active owner/location, current published pointer, live public status and trusted ready photos remain required. Drafts, pending/rejected replacements, hidden/paused/unavailable/archived/deleted content and revoked media never become discovery results. The Edge mapper explicitly projects and validates public facts/photo UUIDs rather than spreading database rows. Owner contact/address, review text, reports, storage paths and auth data are excluded. The existing nine-argument `browse_listings` RPC stays compatible and supplies slug detail through the same predicate.
+
+All these public GET responses, including denials/errors, send `Cache-Control: no-store`. This conservative baseline avoids storing takedowns while Stage 6.3 defines full caching/revalidation behavior; no ETag/CDN lifetime is claimed here. Application CORS continues to use the existing environment allowlist. The local CLI's Kong CORS plugin rewrites response origins to `*`; local acceptance separately probes the application before that proxy, and hosted CORS remains a required deployment check. Public reads use bounded indexed keyset queries; no new per-viewer read-rate limiter is claimed. Two partial kind/recent and kind/rent indexes supplement existing category/location indexes without creating a combination per filter.
+
+Frontend runtime shells, filter controls/pagination consumption and outage UI belong to Stage 6.2, caching policy to 6.3, and shop screen integration to 6.4. This stage neither enables API mode nor real-user sessions/uploads. Future hosted rollout must use successful protected CI, an independently verified encrypted staging backup, staging acceptance and a separate production approval.

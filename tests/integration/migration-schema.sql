@@ -1,5 +1,14 @@
 do $$
 begin
+  if exists(select 1 from unnest(array[
+    'public.discover_listings(integer,text,text,uuid,uuid,integer,integer,text,text,timestamptz,integer,uuid,text,text)',
+    'public.listing_filter_options(text,uuid,text,integer,text,uuid)']) signature
+    cross join unnest(array['anon','authenticated','service_role']) actor
+    where not has_function_privilege(actor,signature,'EXECUTE') or not exists(
+      select 1 from pg_proc where oid=to_regprocedure(signature) and prosecdef and proconfig @> array['search_path=""'])) or
+    exists(select 1 from unnest(array['anon','authenticated','service_role'])actor where has_function_privilege(actor,'private.discovery_query(text)','EXECUTE')) then
+    raise exception 'Public discovery must use fixed definer boundaries with an inaccessible structural SQL helper';
+  end if;
   if not exists(select 1 from pg_trigger where tgrelid='public.audit_events'::regclass
      and tgname='audit_prepare' and tgenabled='O') or
      not exists(select 1 from pg_trigger where tgrelid='public.audit_events'::regclass and tgname='audit_immutable' and tgenabled='O') or
@@ -164,6 +173,7 @@ begin
       ('enquiries_student_idx', false), ('enquiries_owner_idx', false),
       ('listing_reports_queue_idx', false), ('audit_events_entity_history_idx', false),
       ('audit_events_history_idx', false), ('audit_events_request_idx', false), ('listings_owner_slug_idx', true),
+      ('listings_discovery_recent_idx', false), ('listings_discovery_rent_idx', false),
       ('one_open_enquiry_per_student_listing', true), ('one_open_report_per_student_listing', true)
     ) as expected(name, partial_unique)
     where not exists (

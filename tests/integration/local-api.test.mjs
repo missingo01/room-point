@@ -19,8 +19,9 @@ test("API health identifies the Room Point service", async () => {
   assert.deepEqual((await response.json()).data, { status: "ok", service: "room-point-api" });
 });
 
-test("browse keeps draft fixtures private and caps page size", async () => {
-  const response = await request("listings?limit=300");
+test("browse keeps draft fixtures private and strictly bounds page size", async () => {
+  assert.equal((await request("listings?limit=300")).status, 400);
+  const response = await request("listings?limit=50");
   assert.equal(response.status, 200);
   const { data, meta } = await response.json();
   assert.deepEqual(data, []);

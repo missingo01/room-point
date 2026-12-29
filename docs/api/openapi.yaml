@@ -20,11 +20,25 @@ paths:
   /v1/listings:
     get:
       security: []
+      description: >-
+        Anonymous approved-only discovery, default residential; category shop infers the separate shop domain.
+        Unknown/duplicate/contradictory parameters fail 400. Exact normalized names are not wildcards.
+        Meals match only the three canonical approved descriptions. Recent order is timestamp/id descending;
+        rent sorts use rent/id in the same direction. Cursors bind all filters, preserve microseconds and
+        allow page-limit changes. All replies/errors are no-store. No Auth-context or service client is used.
       parameters:
         - {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 50, default: 20}}
-        - {name: cursor, in: query, schema: {type: string}}
+        - {name: cursor, in: query, schema: {type: string, maxLength: 2048}}
+        - {name: kind, in: query, schema: {type: string, enum: [residential, shop], default: residential}}
         - {name: category, in: query, schema: {type: string, enum: [pg, private_room, whole_apartment, shop]}}
-        - {name: locality, in: query, schema: {type: string}}
+        - {name: city_id, in: query, schema: {type: string, format: uuid}, description: Mutually exclusive with city}
+        - {name: city, in: query, schema: {type: string, minLength: 1, maxLength: 120}}
+        - {name: locality_id, in: query, schema: {type: string, format: uuid}, description: Mutually exclusive with locality}
+        - {name: locality, in: query, schema: {type: string, minLength: 1, maxLength: 120}}
+        - {name: min_rent, in: query, schema: {type: integer, minimum: 0, maximum: 10000000}}
+        - {name: max_rent, in: query, schema: {type: integer, minimum: 0, maximum: 10000000}}
+        - {name: meals, in: query, schema: {type: string, enum: [included, available, not_included]}, description: Residential only}
+        - {name: sort, in: query, schema: {type: string, enum: [recent, rent_asc, rent_desc], default: recent}}
       responses:
         '200':
           description: Cursor-paginated approved revision projection; pending edits do not change public content or sort time. Photo IDs require the signed-media route. No owner, storage path or review-note fields.
@@ -34,9 +48,41 @@ paths:
                 type: object
                 required: [data, meta]
                 properties:
-                  data: {type: array, items: {$ref: '#/components/schemas/PublicListing'}}
-                  meta: {type: object, description: 'limit, has_more, next_cursor, request_id and version'}
-        '503': {description: Backend unavailable}
+                  data: {type: array, maxItems: 50, items: {$ref: '#/components/schemas/PublicListing'}}
+                  meta: {$ref: '#/components/schemas/DiscoveryMeta'}
+        '400': {description: INVALID_DISCOVERY_QUERY - invalid filters or cursor}
+        '503': {description: LISTINGS_UNAVAILABLE - sanitized provider/projection failure}
+  /v1/listing-filters:
+    get:
+      security: []
+      description: >-
+        Equivalent filter metadata route, leaving the valid listing slug filters unreserved.
+        Pages active cities with currently public listings of kind; a city selector pages its localities.
+        Order is normalized name/id ascending. Cursor binds mode/kind/city. Unknown or duplicate filters
+        fail 400. No private counts or candidate-only/hidden-only locations. All responses are no-store.
+      parameters:
+        - {name: kind, in: query, schema: {type: string, enum: [residential, shop], default: residential}}
+        - {name: city_id, in: query, schema: {type: string, format: uuid}, description: Mutually exclusive with city}
+        - {name: city, in: query, schema: {type: string, minLength: 1, maxLength: 120}}
+        - {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 50, default: 20}}
+        - {name: cursor, in: query, schema: {type: string, maxLength: 2048}}
+      responses:
+        '200':
+          description: 'data contains kind/categories/meals/sorts and cities [{id,name,state}] or localities [{id,name,city_id}]; inactive branch is []. meta contains mode,limit,has_more,next_cursor,request_id,version.'
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data, meta]
+                properties:
+                  data: {$ref: '#/components/schemas/ListingFilterCatalog'}
+                  meta:
+                    allOf:
+                      - {$ref: '#/components/schemas/DiscoveryMeta'}
+                      - {type: object, required: [mode]}
+        '400': {description: INVALID_DISCOVERY_QUERY}
+        '503': {description: LISTINGS_UNAVAILABLE}
   /v1/listings/{slug}:
     get:
       security: []
@@ -44,6 +90,7 @@ paths:
         - {name: slug, in: path, required: true, schema: {type: string}}
       responses:
         '200': {description: Same approved PublicListing projection as browse}
+        '400': {description: Invalid slug encoding/control characters or unexpected query parameters}
         '404': {description: No eligible published revision}
         '503': {description: Backend unavailable}
   /v1/listings/{id}/enquiries:
@@ -249,6 +296,48 @@ components:
       scheme: bearer
       bearerFormat: JWT
   schemas:
+    DiscoveryMeta:
+      type: object
+      additionalProperties: false
+      required: [request_id, version, limit, has_more, next_cursor]
+      properties:
+        request_id: {type: string, format: uuid}
+        version: {type: string, enum: [v1]}
+        limit: {type: integer, minimum: 1, maximum: 50}
+        has_more: {type: boolean}
+        next_cursor: {type: string, nullable: true, maxLength: 2048}
+        mode: {type: string, enum: [cities, localities]}
+    ListingFilterCatalog:
+      type: object
+      additionalProperties: false
+      required: [kind, categories, meals, sorts, cities, localities]
+      properties:
+        kind: {type: string, enum: [residential, shop]}
+        categories: {type: array, maxItems: 3, items: {type: string, enum: [pg, private_room, whole_apartment, shop]}}
+        meals: {type: array, maxItems: 3, items: {type: string, enum: [included, available, not_included]}}
+        sorts: {type: array, maxItems: 3, items: {type: string, enum: [recent, rent_asc, rent_desc]}}
+        cities:
+          type: array
+          maxItems: 50
+          items:
+            type: object
+            additionalProperties: false
+            required: [id, name, state]
+            properties:
+              id: {type: string, format: uuid}
+              name: {type: string, minLength: 1, maxLength: 120}
+              state: {type: string, minLength: 1, maxLength: 120}
+        localities:
+          type: array
+          maxItems: 50
+          items:
+            type: object
+            additionalProperties: false
+            required: [id, name, city_id]
+            properties:
+              id: {type: string, format: uuid}
+              name: {type: string, minLength: 1, maxLength: 120}
+              city_id: {type: string, format: uuid}
     ModerationDecisionInput:
       type: object
       additionalProperties: false

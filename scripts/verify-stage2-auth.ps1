@@ -1,12 +1,13 @@
 #Requires -Version 7.4
 [CmdletBinding()]
-param([switch]$VerifyDatabasePolicies, [switch]$MediaOnly, [switch]$MediaSecurityOnly, [switch]$ModerationOnly)
+param([switch]$VerifyDatabasePolicies, [switch]$MediaOnly, [switch]$MediaSecurityOnly, [switch]$ModerationOnly, [switch]$DiscoveryOnly)
 
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 if($MediaSecurityOnly -and -not $VerifyDatabasePolicies){throw 'Media security acceptance requires the disposable Edge/Storage database stack.'}
 if($ModerationOnly -and -not $VerifyDatabasePolicies){throw 'Moderation acceptance requires the disposable Edge/database stack.'}
-if(@($MediaOnly,$MediaSecurityOnly,$ModerationOnly).Where({$_}).Count -gt 1){throw 'Choose only one focused acceptance suite.'}
+if($DiscoveryOnly -and -not $VerifyDatabasePolicies){throw 'Discovery acceptance requires the disposable Edge/database stack.'}
+if(@($MediaOnly,$MediaSecurityOnly,$ModerationOnly,$DiscoveryOnly).Where({$_}).Count -gt 1){throw 'Choose only one focused acceptance suite.'}
 $root = Split-Path -Parent $PSScriptRoot
 $workspace = [IO.Directory]::CreateTempSubdirectory('room-point-auth-').FullName
 $configDir = Join-Path $workspace 'supabase'
@@ -34,7 +35,7 @@ try {
   foreach ($name in @('migrations', 'seed.sql', 'tests', 'functions')) {
     Copy-Item -LiteralPath (Join-Path $root "supabase/$name") -Destination $configDir -Recurse
   }
-  "ROOM_POINT_PUBLIC_SUPABASE_URL=http://127.0.0.1:$($ports[0])`nRETENTION_CRON_SECRET=$rpMediaSecret" | Set-Content -LiteralPath (Join-Path $configDir 'functions/.env')
+  "ROOM_POINT_PUBLIC_SUPABASE_URL=http://127.0.0.1:$($ports[0])`nCORS_ALLOWED_ORIGINS=http://localhost:3001`nRETENTION_CRON_SECRET=$rpMediaSecret" | Set-Content -LiteralPath (Join-Path $configDir 'functions/.env')
   @"
 project_id = "$project"
 [api]
@@ -116,10 +117,23 @@ select jsonb_build_object(
   }
   Push-Location -LiteralPath $root
   try {
-    if ($ModerationOnly) { node --test --test-concurrency=1 tests/integration/moderation-queue.test.mjs tests/integration/moderation-decisions.test.mjs tests/integration/publication-transaction.test.mjs tests/integration/revision-safety.test.mjs tests/integration/audit-history.test.mjs }
+    if ($DiscoveryOnly) { node --test tests/integration/public-discovery.test.mjs }
+    elseif ($ModerationOnly) { node --test --test-concurrency=1 tests/integration/moderation-queue.test.mjs tests/integration/moderation-decisions.test.mjs tests/integration/publication-transaction.test.mjs tests/integration/revision-safety.test.mjs tests/integration/audit-history.test.mjs }
     elseif ($MediaSecurityOnly) { node --test --test-concurrency=1 tests/integration/media-security.test.mjs }
     elseif ($MediaOnly) { node --test --test-concurrency=1 tests/integration/media-upload.test.mjs }
-    else { npm run test:auth:integration }
+    else {
+      npm run test:auth:integration
+      $rpPreviousGateway=$env:ROOM_POINT_TEST_GATEWAY
+      $rpPreviousHealthKey=$env:ROOM_POINT_LOCAL_HEALTH_KEY
+      try {
+        $env:ROOM_POINT_TEST_GATEWAY=$env:ROOM_POINT_AUTH_TEST_GATEWAY
+        $env:ROOM_POINT_LOCAL_HEALTH_KEY=$env:ROOM_POINT_AUTH_TEST_ANON_KEY
+        npm run test:api
+      } finally {
+        $env:ROOM_POINT_TEST_GATEWAY=$rpPreviousGateway
+        $env:ROOM_POINT_LOCAL_HEALTH_KEY=$rpPreviousHealthKey
+      }
+    }
   } finally { Pop-Location }
 } finally {
   $env:ROOM_POINT_AUTH_TEST_GATEWAY = $oldGateway

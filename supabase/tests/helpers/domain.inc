@@ -15,7 +15,7 @@ begin
   processing_state='ready',width=640,height=480,checksum=repeat('a',64) where id=m.id;
 end;$$;
 
-create or replace function pg_temp.publish_fixture(p_listing uuid,p_revision uuid default null,p_media uuid default null)
+create or replace function pg_temp.publish_fixture(p_listing uuid,p_revision uuid default null,p_media uuid default null,p_public_time timestamptz default now())
 returns uuid language plpgsql as $$
 declare l public.listings; r uuid := coalesce(p_revision,gen_random_uuid()); m uuid := coalesce(p_media,gen_random_uuid());
   reviewer uuid := 'e1300000-0000-4000-8000-000000000099'; snapshot jsonb;
@@ -26,7 +26,7 @@ begin
     perform private.grant_staff_membership(reviewer,'moderator',null,'Synthetic listing fixture reviewer','TEST-PHASE3'); end if;
   snapshot := jsonb_build_object('title',l.title,'description',l.description,'kind',l.kind,'category',l.category,
     'city_id',l.city_id,'locality_id',l.locality_id,'monthly_rent',l.monthly_rent,'security_deposit',l.security_deposit,
-    'occupancy',coalesce(l.occupancy,'Single'),'bedrooms',coalesce(l.bedrooms,'1'),
+    'occupancy',coalesce(l.occupancy,'Single'),'bedrooms',coalesce(l.bedrooms,'1'),'meals',l.meals,'furnishing',l.furnishing,
     'amenities',l.amenities,'house_rules',l.house_rules,'availability',l.availability,
     'available_from',l.available_from,'authorization_attested',true,
     'shop_category',case when l.kind='shop' then 'Synthetic shop' else null end,
@@ -46,7 +46,7 @@ begin
   perform pg_temp.attest_media_fixture(m);
   update public.listing_revisions set status='approved' where id=r;
   update public.listings set status=case when availability='unavailable' then 'unavailable' else 'published' end,
-    published_revision_id=r,public_updated_at=now(),
+    published_revision_id=r,public_updated_at=p_public_time,
     published_at=coalesce(published_at,now()) where id=l.id;
   return r;
 end;

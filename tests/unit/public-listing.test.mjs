@@ -4,7 +4,7 @@ import { publicListing } from "../../supabase/functions/_shared/public-listing.t
 
 const row = { id: crypto.randomUUID(), slug: "synthetic-listing", kind: "residential", category: "pg",
   title: "Approved snapshot", city_name: "Synthetic city", locality_name: "Synthetic locality",
-  monthly_rent: 5000, security_deposit: 0, availability: "available_now", reviewed_for_publication: true,
+  monthly_rent: 5000, security_deposit: 0, amenities: [], house_rules: [], description: "Synthetic approved listing description.", availability: "available_now", reviewed_for_publication: true,
   approved_photo_ids: [crypto.randomUUID()], updated_at: "2026-12-27T04:00:00Z" };
 
 test("public response explicitly projects fields and excludes privileged canaries", () => {
@@ -19,8 +19,10 @@ test("public response explicitly projects fields and excludes privileged canarie
 
 test("public response fails closed for unreviewed, unavailable, photo-less or mismatched rows", () => {
   for (const invalid of [{ reviewed_for_publication: false }, { availability: "unavailable" },
-    { approved_photo_ids: [] }, { category: "shop" }, { monthly_rent: 0 }, { updated_at: null }]) {
+    { approved_photo_ids: [] }, { approved_photo_ids: ["bad"] }, { id: "bad" }, { title: {} }, { description: null }, { amenities: [42] },
+    { category: "shop" }, { monthly_rent: 0 }, { updated_at: null }]) {
     assert.throws(() => publicListing({ ...row, ...invalid }), /INVALID_PUBLIC_PROJECTION/);
   }
   assert.equal(publicListing({ ...row, kind: "shop", category: "shop" }).category, "shop");
+  assert.equal(publicListing({ ...row, title: "🙂".repeat(100) }).title, "🙂".repeat(100), "text bounds count PostgreSQL characters, not UTF-16 units");
 });

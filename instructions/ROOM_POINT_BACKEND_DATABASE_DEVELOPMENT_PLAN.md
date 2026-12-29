@@ -1,5 +1,7 @@
 # Room Point Backend and Database Development Plan
 
+**Current local Stage 6.1 — 29 December 2026 UTC:** Public browse/detail and paginated filter metadata are implemented and 100% locally accepted. Required acceptance passed 25 backend/11 Auth units, 784 rollback policies/fourteen files, 162 real integration nodes and five legacy API tests, with zero failures/skips and all 47 publication cases retained. Fresh seventeen-migration, previous/original upgrade and repeat preservation, strict application lint, twenty measured query plans, fifteen media units, static Pages boundaries and source-secret scan passed. Publishing/protected staging rollout is pending explicit approval; the hosted Stage 5.5/Phase 4 checkpoints below are unchanged. Real login/uploads remain disabled, Pages remains mock and Stages 6.2–6.4 remain pending. [Stage 6.1 handoff and evidence](ROOM_POINT_PHASE_6_STAGE_6_1_PUBLIC_DISCOVERY.md).
+
 **Document name:** ROOM_POINT_BACKEND_DATABASE_DEVELOPMENT_PLAN.md  
 **Project:** Room Point  
 **Frontend display name:** Roommx  
@@ -1036,13 +1038,13 @@ Do not log:
 
 ## Stage 6.1 — Public browse API
 
-Proposed API contract:
+Implemented local API contract (protected hosted rollout pending):
 
 - GET /v1/listings
 - GET /v1/listings/{slug}
-- GET /v1/listings/filters or an equivalent metadata endpoint
+- GET /v1/listing-filters (equivalent metadata endpoint; preserves the valid `filters` listing slug)
 
-These are proposed contracts and do not exist until implemented.
+The strict anonymous contract, residential/shop selection, approved-only location metadata, filters, keysets, explicit projection and conservative no-store behavior are implemented. See the [API contract](../docs/architecture/public-discovery.md) and [Stage 6.1 acceptance/release record](ROOM_POINT_PHASE_6_STAGE_6_1_PUBLIC_DISCOVERY.md) for verification status and the exact deployment boundary. Frontend runtime shells, cache policy and shop screen integration remain Stages 6.2–6.4. Real login/uploads remain disabled and production is unchanged.
 
 The browse API should support:
 

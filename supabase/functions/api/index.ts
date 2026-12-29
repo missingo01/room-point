@@ -1,12 +1,13 @@
 import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.57.4";
 import { publicListing as mapListing } from "../_shared/public-listing.ts";
-import { listingPageLimit, stringField } from "../_shared/validation.ts";
+import { stringField } from "../_shared/validation.ts";
 import { authorizationContext, bearerCredential, expectedVersion, type AuthorizationContext } from "../_shared/authorization.ts";
 import { mediaJson } from "../_shared/media/io.ts";
 import { uploadInput } from "../_shared/media/policy.ts";
 import { moderationCursor, moderationQuery, moderationQueueItem } from "../_shared/moderation-queue.ts";
 import { decisionKeys, moderationDecisionInput, moderationDecisionResult } from "../_shared/moderation-decision.ts";
 import { auditCursor, auditItem, auditQuery, correlationId } from "../_shared/audit-history.ts";
+import { catalogCursor, catalogItem, catalogQuery, discoveryCursor, discoveryQuery, filterChoices } from "../_shared/discovery.ts";
 
 const jsonHeaders = { "Content-Type": "application/json; charset=utf-8", "Vary": "Origin" };
 const apiVersion = "v1";
@@ -34,6 +35,7 @@ function responseHeaders(request: Request, extra?: HeadersInit) {
   new Headers(extra).forEach((value, key) => headers.set(key, value));
   // Include denials and failures: staff queue responses must never be cached.
   if (/^\/(?:api\/)?v1\/moderation(?:\/|$)/.test(new URL(request.url).pathname)) headers.set("Cache-Control", "private, no-store");
+  if (/^\/(?:api\/)?v1\/(?:listings|listing-filters)(?:\/|$)/.test(new URL(request.url).pathname) && request.method === "GET") headers.set("Cache-Control", "no-store");
   return headers;
 }
 
@@ -103,51 +105,52 @@ async function hash(value: unknown) {
   return Array.from(new Uint8Array(digest)).map((byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
-function cursorDecode(value: string | null) {
-  if (!value) return null;
+function discoveryFailure(request: Request, error: { code?: string }) {
+  return ["22023", "22P02", "22007", "22008"].includes(error.code || "")
+    ? fail(request, 400, "INVALID_DISCOVERY_QUERY", "Choose valid listing filters or a cursor.")
+    : fail(request, 503, "LISTINGS_UNAVAILABLE", "Listings are temporarily unavailable.");
+}
+async function publicListings(request: Request) {
+  let q;
+  try { q = discoveryQuery(new URL(request.url).searchParams); }
+  catch { return fail(request, 400, "INVALID_DISCOVERY_QUERY", "Choose valid listing filters or a cursor."); }
+  const { data, error } = await database().rpc("discover_listings", { p_limit: q.limit + 1, p_kind: q.kind, p_category: q.category,
+    p_city_id: q.city_id, p_locality_id: q.locality_id, p_city_name: q.city, p_locality_name: q.locality,
+    p_min_rent: q.min_rent, p_max_rent: q.max_rent, p_meals: q.meals, p_sort: q.sort,
+    p_before_time: q.before?.updated_at || null, p_before_rent: q.before?.rent ?? null, p_before_id: q.before?.id || null });
+  if (error) return discoveryFailure(request, error);
   try {
-    const decoded = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(value), (char) => char.charCodeAt(0))));
-    return typeof decoded?.updated_at === "string" && typeof decoded?.id === "string" ? decoded as { updated_at: string; id: string } : null;
-  } catch { return null; }
+    if (!Array.isArray(data) || data.length > q.limit + 1) throw new Error();
+    const rows = data as Record<string, unknown>[], items = rows.map(mapListing), more = items.length > q.limit;
+    if (items.some(row => row.kind !== q.kind || (q.category !== null && row.category !== q.category))) throw new Error();
+    return ok(request, items.slice(0, q.limit), 200, undefined, { limit: q.limit, has_more: more,
+      next_cursor: more ? discoveryCursor(rows[q.limit - 1], q) : null });
+  } catch { return fail(request, 503, "LISTINGS_UNAVAILABLE", "Listings are temporarily unavailable."); }
+}
+async function publicFilters(request: Request) {
+  let q;
+  try { q = catalogQuery(new URL(request.url).searchParams); }
+  catch { return fail(request, 400, "INVALID_DISCOVERY_QUERY", "Choose valid location filters or a cursor."); }
+  const { data, error } = await database().rpc("listing_filter_options", { p_kind: q.kind, p_city_id: q.city_id, p_city_name: q.city,
+    p_limit: q.limit + 1, p_after_name: q.after?.sort_name || null, p_after_id: q.after?.id || null });
+  if (error) return discoveryFailure(request, error);
+  try {
+    if (!Array.isArray(data) || data.length > q.limit + 1) throw new Error();
+    const rows = data as Record<string, unknown>[], items = rows.map(row => catalogItem(row, q)), more = items.length > q.limit;
+    return ok(request, { ...filterChoices(q.kind), cities: q.mode === "cities" ? items.slice(0, q.limit) : [],
+      localities: q.mode === "localities" ? items.slice(0, q.limit) : [] }, 200, undefined,
+    { mode: q.mode, limit: q.limit, has_more: more, next_cursor: more ? catalogCursor(rows[q.limit - 1], q) : null });
+  } catch { return fail(request, 503, "LISTINGS_UNAVAILABLE", "Listings are temporarily unavailable."); }
 }
 
-function cursorEncode(value: { updated_at: string; id: string } | null) {
-  return value ? btoa(JSON.stringify(value)) : null;
-}
-
-async function publicListings(request: Request, admin: SupabaseClient) {
-  admin = database();
-  const url = new URL(request.url);
-  const limit = listingPageLimit(url.searchParams.get("limit"));
-  const cursor = cursorDecode(url.searchParams.get("cursor"));
-  const categoryValue = url.searchParams.get("category");
-  const category = ["pg", "private_room", "whole_apartment", "shop"].includes(categoryValue || "") ? categoryValue : null;
-  let localityIds: string[] | null = null;
-  const locality = url.searchParams.get("locality");
-  if (locality) {
-    const { data: rows, error } = await admin.from("localities").select("id").ilike("name", `%${locality}%`).eq("active", true);
-    if (error) return fail(request, 503, "LISTINGS_UNAVAILABLE", "Listings are temporarily unavailable.");
-    localityIds = (rows || []).map((row) => row.id as string);
-    if (!localityIds.length) return ok(request, [], 200, undefined, { limit, has_more: false, next_cursor: null });
-  }
-  const { data, error } = await admin.rpc("browse_listings", {
-    p_limit: limit + 1, p_category: category, p_locality_ids: localityIds,
-    p_before_time: cursor?.updated_at || null, p_before_id: cursor?.id || null,
-  });
+async function listingBySlug(request: Request, slug: string) {
+  if (!slug || /[\x00-\x1f\x7f]/.test(slug) || new URL(request.url).search) return fail(request, 400, "INVALID_DISCOVERY_QUERY", "Choose a valid listing URL.");
+  const { data, error } = await database().rpc("browse_listings", { p_slug: slug, p_limit: 1 });
   if (error) return fail(request, 503, "LISTINGS_UNAVAILABLE", "Listings are temporarily unavailable.");
-  const rows = (data || []) as Record<string, unknown>[];
-  const hasMore = rows.length > limit;
-  const visible = rows.slice(0, limit);
-  const next = hasMore ? visible[visible.length - 1] : null;
-  return ok(request, visible.map(mapListing), 200, undefined, { limit, has_more: hasMore, next_cursor: next ? cursorEncode({ updated_at: String(next.updated_at), id: String(next.id) }) : null });
-}
-
-async function listingBySlug(request: Request, admin: SupabaseClient, slug: string) {
-  admin = database();
-  const { data, error } = await admin.rpc("browse_listings", { p_slug: slug, p_limit: 1 });
-  if (error) return fail(request, 503, "LISTINGS_UNAVAILABLE", "Listings are temporarily unavailable.");
-  if (!data?.length) return fail(request, 404, "LISTING_NOT_FOUND", "The listing could not be found.");
-  return ok(request, mapListing(data[0] as Record<string, unknown>));
+  if (!Array.isArray(data) || data.length > 1) return fail(request, 503, "LISTINGS_UNAVAILABLE", "Listings are temporarily unavailable.");
+  if (!data.length) return fail(request, 404, "LISTING_NOT_FOUND", "The listing could not be found.");
+  try { const item = mapListing(data[0] as Record<string, unknown>); if (item.slug !== slug) throw new Error(); return ok(request, item); }
+  catch { return fail(request, 503, "LISTINGS_UNAVAILABLE", "Listings are temporarily unavailable."); }
 }
 
 async function requireRole(request: Request, _admin: SupabaseClient, user: User, role: "student" | "owner") {
@@ -432,13 +435,21 @@ Deno.serve(async (request) => {
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: responseHeaders(request) });
   const url = new URL(request.url);
   const path = url.pathname.replace(/^\/api/, "").replace(/\/$/, "") || "/";
-  const { admin } = clients(request);
   if (path === `/${apiVersion}/health` && request.method === "GET") return ok(request, { status: "ok", service: "room-point-api" });
   try {
+    // Public discovery never resolves a session or uses the service credential.
+    if (path === `/${apiVersion}/listings` && request.method === "GET") return await publicListings(request);
+    if (path === `/${apiVersion}/listing-filters` && request.method === "GET") return await publicFilters(request);
+    const detail = path.match(/^\/v1\/listings\/([^/]+)$/);
+    if (detail && request.method === "GET") {
+      let slug: string;
+      try { slug = decodeURIComponent(detail[1]); } catch { return fail(request, 400, "INVALID_DISCOVERY_QUERY", "Choose a valid listing URL."); }
+      return await listingBySlug(request, slug);
+    }
+    if (path.startsWith(`/${apiVersion}/listings/`) && request.method === "GET") return fail(request, 404, "NOT_FOUND", "The requested API resource was not found.");
+    const { admin } = clients(request);
     const maybeUser = await authenticated(request, admin, false);
     if (maybeUser instanceof Response) return maybeUser;
-    if (path === `/${apiVersion}/listings` && request.method === "GET") return publicListings(request, admin);
-    if (path.startsWith(`/${apiVersion}/listings/`) && request.method === "GET" && !path.endsWith("/enquiries") && !path.endsWith("/reports")) return listingBySlug(request, admin, decodeURIComponent(path.split("/")[3] || ""));
     if (path.startsWith(`/${apiVersion}/media/`) && request.method === "GET") return signedMedia(request, admin, maybeUser, path.split("/")[3] || "");
     const protectedUser = maybeUser || await authenticated(request, admin, true);
     if (protectedUser instanceof Response) return protectedUser;

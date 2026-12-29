@@ -83,7 +83,25 @@ begin
  if not matched then raise exception 'Public query % did not use expected index: %',label,plan; end if;
  return jsonb_build_object('query',label,'expected_indexes',expected_indexes,'plan',plan);
 end;$$;
-select pg_temp.assert_public_plan('public recent',array['listings_public_recent_idx']);
+create function pg_temp.assert_discovery_plan(label text,sort text,expected_indexes text[],city uuid default null,
+ category text default null,min_rent integer default null,max_rent integer default null,meals text default null)
+returns jsonb language plpgsql as $$
+declare plan jsonb; idx text; matched boolean:=false;
+begin
+ execute 'explain (analyze,buffers,format json) '||private.discovery_query(sort) into plan using
+  'residential',category,city,null::uuid,min_rent,max_rent,meals,null::timestamptz,null::integer,null::uuid,21,null::text,null::text;
+ foreach idx in array expected_indexes loop
+  if plan::text like '%'||idx||'%' then matched:=true; end if;
+ end loop;
+ if not matched then raise exception 'Discovery query % did not use expected index: %',label,plan; end if;
+ return jsonb_build_object('query',label,'expected_indexes',expected_indexes,'plan',plan);
+end;$$;
+select pg_temp.assert_discovery_plan('discovery recent','recent',array['listings_discovery_recent_idx','listings_public_recent_idx']);
+select pg_temp.assert_discovery_plan('discovery rent ascending','rent_asc',array['listings_discovery_rent_idx']);
+select pg_temp.assert_discovery_plan('discovery rent descending','rent_desc',array['listings_discovery_rent_idx']);
+select pg_temp.assert_discovery_plan('discovery location and rent','rent_asc',array['listings_public_location_rent_idx','listings_discovery_rent_idx'],md5('phase3-plan-city:1')::uuid,null,4000,6000);
+select pg_temp.assert_discovery_plan('discovery category','recent',array['listings_public_category_idx','listings_discovery_recent_idx'],null,'private_room');
+select pg_temp.assert_public_plan('public recent',array['listings_public_recent_idx','listings_discovery_recent_idx']);
 select pg_temp.assert_public_plan('public category',array['listings_public_category_idx'],'private_room');
 select pg_temp.assert_public_plan('public location/rent',array['listings_public_location_rent_idx'],
  null,array[md5('phase3-plan-locality:1')::uuid],null,md5('phase3-plan-city:1')::uuid,4000,6000);

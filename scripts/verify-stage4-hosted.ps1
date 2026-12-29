@@ -29,7 +29,7 @@ select (select max(version) from supabase_migrations.schema_migrations) latest,
  (select count(*) from public.enquiries) enquiries,(select count(*) from public.listing_reports) reports,
  (select count(*) from public.staff_memberships) staff,(select count(*) from storage.objects) storage_objects;
 '@
-  if ($rpBoundary.latest -ne '20261228150000' -or -not $rpBoundary.base_private -or
+  if ($rpBoundary.latest -ne '20261229043000' -or -not $rpBoundary.base_private -or
     -not $rpBoundary.projection_granted -or -not $rpBoundary.validated_links -or
     -not $rpBoundary.browser_writer_denied -or -not $rpBoundary.private_bucket) { throw 'Hosted schema boundary failed.' }
   if ($Environment -eq 'production' -and ($rpBoundary.auth_users -ne 0 -or $rpBoundary.listings -ne 0 -or
@@ -93,9 +93,22 @@ select has_function_privilege('authenticated','public.audit_history(integer,text
  to_regclass('public.audit_events_request_idx') is not null correlation_index;
 '@
   if (@($rpHistory.PSObject.Properties | Where-Object { -not $_.Value }).Count) { throw 'Hosted Stage 5.5 history grant/trigger/index boundary failed.' }
+  $rpDiscovery=Invoke-RpQuery @'
+select not exists(select 1 from unnest(array[
+ 'public.discover_listings(integer,text,text,uuid,uuid,integer,integer,text,text,timestamptz,integer,uuid,text,text)',
+ 'public.listing_filter_options(text,uuid,text,integer,text,uuid)']) signature
+ cross join unnest(array['anon','authenticated','service_role']) actor
+ where not has_function_privilege(actor,signature,'EXECUTE') or not exists(
+  select 1 from pg_proc where oid=to_regprocedure(signature) and prosecdef and proconfig @> array['search_path=""'])) safe_rpcs,
+ not exists(select 1 from unnest(array['anon','authenticated','service_role']) actor where has_function_privilege(actor,'private.discovery_query(text)','EXECUTE')) private_builder,
+ (select count(*)=2 from pg_index where indexrelid in('public.listings_discovery_recent_idx'::regclass,'public.listings_discovery_rent_idx'::regclass)
+  and indisvalid and indisready and indpred is not null) discovery_indexes;
+'@
+  if (@($rpDiscovery.PSObject.Properties | Where-Object { -not $_.Value }).Count) { throw 'Hosted Stage 6.1 discovery boundary failed.' }
   if ($RunPolicyTests) {
     $rpHelper=Get-Content -LiteralPath (Join-Path $rpRoot 'supabase/tests/helpers/domain.inc') -Raw
     $rpQueueHelper=Get-Content -LiteralPath (Join-Path $rpRoot 'supabase/tests/helpers/moderation.inc') -Raw
+    $rpDiscoveryHelper=Get-Content -LiteralPath (Join-Path $rpRoot 'supabase/tests/helpers/discovery.inc') -Raw
     $rpPolicyFiles=@()
     foreach ($rpTest in Get-ChildItem -LiteralPath (Join-Path $rpRoot 'supabase/tests') -Filter '*.sql' | Sort-Object Name) {
       $rpSql=Get-Content -LiteralPath $rpTest.FullName -Raw
@@ -104,6 +117,7 @@ select has_function_privilege('authenticated','public.audit_history(integer,text
       if ($rpSql -notmatch '(?im)^set local role postgres;') { throw 'Hosted test adapter did not set the operator role.' }
       $rpSql=$rpSql.Replace('\ir helpers/domain.inc',$rpHelper)
       $rpSql=$rpSql.Replace('\ir helpers/moderation.inc',$rpQueueHelper)
+      $rpSql=$rpSql.Replace('\ir helpers/discovery.inc',$rpDiscoveryHelper)
       if ($rpSql -match '(?im)^\s*\\ir\s') { throw 'A policy helper was not inlined for hosted execution.' }
       $rpFile=Join-Path $rpTemp $rpTest.Name
       [IO.File]::WriteAllText($rpFile,$rpSql,[Text.UTF8Encoding]::new($false))
@@ -116,11 +130,11 @@ select has_function_privilege('authenticated','public.audit_history(integer,text
       $rpExit=$LASTEXITCODE
     } finally { $PSNativeCommandUseErrorActionPreference=$rpNativePreference }
     $rpText=$rpOutput -join "`n"
-    if ($rpExit -ne 0 -or $rpText -notmatch 'Tests=711\b' -or $rpText -notmatch 'Result: PASS') {
+    if ($rpExit -ne 0 -or $rpText -notmatch 'Tests=784\b' -or $rpText -notmatch 'Result: PASS') {
       $rpSummary=($rpOutput|Where-Object { $_ -match 'not ok|Failed|ERROR|Non-zero|Files=|Result:' }) -join "`n"
-      throw "Hosted pgTAP did not pass all 711 assertions. $rpSummary"
+      throw "Hosted pgTAP did not pass all 784 assertions. $rpSummary"
     }
-    Write-Output 'Hosted staging: all 711 pgTAP assertions in thirteen files passed and rolled back.'
+    Write-Output 'Hosted staging: all 784 pgTAP assertions in fourteen files passed and rolled back.'
     $rpAfter=Invoke-RpQuery 'select (select count(*) from auth.users) auth_users,(select count(*) from public.listings) listings,(select count(*) from public.staff_memberships) staff;'
     if ($rpAfter.auth_users -ne $rpBoundary.auth_users -or $rpAfter.listings -ne $rpBoundary.listings -or $rpAfter.staff -ne $rpBoundary.staff) {
       throw 'Hosted rollback did not preserve environment fixture counts.'
@@ -138,6 +152,18 @@ select has_function_privilege('authenticated','public.audit_history(integer,text
     $rpResponse=Invoke-WebRequest "$rpBase$rpPath" -Headers $rpHeaders -SkipHttpErrorCheck -TimeoutSec 25
     if ($rpResponse.StatusCode -ne 200) { throw "Hosted health failed: $rpPath" }
     if ($rpPath.EndsWith('/listings') -and @(($rpResponse.Content|ConvertFrom-Json).data).Count -ne 0) { throw 'Expected no public fixtures.' }
+  }
+  foreach ($rpPath in @('listings?kind=shop','listing-filters','listing-filters?kind=shop')) {
+    $rpResponse=Invoke-WebRequest "$rpBase/functions/v1/api/v1/$rpPath" -Headers $rpHeaders -SkipHttpErrorCheck -TimeoutSec 25
+    if ($rpResponse.StatusCode -ne 200 -or ([string]$rpResponse.Headers['Cache-Control']) -ne 'no-store') { throw 'Hosted public discovery response/cache boundary failed.' }
+    $rpPublic=$rpResponse.Content|ConvertFrom-Json
+    if ($rpPublic.meta.has_more -or $rpPublic.meta.next_cursor) { throw 'Expected empty discovery catalog.' }
+    if ($rpPath.StartsWith('listing-filters') -and (@($rpPublic.data.cities).Count -or @($rpPublic.data.localities).Count)) { throw 'Private-only locations leaked into catalog.' }
+  }
+  foreach ($rpQuery in @('limit=51','kind=shop&category=pg','min_rent=10&max_rent=1','cursor=invalid','status=draft')) {
+    $rpResponse=Invoke-WebRequest "$rpBase/functions/v1/api/v1/listings?$rpQuery" -Headers $rpHeaders -SkipHttpErrorCheck -TimeoutSec 25
+    if ($rpResponse.StatusCode -ne 400 -or ($rpResponse.Content|ConvertFrom-Json).error.code -ne 'INVALID_DISCOVERY_QUERY' -or
+        ([string]$rpResponse.Headers['Cache-Control']) -ne 'no-store') { throw 'Invalid public filter must fail safely.' }
   }
   foreach ($rpPath in @('me/enquiries','owner/enquiries','moderation/listings','moderation/audit-events')) {
     $rpResponse=Invoke-WebRequest "$rpBase/functions/v1/api/v1/$rpPath" -Headers $rpHeaders -SkipHttpErrorCheck -TimeoutSec 25
