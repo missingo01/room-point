@@ -1,5 +1,12 @@
 # Room Point Decisions Log
 
+### 2026-12-30 — Stage 6.4 public shop integration (local and live staging accepted; publishing pending)
+
+- **Decision/reason:** Reuse directory controls, anonymous transport and consistency lifecycle with an explicit `shop` domain. Keep residential enums separate and reject meals/residential filters in shop links. Ship every supported server filter/pagination control; display business category/hours as facts because the deployed API does not filter them. A copied/local-only shop filter path would diverge from server result semantics.
+- **Navigation/trade-off:** Add `/shops/view/?id=slug` as an exported shop-only shell for post-build records. Retain the older generic detail URL for compatibility; both render shop facts based on the approved DTO. Require valid dedicated commercial fields and discard opposite-domain facts before component state. No server route, migration or Edge change is needed.
+- **Boundary:** Keep mock behavior, disabled real login/uploads, unchanged production, existing signed-media/no-store/session rules and account-gated reports. Verify explicit separation, failure/recovery, cursor/history and hosted synthetic publication/withdrawal before acceptance. No new dependency or paid provider is introduced.
+- **Affected:** Shared directory/search/cards, shop browse/detail entries, browser projection, Pages route checks, contract/unit/browser/live/report acceptance, architecture notes and Stage 6.4 handoff. All 51 five-mode/static/live cases, 51 backend/11 Auth/7 media-client units, 784 RLS assertions, 163 disposable integrations, five API tests and 46 browser regressions passed; lint/type/build/Pages boundaries passed. Exact hosted cleanup preserved original data/definitions/audits and closed gates; production was read-only. The report replay assertion now preserves the original 201 contract, and live expectations match the canonical SQL fixture. No runtime behavior was weakened. [Verified handoff and publication boundary](instructions/ROOM_POINT_PHASE_6_STAGE_6_4_SHOP_INTEGRATION.md).
+
 ### 2026-12-30 — Accept Stage 6.3 publication and all fourteen release CI jobs
 
 - **Decision/reason:** Fast-forward exact owner-approved `4638606` to main, run the existing CI gates and publish final verification notes. Retain zero reusable public cache, bounded visible leases and all existing login/upload/review gates. No backend deployment is needed because the deployed staging API already implements the unchanged no-store contract.

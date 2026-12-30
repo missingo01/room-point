@@ -134,6 +134,21 @@ test("Stage 6.1 public discovery with actual Data API and Edge, synthetic dispos
       const visible = (await request()).payload.data.find(f => f.id === pending.listing_id);
       assert.equal(visible.rent, 5000); assert.equal(visible.locality, "Daurli");
     });
+    await t.test("shops share the student-only report, actor binding, idempotency and pending privacy boundary", async () => {
+      const reportBody={category:"misleading_description",explanation:"PRIVATE_SHOP_REPORT_CANARY",reporter_id:accounts.owner.id};
+      const send=async(actor,target,idem)=>{
+        const headers={apikey:key,"Content-Type":"application/json","idempotency-key":idem};if(actor)headers.Authorization="Bearer "+accounts[actor].token;
+        const r=await fetch(gateway+"/functions/v1/api/v1/listings/"+target+"/reports",{method:"POST",headers,body:JSON.stringify(reportBody),signal:AbortSignal.timeout(25000)});return {status:r.status,payload:await r.json()};
+      };
+      const idem="shop-report-"+crypto.randomUUID();
+      assert.equal((await send(null,shop.id,idem)).status,401);assert.equal((await send("owner",shop.id,idem)).status,403);
+      const created=await send("student",shop.id,idem);assert.equal(created.status,201);
+      const repeated=await send("student",shop.id,idem);assert.equal(repeated.status,201);assert.deepEqual(repeated.payload.data,created.payload.data);
+      const rows=await admin.from("listing_reports").select("id,reporter_id").eq("listing_id",shop.id);assert.equal(rows.error,null);assert.equal(rows.data.length,1);assert.equal(rows.data[0].reporter_id,accounts.student.id);
+      const draftShop=fixture({...location,kind:"shop",category:"shop",shop_category:"Stationery",business_hours:"Daytime",meals:null},false);
+      assert.ok([404,409].includes((await send("student",draftShop.id,"pending-shop-"+crypto.randomUUID())).status));
+      assert.equal((await request("listings/"+draftShop.slug)).status,404);assert.equal(JSON.stringify((await request("listings?kind=shop")).payload).includes("PRIVATE_SHOP_REPORT_CANARY"),false);
+    });
     await t.test("three sort keysets retain tied keys with no omissions or duplicates", async () => {
       const recent = await pages("recent"); assert.deepEqual(recent.map(f=>f.id), [a,b,c,d].map(f=>f.id).sort().reverse());
       for (const sort of ["rent_asc", "rent_desc"]) {

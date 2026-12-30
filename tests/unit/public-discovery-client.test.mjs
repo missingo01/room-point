@@ -22,8 +22,9 @@ test("projection strips unknown private fields and rejects unapproved or malform
   assert.equal(JSON.stringify(publicRow).includes("PRIVATE"),false);assert.equal(publicRow.city,"Méerut");
   for(const patch of [{reviewed_for_publication:false},{approved_photo_ids:[]},{approved_photo_ids:[other,other]},{approved_photo_ids:["PRIVATE"]},{kind:"shop"},{rent:NaN},{rent:0},{deposit:-1},{title:"x"},{amenities:[{}]},{description:"short"},{updated_at:"bad"},{house_rules:[{}]}])assert.throws(()=>readPublicListing({...row(),...patch}),safeError);
   publicRow.amenities.push("Changed");assert.deepEqual(original.amenities,["Study desk"]);
-  assert.equal(readPublicListing({...row(),business_hours:"x".repeat(500)}).business_hours.length,500);
-  assert.throws(()=>readPublicListing({...row(),business_hours:"x".repeat(501)}),safeError);
+  const shop={...row(),kind:"shop",category:"shop",shop_category:"Retail"};
+  assert.equal(readPublicListing({...shop,business_hours:"x".repeat(500)}).business_hours.length,500);
+  assert.throws(()=>readPublicListing({...shop,business_hours:"x".repeat(501)}),safeError);
 });
 test("browse retains bounded cursor metadata, passes exact filters and rejects cross-domain/duplicate rows",async()=>{
   const params=new URLSearchParams({kind:"residential",limit:"1",city:"Méerut",meals:"not_included",sort:"rent_desc"});

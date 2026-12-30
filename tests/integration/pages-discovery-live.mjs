@@ -10,6 +10,8 @@ const root=resolve(import.meta.dirname,"../.."),staging="ggoqxphkqmivoikxolgt",p
 const quote=v=>"'"+String(v).replaceAll("'","''")+"'",digest=v=>createHash("sha256").update(JSON.stringify(v)).digest("hex");
 export async function staticDiscoveryHarness(){
   const run=crypto.randomUUID(),owner=crypto.randomUUID(),slug="stage62-static-"+run,title="Synthetic runtime stay "+run.slice(0,8),directory=join(root,"test-results/stage6-2");
+  const shopSlug="stage64-shop-"+run,otherShopSlug="stage64-other-"+run,pendingShopSlug="stage64-pending-"+run,shopTitle="Synthetic runtime shop "+run.slice(0,8);
+  const ownedSlugs=[slug,shopSlug,otherShopSlug,pendingShopSlug];
   mkdirSync(directory,{recursive:true});const sqlPath=join(directory,"live-"+run+".sql");let started=false;
   const cli=args=>{
     const r=spawnSync("pwsh",["-NoProfile","-Command","$OutputEncoding=[Console]::OutputEncoding=[Console]::InputEncoding=[Text.UTF8Encoding]::new($false); npx --yes supabase@3.8.0 "+args],{cwd:root,encoding:"utf8",timeout:90000,maxBuffer:16*1024*1024,windowsHide:true});
@@ -52,7 +54,7 @@ export async function staticDiscoveryHarness(){
   assert.equal(before.staging.boundary.reviewer_exists,false);assert.equal(before.staging.boundary.users,1);assert.equal(before.staging.boundary.listings,2);assert.equal(before.staging.boundary.objects,0);assert.equal(before.staging.boundary.staff,0);
   const sanitize=s=>{const boundary={...s.boundary};delete boundary.audit;return {...s,boundary,audit_count:s.boundary.audit.length,audit_manifest_sha256:digest(s.boundary.audit)};};
   return {key,
-    async accept({consistency=false}={}){
+    async accept({consistency=false,shops=false}={}){
       const browser=await chromium.launch({headless:true}),context=await browser.newContext({serviceWorkers:"block"}),page=await context.newPage(),cases=[];let forbidden=0;
       await context.route("**/*",async route=>{const request=route.request(),url=new URL(request.url());if(url.origin==="http://localhost:3001")return route.continue();if(url.origin!=="https://"+staging+".supabase.co"||url.pathname.includes("/auth/v1/")||!["GET","OPTIONS"].includes(request.method())){forbidden++;return route.abort();}
         // Metadata-only fixture: live image processing is outside this test and
@@ -91,12 +93,44 @@ export async function staticDiscoveryHarness(){
           const response=await fetch("https://"+staging+".supabase.co/functions/v1/api/v1/listings/"+encodeURIComponent(slug),{headers:{apikey:key,Origin:"http://localhost:3001"},cache:"no-store",signal:AbortSignal.timeout(30000)});assert.equal(response.status,404);assert.equal(response.headers.get("cache-control"),"no-store");await response.arrayBuffer();
         });
         await check("STATIC-LIVE-03 hidden listing disappears without any rebuild",async()=>{await page.reload();await expect(page.getByRole("heading",{name:"Listing no longer available"})).toBeVisible();await page.goto("http://localhost:3001/room-point/");await expect(page.getByText(/No published stays are available right now/)).toBeVisible();});
+        if(shops){
+          await page.goto("http://localhost:3001/room-point/shops/?limit=1&sort=rent_asc");await expect(page.getByRole("heading",{name:"No published shops match"})).toBeVisible({timeout:15000});
+          // publish_fixture deliberately builds a fresh canonical approved
+          // snapshot with these commercial facts, independently of draft fields.
+          const commercial={kind:"shop",category:"shop",shop_category:"Synthetic shop",business_hours:"Daytime",meals:null,monthly_rent:8000};
+          query(helpers+readFileSync(join(root,"supabase/tests/helpers/moderation.inc"),"utf8")+`
+            select pg_temp.discovery_fixture('${owner}','${shopSlug}',${quote(JSON.stringify({...commercial,title:shopTitle}))}::jsonb);
+            select pg_temp.discovery_fixture('${owner}','${otherShopSlug}',${quote(JSON.stringify({...commercial,title:shopTitle+" second"}))}::jsonb);
+            select pg_temp.queue_fixture('${owner}','${pendingShopSlug}',now(),'shop',false);`,true);
+          await check("SHOP-LIVE-01 existing empty shop shell observes post-build publication without navigation",async()=>{
+            await page.clock.fastForward(30010);await expect(page.locator("article h2")).toHaveCount(1,{timeout:15000});assert.ok((await page.locator("article h2").innerText()).startsWith(shopTitle));
+          });
+          const readPublic=async path=>{const r=await fetch("https://"+staging+".supabase.co/functions/v1/api/v1/"+path,{headers:{apikey:key,Origin:"http://localhost:3001"},cache:"no-store",signal:AbortSignal.timeout(30000)});return {status:r.status,cache:r.headers.get("cache-control"),body:await r.json()};};
+          let approved;
+          await check("SHOP-LIVE-02 real shop filters/cursors/catalogs exclude residential and pending inventory",async()=>{
+            const first=await readPublic("listings?kind=shop&category=shop&min_rent=8000&max_rent=8000&sort=rent_asc&limit=1");assert.equal(first.status,200);assert.equal(first.cache,"no-store");assert.equal(first.body.data.length,1);assert.equal(first.body.meta.has_more,true);
+            const next=await readPublic("listings?kind=shop&category=shop&min_rent=8000&max_rent=8000&sort=rent_asc&limit=1&cursor="+encodeURIComponent(first.body.meta.next_cursor));assert.equal(next.status,200);assert.notEqual(first.body.data[0].id,next.body.data[0].id);assert.equal(next.body.meta.has_more,false);
+            approved=[first.body.data[0],next.body.data[0]];assert.ok(approved.every(v=>v.kind==='shop'&&v.category==='shop'&&v.shop_category==='Synthetic shop'&&v.business_hours==='Daytime'));assert.equal((await readPublic('listings?kind=residential')).body.data.length,0);assert.equal((await readPublic('listings/'+pendingShopSlug)).status,404);
+            const metadata=await readPublic('listing-filters?kind=shop');assert.deepEqual(metadata.body.data.categories,['shop']);assert.deepEqual(metadata.body.data.meals,[]);assert.equal(JSON.stringify(approved).includes('Submitted queue candidate'),false);
+            const before=await page.locator('article h2').innerText();await page.getByRole('link',{name:/Next listings/}).click();await expect.poll(()=>page.locator('article h2').innerText()).not.toBe(before);assert.equal(new URL(page.url()).pathname,'/room-point/shops/');
+          });
+          await check("SHOP-LIVE-03 commercial details/direct refresh use the exported shop shell and omit pending facts",async()=>{
+            await page.getByRole('link',{name:/View details/}).click();await expect.poll(()=>new URL(page.url()).pathname).toBe('/room-point/shops/view/');await expect(page.getByRole('heading',{name:'Commercial details'})).toBeVisible();assert.equal((await page.reload()).status(),200);await expect(page.getByText('Daytime',{exact:true})).toBeVisible();assert.equal((await page.locator('main').innerText()).includes('Submitted queue candidate'),false);
+            assert.equal(readFileSync(join(root,'out/shops/view/index.html'),'utf8').includes(shopTitle),false);
+          });
+          await check("SHOP-LIVE-04 pause/hide clears existing details and denies new media issuance",async()=>{
+            const activeSlug=new URL(page.url()).searchParams.get('id');assert.ok([shopSlug,otherShopSlug].includes(activeSlug));const active=approved.find(v=>v.slug===activeSlug);assert.ok(active);
+            query(`update public.listings set status='paused' where owner_id='${owner}' and slug=${quote(activeSlug)};`,true);await page.clock.fastForward(30010);await expect(page.getByRole('heading',{name:'Listing no longer available'})).toBeVisible({timeout:15000});
+            const media=await readPublic('media/'+active.approved_photo_ids[0]+'?variant=display');assert.equal(media.status,404);assert.equal(media.body.error.code,'MEDIA_NOT_FOUND');
+            query(`update public.listings set status='hidden' where owner_id='${owner}' and slug in(${quote(shopSlug)},${quote(otherShopSlug)});`,true);await page.goto('http://localhost:3001/room-point/shops/');await expect(page.getByRole('heading',{name:'No published shops match'})).toBeVisible({timeout:15000});assert.equal((await readPublic('listing-filters?kind=shop')).body.data.cities.length,0);
+          });
+        }
         assert.equal(forbidden,0);return {status:"passed",cases,fixture:"Operator-created synthetic SQL identity and metadata-only private photos; no public signup, provider or upload activation",created_after_export:true,rebuilds_after_creation:0,forbidden_browser_requests:forbidden};
       }finally{await context.close();await browser.close();}
     },
     async cleanup(){
       try{
-        if(started)query(`create temporary table static62_listings on commit drop as select id from public.listings where owner_id='${owner}' and slug='${slug}';
+        if(started)query(`create temporary table static62_listings on commit drop as select id from public.listings where owner_id='${owner}' and slug in(${ownedSlugs.map(quote).join(',')});
           create temporary table static62_paths(bucket_id text,path text) on commit drop;
           insert into static62_paths select 'listing-media',storage_path from public.listing_media where listing_id in(select id from static62_listings) union select 'listing-media',storage_path from public.media_variants where media_id in(select id from public.listing_media where listing_id in(select id from static62_listings)) union select 'listing-media-quarantine',raw_path from public.media_uploads where listing_id in(select id from static62_listings) union select 'listing-media',display_path from public.media_uploads where listing_id in(select id from static62_listings) union select 'listing-media',thumbnail_path from public.media_uploads where listing_id in(select id from static62_listings);
           delete from public.listing_reports where listing_id in(select id from static62_listings);delete from public.listings where id in(select id from static62_listings);

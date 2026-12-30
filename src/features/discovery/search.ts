@@ -1,17 +1,23 @@
 // Browser URL compatibility only. The API validates the canonical query again.
-export function browseSearch(input: URLSearchParams): URLSearchParams {
-  const allowed = ["kind", "category", "type", "city", "city_id", "locality", "locality_id", "min_rent", "minRent", "max_rent", "maxRent", "meals", "sort", "limit", "cursor", "page"];
+export type DiscoveryKind = "residential" | "shop";
+export function browseSearch(input: URLSearchParams): URLSearchParams { return directorySearch(input, "residential"); }
+export function shopSearch(input: URLSearchParams): URLSearchParams { return directorySearch(input, "shop"); }
+function directorySearch(input: URLSearchParams, kind: DiscoveryKind): URLSearchParams {
+  const allowed = ["kind", "category", "type", "city", "city_id", "locality", "locality_id", "min_rent", "minRent", "max_rent", "maxRent", "sort", "limit", "cursor", "page", ...(kind === "residential" ? ["meals"] : [])];
   const fail = (): never => { throw new Error("INVALID_BROWSE_LINK"); };
   for (const key of input.keys()) if (!allowed.includes(key) || input.getAll(key).length !== 1) fail();
-  const query = new URLSearchParams({ kind: "residential" });
-  if (input.has("kind") && input.get("kind") !== "residential") fail();
+  const query = new URLSearchParams({ kind });
+  if (input.has("kind") && input.get("kind") !== kind) fail();
   const alias = (name: string, legacy: string) => {
     if (input.has(name) && input.has(legacy)) fail();
     return input.get(name) ?? input.get(legacy);
   };
   const categories: Record<string, string> = { PG: "pg", Room: "private_room", "Private room": "private_room", Apartment: "whole_apartment", "Whole apartment": "whole_apartment" };
   const rawCategory = alias("category", "type");
-  if (rawCategory && !["All", "All stays"].includes(rawCategory)) {
+  if (kind === "shop") {
+    if (rawCategory && !["shop", "Shop"].includes(rawCategory)) fail();
+    query.set("category", "shop");
+  } else if (rawCategory && !["All", "All stays"].includes(rawCategory)) {
     const category = categories[rawCategory] ?? rawCategory;
     if (!["pg", "private_room", "whole_apartment"].includes(category)) fail(); query.set("category", category);
   }
@@ -40,8 +46,8 @@ export function browseSearch(input: URLSearchParams): URLSearchParams {
 export function browseHref(query: URLSearchParams, cursor?: string | null) {
   const params = new URLSearchParams(query);
   if (cursor) params.set("cursor", cursor); else params.delete("cursor");
-  return "/listings/?" + params;
+  return (params.get("kind") === "shop" ? "/shops/?" : "/listings/?") + params;
 }
-export function listingHref(slug: string) {
-  return "/listings/view/?id=" + encodeURIComponent(slug);
+export function listingHref(slug: string, kind: DiscoveryKind = "residential") {
+  return (kind === "shop" ? "/shops/view/?id=" : "/listings/view/?id=") + encodeURIComponent(slug);
 }

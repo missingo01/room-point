@@ -38,10 +38,13 @@ export function readPublicListing(value: unknown): PublicListing {
   };
   const rules = value.house_rules ?? [];
   if (!list(rules)) return invalid();
+  const shopCategory = kind === "shop" ? optional("shop_category") : null;
+  const businessHours = kind === "shop" ? optional("business_hours", 500) : null;
+  if (kind === "shop" && (!shopCategory?.trim() || !businessHours?.trim() || Array.from(shopCategory).length > 120 || Array.from(businessHours).length > 500)) return invalid();
   return { id, slug, kind, category, title, city, locality, rent, deposit, description,
     amenities: [...amenities], availability, approved_photo_ids: [...photos], reviewed_for_publication: true, updated_at,
-    occupancy: optional("occupancy"), bedrooms: optional("bedrooms"), meals: optional("meals"), furnishing: optional("furnishing"),
-    house_rules: [...rules], available_from: optional("available_from"), shop_category: optional("shop_category"), business_hours: optional("business_hours", 500) };
+    occupancy: kind === "shop" ? null : optional("occupancy"), bedrooms: kind === "shop" ? null : optional("bedrooms"), meals: kind === "shop" ? null : optional("meals"), furnishing: optional("furnishing"),
+    house_rules: [...rules], available_from: optional("available_from"), shop_category: shopCategory, business_hours: businessHours };
 }
 function meta(value: unknown): PageMeta {
   if (!object(value) || typeof value.limit !== "number" || !Number.isInteger(value.limit) || value.limit < 1 || value.limit > 50

@@ -1,5 +1,9 @@
 # Room Point implementation status
 
+## Stage 6.4 shop integration
+
+Stage 6.4 implementation and local/live staging acceptance are 100% complete for the approved disabled-login/upload scope. Publishing and the fourteen protected GitHub CI jobs await an explicit owner decision. Default Pages remains mock and production is unchanged. Separate commercial browse/filter/catalog/pagination and exported shop detail flows, strict commercial projection, shared privacy/media/cache/report boundaries and explicit domain separation are verified. All 51 five-mode/static/live cases, 51/11/7 unit groups, 784 RLS assertions, 163 disposable integration nodes, five API tests, 46 demo browser tests and lint/type/build/Pages boundaries passed. Exact synthetic staging cleanup and read-only production comparisons passed. No backend deployment is required. [Accepted local/live handoff and publication boundary](../instructions/ROOM_POINT_PHASE_6_STAGE_6_4_SHOP_INTEGRATION.md).
+
 ## Stage 6.3 cache and consistency
 
 Stage 6.3 is 100% complete for the approved disabled-login/cache-policy publication scope. Exact owner-approved `4638606` is on `main`; [CI run 52777215015](https://github.com/missingo01/room-point/actions/runs/52777215015) passed all fourteen release-gating jobs on attempt 1, with zero failed/skipped jobs. Real login/signup/providers/uploads remain disabled, Pages stays mock and production is unchanged. No backend or Pages deployment was approved. Zero reusable response caching and bounded 30-second visible snapshots are implemented, with lifecycle/history/offline/session clearing. All 34 static/media/cache/live scenarios, 44/11/7 unit groups, 784 RLS assertions, 162 disposable integrations, five API tests, 46 demo browser tests and build/type/lint/Pages boundaries passed. Original hosted boundaries and cleanup are verified. [Accepted handoff and publication evidence](../instructions/ROOM_POINT_PHASE_6_STAGE_6_3_CACHE_CONSISTENCY.md).

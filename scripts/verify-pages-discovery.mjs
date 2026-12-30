@@ -7,12 +7,13 @@ import { extname, isAbsolute, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { discoveryBrowserAcceptance } from "../tests/integration/pages-discovery-browser.mjs";
 import { consistencyBrowserAcceptance } from "../tests/integration/pages-consistency-browser.mjs";
+import { shopBrowserAcceptance } from "../tests/integration/pages-shop-browser.mjs";
 import { browserMediaAcceptance, mockPagesAcceptance } from "../tests/integration/pages-media-browser.mjs";
 import { realLoginEnabled } from "../src/features/auth/provider.ts";
 
 const root=fileURLToPath(new URL("../",import.meta.url)),out=join(root,"out"),args=process.argv.slice(2);
 assert.ok(args.every(a=>["--live-staging","--staging-only"].includes(a)));assert.equal(realLoginEnabled,false);
-const live=args.includes("--live-staging"),stagingOnly=args.includes("--staging-only"),evidence=join(root,"test-results/stage6-3"),proof={stage:"6.3",cases:[],builds:[],real_login_enabled:false,uploads_enabled:false,production_writes:false};
+const live=args.includes("--live-staging"),stagingOnly=args.includes("--staging-only"),evidence=join(root,"test-results/stage6-4"),proof={stage:"6.4",cases:[],builds:[],real_login_enabled:false,uploads_enabled:false,production_writes:false};
 mkdirSync(evidence,{recursive:true});
 let server,dirty=false,failed,liveHarness;
 const types={".html":"text/html",".js":"text/javascript",".css":"text/css",".svg":"image/svg+xml",".jpg":"image/jpeg",".png":"image/png",".webp":"image/webp",".txt":"text/plain",".json":"application/json",".woff2":"font/woff2",".ico":"image/x-icon"};
@@ -44,7 +45,7 @@ function build(mode){
     env.NODE_OPTIONS=(env.NODE_OPTIONS||"")+" --import="+pathToFileURL(join(root,"scripts/pages-discovery-build-guard.mjs")).href;
     writeFileSync(join(evidence,"build-"+mode+".log"),runNode("node_modules/next/dist/bin/next",env,["build","--analyze"]));
     assert.equal(readFileSync(guard,"utf8"),"","Backend was called while generating static HTML");
-    for(const route of ["index.html","listings/index.html","listings/view/index.html","listings/sunrise-girls-pg-shastri-nagar/index.html"]){
+    for(const route of ["index.html","listings/index.html","listings/view/index.html","shops/index.html","shops/view/index.html","listings/sunrise-girls-pg-shastri-nagar/index.html"]){
       const html=readFileSync(join(out,route),"utf8");for(const canary of ["RUNTIME_ONLY_APPROVED_TITLE","PRIVATE_PENDING_LOCAL_CANARY","Sunrise Girls PG","Bright private room"])assert.equal(html.includes(canary),false,route+" froze listing data");
     }
   }
@@ -57,13 +58,14 @@ try{
   const staging=await discoveryBrowserAcceptance("staging",evidence);proof.cases.push(...staging.cases);proof.staging_browser=staging;
   const media=await browserMediaAcceptance({live:false});proof.cases.push(...media.cases);proof.retained_media=media;
   proof.cache_consistency=await consistencyBrowserAcceptance("staging");proof.cases.push(...proof.cache_consistency.cases);
-  if(liveHarness){proof.live_staging=await liveHarness.accept({consistency:true});proof.cases.push(...proof.live_staging.cases);}
+  proof.shops=await shopBrowserAcceptance("staging",evidence);proof.cases.push(...proof.shops.cases);
+  if(liveHarness){proof.live_staging=await liveHarness.accept({consistency:true,shops:true});proof.cases.push(...proof.live_staging.cases);}
   await stop();
-  if(!stagingOnly)for(const mode of ["production","invalid","missing"]){build(mode);await serve();const check=await discoveryBrowserAcceptance(mode,evidence);proof.cases.push(...check.cases);if(mode==="production"){proof.production_consistency=await consistencyBrowserAcceptance(mode);proof.cases.push(...proof.production_consistency.cases);}await stop();}
+  if(!stagingOnly)for(const mode of ["production","invalid","missing"]){build(mode);await serve();const check=await discoveryBrowserAcceptance(mode,evidence);proof.cases.push(...check.cases);if(mode==="production"){proof.production_consistency=await consistencyBrowserAcceptance(mode);proof.cases.push(...proof.production_consistency.cases);}const shops=await shopBrowserAcceptance(mode,evidence);proof.cases.push(...shops.cases);proof[mode+"_shops"]=shops;await stop();}
 }catch(error){failed=error;}
 finally{
   await stop();if(liveHarness)try{proof.live_cleanup=await liveHarness.cleanup();}catch(error){failed=error;}
-  if(dirty)try{build("mock");await serve();proof.cases.push(await mockPagesAcceptance());await stop();proof.normal_pages_mode="mock";}catch(error){failed=error;}finally{await stop();}
+  if(dirty)try{build("mock");await serve();proof.cases.push(await mockPagesAcceptance());proof.mock_shops=await shopBrowserAcceptance("mock",evidence);proof.cases.push(...proof.mock_shops.cases);await stop();proof.normal_pages_mode="mock";}catch(error){failed=error;}finally{await stop();}
 }
 proof.status=failed?"failed":"passed";proof.verified_at_utc=new Date().toISOString();
 writeFileSync(join(evidence,"static-discovery.json"),JSON.stringify(proof,null,2)+"\n");
