@@ -1,6 +1,16 @@
 # Room Point Decisions Log
 
-### 2026-12-30 — Stage 6.3 cache and consistency policy (local and live staging accepted)
+### 2026-12-30 — Accept Stage 6.3 publication and all fourteen release CI jobs
+
+- **Decision/reason:** Fast-forward exact owner-approved `4638606` to main, run the existing CI gates and publish final verification notes. Retain zero reusable public cache, bounded visible leases and all existing login/upload/review gates. No backend deployment is needed because the deployed staging API already implements the unchanged no-store contract.
+
+- **Verified:** [CI run 52777215015](https://github.com/missingo01/room-point/actions/runs/52777215015) passed all fourteen jobs on attempt 1: 28 static/media/cache scenarios, 46 browser tests, 44/11/15/7 unit groups, 784 RLS assertions, 162 disposable integration nodes, five API tests, 17 media-security cases, migrations and both security scans. The separate 34-case local/live proof is retained. Read-only hosted comparison matched original data/schema/ACL/Edge/gates; no new fixtures or hosted writes were performed.
+
+- **Scope/trade-off:** Pages follow-up `52778232600` built and stopped at owner review; no approval was submitted. No backend workflow was dispatched and production remains Phase 4. Main lacks classic protection/active rulesets; release protection comes from CI dependencies and main-only owner-reviewed environments. Existing self-review remains allowed. No protection was changed or bypassed; adding branch enforcement is separate from this exact-source publication.
+
+- **Affected:** Decisions.md, FLOW.md, plan/status, cache policy, discovery contract, Stage 6.3 handoff and sanitized local/publication evidence. Follow-up changes only documentation and preserves all fourteen frozen implementation hashes. [Publication evidence](instructions/evidence/PHASE_6_STAGE_6_3_PUBLICATION.json).
+
+### 2026-12-30 — Stage 6.3 cache and consistency policy (pre-publication acceptance checkpoint)
 
 - **Decision/reason:** Keep zero reusable public JSON caching and unconditional reads; reject responses missing `no-store`. Use a 30-second visible snapshot lease measured from request start, clear before renewal, and revalidate after focus/reconnect/persisted restoration. Errors never revive stale data. A reusable CDN cache/ETag or stale-while-revalidate mode would complicate withdrawals; the existing no-store API needs no backend deployment.
 - **Trade-off/limits:** Successful active pages poll at most once per 30-second lease per resource; hidden/offline pages stop and failed reads await a recovery event. Previously displayed text can remain until its lease/event boundary, and suspended JavaScript/in-flight commits are not instantaneous invalidation guarantees. Existing `meta.version: v1` and public timestamps remain informational; signed Storage capabilities retain the separate media-policy limit. No dependency or paid service is added.

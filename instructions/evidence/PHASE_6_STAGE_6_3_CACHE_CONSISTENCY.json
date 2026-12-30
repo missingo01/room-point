@@ -702,8 +702,8 @@
   "verified_at_utc": "2026-12-30T15:00:39.873Z",
   "baseline_commit": "25311ebea17974d2f7a8dbb9d26ba02b46244c68",
   "recorded_at_utc": "2026-12-30T15:02:18.736Z",
-  "acceptance_scope": "Implementation, policy, local/static/browser/disposable backend and actual staging cache acceptance complete; publication and protected GitHub CI await an explicit owner decision; no hosted runtime deployment",
-  "publication": "local_not_pushed_owner_decision_required",
+  "acceptance_scope": "Stage 6.3 implementation, policy, local/live staging and all fourteen release CI jobs accepted at exact owner-approved 4638606; no backend/Pages deployment or real-user activation",
+  "publication": "published_to_main_all_14_release_ci_jobs_passed",
   "policy": {
     "reusable_public_http_cache_seconds": 0,
     "visible_snapshot_ms": 30000,
@@ -859,5 +859,7 @@
     "findings": 0,
     "rule_changes": false,
     "network_disabled": true
-  }
+  },
+  "approved_source_sha": "4638606a61b806087dd4469c50c27cb2dbf5f81f",
+  "publication_evidence": "PHASE_6_STAGE_6_3_PUBLICATION.json"
 }

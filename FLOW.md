@@ -1,10 +1,14 @@
 # Room Point Execution Flow
 
-### Stage 6.3 cache and consistency flow (local and live staging accepted; publishing pending)
+### Stage 6.3 accepted publication flow
+
+Owner approves `4638606` and final records → fast-forward main → push CI `52777215015` checks out the immutable source → all fourteen jobs pass → automatic Pages `52778232600` builds and waits for owner review → no approval/deployment → read-only hosted baseline comparison → documentation/evidence follow-up. A later notes-only CI/Pages run may supersede the initial waiting build without authorizing deployment. Runtime source, real-login/upload gates, default mock mode and hosted deployments stay unchanged.
+
+### Stage 6.3 cache and consistency execution path (publication accepted above)
 
 Public entry point → `usePublicResource` → `createPublicView` generation/12-second request deadline → anonymous unconditional no-store GET → reject cacheable envelope → validated data → visible snapshot until 30 seconds from request start → clear data/unmount media → fresh GET. Hide/blur/pagehide/offline abort and discard; focus/online/popstate/persisted pageshow start fresh. Effect cleanup also clears retained React/router state. Failure renders unavailable without retaining old data; there is no persistent listing cache.
 
-Provider clearSession → payload-free `onSessionCleared`/`invalidatePublicViews` before remote revoke → mounted public resources abort/clear and images revoke blobs → queued anonymous re-fetch outside the SDK lock. Non-initial SDK events reach the same signal from the shared browser client. Disabled Auth still rejects account operations without network; no hosted runtime or production configuration changes are included. Required client/backend units → extended five-mode static runner → retained discovery/PIMG plus cache/history/offline/logout cases → guarded live approval/header/hide checks → exact scoped cleanup/read-only production comparison → always restore mock output. All 34 scenarios and the separate disposable authorization/46-browser suites passed; accepted evidence is linked from the Stage 6.3 handoff. No publishing approval has been assumed.
+Provider clearSession → payload-free `onSessionCleared`/`invalidatePublicViews` before remote revoke → mounted public resources abort/clear and images revoke blobs → queued anonymous re-fetch outside the SDK lock. Non-initial SDK events reach the same signal from the shared browser client. Disabled Auth still rejects account operations without network; no hosted runtime or production configuration changes are included. Required client/backend units → extended five-mode static runner → retained discovery/PIMG plus cache/history/offline/logout cases → guarded live approval/header/hide checks → exact scoped cleanup/read-only production comparison → always restore mock output. All 34 scenarios and the separate disposable authorization/46-browser suites passed; accepted evidence is linked from the Stage 6.3 handoff. Exact-source publication was subsequently approved and accepted in the release flow above.
 
 ### Stage 6.2 accepted publication flow
 

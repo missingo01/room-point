@@ -1,8 +1,20 @@
 # Phase 6 Stage 6.3 — Cache and consistency policy
 
-Implementation, policy and local/live staging acceptance are 100% complete. Publication and the fourteen-job GitHub CI run require a separate owner decision. Real login/signup/providers/uploads remain disabled, the default Pages builder remains mock and production is unchanged.
+Stage 6.3 is 100% complete for the approved disabled-login/cache-policy publication scope. Exact owner-approved `4638606` is on `main`; [CI run 52777215015](https://github.com/missingo01/room-point/actions/runs/52777215015) passed all fourteen release-gating jobs on attempt 1, with zero failed/skipped jobs. Real login/signup/providers/uploads remain disabled, Pages stays mock and production is unchanged. No backend or Pages deployment was approved.
 
 Starting source: `25311ebea17974d2f7a8dbb9d26ba02b46244c68`. [Policy and six-requirement mapping](../docs/architecture/public-cache-consistency.md), [sanitized evidence/source hashes](evidence/PHASE_6_STAGE_6_3_CACHE_CONSISTENCY.json), [Decisions](../Decisions.md), [execution flow](../FLOW.md).
+
+## Published CI acceptance — 30 December 2026 UTC
+
+[Sanitized publication evidence](evidence/PHASE_6_STAGE_6_3_PUBLICATION.json) records the exact source, all fourteen successful jobs and selected logs. CI independently passed **28 static/media/cache scenarios across five modes**, including all eight PIMG cases, all eight staging cache cases and the production-preview fail-closed case. The separate **34-case local/live staging** record includes six actual hosted cases; CI does not deploy or use hosted fixtures.
+
+CI also passed **44 backend/client units, 11 Auth/session units, 46 browser regressions, 784 RLS assertions, 162 authorization/integration nodes, five API tests, 15 media units, seven media-client units and 17 real media-security cases (18 test nodes)**. Fresh/upgrade/repeat migrations, lint, typecheck, both builds, advisory/secret scans and Pages boundaries passed. Pages retained ten required routes, six boundary units, 37 chunks, 290 files and 242 private-media-free documents.
+
+Fresh read-only hosted verification matched the accepted Stage 6.3 application/Auth data, schema/functions/ACL/policies/indexes, private Storage, closed upload gates and exact Edge metadata. Both Auth/API health and environment CORS passed; signup/providers remain disabled. The fixture writer was never called. Staging retains seventeen migrations and API v9/retention v4/processor v3; production retains ten Phase 4 migrations and API v4/retention v2/processor v1.
+
+Automatic Pages follow-up [52778232600](https://github.com/missingo01/room-point/actions/runs/52778232600) built successfully and waited at the `github-pages` owner-review gate; no approval was submitted. A later documentation-only run may supersede this checkpoint. The latest backend run remains `52523151012`, the earlier Stage 6.1 release; no new backend workflow was dispatched.
+
+The existing protection boundary is unchanged: `main` has no classic branch protection or active rulesets. Verified release protections are CI dependencies, main-only environment policies and owner review for Pages/production; existing self-review is allowed. No control was changed or bypassed, and branch-level required-check enforcement is not claimed.
 
 ## Implemented policy
 
@@ -36,4 +48,4 @@ The unchanged-rules gitleaks v8.30.0 source scan passed with zero findings. Sour
 
 Run `npm run test:discovery:client`, `npm run test:authorization`, normal build plus `npm run test:e2e -- --workers=2`, then the full static/live command and `npm run verify:pages`. The normal Pages CI job already calls the extended runner, and required backend units include the new consistency tests; all fourteen CI job names are unchanged. `--staging-only` is diagnostic and is not the accepted full proof. No unchanged migration rehearsal or hosted deployment is claimed as newly performed by this stage.
 
-No commit was pushed and no backend/Pages/production workflow was dispatched or approved. Publishing requires an explicit decision under [repository rule](ROOM_POINT_REMAINING_PROJECT_DETAILS.md:1217): “Do not push, merge, rebase, reset, or overwrite project history without an explicit decision.” A complete verified local change set is prepared for that decision. Stage 6.4 shop controls and real authenticated/private workflows remain separate.
+The owner explicitly approved publishing `4638606`, running all fourteen CI checks and updating the final records, satisfying the [repository publishing rule](ROOM_POINT_REMAINING_PROJECT_DETAILS.md:1217). The final follow-up changes documentation/evidence only. No backend workflow or Pages/production approval was submitted. Stage 6.4 shop controls and real authenticated/private workflows remain separate.

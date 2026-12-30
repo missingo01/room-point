@@ -1,6 +1,6 @@
 # Public cache and consistency policy — Stage 6.3
 
-Status: implementation and local/live staging acceptance complete; publication and required GitHub CI await an explicit owner decision. [Verified handoff](../../instructions/ROOM_POINT_PHASE_6_STAGE_6_3_CACHE_CONSISTENCY.md). Real login/signup/providers/uploads remain disabled, Pages remains mock by default, and production is unchanged.
+Status: implementation, local/live staging acceptance and owner-approved publication at `4638606` are complete; all fourteen release CI jobs passed in run `52777215015`. [Verified handoff](../../instructions/ROOM_POINT_PHASE_6_STAGE_6_3_CACHE_CONSISTENCY.md). Real login/signup/providers/uploads remain disabled, Pages remains mock by default, and production is unchanged.
 
 | Requirement | v1 policy |
 | --- | --- |

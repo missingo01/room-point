@@ -1,0 +1,769 @@
+{
+  "stage": "6.3",
+  "verified_at_utc": "2026-12-30T15:15:00.684Z",
+  "approved_source_sha": "4638606a61b806087dd4469c50c27cb2dbf5f81f",
+  "publication": "Owner-approved fast-forward to main; final documentation/evidence follow-up authorized by the same request",
+  "ci": {
+    "conclusion": "success",
+    "created_at": "2026-12-30T15:08:13Z",
+    "event": "push",
+    "head_branch": "main",
+    "head_sha": "4638606a61b806087dd4469c50c27cb2dbf5f81f",
+    "html_url": "https://github.com/missingo01/room-point/actions/runs/52777215015",
+    "id": 52777215015,
+    "name": "Room Point CI",
+    "run_attempt": 1,
+    "status": "completed",
+    "updated_at": "2026-12-30T15:13:45Z",
+    "total_jobs": 14,
+    "successful_jobs": 14,
+    "failed_jobs": 0,
+    "skipped_jobs": 0,
+    "static_scenarios": 28,
+    "jobs": [
+      {
+        "completed_at": "2026-12-30T15:12:25Z",
+        "conclusion": "success",
+        "html_url": "https://github.com/missingo01/room-point/actions/runs/52777215015/job/163356678638",
+        "id": 163356678638,
+        "name": "Fresh and upgrade database migrations",
+        "started_at": "2026-12-30T15:09:08Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-30T15:09:11Z",
+        "conclusion": "success",
+        "html_url": "https://github.com/missingo01/room-point/actions/runs/52777215015/job/163356678841",
+        "id": 163356678841,
+        "name": "Frontend lint",
+        "started_at": "2026-12-30T15:08:54Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-30T15:09:32Z",
+        "conclusion": "success",
+        "html_url": "https://github.com/missingo01/room-point/actions/runs/52777215015/job/163356678892",
+        "id": 163356678892,
+        "name": "Frontend production build",
+        "started_at": "2026-12-30T15:09:05Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-30T15:09:16Z",
+        "conclusion": "success",
+        "html_url": "https://github.com/missingo01/room-point/actions/runs/52777215015/job/163356678905",
+        "id": 163356678905,
+        "name": "Frontend type-check",
+        "started_at": "2026-12-30T15:08:54Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-30T15:09:21Z",
+        "conclusion": "success",
+        "html_url": "https://github.com/missingo01/room-point/actions/runs/52777215015/job/163356678929",
+        "id": 163356678929,
+        "name": "Media normalization and byte-policy tests",
+        "started_at": "2026-12-30T15:08:54Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-30T15:10:25Z",
+        "conclusion": "success",
+        "html_url": "https://github.com/missingo01/room-point/actions/runs/52777215015/job/163356678935",
+        "id": 163356678935,
+        "name": "Frontend Pages build",
+        "started_at": "2026-12-30T15:08:54Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-30T15:11:26Z",
+        "conclusion": "success",
+        "html_url": "https://github.com/missingo01/room-point/actions/runs/52777215015/job/163356678988",
+        "id": 163356678988,
+        "name": "Row-level security tests",
+        "started_at": "2026-12-30T15:08:53Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-30T15:09:20Z",
+        "conclusion": "success",
+        "html_url": "https://github.com/missingo01/room-point/actions/runs/52777215015/job/163356679057",
+        "id": 163356679057,
+        "name": "Backend unit tests",
+        "started_at": "2026-12-30T15:09:01Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-30T15:10:05Z",
+        "conclusion": "success",
+        "html_url": "https://github.com/missingo01/room-point/actions/runs/52777215015/job/163356679072",
+        "id": 163356679072,
+        "name": "Browser acceptance tests",
+        "started_at": "2026-12-30T15:08:55Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-30T15:09:12Z",
+        "conclusion": "success",
+        "html_url": "https://github.com/missingo01/room-point/actions/runs/52777215015/job/163356679128",
+        "id": 163356679128,
+        "name": "Dependency advisory scan",
+        "started_at": "2026-12-30T15:08:54Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-30T15:09:11Z",
+        "conclusion": "success",
+        "html_url": "https://github.com/missingo01/room-point/actions/runs/52777215015/job/163356679131",
+        "id": 163356679131,
+        "name": "Source secret scan",
+        "started_at": "2026-12-30T15:08:58Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-30T15:12:26Z",
+        "conclusion": "success",
+        "html_url": "https://github.com/missingo01/room-point/actions/runs/52777215015/job/163356679193",
+        "id": 163356679193,
+        "name": "Disabled Auth and disposable provider tests",
+        "started_at": "2026-12-30T15:08:55Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-30T15:11:35Z",
+        "conclusion": "success",
+        "html_url": "https://github.com/missingo01/room-point/actions/runs/52777215015/job/163356679213",
+        "id": 163356679213,
+        "name": "Local API integration tests",
+        "started_at": "2026-12-30T15:08:53Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-30T15:13:44Z",
+        "conclusion": "success",
+        "html_url": "https://github.com/missingo01/room-point/actions/runs/52777215015/job/163356679431",
+        "id": 163356679431,
+        "name": "Media security acceptance",
+        "started_at": "2026-12-30T15:08:54Z",
+        "status": "completed"
+      }
+    ],
+    "log_excerpts": [
+      {
+        "label": "backend",
+        "job_id": 163356679057,
+        "lines": [
+          "2026-12-30T15:09:18.7113173Z ℹ tests 44",
+          "2026-12-30T15:09:18.7113884Z ℹ pass 44",
+          "2026-12-30T15:09:18.7114123Z ℹ fail 0"
+        ]
+      },
+      {
+        "label": "media_units",
+        "job_id": 163356678929,
+        "lines": [
+          "2026-12-30T15:09:18.7006589Z ℹ tests 15",
+          "2026-12-30T15:09:18.7007431Z ℹ pass 15",
+          "2026-12-30T15:09:18.7007721Z ℹ fail 0",
+          "2026-12-30T15:09:18.9860902Z ℹ tests 7",
+          "2026-12-30T15:09:18.9890028Z ℹ pass 7",
+          "2026-12-30T15:09:18.9891289Z ℹ fail 0"
+        ]
+      },
+      {
+        "label": "secret",
+        "job_id": 163356679131,
+        "lines": [
+          "2026-12-30T15:09:08.3219534Z 3:09PM INF no leaks found"
+        ]
+      },
+      {
+        "label": "pages",
+        "job_id": 163356678935,
+        "lines": [
+          "2026-12-30T15:09:42.7000050Z Static discovery: staging export and Pages/private-data boundaries passed",
+          "2026-12-30T15:09:43.2332638Z Static discovery: STATIC-01 staging home and unseen query-detail shell use runtime public data passed",
+          "2026-12-30T15:09:43.3602646Z Static discovery: STATIC-02 slow then healthy API shows loading without fixture substitution passed",
+          "2026-12-30T15:09:44.0699114Z Static discovery: STATIC-03 empty results, unavailable/offline/malformed responses and retry remain distinct passed",
+          "2026-12-30T15:09:44.5601573Z Static discovery: STATIC-04 GET filters, legacy aliases, IDs and cursor navigation reach the API passed",
+          "2026-12-30T15:09:44.8544826Z Static discovery: STATIC-05 invalid links fail visibly and location suggestions have bounded pages/retry passed",
+          "2026-12-30T15:09:45.2889433Z Static discovery: STATIC-06 missing/private details, stale response races and timeout fail closed passed",
+          "2026-12-30T15:09:45.4866974Z Static discovery: STATIC-07 responsive shell keeps controls usable and unknown pretty paths remain true 404 passed",
+          "2026-12-30T15:09:46.1449448Z Pages media: PIMG-01 residential thumbnail and query detail display passed",
+          "2026-12-30T15:09:46.5386964Z Pages media: PIMG-02 gallery selection and commercial images passed",
+          "2026-12-30T15:09:46.5400634Z Pages media: PIMG-03 no capability in markup, persistence, logs or referrers passed",
+          "2026-12-30T15:09:46.5750289Z Pages media: PIMG-04 tab departure drops pixels; return reauthorizes and honors revocation passed",
+          "2026-12-30T15:09:46.8392047Z Pages media: PIMG-05 scheduled refresh and denied reauthorization passed",
+          "2026-12-30T15:09:47.5544262Z Pages media: PIMG-06 Storage errors, wrong MIME, oversized bytes and decode errors use placeholders passed",
+          "2026-12-30T15:09:47.9089483Z Pages media: PIMG-07 foreign/quarantine capabilities are rejected without following them passed",
+          "2026-12-30T15:09:48.4052711Z Cache consistency: CACHE-01 empty results observe approval and clear before the 30-second renewal passed",
+          "2026-12-30T15:09:49.1321096Z Cache consistency: CACHE-02 replacement and hide/pause/unavailable/deletion responses replace the visible snapshot passed",
+          "2026-12-30T15:09:49.5878362Z Cache consistency: CACHE-03 page departure discards data/pixels and persisted pageshow/focus revalidates passed",
+          "2026-12-30T15:09:49.8286374Z Cache consistency: CACHE-04 offline clears instead of serving stale and reconnect fetches current data passed",
+          "2026-12-30T15:09:50.1655049Z Cache consistency: CACHE-05 actual provider revoke failure clears current views/media before the remote result passed",
+          "2026-12-30T15:09:50.5944974Z Cache consistency: CACHE-06 invalidation fences a delayed previous response without persisting snapshots/capabilities passed",
+          "2026-12-30T15:09:50.9888700Z Cache consistency: CACHE-08 router Back/Forward reacquires data instead of reviving a retained snapshot passed",
+          "2026-12-30T15:09:51.4399171Z Cache consistency: CACHE-07 cacheable/missing upstream policy never reuses an old response passed",
+          "2026-12-30T15:09:58.4595308Z Static discovery: production export and Pages/private-data boundaries passed",
+          "2026-12-30T15:09:58.8767476Z Static discovery: STATIC-01 production home and unseen query-detail shell use runtime public data passed",
+          "2026-12-30T15:09:58.9933212Z Static discovery: STATIC-PROD production outage has no fixture fallback passed",
+          "2026-12-30T15:09:59.6110166Z Cache consistency: CACHE-PROD cacheable upstream JSON fails closed passed",
+          "2026-12-30T15:10:07.4905903Z Static discovery: invalid export and Pages/private-data boundaries passed",
+          "2026-12-30T15:10:07.7663564Z Static discovery: STATIC-CFG invalid configuration never becomes demo passed",
+          "2026-12-30T15:10:14.6686748Z Static discovery: missing export and Pages/private-data boundaries passed",
+          "2026-12-30T15:10:14.9312011Z Static discovery: STATIC-CFG missing configuration never becomes demo passed",
+          "2026-12-30T15:10:21.8131799Z Static discovery: mock export and Pages/private-data boundaries passed",
+          "2026-12-30T15:10:22.3009942Z Pages media: PIMG-08 normal mock export/base path/gallery and no remote Auth/API passed",
+          "2026-12-30T15:10:22.6577483Z ℹ tests 6",
+          "2026-12-30T15:10:22.6578610Z ℹ pass 6",
+          "2026-12-30T15:10:22.6579113Z ℹ fail 0",
+          "2026-12-30T15:10:23.1662835Z Pages boundary check passed for 37 browser chunks and 290 exported files.",
+          "2026-12-30T15:10:23.3254831Z Pages environment check passed across 290 files.",
+          "2026-12-30T15:10:23.3762943Z Private media export check passed across 242 static documents."
+        ]
+      },
+      {
+        "label": "browser",
+        "job_id": 163356679072,
+        "lines": [
+          "2026-12-30T15:10:02.8156847Z   46 passed (21.4s)"
+        ]
+      },
+      {
+        "label": "rls",
+        "job_id": 163356678988,
+        "lines": [
+          "2026-12-30T15:11:23.2708238Z All tests successful.",
+          "2026-12-30T15:11:23.2708611Z Files=14, Tests=784,  2 wallclock secs ( 0.05 usr  0.02 sys +  0.08 cusr  0.05 csys =  0.20 CPU)"
+        ]
+      },
+      {
+        "label": "api",
+        "job_id": 163356679213,
+        "lines": [
+          "2026-12-30T15:11:31.4568226Z ℹ tests 5",
+          "2026-12-30T15:11:31.4568593Z ℹ pass 5",
+          "2026-12-30T15:11:31.4568733Z ℹ fail 0"
+        ]
+      },
+      {
+        "label": "migrations",
+        "job_id": 163356678638,
+        "lines": [
+          "2026-12-30T15:10:03.2670761Z Fresh database versions: 20261223000000, 20261224000000, 20261225000000, 20261225181556, 20261226042054, 20261226125804, 20261227040000, 20261227070000, 20261227070100, 20261227080000, 20261227180000, 20261228023000, 20261228023500, 20261228040000, 20261228093400, 20261228150000, 20261229043000",
+          "2026-12-30T15:10:03.9804326Z Fresh database passed schema, index, constraint, and permission checks.",
+          "2026-12-30T15:12:08.2514082Z Upgrade baseline 20261228150000 versions: 20261223000000, 20261224000000, 20261225000000, 20261225181556, 20261226042054, 20261226125804, 20261227040000, 20261227070000, 20261227070100, 20261227080000, 20261227180000, 20261228023000, 20261228023500, 20261228040000, 20261228093400, 20261228150000",
+          "2026-12-30T15:12:09.0967477Z Upgrade 20261228150000 to 20261229043000 versions: 20261223000000, 20261224000000, 20261225000000, 20261225181556, 20261226042054, 20261226125804, 20261227040000, 20261227070000, 20261227070100, 20261227080000, 20261227180000, 20261228023000, 20261228023500, 20261228040000, 20261228093400, 20261228150000, 20261229043000",
+          "2026-12-30T15:12:09.8164894Z Upgrade 20261228150000 to 20261229043000 passed schema, index, constraint, and permission checks.",
+          "2026-12-30T15:12:10.5370344Z Upgrade from 20261228150000 preserved the synthetic owner, PG, and shop across the repeat run.",
+          "2026-12-30T15:12:18.3311874Z Upgrade baseline 20261223000000 versions: 20261223000000",
+          "2026-12-30T15:12:19.4626431Z Upgrade 20261223000000 to 20261229043000 versions: 20261223000000, 20261224000000, 20261225000000, 20261225181556, 20261226042054, 20261226125804, 20261227040000, 20261227070000, 20261227070100, 20261227080000, 20261227180000, 20261228023000, 20261228023500, 20261228040000, 20261228093400, 20261228150000, 20261229043000",
+          "2026-12-30T15:12:20.1867085Z Upgrade 20261223000000 to 20261229043000 passed schema, index, constraint, and permission checks.",
+          "2026-12-30T15:12:20.9063294Z Upgrade from 20261223000000 preserved the synthetic owner, PG, and shop across the repeat run."
+        ]
+      },
+      {
+        "label": "auth",
+        "job_id": 163356679193,
+        "lines": [
+          "2026-12-30T15:09:25.6152830Z ℹ tests 44",
+          "2026-12-30T15:09:25.6154527Z ℹ pass 44",
+          "2026-12-30T15:09:25.6155013Z ℹ fail 0",
+          "2026-12-30T15:09:26.0333695Z ℹ tests 11",
+          "2026-12-30T15:09:26.0347351Z ℹ pass 11",
+          "2026-12-30T15:09:26.0347785Z ℹ fail 0",
+          "2026-12-30T15:10:32.5671466Z All tests successful.",
+          "2026-12-30T15:10:32.5672387Z Files=14, Tests=784,  2 wallclock secs ( 0.11 usr  0.01 sys +  0.14 cusr  0.06 csys =  0.32 CPU)",
+          "2026-12-30T15:12:20.6760900Z ℹ tests 162",
+          "2026-12-30T15:12:20.6761528Z ℹ pass 162",
+          "2026-12-30T15:12:20.6761737Z ℹ fail 0",
+          "2026-12-30T15:12:21.0681732Z ℹ tests 5",
+          "2026-12-30T15:12:21.0682859Z ℹ pass 5",
+          "2026-12-30T15:12:21.0683148Z ℹ fail 0",
+          "2026-12-30T15:12:23.0606484Z Stage 2.5 authorization acceptance passed with the required disposable backend."
+        ]
+      },
+      {
+        "label": "media_security",
+        "job_id": 163356679431,
+        "lines": [
+          "2026-12-30T15:12:08.1726682Z All tests successful.",
+          "2026-12-30T15:12:08.1727639Z Files=14, Tests=784,  2 wallclock secs ( 0.08 usr  0.02 sys +  0.09 cusr  0.08 csys =  0.27 CPU)",
+          "2026-12-30T15:13:39.0296844Z local: all 17 media security matrix cases passed",
+          "2026-12-30T15:13:39.5877982Z ℹ tests 18",
+          "2026-12-30T15:13:39.5878622Z ℹ pass 18",
+          "2026-12-30T15:13:39.5878944Z ℹ fail 0"
+        ]
+      }
+    ]
+  },
+  "hosted_read_only": {
+    "verified_at_utc": "2026-12-30T15:09:17.213Z",
+    "mode": "read-only snapshots; accept/fixture writer never called",
+    "source": "4638606a61b806087dd4469c50c27cb2dbf5f81f",
+    "baseline": "instructions/evidence/PHASE_6_STAGE_6_3_CACHE_CONSISTENCY.json",
+    "status": "passed",
+    "before": {
+      "staging": {
+        "project_ref": "ggoqxphkqmivoikxolgt",
+        "boundary": {
+          "data": {
+            "cities": "5f76645a6939a31cef22fad56125954e",
+            "enquiries": "d751713988987e9331980363e24189ce",
+            "listing_media": "d751713988987e9331980363e24189ce",
+            "listing_reports": "d751713988987e9331980363e24189ce",
+            "listing_revisions": "d751713988987e9331980363e24189ce",
+            "listings": "3e518e5f42aa039eb528cda6a99a8d34",
+            "localities": "3cf13187eedced8f39afca312822b1db",
+            "media_deletions": "89dd53f974d7005a42e28ffb0c268739",
+            "media_holds": "d751713988987e9331980363e24189ce",
+            "media_uploads": "d751713988987e9331980363e24189ce",
+            "media_variants": "d751713988987e9331980363e24189ce",
+            "profiles": "85b7477550da594caeaf9e8fa3fc79f1",
+            "staff_memberships": "d751713988987e9331980363e24189ce",
+            "users": "5cf03048d38f1467d4700986d0d10b93"
+          },
+          "functions": "a0da2f3fc0b1b35a3065fa529d1c5b6b",
+          "gate": {
+            "byte_limit": 50000000,
+            "project_ref": "ggoqxphkqmivoikxolgt",
+            "uploads_enabled": false
+          },
+          "indexes": "6cf0666dba9eeaed43f01c59b8393c4f",
+          "ledger": [
+            "20261223000000",
+            "20261224000000",
+            "20261225000000",
+            "20261225181556",
+            "20261226042054",
+            "20261226125804",
+            "20261227040000",
+            "20261227070000",
+            "20261227070100",
+            "20261227080000",
+            "20261227180000",
+            "20261228023000",
+            "20261228023500",
+            "20261228040000",
+            "20261228093400",
+            "20261228150000",
+            "20261229043000"
+          ],
+          "listings": 2,
+          "objects": 0,
+          "policies": "c84fd91d3b7985add81f4e9e5d9ae98c",
+          "private_buckets": true,
+          "reviewer_exists": false,
+          "staff": 0,
+          "users": 1
+        },
+        "functions": [
+          {
+            "slug": "api",
+            "status": "ACTIVE",
+            "version": 9,
+            "updated_at": 1798612357474,
+            "ezbr_sha256": "14d77d0b38a1037baf493e3210ad53bb8694420b8694d4e13f216dfbe3c44375"
+          },
+          {
+            "slug": "media-processor",
+            "status": "ACTIVE",
+            "version": 3,
+            "updated_at": 1798473237130,
+            "ezbr_sha256": "6196b7ae76167253cb91036bc5a879641e21c8fe3a6ea9ff421fd92795a5a4e5"
+          },
+          {
+            "slug": "retention",
+            "status": "ACTIVE",
+            "version": 4,
+            "updated_at": 1798473232780,
+            "ezbr_sha256": "bdacccea9f53312d769b8d2b7517dc3c7d9783c1d22c5bc93d7e8f7365414697"
+          }
+        ],
+        "signup_disabled": true,
+        "enabled_providers": [],
+        "health": 200,
+        "cors": "http://localhost:3001",
+        "audit_count": 744,
+        "audit_manifest_sha256": "0ae12e23e483b7f31e8eab59efe7242d250a7283714006fc228a070ab51c82b1"
+      },
+      "production": {
+        "project_ref": "xlixjbcuvlpkdjdysqaw",
+        "boundary": {
+          "data": {
+            "cities": "1050dfd51922c74ab74d8140387a997c",
+            "enquiries": "d751713988987e9331980363e24189ce",
+            "listing_media": "d751713988987e9331980363e24189ce",
+            "listing_reports": "d751713988987e9331980363e24189ce",
+            "listing_revisions": "d751713988987e9331980363e24189ce",
+            "listings": "d751713988987e9331980363e24189ce",
+            "localities": "6ac516ae8b85f39eef6527d5dd57f7ba",
+            "media_deletions": "d751713988987e9331980363e24189ce",
+            "media_holds": "d751713988987e9331980363e24189ce",
+            "media_uploads": "d751713988987e9331980363e24189ce",
+            "media_variants": "d751713988987e9331980363e24189ce",
+            "profiles": "d751713988987e9331980363e24189ce",
+            "staff_memberships": "d751713988987e9331980363e24189ce",
+            "users": "d751713988987e9331980363e24189ce"
+          },
+          "functions": "f7f5e20b1677264c9feb0eb694696012",
+          "gate": {
+            "byte_limit": 750000000,
+            "project_ref": "xlixjbcuvlpkdjdysqaw",
+            "uploads_enabled": false
+          },
+          "indexes": "0985afabe91ed0a99d93db8dbfceeac1",
+          "ledger": [
+            "20261223000000",
+            "20261224000000",
+            "20261225000000",
+            "20261225181556",
+            "20261226042054",
+            "20261226125804",
+            "20261227040000",
+            "20261227070000",
+            "20261227070100",
+            "20261227080000"
+          ],
+          "listings": 0,
+          "objects": 0,
+          "policies": "c84fd91d3b7985add81f4e9e5d9ae98c",
+          "private_buckets": true,
+          "reviewer_exists": false,
+          "staff": 0,
+          "users": 0
+        },
+        "functions": [
+          {
+            "slug": "api",
+            "status": "ACTIVE",
+            "version": 4,
+            "updated_at": 1798389627975,
+            "ezbr_sha256": "9aa795e506512c1189264bf21f5df4dc3d9b88f97b1c5860e6ff001b557fb2d6"
+          },
+          {
+            "slug": "media-processor",
+            "status": "ACTIVE",
+            "version": 1,
+            "updated_at": 1798389637285,
+            "ezbr_sha256": "addb8d964f79e947c21ba2c981e5d413f19c196a385525f4b8c96b8fc003c6fc"
+          },
+          {
+            "slug": "retention",
+            "status": "ACTIVE",
+            "version": 2,
+            "updated_at": 1798389630484,
+            "ezbr_sha256": "761276e2a0bba4c08eefe5d10b5fc5199fc50195704e61bedee238237807554c"
+          }
+        ],
+        "signup_disabled": true,
+        "enabled_providers": [],
+        "health": 200,
+        "cors": "https://missingo01.github.io",
+        "audit_count": 283,
+        "audit_manifest_sha256": "8ba571861b2310177ee50f78ab076f158f1d30e4ad866aea15cecf78a59cb7d1"
+      }
+    },
+    "after": {
+      "staging": {
+        "project_ref": "ggoqxphkqmivoikxolgt",
+        "boundary": {
+          "data": {
+            "cities": "5f76645a6939a31cef22fad56125954e",
+            "enquiries": "d751713988987e9331980363e24189ce",
+            "listing_media": "d751713988987e9331980363e24189ce",
+            "listing_reports": "d751713988987e9331980363e24189ce",
+            "listing_revisions": "d751713988987e9331980363e24189ce",
+            "listings": "3e518e5f42aa039eb528cda6a99a8d34",
+            "localities": "3cf13187eedced8f39afca312822b1db",
+            "media_deletions": "89dd53f974d7005a42e28ffb0c268739",
+            "media_holds": "d751713988987e9331980363e24189ce",
+            "media_uploads": "d751713988987e9331980363e24189ce",
+            "media_variants": "d751713988987e9331980363e24189ce",
+            "profiles": "85b7477550da594caeaf9e8fa3fc79f1",
+            "staff_memberships": "d751713988987e9331980363e24189ce",
+            "users": "5cf03048d38f1467d4700986d0d10b93"
+          },
+          "functions": "a0da2f3fc0b1b35a3065fa529d1c5b6b",
+          "gate": {
+            "byte_limit": 50000000,
+            "project_ref": "ggoqxphkqmivoikxolgt",
+            "uploads_enabled": false
+          },
+          "indexes": "6cf0666dba9eeaed43f01c59b8393c4f",
+          "ledger": [
+            "20261223000000",
+            "20261224000000",
+            "20261225000000",
+            "20261225181556",
+            "20261226042054",
+            "20261226125804",
+            "20261227040000",
+            "20261227070000",
+            "20261227070100",
+            "20261227080000",
+            "20261227180000",
+            "20261228023000",
+            "20261228023500",
+            "20261228040000",
+            "20261228093400",
+            "20261228150000",
+            "20261229043000"
+          ],
+          "listings": 2,
+          "objects": 0,
+          "policies": "c84fd91d3b7985add81f4e9e5d9ae98c",
+          "private_buckets": true,
+          "reviewer_exists": false,
+          "staff": 0,
+          "users": 1
+        },
+        "functions": [
+          {
+            "slug": "api",
+            "status": "ACTIVE",
+            "version": 9,
+            "updated_at": 1798612357474,
+            "ezbr_sha256": "14d77d0b38a1037baf493e3210ad53bb8694420b8694d4e13f216dfbe3c44375"
+          },
+          {
+            "slug": "media-processor",
+            "status": "ACTIVE",
+            "version": 3,
+            "updated_at": 1798473237130,
+            "ezbr_sha256": "6196b7ae76167253cb91036bc5a879641e21c8fe3a6ea9ff421fd92795a5a4e5"
+          },
+          {
+            "slug": "retention",
+            "status": "ACTIVE",
+            "version": 4,
+            "updated_at": 1798473232780,
+            "ezbr_sha256": "bdacccea9f53312d769b8d2b7517dc3c7d9783c1d22c5bc93d7e8f7365414697"
+          }
+        ],
+        "signup_disabled": true,
+        "enabled_providers": [],
+        "health": 200,
+        "cors": "http://localhost:3001",
+        "audit_count": 744,
+        "audit_manifest_sha256": "0ae12e23e483b7f31e8eab59efe7242d250a7283714006fc228a070ab51c82b1"
+      },
+      "production": {
+        "project_ref": "xlixjbcuvlpkdjdysqaw",
+        "boundary": {
+          "data": {
+            "cities": "1050dfd51922c74ab74d8140387a997c",
+            "enquiries": "d751713988987e9331980363e24189ce",
+            "listing_media": "d751713988987e9331980363e24189ce",
+            "listing_reports": "d751713988987e9331980363e24189ce",
+            "listing_revisions": "d751713988987e9331980363e24189ce",
+            "listings": "d751713988987e9331980363e24189ce",
+            "localities": "6ac516ae8b85f39eef6527d5dd57f7ba",
+            "media_deletions": "d751713988987e9331980363e24189ce",
+            "media_holds": "d751713988987e9331980363e24189ce",
+            "media_uploads": "d751713988987e9331980363e24189ce",
+            "media_variants": "d751713988987e9331980363e24189ce",
+            "profiles": "d751713988987e9331980363e24189ce",
+            "staff_memberships": "d751713988987e9331980363e24189ce",
+            "users": "d751713988987e9331980363e24189ce"
+          },
+          "functions": "f7f5e20b1677264c9feb0eb694696012",
+          "gate": {
+            "byte_limit": 750000000,
+            "project_ref": "xlixjbcuvlpkdjdysqaw",
+            "uploads_enabled": false
+          },
+          "indexes": "0985afabe91ed0a99d93db8dbfceeac1",
+          "ledger": [
+            "20261223000000",
+            "20261224000000",
+            "20261225000000",
+            "20261225181556",
+            "20261226042054",
+            "20261226125804",
+            "20261227040000",
+            "20261227070000",
+            "20261227070100",
+            "20261227080000"
+          ],
+          "listings": 0,
+          "objects": 0,
+          "policies": "c84fd91d3b7985add81f4e9e5d9ae98c",
+          "private_buckets": true,
+          "reviewer_exists": false,
+          "staff": 0,
+          "users": 0
+        },
+        "functions": [
+          {
+            "slug": "api",
+            "status": "ACTIVE",
+            "version": 4,
+            "updated_at": 1798389627975,
+            "ezbr_sha256": "9aa795e506512c1189264bf21f5df4dc3d9b88f97b1c5860e6ff001b557fb2d6"
+          },
+          {
+            "slug": "media-processor",
+            "status": "ACTIVE",
+            "version": 1,
+            "updated_at": 1798389637285,
+            "ezbr_sha256": "addb8d964f79e947c21ba2c981e5d413f19c196a385525f4b8c96b8fc003c6fc"
+          },
+          {
+            "slug": "retention",
+            "status": "ACTIVE",
+            "version": 2,
+            "updated_at": 1798389630484,
+            "ezbr_sha256": "761276e2a0bba4c08eefe5d10b5fc5199fc50195704e61bedee238237807554c"
+          }
+        ],
+        "signup_disabled": true,
+        "enabled_providers": [],
+        "health": 200,
+        "cors": "https://missingo01.github.io",
+        "audit_count": 283,
+        "audit_manifest_sha256": "8ba571861b2310177ee50f78ab076f158f1d30e4ad866aea15cecf78a59cb7d1"
+      }
+    },
+    "original_data_and_audit_preserved": true,
+    "production_unchanged": true,
+    "synthetic_fixtures_remaining": 0,
+    "real_login_uploads_disabled": true
+  },
+  "protections": {
+    "verified_at_utc": "2026-12-30T15:08:04.82458Z",
+    "source_sha": "4638606a61b806087dd4469c50c27cb2dbf5f81f",
+    "active_main_rules": [],
+    "repository_rulesets": [],
+    "deployment_environments": [
+      {
+        "name": "github-pages",
+        "required_reviewers": [
+          "missingo01"
+        ],
+        "prevent_self_review": false,
+        "branch_policy": {
+          "protected_branches": false,
+          "custom_branch_policies": true
+        },
+        "allowed_refs": [
+          {
+            "name": "main",
+            "type": "branch"
+          }
+        ]
+      },
+      {
+        "name": "production",
+        "required_reviewers": [
+          "missingo01"
+        ],
+        "prevent_self_review": false,
+        "branch_policy": {
+          "protected_branches": false,
+          "custom_branch_policies": true
+        },
+        "allowed_refs": [
+          {
+            "name": "main",
+            "type": "branch"
+          }
+        ]
+      }
+    ],
+    "backend_deployment_dispatched": false,
+    "pages_or_production_approval_submitted": false,
+    "classic_main_protection": {
+      "enabled": false,
+      "http_status": 404
+    }
+  },
+  "related_runs": [
+    {
+      "conclusion": null,
+      "event": "workflow_run",
+      "head_sha": "4638606a61b806087dd4469c50c27cb2dbf5f81f",
+      "html_url": "https://github.com/missingo01/room-point/actions/runs/52778232600",
+      "id": 52778232600,
+      "name": "Deploy GitHub Pages",
+      "status": "waiting"
+    },
+    {
+      "conclusion": "success",
+      "event": "push",
+      "head_sha": "4638606a61b806087dd4469c50c27cb2dbf5f81f",
+      "html_url": "https://github.com/missingo01/room-point/actions/runs/52777215015",
+      "id": 52777215015,
+      "name": "Room Point CI",
+      "status": "completed"
+    }
+  ],
+  "pages_checkpoint": {
+    "run": {
+      "conclusion": null,
+      "event": "workflow_run",
+      "head_sha": "4638606a61b806087dd4469c50c27cb2dbf5f81f",
+      "html_url": "https://github.com/missingo01/room-point/actions/runs/52778232600",
+      "id": 52778232600,
+      "name": "Deploy GitHub Pages",
+      "status": "waiting"
+    },
+    "jobs": [
+      {
+        "completed_at": "2026-12-30T15:14:21Z",
+        "conclusion": "success",
+        "html_url": "https://github.com/missingo01/room-point/actions/runs/52778232600/job/163360149917",
+        "id": 163360149917,
+        "name": "build",
+        "started_at": "2026-12-30T15:13:54Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": null,
+        "conclusion": null,
+        "html_url": "https://github.com/missingo01/room-point/actions/runs/52778232600/job/163360484616",
+        "id": 163360484616,
+        "name": "deploy",
+        "started_at": "2026-12-30T15:14:21Z",
+        "status": "waiting"
+      }
+    ],
+    "pending": [
+      {
+        "current_user_can_approve": true,
+        "environment": {
+          "id": 30833942629,
+          "name": "github-pages"
+        },
+        "reviewers": [
+          {
+            "login": "missingo01",
+            "type": "User"
+          }
+        ]
+      }
+    ],
+    "approval_submitted": false,
+    "deployment_performed": false,
+    "note": "Initial implementation checkpoint. A later documentation-only CI/Pages build may supersede this waiting run; no Pages deployment is authorized."
+  },
+  "latest_backend_run": [
+    {
+      "conclusion": "success",
+      "created_at": "2026-12-29T12:43:34Z",
+      "event": "workflow_dispatch",
+      "head_sha": "686ee01a768f266285f5d8ef3829a0d5433566f0",
+      "html_url": "https://github.com/missingo01/room-point/actions/runs/52523151012",
+      "id": 52523151012,
+      "name": "Deploy Supabase backend",
+      "status": "completed",
+      "updated_at": "2026-12-30T06:32:52Z"
+    }
+  ],
+  "backend_deployment_dispatched": false,
+  "runtime_changes_after_approved_source": false,
+  "real_login_enabled": false,
+  "uploads_enabled": false,
+  "normal_pages_mode": "mock",
+  "production_unchanged": true
+}
