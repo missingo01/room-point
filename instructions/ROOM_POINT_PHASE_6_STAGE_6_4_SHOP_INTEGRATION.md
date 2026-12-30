@@ -1,8 +1,8 @@
 # Phase 6 Stage 6.4 — Shop integration
 
-Stage 6.4 implementation and local/live staging acceptance are 100% complete for the approved disabled-login/upload scope. Publishing and the fourteen protected GitHub CI jobs await an explicit owner decision. Default Pages remains mock and production is unchanged.
+Stage 6.4 is 100% complete for the approved shop-integration, disabled-login publication scope. Exact owner-approved `36900e5` is on `main`; [CI run 52786312611](https://github.com/missingo01/room-point/actions/runs/52786312611) passed all fourteen release CI jobs on attempt 1, with zero failed/skipped jobs. Real login/signup/providers/uploads remain disabled, default Pages stays mock and production is unchanged. No backend or Pages deployment was approved.
 
-Starting source: `1162693ca0f5508bdd03e1ee6b675758b4722918`. The [sanitized acceptance record](evidence/PHASE_6_STAGE_6_4_SHOP_INTEGRATION.json) includes all cases, hosted before/after fingerprints, source hashes and raw-log hashes. This checkpoint is local; no new remote CI or deployment is claimed.
+Starting source: `1162693ca0f5508bdd03e1ee6b675758b4722918`. The [sanitized acceptance record](evidence/PHASE_6_STAGE_6_4_SHOP_INTEGRATION.json) includes all cases, hosted before/after fingerprints, source hashes and raw-log hashes. The original local/live checkpoint is retained; the owner-approved publication and GitHub CI results are recorded below.
 
 ## Implemented contract
 
@@ -38,4 +38,16 @@ Exact cleanup restored original staging data/Auth/schema/SQL/ACL/policies/indexe
 
 Run `npm run test:discovery:client`, `npm run test:authorization`, normal build plus `npm run test:e2e -- --workers=2`, the full static/live command above, then `npm run verify:pages`. The existing required backend/Pages CI jobs include the new tests without changing the fourteen job names. No migration or Edge/provider configuration changed; no backend deployment is needed. An unchanged migration rehearsal is not claimed as newly performed.
 
-No push, backend/Pages workflow dispatch or production approval was performed. Publishing requires an explicit decision under the [repository rule](ROOM_POINT_REMAINING_PROJECT_DETAILS.md:1217): “Do not push, merge, rebase, reset, or overwrite project history without an explicit decision.” A complete verified local commit will identify the exact source for that decision. Real-account/private owner/student/staff workflows, production API-mode activation and launch approval remain separate work.
+The owner explicitly approved publishing `36900e5` to main, running all fourteen checks and updating these records. The ordinary fast-forward and all fourteen CI jobs passed. The automatic Pages build completed and waited for owner review; no Pages approval, backend dispatch or production write occurred. Real-account/private owner/student/staff workflows, production API-mode activation and launch approval remain separate work.
+
+## Publication and independent verification — 30 December 2026 UTC
+
+The dependency audit passed its configured `--audit-level=high` threshold while reporting one moderate `minimatch` advisory (`GHSA-p9q2-3w37-w9wr`, reported range 11.0.0–11.0.24, path `node_modules/@typescript-eslint/typescript-estree/node_modules/minimatch`). This is an observed non-blocking advisory, not a zero-vulnerability claim. No dependency or audit threshold changed in this exact-source publication.
+
+[CI run 52786312611](https://github.com/missingo01/room-point/actions/runs/52786312611) passed all fourteen jobs on attempt 1: 41 controlled static/media/cache/shop scenarios, all 46 browser cases, 51 backend units, 11 Auth/session units, 15 media units, seven media-client units, 784 RLS assertions, 163 disposable integration nodes, five API tests, 17 media-security cases/18 nodes, fresh/upgrade/repeat migrations and both security scans. All seventeen accepted implementation/test hashes still match exact source `36900e5`. [Sanitized publication evidence](evidence/PHASE_6_STAGE_6_4_PUBLICATION.json).
+
+Read-only verification matched the original staging and production data/schema/SQL/ACL/policy/index/Edge/private-bucket/closed-gate baseline; health/CORS passed, signup/providers stayed disabled and no fixture writer was called. Staging remains seventeen migrations/API v9/retention v4/processor v3; production remains ten Phase 4 migrations/API v4/retention v2/processor v1.
+
+The initial [Pages follow-up 52787168547](https://github.com/missingo01/room-point/actions/runs/52787168547) built successfully and stopped at the main-only `github-pages` owner-review gate. No approval was submitted; a later documentation-only CI may supersede that waiting run without authorizing deployment. The latest backend run remains `52523151012`; no backend workflow was dispatched.
+
+Current main has no classic branch protection or active rulesets. Deployment protection comes from existing CI dependencies and main-only owner-reviewed Pages/production environments; self-review remains allowed. No protection was changed or bypassed. This is the approved disabled-login public shop integration checkpoint, not real-user launch or a production API-mode deployment.

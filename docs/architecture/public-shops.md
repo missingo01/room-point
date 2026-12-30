@@ -1,6 +1,6 @@
 # Public shop integration — Stage 6.4
 
-Status: implementation and local/live staging acceptance complete; publishing and fourteen-job GitHub CI await an explicit owner decision. Real login/uploads stay disabled, default Pages stays mock and production is unchanged.
+Status: implementation, local/live staging acceptance and owner-approved publication complete at `36900e5`; all fourteen CI jobs passed in [run 52786312611](https://github.com/missingo01/room-point/actions/runs/52786312611). Real login/uploads stay disabled, default Pages stays mock and production is unchanged; no backend/Pages deployment was approved.
 
 Shops are a separate `kind=shop, category=shop` domain. `/shops/` binds that domain for every server browse/catalog request. Shared directory components provide city/locality names or IDs, min/max rent, recent/rent sorting, keyset pagination, independent location suggestions, URL state, refresh and Back/Forward. The residential category selector still contains only PG, private room and whole apartment. Shops have no meals filter. Unsupported business-category/hours filters are rejected rather than applied to one loaded page; those approved fields are displayed as facts.
 

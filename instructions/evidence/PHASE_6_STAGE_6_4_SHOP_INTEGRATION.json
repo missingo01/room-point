@@ -902,7 +902,7 @@
   "status": "passed",
   "verified_at_utc": "2026-12-30T15:48:51.197Z",
   "source_baseline": "1162693ca0f5508bdd03e1ee6b675758b4722918",
-  "scope": "Stage 6.4 implementation and local/live staging acceptance; publishing and fourteen-job GitHub CI pending owner decision",
+  "scope": "Stage 6.4 implementation, local/live staging acceptance and owner-approved publication complete; no backend/Pages deployment or real-user activation",
   "verification": {
     "backend_units": 51,
     "discovery_client_units": 26,
@@ -1079,10 +1079,18 @@
     }
   ],
   "publication": {
-    "pushed": false,
-    "github_CI": "pending owner decision",
-    "backend_deployment": "not required",
-    "pages_deployment": "not authorized",
+    "pushed": true,
+    "approved_source_sha": "36900e58e1d510dcc9d68fcd71438cfde958fbf1",
+    "github_CI": {
+      "id": 52786312611,
+      "url": "https://github.com/missingo01/room-point/actions/runs/52786312611",
+      "conclusion": "success",
+      "total_jobs": 14,
+      "successful_jobs": 14,
+      "attempt": 1
+    },
+    "backend_deployment": "not required; not dispatched",
+    "pages_deployment": "not authorized; initial follow-up build waiting for owner review",
     "production_writes": false
   },
   "source_secret_scan": {
@@ -1092,5 +1100,7 @@
     "rule_changes": false,
     "network_disabled": true,
     "report_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-  }
+  },
+  "approved_source_sha": "36900e58e1d510dcc9d68fcd71438cfde958fbf1",
+  "publication_evidence": "PHASE_6_STAGE_6_4_PUBLICATION.json"
 }

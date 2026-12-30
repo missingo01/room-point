@@ -1,0 +1,680 @@
+{
+  "stage": "6.4",
+  "verified_at_utc": "2026-12-30T16:04:35.566Z",
+  "approved_source_sha": "36900e58e1d510dcc9d68fcd71438cfde958fbf1",
+  "publication": "Owner-approved ordinary fast-forward to main; final documentation/evidence follow-up authorized by the same request",
+  "ci": {
+    "conclusion": "success",
+    "created_at": "2026-12-30T15:58:31Z",
+    "event": "push",
+    "head_branch": "main",
+    "head_sha": "36900e58e1d510dcc9d68fcd71438cfde958fbf1",
+    "html_url": "https://github.com/missingo01/room-point/actions/runs/52786312611",
+    "id": 52786312611,
+    "name": "Room Point CI",
+    "run_attempt": 1,
+    "status": "completed",
+    "updated_at": "2026-12-30T16:03:06Z",
+    "total_jobs": 14,
+    "successful_jobs": 14,
+    "failed_jobs": 0,
+    "skipped_jobs": 0,
+    "jobs": [
+      {
+        "id": 163387854720,
+        "name": "Row-level security tests",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 163387855068,
+        "name": "Frontend production build",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 163387855225,
+        "name": "Media normalization and byte-policy tests",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 163387855263,
+        "name": "Browser acceptance tests",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 163387855276,
+        "name": "Dependency advisory scan",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 163387855297,
+        "name": "Frontend Pages build",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 163387855404,
+        "name": "Local API integration tests",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 163387855408,
+        "name": "Fresh and upgrade database migrations",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 163387855441,
+        "name": "Frontend lint",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 163387855454,
+        "name": "Frontend type-check",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 163387855489,
+        "name": "Backend unit tests",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 163387855532,
+        "name": "Media security acceptance",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 163387855560,
+        "name": "Disabled Auth and disposable provider tests",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 163387855563,
+        "name": "Source secret scan",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
+    "verified_log_summary": {
+      "status": "passed",
+      "verified_at_utc": "2026-12-30T16:04:03.739Z",
+      "static_scenarios": 41,
+      "static_case_results": [
+        "Static discovery: STATIC-01 staging home and unseen query-detail shell use runtime public data passed",
+        "Static discovery: STATIC-02 slow then healthy API shows loading without fixture substitution passed",
+        "Static discovery: STATIC-03 empty results, unavailable/offline/malformed responses and retry remain distinct passed",
+        "Static discovery: STATIC-04 GET filters, legacy aliases, IDs and cursor navigation reach the API passed",
+        "Static discovery: STATIC-05 invalid links fail visibly and location suggestions have bounded pages/retry passed",
+        "Static discovery: STATIC-06 missing/private details, stale response races and timeout fail closed passed",
+        "Static discovery: STATIC-07 responsive shell keeps controls usable and unknown pretty paths remain true 404 passed",
+        "Pages media: PIMG-01 residential thumbnail and query detail display passed",
+        "Pages media: PIMG-02 gallery selection and commercial images passed",
+        "Pages media: PIMG-03 no capability in markup, persistence, logs or referrers passed",
+        "Pages media: PIMG-04 tab departure drops pixels; return reauthorizes and honors revocation passed",
+        "Pages media: PIMG-05 scheduled refresh and denied reauthorization passed",
+        "Pages media: PIMG-06 Storage errors, wrong MIME, oversized bytes and decode errors use placeholders passed",
+        "Pages media: PIMG-07 foreign/quarantine capabilities are rejected without following them passed",
+        "Cache consistency: CACHE-01 empty results observe approval and clear before the 30-second renewal passed",
+        "Cache consistency: CACHE-02 replacement and hide/pause/unavailable/deletion responses replace the visible snapshot passed",
+        "Cache consistency: CACHE-03 page departure discards data/pixels and persisted pageshow/focus revalidates passed",
+        "Cache consistency: CACHE-04 offline clears instead of serving stale and reconnect fetches current data passed",
+        "Cache consistency: CACHE-05 actual provider revoke failure clears current views/media before the remote result passed",
+        "Cache consistency: CACHE-06 invalidation fences a delayed previous response without persisting snapshots/capabilities passed",
+        "Cache consistency: CACHE-08 router Back/Forward reacquires data instead of reviving a retained snapshot passed",
+        "Cache consistency: CACHE-07 cacheable/missing upstream policy never reuses an old response passed",
+        "Shop integration: SHOP-01 staging browse and post-build static detail display only approved commercial facts passed",
+        "Shop integration: SHOP-02 filters and paged location suggestions remain server-bound commercial queries passed",
+        "Shop integration: SHOP-03 cursor next/first and browser history preserve filters and the shop route passed",
+        "Shop integration: SHOP-04 loading, empty and failure/retry never fall back to mock or pending content passed",
+        "Shop integration: SHOP-05 domain substitution and invalid residential selectors fail closed; business text is escaped passed",
+        "Shop integration: SHOP-06 shared expiry/session invalidation removes withdrawn shop data and pixels passed",
+        "Shop integration: SHOP-07 invalid references, legacy generic links and true static 404s preserve commercial navigation passed",
+        "Shop integration: SHOP-08 narrow shop browse/detail keeps controls and bounded commercial text usable passed",
+        "Static discovery: STATIC-01 production home and unseen query-detail shell use runtime public data passed",
+        "Static discovery: STATIC-PROD production outage has no fixture fallback passed",
+        "Cache consistency: CACHE-PROD cacheable upstream JSON fails closed passed",
+        "Shop integration: SHOP-01 production browse and post-build static detail display only approved commercial facts passed",
+        "Shop integration: SHOP-PROD public failure never substitutes fictional production shops passed",
+        "Static discovery: STATIC-CFG invalid configuration never becomes demo passed",
+        "Shop integration: SHOP-CFG invalid never substitutes demo shops passed",
+        "Static discovery: STATIC-CFG missing configuration never becomes demo passed",
+        "Shop integration: SHOP-CFG missing never substitutes demo shops passed",
+        "Pages media: PIMG-08 normal mock export/base path/gallery and no remote Auth/API passed",
+        "Shop integration: SHOP-MOCK fictional directory and static detail keep Auth/API inert passed"
+      ],
+      "backend_units": 51,
+      "auth_session_units": 11,
+      "media_units": 15,
+      "media_client_units": 7,
+      "RLS_assertions": 784,
+      "disposable_integration_nodes": 163,
+      "local_API_tests": 5,
+      "demo_browser_tests": 46,
+      "media_security_cases": [
+        "MSEC-01",
+        "MSEC-02",
+        "MSEC-03",
+        "MSEC-04",
+        "MSEC-05",
+        "MSEC-06",
+        "MSEC-07",
+        "MSEC-08",
+        "MSEC-09",
+        "MSEC-10",
+        "MSEC-11",
+        "MSEC-12",
+        "MSEC-13",
+        "MSEC-14",
+        "MSEC-15",
+        "MSEC-16",
+        "MSEC-17"
+      ],
+      "media_security_nodes": 18,
+      "required_static_routes": 12,
+      "browser_chunks": 41,
+      "exported_files": 298,
+      "private_media_free_documents": 246,
+      "migrations": [
+        "Fresh database passed schema, index, constraint, and permission checks.",
+        "Upgrade 20261228150000 to 20261229043000 passed schema, index, constraint, and permission checks.",
+        "Upgrade from 20261228150000 preserved the synthetic owner, PG, and shop across the repeat run.",
+        "Upgrade 20261223000000 to 20261229043000 passed schema, index, constraint, and permission checks.",
+        "Upgrade from 20261223000000 preserved the synthetic owner, PG, and shop across the repeat run.",
+        "Migration verification passed through 20261229043000. Next.js and hosted projects were outside the rehearsal."
+      ],
+      "dependency_audit": {
+        "threshold": "high",
+        "result": "passed",
+        "moderate": 1,
+        "package": "minimatch",
+        "reported_range": "11.0.0 - 11.0.24",
+        "reported_path": "node_modules/@typescript-eslint/typescript-estree/node_modules/minimatch",
+        "advisory": "GHSA-p9q2-3w37-w9wr",
+        "advisory_url": "https://github.com/advisories/GHSA-p9q2-3w37-w9wr",
+        "dependencies_changed": false
+      },
+      "source_secret_scan": {
+        "findings": 0,
+        "engine": "gitleaks",
+        "version": "8.30.0"
+      }
+    }
+  },
+  "hosted_verification": {
+    "verified_at_utc": "2026-12-30T15:59:15.839Z",
+    "mode": "read-only snapshots; accept/fixture writer never called",
+    "source": "36900e58e1d510dcc9d68fcd71438cfde958fbf1",
+    "baseline": "instructions/evidence/PHASE_6_STAGE_6_4_SHOP_INTEGRATION.json",
+    "status": "passed",
+    "before": {
+      "staging": {
+        "project_ref": "ggoqxphkqmivoikxolgt",
+        "boundary": {
+          "data": {
+            "cities": "5f76645a6939a31cef22fad56125954e",
+            "enquiries": "d751713988987e9331980363e24189ce",
+            "listing_media": "d751713988987e9331980363e24189ce",
+            "listing_reports": "d751713988987e9331980363e24189ce",
+            "listing_revisions": "d751713988987e9331980363e24189ce",
+            "listings": "3e518e5f42aa039eb528cda6a99a8d34",
+            "localities": "3cf13187eedced8f39afca312822b1db",
+            "media_deletions": "89dd53f974d7005a42e28ffb0c268739",
+            "media_holds": "d751713988987e9331980363e24189ce",
+            "media_uploads": "d751713988987e9331980363e24189ce",
+            "media_variants": "d751713988987e9331980363e24189ce",
+            "profiles": "85b7477550da594caeaf9e8fa3fc79f1",
+            "staff_memberships": "d751713988987e9331980363e24189ce",
+            "users": "5cf03048d38f1467d4700986d0d10b93"
+          },
+          "functions": "a0da2f3fc0b1b35a3065fa529d1c5b6b",
+          "gate": {
+            "byte_limit": 50000000,
+            "project_ref": "ggoqxphkqmivoikxolgt",
+            "uploads_enabled": false
+          },
+          "indexes": "6cf0666dba9eeaed43f01c59b8393c4f",
+          "ledger": [
+            "20261223000000",
+            "20261224000000",
+            "20261225000000",
+            "20261225181556",
+            "20261226042054",
+            "20261226125804",
+            "20261227040000",
+            "20261227070000",
+            "20261227070100",
+            "20261227080000",
+            "20261227180000",
+            "20261228023000",
+            "20261228023500",
+            "20261228040000",
+            "20261228093400",
+            "20261228150000",
+            "20261229043000"
+          ],
+          "listings": 2,
+          "objects": 0,
+          "policies": "c84fd91d3b7985add81f4e9e5d9ae98c",
+          "private_buckets": true,
+          "reviewer_exists": false,
+          "staff": 0,
+          "users": 1
+        },
+        "functions": [
+          {
+            "slug": "api",
+            "status": "ACTIVE",
+            "version": 9,
+            "updated_at": 1798612357474,
+            "ezbr_sha256": "14d77d0b38a1037baf493e3210ad53bb8694420b8694d4e13f216dfbe3c44375"
+          },
+          {
+            "slug": "media-processor",
+            "status": "ACTIVE",
+            "version": 3,
+            "updated_at": 1798473237130,
+            "ezbr_sha256": "6196b7ae76167253cb91036bc5a879641e21c8fe3a6ea9ff421fd92795a5a4e5"
+          },
+          {
+            "slug": "retention",
+            "status": "ACTIVE",
+            "version": 4,
+            "updated_at": 1798473232780,
+            "ezbr_sha256": "bdacccea9f53312d769b8d2b7517dc3c7d9783c1d22c5bc93d7e8f7365414697"
+          }
+        ],
+        "signup_disabled": true,
+        "enabled_providers": [],
+        "health": 200,
+        "cors": "http://localhost:3001",
+        "audit_count": 759,
+        "audit_manifest_sha256": "23d17aa0d92b022f3a84df2fe5a0b83e882b500939c7c8307a928d12e3d11621"
+      },
+      "production": {
+        "project_ref": "xlixjbcuvlpkdjdysqaw",
+        "boundary": {
+          "data": {
+            "cities": "1050dfd51922c74ab74d8140387a997c",
+            "enquiries": "d751713988987e9331980363e24189ce",
+            "listing_media": "d751713988987e9331980363e24189ce",
+            "listing_reports": "d751713988987e9331980363e24189ce",
+            "listing_revisions": "d751713988987e9331980363e24189ce",
+            "listings": "d751713988987e9331980363e24189ce",
+            "localities": "6ac516ae8b85f39eef6527d5dd57f7ba",
+            "media_deletions": "d751713988987e9331980363e24189ce",
+            "media_holds": "d751713988987e9331980363e24189ce",
+            "media_uploads": "d751713988987e9331980363e24189ce",
+            "media_variants": "d751713988987e9331980363e24189ce",
+            "profiles": "d751713988987e9331980363e24189ce",
+            "staff_memberships": "d751713988987e9331980363e24189ce",
+            "users": "d751713988987e9331980363e24189ce"
+          },
+          "functions": "f7f5e20b1677264c9feb0eb694696012",
+          "gate": {
+            "byte_limit": 750000000,
+            "project_ref": "xlixjbcuvlpkdjdysqaw",
+            "uploads_enabled": false
+          },
+          "indexes": "0985afabe91ed0a99d93db8dbfceeac1",
+          "ledger": [
+            "20261223000000",
+            "20261224000000",
+            "20261225000000",
+            "20261225181556",
+            "20261226042054",
+            "20261226125804",
+            "20261227040000",
+            "20261227070000",
+            "20261227070100",
+            "20261227080000"
+          ],
+          "listings": 0,
+          "objects": 0,
+          "policies": "c84fd91d3b7985add81f4e9e5d9ae98c",
+          "private_buckets": true,
+          "reviewer_exists": false,
+          "staff": 0,
+          "users": 0
+        },
+        "functions": [
+          {
+            "slug": "api",
+            "status": "ACTIVE",
+            "version": 4,
+            "updated_at": 1798389627975,
+            "ezbr_sha256": "9aa795e506512c1189264bf21f5df4dc3d9b88f97b1c5860e6ff001b557fb2d6"
+          },
+          {
+            "slug": "media-processor",
+            "status": "ACTIVE",
+            "version": 1,
+            "updated_at": 1798389637285,
+            "ezbr_sha256": "addb8d964f79e947c21ba2c981e5d413f19c196a385525f4b8c96b8fc003c6fc"
+          },
+          {
+            "slug": "retention",
+            "status": "ACTIVE",
+            "version": 2,
+            "updated_at": 1798389630484,
+            "ezbr_sha256": "761276e2a0bba4c08eefe5d10b5fc5199fc50195704e61bedee238237807554c"
+          }
+        ],
+        "signup_disabled": true,
+        "enabled_providers": [],
+        "health": 200,
+        "cors": "https://missingo01.github.io",
+        "audit_count": 286,
+        "audit_manifest_sha256": "c4474ffdef766c16ec8b7b0e20df35de9bd4743bb64f7e856d2c00745900dfae"
+      }
+    },
+    "after": {
+      "staging": {
+        "project_ref": "ggoqxphkqmivoikxolgt",
+        "boundary": {
+          "data": {
+            "cities": "5f76645a6939a31cef22fad56125954e",
+            "enquiries": "d751713988987e9331980363e24189ce",
+            "listing_media": "d751713988987e9331980363e24189ce",
+            "listing_reports": "d751713988987e9331980363e24189ce",
+            "listing_revisions": "d751713988987e9331980363e24189ce",
+            "listings": "3e518e5f42aa039eb528cda6a99a8d34",
+            "localities": "3cf13187eedced8f39afca312822b1db",
+            "media_deletions": "89dd53f974d7005a42e28ffb0c268739",
+            "media_holds": "d751713988987e9331980363e24189ce",
+            "media_uploads": "d751713988987e9331980363e24189ce",
+            "media_variants": "d751713988987e9331980363e24189ce",
+            "profiles": "85b7477550da594caeaf9e8fa3fc79f1",
+            "staff_memberships": "d751713988987e9331980363e24189ce",
+            "users": "5cf03048d38f1467d4700986d0d10b93"
+          },
+          "functions": "a0da2f3fc0b1b35a3065fa529d1c5b6b",
+          "gate": {
+            "byte_limit": 50000000,
+            "project_ref": "ggoqxphkqmivoikxolgt",
+            "uploads_enabled": false
+          },
+          "indexes": "6cf0666dba9eeaed43f01c59b8393c4f",
+          "ledger": [
+            "20261223000000",
+            "20261224000000",
+            "20261225000000",
+            "20261225181556",
+            "20261226042054",
+            "20261226125804",
+            "20261227040000",
+            "20261227070000",
+            "20261227070100",
+            "20261227080000",
+            "20261227180000",
+            "20261228023000",
+            "20261228023500",
+            "20261228040000",
+            "20261228093400",
+            "20261228150000",
+            "20261229043000"
+          ],
+          "listings": 2,
+          "objects": 0,
+          "policies": "c84fd91d3b7985add81f4e9e5d9ae98c",
+          "private_buckets": true,
+          "reviewer_exists": false,
+          "staff": 0,
+          "users": 1
+        },
+        "functions": [
+          {
+            "slug": "api",
+            "status": "ACTIVE",
+            "version": 9,
+            "updated_at": 1798612357474,
+            "ezbr_sha256": "14d77d0b38a1037baf493e3210ad53bb8694420b8694d4e13f216dfbe3c44375"
+          },
+          {
+            "slug": "media-processor",
+            "status": "ACTIVE",
+            "version": 3,
+            "updated_at": 1798473237130,
+            "ezbr_sha256": "6196b7ae76167253cb91036bc5a879641e21c8fe3a6ea9ff421fd92795a5a4e5"
+          },
+          {
+            "slug": "retention",
+            "status": "ACTIVE",
+            "version": 4,
+            "updated_at": 1798473232780,
+            "ezbr_sha256": "bdacccea9f53312d769b8d2b7517dc3c7d9783c1d22c5bc93d7e8f7365414697"
+          }
+        ],
+        "signup_disabled": true,
+        "enabled_providers": [],
+        "health": 200,
+        "cors": "http://localhost:3001",
+        "audit_count": 759,
+        "audit_manifest_sha256": "23d17aa0d92b022f3a84df2fe5a0b83e882b500939c7c8307a928d12e3d11621"
+      },
+      "production": {
+        "project_ref": "xlixjbcuvlpkdjdysqaw",
+        "boundary": {
+          "data": {
+            "cities": "1050dfd51922c74ab74d8140387a997c",
+            "enquiries": "d751713988987e9331980363e24189ce",
+            "listing_media": "d751713988987e9331980363e24189ce",
+            "listing_reports": "d751713988987e9331980363e24189ce",
+            "listing_revisions": "d751713988987e9331980363e24189ce",
+            "listings": "d751713988987e9331980363e24189ce",
+            "localities": "6ac516ae8b85f39eef6527d5dd57f7ba",
+            "media_deletions": "d751713988987e9331980363e24189ce",
+            "media_holds": "d751713988987e9331980363e24189ce",
+            "media_uploads": "d751713988987e9331980363e24189ce",
+            "media_variants": "d751713988987e9331980363e24189ce",
+            "profiles": "d751713988987e9331980363e24189ce",
+            "staff_memberships": "d751713988987e9331980363e24189ce",
+            "users": "d751713988987e9331980363e24189ce"
+          },
+          "functions": "f7f5e20b1677264c9feb0eb694696012",
+          "gate": {
+            "byte_limit": 750000000,
+            "project_ref": "xlixjbcuvlpkdjdysqaw",
+            "uploads_enabled": false
+          },
+          "indexes": "0985afabe91ed0a99d93db8dbfceeac1",
+          "ledger": [
+            "20261223000000",
+            "20261224000000",
+            "20261225000000",
+            "20261225181556",
+            "20261226042054",
+            "20261226125804",
+            "20261227040000",
+            "20261227070000",
+            "20261227070100",
+            "20261227080000"
+          ],
+          "listings": 0,
+          "objects": 0,
+          "policies": "c84fd91d3b7985add81f4e9e5d9ae98c",
+          "private_buckets": true,
+          "reviewer_exists": false,
+          "staff": 0,
+          "users": 0
+        },
+        "functions": [
+          {
+            "slug": "api",
+            "status": "ACTIVE",
+            "version": 4,
+            "updated_at": 1798389627975,
+            "ezbr_sha256": "9aa795e506512c1189264bf21f5df4dc3d9b88f97b1c5860e6ff001b557fb2d6"
+          },
+          {
+            "slug": "media-processor",
+            "status": "ACTIVE",
+            "version": 1,
+            "updated_at": 1798389637285,
+            "ezbr_sha256": "addb8d964f79e947c21ba2c981e5d413f19c196a385525f4b8c96b8fc003c6fc"
+          },
+          {
+            "slug": "retention",
+            "status": "ACTIVE",
+            "version": 2,
+            "updated_at": 1798389630484,
+            "ezbr_sha256": "761276e2a0bba4c08eefe5d10b5fc5199fc50195704e61bedee238237807554c"
+          }
+        ],
+        "signup_disabled": true,
+        "enabled_providers": [],
+        "health": 200,
+        "cors": "https://missingo01.github.io",
+        "audit_count": 286,
+        "audit_manifest_sha256": "c4474ffdef766c16ec8b7b0e20df35de9bd4743bb64f7e856d2c00745900dfae"
+      }
+    },
+    "original_data_and_audit_preserved": true,
+    "production_unchanged": true,
+    "synthetic_fixtures_remaining": 0,
+    "real_login_uploads_disabled": true
+  },
+  "protection": {
+    "verified_at_utc": "2026-12-30T15:58:04.665Z",
+    "github-pages": {
+      "required_reviewers": [
+        {
+          "type": "User",
+          "login": "missingo01",
+          "id": 206388687
+        }
+      ],
+      "prevent_self_review": false,
+      "branch_policies": [
+        {
+          "name": "main",
+          "type": "branch"
+        }
+      ]
+    },
+    "production": {
+      "required_reviewers": [
+        {
+          "type": "User",
+          "login": "missingo01",
+          "id": 206388687
+        }
+      ],
+      "prevent_self_review": false,
+      "branch_policies": [
+        {
+          "name": "main",
+          "type": "branch"
+        }
+      ]
+    },
+    "main": {
+      "sha": "1162693ca0f5508bdd03e1ee6b675758b4722918",
+      "protected": false
+    },
+    "rulesets": []
+  },
+  "related_runs": [
+    {
+      "id": 52787168547,
+      "name": "Deploy GitHub Pages",
+      "head_sha": "36900e58e1d510dcc9d68fcd71438cfde958fbf1",
+      "head_branch": "main",
+      "event": "workflow_run",
+      "status": "waiting",
+      "conclusion": null,
+      "run_attempt": 1,
+      "created_at": "2026-12-30T16:03:09Z",
+      "updated_at": "2026-12-30T16:03:58Z",
+      "html_url": "https://github.com/missingo01/room-point/actions/runs/52787168547"
+    },
+    {
+      "id": 52786312611,
+      "name": "Room Point CI",
+      "head_sha": "36900e58e1d510dcc9d68fcd71438cfde958fbf1",
+      "head_branch": "main",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": 1,
+      "created_at": "2026-12-30T15:58:31Z",
+      "updated_at": "2026-12-30T16:03:06Z",
+      "html_url": "https://github.com/missingo01/room-point/actions/runs/52786312611"
+    }
+  ],
+  "pages_checkpoint": {
+    "run": {
+      "id": 52787168547,
+      "name": "Deploy GitHub Pages",
+      "head_sha": "36900e58e1d510dcc9d68fcd71438cfde958fbf1",
+      "head_branch": "main",
+      "event": "workflow_run",
+      "status": "waiting",
+      "conclusion": null,
+      "run_attempt": 1,
+      "created_at": "2026-12-30T16:03:09Z",
+      "updated_at": "2026-12-30T16:03:58Z",
+      "html_url": "https://github.com/missingo01/room-point/actions/runs/52787168547"
+    },
+    "jobs": [
+      {
+        "id": 163390750712,
+        "name": "build",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 163391230336,
+        "name": "deploy",
+        "status": "waiting",
+        "conclusion": null
+      }
+    ],
+    "pending": [
+      {
+        "current_user_can_approve": true,
+        "environment": {
+          "id": 30833942629,
+          "name": "github-pages"
+        },
+        "reviewers": [
+          {
+            "type": "User",
+            "login": "missingo01"
+          }
+        ]
+      }
+    ],
+    "approval_submitted": false,
+    "deployment_performed": false,
+    "note": "Initial implementation checkpoint. A later documentation-only CI/Pages build may supersede this waiting run; no Pages deployment is authorized."
+  },
+  "latest_backend_run": [
+    {
+      "conclusion": "success",
+      "created_at": "2026-12-29T12:43:34Z",
+      "event": "workflow_dispatch",
+      "head_sha": "686ee01a768f266285f5d8ef3829a0d5433566f0",
+      "html_url": "https://github.com/missingo01/room-point/actions/runs/52523151012",
+      "id": 52523151012,
+      "name": "Deploy Supabase backend",
+      "status": "completed",
+      "updated_at": "2026-12-30T06:32:52Z"
+    }
+  ],
+  "backend_deployment_dispatched": false,
+  "runtime_changes_after_approved_source": false,
+  "real_login_enabled": false,
+  "uploads_enabled": false,
+  "normal_pages_mode": "mock",
+  "production_unchanged": true
+}
