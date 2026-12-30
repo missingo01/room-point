@@ -581,8 +581,8 @@
   "status": "passed",
   "verified_at_utc": "2026-12-30T09:40:49.194Z",
   "baseline_commit": "03f080b6cfa3743ccd4de0cf2f9e86868313b45a",
-  "acceptance_scope": "Completed implementation, local CI-equivalent/static/browser checks and actual staging discovery acceptance; publication/protected GitHub CI await owner decision; no hosted deployment is required",
-  "publication": "not_pushed_owner_decision_required",
+  "acceptance_scope": "Completed static-site implementation, local/static/browser/live staging acceptance and all fourteen release-gating CI jobs at owner-approved 17df67c; no backend/Pages deployment or real-user activation",
+  "publication": "published_to_main_all_14_release_ci_jobs_passed",
   "checks": {
     "backend_and_client_units": 34,
     "new_client_units": 9,
@@ -780,5 +780,7 @@
     "findings": 0,
     "custom_rule_changes": false,
     "scope": "HEAD source snapshot plus all nonignored candidate changes; network disabled; source read-only"
-  }
+  },
+  "approved_source_sha": "17df67c7d4052e4d4a8b9d6dcc14b86584bf6f21",
+  "publication_evidence": "PHASE_6_STAGE_6_2_PUBLICATION.json"
 }

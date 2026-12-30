@@ -1,6 +1,10 @@
 # Room Point Execution Flow
 
-### Stage 6.2 static-site behavior (local and live staging accepted; publishing pending)
+### Stage 6.2 accepted publication flow
+
+Owner approves exact `17df67c` and final notes → fast-forward `main` → push-triggered CI `52756445906` checks out that source → all fourteen jobs pass → automatic Pages `52757114973` builds and waits at the owner-review environment → no approval/deployment → read-only hosted checks retain original data/schema/ACL/Edge/gates → publish documentation/evidence only. The final notes may trigger another CI/Pages build; they do not change runtime code or authorize Pages/production. Main-only environment policies and CI dependencies protect releases; `main` has no branch-protection/ruleset enforcement. Login/providers/uploads stay disabled and the Pages builder remains mock.
+
+### Stage 6.2 static-site execution path (publication accepted above)
 
 1. `app/page.tsx` / `app/(public)/listings/page.tsx` select labelled demo or API shells through `src/lib/backend/config.ts`. Only mock mounts local owner/listing fixtures or `app/site-config-preview.tsx` branding. Invalid mode selects the unavailable path. The normal `scripts/build-pages.mjs` still forces mock.
 2. API home → `PublicHome`; API browse → Suspense/`useSearchParams` → `browseSearch()` normalizes legacy aliases, validates residential filters and preserves a server cursor → `PublicBrowse` / native GET filter form. API cards use `listingHref()` → static `/listings/view/?id=slug`; the query shell passes the slug to `PublicListingDetail`. Existing generated pretty routes call that same client detail.
