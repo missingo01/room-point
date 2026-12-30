@@ -1,0 +1,212 @@
+import assert from 'node:assert/strict';import test from 'node:test';import {spawnSync} from 'node:child_process';import {readFileSync,writeFileSync,unlinkSync} from 'node:fs';import {createRequire} from 'node:module';
+const ROOT='C:/PiJi',PROJECT='ggoqxphkqmivoikxolgt',gateway='https://ggoqxphkqmivoikxolgt.supabase.co',RUN=crypto.randomUUID(),mediaPaths=new Set();
+assert.equal(process.env.ROOM_POINT_STAGE61_REHEARSAL,PROJECT);assert.equal(spawnSync('git',['rev-parse','HEAD'],{cwd:ROOT,encoding:'utf8',windowsHide:true}).stdout.trim(),'686ee01a768f266285f5d8ef3829a0d5433566f0');
+let parsed=JSON.parse(process.env.ROOM_POINT_STAGE61_OPERATOR_KEYS||'null');delete process.env.ROOM_POINT_STAGE61_OPERATOR_KEYS;const values=[];function visit(v){if(typeof v==='string')values.push(v);else if(v&&typeof v==='object')Object.values(v).forEach(visit);}visit(parsed);parsed=null;
+const key=values.find(v=>v.startsWith('sb_publishable_')),service=values.find(v=>{try{const p=JSON.parse(Buffer.from(v.split('.')[1],'base64url'));return p.role==='service_role'&&p.ref===PROJECT;}catch{return false;}});values.length=0;assert.ok(key&&service,'Protected staging operator keys required');
+const {createClient}=createRequire(ROOT+'/package.json')('@supabase/supabase-js');const options={auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},global:{fetch:async(url,init)=>{assert.equal(new URL(String(url)).origin,gateway);return fetch(url,{...init,redirect:'error',signal:init?.signal||AbortSignal.timeout(30000)});}}};
+const lit=v=>"'"+String(v).replaceAll("'","''")+"'";
+const fixtureSqlPath=ROOT+'/test-results/stage6-1/release/fixture-'+RUN+'.sql';process.once('exit',()=>{try{unlinkSync(fixtureSqlPath);}catch{}});function sql(statement){const readOnly=/^\s*select\b/i.test(statement)&&!/(?:private\.(?:grant|revoke)|pg_temp\.)/i.test(statement);const gate="do $gate$ begin if not exists(select 1 from public.media_capacity where id and project_ref='ggoqxphkqmivoikxolgt' and byte_limit=50000000 and not uploads_enabled) then raise exception 'STAGING_CLOSED_GATE_REQUIRED';end if;end $gate$;";const input=readOnly?statement:"begin;set local role postgres;set local statement_timeout='30s';"+gate+statement+';'+gate+'commit;';writeFileSync(fixtureSqlPath,input,'utf8');const r=spawnSync('pwsh',['-NoProfile','-Command','$OutputEncoding=[Console]::InputEncoding=[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false);npx --yes supabase@3.8.0 --agent yes db query --remote=ggoqxphkqmivoikxolgt '+(readOnly?'--read-only':'--yes')+' --file '+fixtureSqlPath+' --output-format json'],{cwd:ROOT,encoding:'utf8',timeout:60000,maxBuffer:16*1024*1024,windowsHide:true});if(r.error||r.status!==0)throw Error(readOnly?'STAGING_SQL_READ_FAILED':'STAGING_SQL_WRITE_FAILED');if(!readOnly)return '';const rows=JSON.parse(r.stdout.slice(r.stdout.indexOf('{'))).rows;if(rows.length===0)return '';const v=Object.values(rows[0])[0];return typeof v==='boolean'?(v?'t':'f'):typeof v==='object'?JSON.stringify(v):String(v??'');}
+function capturePaths(id){const paths=JSON.parse(sql(`select coalesce(jsonb_agg(distinct path),'[]')::text from(select storage_path path from public.listing_media where listing_id='${id}' union select v.storage_path from public.media_variants v join public.listing_media m on m.id=v.media_id where m.listing_id='${id}' union select raw_path from public.media_uploads where listing_id='${id}' union select display_path from public.media_uploads where listing_id='${id}' union select thumbnail_path from public.media_uploads where listing_id='${id}') x where path is not null;`));for(const p of paths)mediaPaths.add(p);}
+async function assertAuthClosed(){const r=await fetch(gateway+'/auth/v1/settings',{headers:{apikey:key},signal:AbortSignal.timeout(30000)});assert.equal(r.status,200);const settings=await r.json();assert.equal(settings.disable_signup,true);assert.equal(Object.values(settings.external).some(v=>v===true),false);}
+test("Stage 6.1 public discovery with actual Data API and Edge, synthetic disposable fixtures", { timeout: 900000 }, async t => {
+  const admin = createClient(gateway, service, options), accounts = {}, fixtures = [];
+  const cityId = crypto.randomUUID(), localityId = crypto.randomUUID(), cityName = "Méerut " + crypto.randomUUID();
+  const helper = ["domain", "moderation", "discovery"].map(n => readFileSync(`supabase/tests/helpers/${n}.inc`, "utf8")).join("\n");
+  const reviewer = "e1300000-0000-4000-8000-000000000099";
+  const inventory = () => sql(`select jsonb_build_object('users',(select count(*) from auth.users),'profiles',(select count(*) from public.profiles),
+    'reviewer',exists(select 1 from auth.users where id='${reviewer}'),'staff',(select count(*) from public.staff_memberships),
+    'listings',(select count(*) from public.listings),'cities',(select count(*) from public.cities),'localities',(select count(*) from public.localities),
+    'objects',(select count(*) from storage.objects),'uploads',(select count(*) from public.media_uploads),'variants',(select count(*) from public.media_variants),
+    'gate',(select uploads_enabled from public.media_capacity where id))::text;`);
+  assert.equal(sql("select 'Méerut'::text unicode_roundtrip;"),'Méerut');
+  const baseline = inventory();
+  assert.equal(JSON.parse(baseline).reviewer,false);
+  assert.equal(sql("select max(version) from supabase_migrations.schema_migrations;"),"20261229043000");
+  await assertAuthClosed();
+  assert.equal(JSON.parse(baseline).gate, false);
+  async function request(path = "listings", authorization) {
+    const headers = { apikey: key, Origin: "http://localhost:3001" }; if (authorization) headers.Authorization = authorization;
+    const r = await fetch(gateway + "/functions/v1/api/v1/" + path, { headers, signal: AbortSignal.timeout(25000) });
+    assert.equal(r.headers.get("cache-control"), "no-store");
+    return { status: r.status, payload: await r.json() };
+  }
+  function fixture(overrides = {}, published = true, slug = "discovery-edge-" + crypto.randomUUID(), time = "2026-12-29T04:30:00.123456Z") {
+    sql(helper + `select pg_temp.discovery_fixture('${accounts.owner.id}','${slug}',${"'" + JSON.stringify(overrides).replaceAll("'", "''") + "'"}::jsonb,${published},'${time}');`);
+    const id=sql(`select id from public.listings where owner_id='${accounts.owner.id}' and slug='${slug}';`);
+    capturePaths(id);
+    sql(`update auth.users set raw_user_meta_data=raw_user_meta_data||jsonb_build_object('stage61_run','${RUN}') where id='${reviewer}' and email='phase3-fixture-reviewer@example.test';`);
+    const f = JSON.parse(sql(`select jsonb_build_object('id',id,'slug',slug,'rent',monthly_rent,'kind',kind)::text from public.listings where id='${id}';`));
+    fixtures.push(f); return f;
+  }
+  async function pages(sort) {
+    let query = new URLSearchParams({ city_id: cityId, limit: "2", sort }), all = [], first = true;
+    for (let i = 0; i < 10; i++) {
+      const r = await request("listings?" + query); assert.equal(r.status, 200);
+      assert.equal(r.payload.meta.limit, 2); all.push(...r.payload.data);
+      if (first) { assert.ok(r.payload.meta.has_more); first = false; }
+      if (!r.payload.meta.has_more) { assert.equal(r.payload.meta.next_cursor, null); break; }
+      assert.ok(r.payload.meta.next_cursor); query.set("cursor", r.payload.meta.next_cursor);
+    }
+    assert.equal(new Set(all.map(f => f.id)).size, all.length); return all;
+  }
+  try {
+    for(const actor of ['owner','student','moderator']){
+      const email='stage61-'+RUN+'-'+actor+'@example.test';
+      const u=await admin.auth.admin.createUser({email,email_confirm:true,user_metadata:{account_type:actor==='owner'?'owner':'student',full_name:'PRIVATE CONTACT CANARY',stage61_run:RUN,staff_role:'admin'}});
+      if(u.error||!u.data.user?.id)throw Error('STAGING_ADMIN_FIXTURE_CREATE_FAILED');
+      const sdk=createClient(gateway,key,options);accounts[actor]={id:u.data.user.id,sdk};
+      const link=await admin.auth.admin.generateLink({type:'magiclink',email});if(link.error)throw Error('STAGING_OPERATOR_LINK_FAILED');
+      const session=await sdk.auth.verifyOtp({token_hash:link.data.properties.hashed_token,type:'magiclink'});
+      if(session.error||!session.data.session?.access_token)throw Error('STAGING_OPERATOR_SESSION_FAILED');accounts[actor].token=session.data.session.access_token;
+    }
+    sql(`select private.grant_staff_membership('${accounts.moderator.id}','moderator',null,'Synthetic discovery acceptance','TEST-DISCOVERY');
+      insert into public.cities(id,name,state) values('${cityId}','${cityName}','Synthetic');
+      insert into public.localities(id,city_id,name) values('${localityId}','${cityId}','Synthetic locality');`);
+    const location = { city_id: cityId, locality_id: localityId };
+    const a = fixture({ ...location, monthly_rent: 5000 }), b = fixture({ ...location, monthly_rent: 5000, meals: "Meals not included" }),
+      c = fixture({ ...location, category: "private_room", monthly_rent: 6000, meals: "Meals available" }),
+      d = fixture({ ...location, category: "whole_apartment", monthly_rent: 7000, meals: null });
+    const shop = fixture({ ...location, kind: "shop", category: "shop", shop_category: "Stationery", business_hours: "Daytime", meals: null });
+    const draft = fixture({ ...location }, false), collision = fixture({}, true, "filters");
+    const longSlug = "discovery-long-" + "x".repeat(180), long = fixture({}, true, longSlug);
+    const pendingSlug="stage61-pending-"+RUN;
+    sql(helper + `select pg_temp.queue_fixture('${accounts.owner.id}','${pendingSlug}',now(),'pg',true);`);
+    const pending={listing_id:sql(`select id from public.listings where owner_id='${accounts.owner.id}' and slug='${pendingSlug}';`)};capturePaths(pending.listing_id);
+    fixtures.push({ id: pending.listing_id });
+    sql(`update public.listings set broad_landmark='PRIVATE ADDRESS CANARY',rejection_reason='PRIVATE REVIEW CANARY' where owner_id='${accounts.owner.id}';`);
+
+    await t.test('hosted CORS and invalid UTF8 preserve the application boundary',async()=>{
+      for(const origin of ['http://localhost:3001','https://untrusted.example.test']){
+        const r=await fetch(gateway+'/functions/v1/api/v1/listings',{headers:{apikey:key,Origin:origin},signal:AbortSignal.timeout(30000)});
+        assert.equal(r.status,200);assert.equal(r.headers.get('cache-control'),'no-store');assert.equal(r.headers.get('access-control-allow-origin'),origin==='http://localhost:3001'?origin:null);await r.arrayBuffer();
+      }
+      const invalid=await request('listings/%C3%28');assert.equal(invalid.status,400);assert.equal(invalid.payload.error.code,'INVALID_DISCOVERY_QUERY');
+    });
+    await t.test("anonymous, malformed credentials and real roles all receive the same safe public projection", async () => {
+      const normal = await request(); assert.equal(normal.status, 200);
+      const canonical = normal.payload.data;
+      assert.equal(canonical.length, 7); assert.equal(canonical.some(f => f.id === draft.id || f.id === shop.id), false);
+      for (const token of ["Bearer not-a-session", "Basic private-canary", ...Object.values(accounts).map(a => "Bearer " + a.token)]) {
+        const r = await request("listings", token); assert.equal(r.status, 200); assert.deepEqual(r.payload.data, canonical);
+      }
+      for (const f of canonical) {
+        const detail = await request("listings/" + encodeURIComponent(f.slug)); assert.equal(detail.status, 200); assert.deepEqual(detail.payload.data, f);
+        assert.equal(JSON.stringify(f).includes("PRIVATE"), false);
+        assert.equal(f.reviewed_for_publication, true); assert.ok(f.approved_photo_ids.length > 0);
+        for (const field of ["owner_id", "exact_address", "broad_landmark", "storage_path", "payload", "reviewed_by", "rejection_reason", "report_count"]) assert.equal(Object.hasOwn(f, field), false);
+      }
+      assert.equal((await request("listings/filters")).payload.data.id, collision.id);
+      assert.equal((await request("listings/" + longSlug)).payload.data.id, long.id);
+      assert.equal((await request("listings/" + draft.slug)).status, 404);
+    });
+    await t.test("all browse filters are exact, composable and based on the approved snapshot", async () => {
+      for (const [query, ids] of [
+        ["city_id=" + cityId, [a.id,b.id,c.id,d.id]], ["city=" + encodeURIComponent(cityName), [a.id,b.id,c.id,d.id]],
+        ["locality_id=" + localityId + "&category=pg&min_rent=5000&max_rent=5000&meals=included", [a.id]],
+        ["city_id=" + cityId + "&meals=not_included", [b.id]], ["city_id=" + cityId + "&meals=available", [c.id]],
+        ["category=whole_apartment&locality=Synthetic+locality", [d.id]], ["category=shop", [shop.id]],
+        ["kind=shop&city_id=" + cityId, [shop.id]], ["city=absent", []], ["city=%25", []], ["min_rent=8765", []]]) {
+        const r = await request("listings?" + query); assert.equal(r.status, 200); assert.deepEqual(r.payload.data.map(f=>f.id).sort(), ids.sort(), query);
+      }
+      const visible = (await request()).payload.data.find(f => f.id === pending.listing_id);
+      assert.equal(visible.rent, 5000); assert.equal(visible.locality, "Daurli");
+    });
+    await t.test("three sort keysets retain tied keys with no omissions or duplicates", async () => {
+      const recent = await pages("recent"); assert.deepEqual(recent.map(f=>f.id), [a,b,c,d].map(f=>f.id).sort().reverse());
+      for (const sort of ["rent_asc", "rent_desc"]) {
+        const expected = [a,b,c,d].sort((x,y)=>x.rent-y.rent || x.id.localeCompare(y.id)); if (sort === "rent_desc") expected.reverse();
+        assert.deepEqual((await pages(sort)).map(f=>f.id), expected.map(f=>f.id));
+      }
+      const first = await request("listings?city_id=" + cityId + "&limit=1");
+      const cursor = encodeURIComponent(first.payload.meta.next_cursor);
+      assert.equal((await request("listings?city_id=" + cityId + "&limit=1&sort=rent_asc&cursor=" + cursor)).status, 400);
+      assert.equal((await request("listings?limit=1&cursor=" + cursor)).status, 400);
+      const inserted = fixture({ ...location }, true, "discovery-newer-" + crypto.randomUUID(), "2026-12-30T00:00:00Z");
+      const next = await request("listings?city_id=" + cityId + "&limit=50&cursor=" + cursor);
+      assert.equal(next.status, 200); assert.equal(next.payload.data.length, 3);
+      assert.equal(next.payload.data.some(f=>f.id === inserted.id || f.id === first.payload.data[0].id), false);
+      sql(`update public.listings set status='hidden' where id='${inserted.id}';`);
+    });
+    await t.test("invalid filters and URLs fail with stable 400/404 errors and empty results stay successful", async () => {
+      for (const query of ["limit=300", "limit=0", "city_id=bad", "city_id=" + cityId + "&city=x", "limit=1&limit=2", "min_rent=7000&max_rent=1", "kind=shop&meals=included", "category=all", "sort=sql", "owner_id=" + accounts.owner.id, "cursor=not-base64", "status=draft"]) {
+        const r = await request("listings?" + query); assert.equal(r.status, 400, query); assert.equal(r.payload.error.code, "INVALID_DISCOVERY_QUERY");
+        assert.ok(r.payload.error.request_id); assert.deepEqual(r.payload.error.details, {});
+      }
+      // Nginx rejects invalid percent syntax before Edge, with provider headers.
+      // Invalid UTF-8 decoding is checked directly at Edge above; API replies
+      // retain their full no-store/JSON contract, unlike transport-level errors.
+      const rejected = await fetch(gateway + "/functions/v1/api/v1/listings/%zz", { headers: { apikey: key }, signal: AbortSignal.timeout(20000) });
+      assert.equal(rejected.status, 400); await rejected.arrayBuffer();
+      assert.equal((await request("listings/" + a.slug + "/private")).status, 404);
+      assert.equal((await request("listings/" + a.slug + "?status=draft")).status, 400);
+      const empty = await request("listings?city=absent"); assert.equal(empty.status, 200); assert.deepEqual(empty.payload.data, []); assert.equal(empty.payload.meta.next_cursor, null);
+    });
+    await t.test("metadata paginates active public locations only, with UTF8 and domain-bound cursors", async () => {
+      const first = await request("listing-filters?limit=1"); assert.equal(first.status, 200); assert.equal(first.payload.meta.has_more, true);
+      const second = await request("listing-filters?limit=1&cursor=" + encodeURIComponent(first.payload.meta.next_cursor)); assert.equal(second.status, 200);
+      assert.equal(first.payload.data.cities.length, 1); assert.notEqual(first.payload.data.cities[0].id, second.payload.data.cities[0].id);
+      assert.equal((await request("listing-filters?kind=shop&cursor=" + encodeURIComponent(first.payload.meta.next_cursor))).status, 400);
+      const local = await request("listing-filters?city=" + encodeURIComponent(cityName)); assert.equal(local.status, 200);
+      assert.deepEqual(local.payload.data.cities, []); assert.deepEqual(local.payload.data.localities, [{ id: localityId, name: "Synthetic locality", city_id: cityId }]);
+      assert.equal(local.payload.meta.mode, "localities");
+      const shops = await request("listing-filters?kind=shop"); assert.deepEqual(shops.payload.data.categories, ["shop"]); assert.deepEqual(shops.payload.data.meals, []);
+      assert.deepEqual(shops.payload.data.cities.map(c=>c.id), [cityId]);
+      assert.equal(JSON.stringify(shops.payload).includes("PRIVATE"), false);
+      assert.equal((await request("listing-filters?limit=51")).status, 400);
+      assert.equal((await request("listing-filters?city=absent")).payload.data.localities.length, 0);
+      const otherLocality = crypto.randomUUID();
+      sql(`insert into public.localities(id,city_id,name) values('${otherLocality}','${cityId}','Alpha Synthetic');`);
+      const other = fixture({ ...location, locality_id: otherLocality });
+      const one = await request("listing-filters?city_id=" + cityId + "&limit=1");
+      assert.equal(one.payload.meta.has_more, true); assert.equal(one.payload.data.localities[0].id, otherLocality);
+      const two = await request("listing-filters?city_id=" + cityId + "&limit=1&cursor=" + encodeURIComponent(one.payload.meta.next_cursor));
+      assert.equal(two.status, 200); assert.equal(two.payload.data.localities[0].id, localityId); assert.equal(two.payload.meta.has_more, false);
+      assert.equal((await request("listing-filters?city=Meerut&cursor=" + encodeURIComponent(one.payload.meta.next_cursor))).status, 400);
+      sql(`delete from public.listings where id='${other.id}'; delete from public.localities where id='${otherLocality}';`);
+    });
+    await t.test("public reads survive authorization-context failure; database read outage fails closed and recovers", async () => {
+      sql("revoke execute on function public.authorization_context(uuid) from service_role;");
+      try {
+        assert.equal((await request("listings", "Bearer " + accounts.owner.token)).status, 200);
+        assert.equal((await request("listing-filters", "Bearer " + accounts.owner.token)).status, 200);
+        assert.equal((await request("listings/" + a.slug, "Bearer " + accounts.owner.token)).status, 200);
+        const protectedRead = await fetch(gateway + "/functions/v1/api/v1/me/enquiries", { headers: { apikey: key, Authorization: "Bearer " + accounts.student.token }, signal: AbortSignal.timeout(20000) });
+        assert.equal(protectedRead.status, 503);
+      } finally { sql("grant execute on function public.authorization_context(uuid) to service_role;"); }
+      const signature = "public.discover_listings(integer,text,text,uuid,uuid,integer,integer,text,text,timestamptz,integer,uuid,text,text)";
+      sql(`revoke execute on function ${signature} from anon;`);
+      try { const r = await request(); assert.equal(r.status, 503); assert.equal(r.payload.error.code, "LISTINGS_UNAVAILABLE"); assert.equal(JSON.stringify(r.payload).includes("permission"), false); }
+      finally { sql(`grant execute on function ${signature} to anon;`); }
+      assert.equal((await request()).status, 200);
+    });
+    await t.test("hide/pause/unavailable/archive/deletion, owner and media revocation immediately remove browse/detail/catalog", async () => {
+      for (const state of ["hidden", "paused", "unavailable", "archived"]) {
+        const current = state === "hidden" ? shop : fixture({ ...location, kind: "shop", category: "shop", shop_category: "Stationery", business_hours: "Daytime", meals: null });
+        sql(`update public.listings set status='${state}' where id='${current.id}';`);
+        assert.equal((await request("listings?kind=shop")).payload.data.length, 0, state);
+        assert.equal((await request("listings/" + current.slug)).status, 404, state);
+        assert.equal((await request("listing-filters?kind=shop")).payload.data.cities.length, 0, state);
+      }
+      const removed = fixture({ ...location, kind: "shop", category: "shop", shop_category: "Stationery", business_hours: "Daytime", meals: null });
+      sql(`update public.listings set deleted_at=now() where id='${removed.id}';`);
+      assert.equal((await request("listings/" + removed.slug)).status, 404);
+      const revoked = fixture({ ...location, kind: "shop", category: "shop", shop_category: "Stationery", business_hours: "Daytime", meals: null });
+      sql(`update public.listing_media set approved=false,moderation_state='rejected' where listing_id='${revoked.id}';`);
+      assert.equal((await request("listings?kind=shop")).payload.data.length, 0);
+      assert.equal((await request("listing-filters?kind=shop")).payload.data.cities.length, 0);
+      sql(`update public.profiles set status='suspended' where id='${accounts.owner.id}';`);
+      assert.equal((await request()).payload.data.length, 0); assert.equal((await request("listing-filters")).payload.data.cities.length, 0);
+      assert.equal(sql("select uploads_enabled from public.media_capacity where id;"), "f");
+    });
+  } finally {
+    const ids=Object.values(accounts).map(a=>a.id),personPredicate="email like 'stage61-"+RUN+"-%@example.test' and raw_user_meta_data->>'stage61_run'='"+RUN+"'";
+    sql(`delete from public.listing_reports where listing_id in(select id from public.listings where owner_id in(select id from auth.users where ${personPredicate}));delete from public.listings where owner_id in(select id from auth.users where ${personPredicate});`);
+    if(mediaPaths.size)sql(`delete from public.media_deletions d where d.storage_path in(${[...mediaPaths].map(lit).join(',')}) and not exists(select 1 from storage.objects o where o.bucket_id=d.bucket_id and o.name=d.storage_path) and not exists(select 1 from public.listing_media m where m.storage_path=d.storage_path) and not exists(select 1 from public.media_variants v where v.storage_path=d.storage_path) and not exists(select 1 from public.media_uploads u where d.storage_path in(u.raw_path,u.display_path,u.thumbnail_path));`);
+    const people=JSON.parse(sql(`select coalesce(jsonb_agg(id),'[]')::text from auth.users where ${personPredicate};`));
+    for(const id of people){const r=await admin.auth.admin.deleteUser(id);if(r.error)throw Error('STAGING_FIXTURE_AUTH_DELETE_FAILED');}
+    for(const a of Object.values(accounts))await a.sdk.auth.dispose();
+    sql(`delete from public.localities where city_id='${cityId}';delete from public.cities where id='${cityId}';delete from public.staff_memberships where user_id='${reviewer}' and exists(select 1 from auth.users where id='${reviewer}' and raw_user_meta_data->>'stage61_run'='${RUN}');delete from auth.users where id='${reviewer}' and email='phase3-fixture-reviewer@example.test' and raw_user_meta_data->>'stage61_run'='${RUN}';`);
+    await assertAuthClosed();assert.equal(inventory(),baseline);await admin.auth.dispose();
+    console.log('Staging-only synthetic fixtures cleaned; exact inventory and closed Auth/uploads restored; no Storage bytes; normal audit retention preserved.');
+  }
+});

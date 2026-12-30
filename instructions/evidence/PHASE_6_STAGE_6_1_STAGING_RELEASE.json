@@ -1,0 +1,1379 @@
+{
+  "stage": "Phase 6 Stage 6.1",
+  "status": "accepted_backend_staging_disabled_login_uploads",
+  "checked_at_utc": "2026-12-30T06:51:45.829Z",
+  "approved_source": "686ee01a768f266285f5d8ef3829a0d5433566f0",
+  "production_excluded": true,
+  "publication": {
+    "conclusion": "success",
+    "createdAt": "2026-12-29T12:40:19Z",
+    "databaseId": 52522608561,
+    "headSha": "686ee01a768f266285f5d8ef3829a0d5433566f0",
+    "jobs": [
+      {
+        "id": 162495575980,
+        "name": "Frontend production build",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 162495576173,
+        "name": "Frontend lint",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 162495576210,
+        "name": "Media normalization and byte-policy tests",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 162495576253,
+        "name": "Local API integration tests",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 162495576256,
+        "name": "Disabled Auth and disposable provider tests",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 162495576315,
+        "name": "Dependency advisory scan",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 162495576362,
+        "name": "Backend unit tests",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 162495576366,
+        "name": "Browser acceptance tests",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 162495576389,
+        "name": "Row-level security tests",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 162495576400,
+        "name": "Frontend Pages build",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 162495576439,
+        "name": "Frontend type-check",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 162495576465,
+        "name": "Source secret scan",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 162495576511,
+        "name": "Media security acceptance",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 162495576591,
+        "name": "Fresh and upgrade database migrations",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
+    "status": "completed",
+    "updatedAt": "2026-12-29T12:44:20Z",
+    "url": "https://github.com/missingo01/room-point/actions/runs/52522608561"
+  },
+  "protected_attempts": [
+    {
+      "conclusion": "failure",
+      "createdAt": "2026-12-29T12:43:34Z",
+      "databaseId": 52523151012,
+      "headSha": "686ee01a768f266285f5d8ef3829a0d5433566f0",
+      "jobs": [
+        {
+          "id": 162497425976,
+          "name": "resolve_release",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 162497608439,
+          "name": "ci / Backend unit tests",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 162497608474,
+          "name": "ci / Frontend type-check",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 162497608496,
+          "name": "ci / Frontend Pages build",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 162497608569,
+          "name": "ci / Frontend production build",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 162497608584,
+          "name": "ci / Row-level security tests",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 162497608585,
+          "name": "ci / Media security acceptance",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 162497608615,
+          "name": "ci / Media normalization and byte-policy tests",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 162497608651,
+          "name": "ci / Browser acceptance tests",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 162497608709,
+          "name": "ci / Disabled Auth and disposable provider tests",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 162497608710,
+          "name": "ci / Dependency advisory scan",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 162497608777,
+          "name": "ci / Frontend lint",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 162497608793,
+          "name": "ci / Fresh and upgrade database migrations",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 162497608902,
+          "name": "ci / Source secret scan",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 162497609152,
+          "name": "ci / Local API integration tests",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 162499912000,
+          "name": "deploy",
+          "status": "completed",
+          "conclusion": "failure"
+        }
+      ],
+      "status": "completed",
+      "updatedAt": "2026-12-29T12:49:03Z",
+      "url": "https://github.com/missingo01/room-point/actions/runs/52523151012"
+    },
+    {
+      "attempt": 2,
+      "conclusion": "failure",
+      "createdAt": "2026-12-29T12:43:34Z",
+      "databaseId": 52523151012,
+      "headSha": "686ee01a768f266285f5d8ef3829a0d5433566f0",
+      "jobs": [
+        {
+          "id": 163033211651,
+          "name": "resolve_release",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 163033211658,
+          "name": "deploy",
+          "status": "completed",
+          "conclusion": "failure"
+        },
+        {
+          "id": 163033211794,
+          "name": "ci / Frontend lint",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 163033212224,
+          "name": "ci / Media normalization and byte-policy tests",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 163033212376,
+          "name": "ci / Local API integration tests",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 163033212859,
+          "name": "ci / Fresh and upgrade database migrations",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 163033246547,
+          "name": "ci / Source secret scan",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 163033247441,
+          "name": "ci / Frontend production build",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 163033247537,
+          "name": "ci / Browser acceptance tests",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 163033248757,
+          "name": "ci / Dependency advisory scan",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 163033255784,
+          "name": "ci / Backend unit tests",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 163033259521,
+          "name": "ci / Row-level security tests",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 163033264445,
+          "name": "ci / Media security acceptance",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 163033268783,
+          "name": "ci / Disabled Auth and disposable provider tests",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 163033276355,
+          "name": "ci / Frontend type-check",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 163033279606,
+          "name": "ci / Frontend Pages build",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "status": "completed",
+      "updatedAt": "2026-12-30T04:39:16Z",
+      "url": "https://github.com/missingo01/room-point/actions/runs/52523151012"
+    },
+    {
+      "attempt": 3,
+      "conclusion": "failure",
+      "createdAt": "2026-12-29T12:43:34Z",
+      "databaseId": 52523151012,
+      "headSha": "686ee01a768f266285f5d8ef3829a0d5433566f0",
+      "jobs": [
+        {
+          "id": 163065213919,
+          "name": "deploy",
+          "status": "completed",
+          "conclusion": "failure"
+        },
+        {
+          "id": 163065213938,
+          "name": "resolve_release",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 163065214219,
+          "name": "ci / Dependency advisory scan",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 163065214706,
+          "name": "ci / Fresh and upgrade database migrations",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 163065215083,
+          "name": "ci / Media normalization and byte-policy tests",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 163065255865,
+          "name": "ci / Browser acceptance tests",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 163065260862,
+          "name": "ci / Row-level security tests",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 163065261080,
+          "name": "ci / Frontend lint",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 163065264501,
+          "name": "ci / Disabled Auth and disposable provider tests",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 163065265001,
+          "name": "ci / Source secret scan",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 163065266086,
+          "name": "ci / Frontend Pages build",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 163065266784,
+          "name": "ci / Frontend type-check",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 163065270368,
+          "name": "ci / Frontend production build",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 163065276815,
+          "name": "ci / Media security acceptance",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 163065283555,
+          "name": "ci / Local API integration tests",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 163065284104,
+          "name": "ci / Backend unit tests",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "status": "completed",
+      "updatedAt": "2026-12-30T05:54:52Z",
+      "url": "https://github.com/missingo01/room-point/actions/runs/52523151012"
+    },
+    {
+      "attempt": 4,
+      "conclusion": "failure",
+      "createdAt": "2026-12-29T12:43:34Z",
+      "databaseId": 52523151012,
+      "headSha": "686ee01a768f266285f5d8ef3829a0d5433566f0",
+      "jobs": [
+        {
+          "id": 163079331113,
+          "name": "resolve_release",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 163079331345,
+          "name": "deploy",
+          "status": "completed",
+          "conclusion": "failure"
+        },
+        {
+          "id": 163079331686,
+          "name": "ci / Frontend production build",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 163079331909,
+          "name": "ci / Source secret scan",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 163079331991,
+          "name": "ci / Disabled Auth and disposable provider tests",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 163079332070,
+          "name": "ci / Media normalization and byte-policy tests",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 163079332132,
+          "name": "ci / Frontend lint",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 163079332262,
+          "name": "ci / Browser acceptance tests",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 163079332299,
+          "name": "ci / Backend unit tests",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 163079332927,
+          "name": "ci / Frontend Pages build",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 163079333075,
+          "name": "ci / Fresh and upgrade database migrations",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 163079371865,
+          "name": "ci / Media security acceptance",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 163079372483,
+          "name": "ci / Local API integration tests",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 163079376310,
+          "name": "ci / Dependency advisory scan",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 163079378237,
+          "name": "ci / Frontend type-check",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 163079394615,
+          "name": "ci / Row-level security tests",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "status": "completed",
+      "updatedAt": "2026-12-30T06:27:07Z",
+      "url": "https://github.com/missingo01/room-point/actions/runs/52523151012"
+    },
+    {
+      "attempt": 5,
+      "conclusion": "success",
+      "createdAt": "2026-12-29T12:43:34Z",
+      "databaseId": 52523151012,
+      "headSha": "686ee01a768f266285f5d8ef3829a0d5433566f0",
+      "jobs": [
+        {
+          "id": 163081573115,
+          "name": "deploy",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 163081573413,
+          "name": "resolve_release",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 163081573982,
+          "name": "ci / Source secret scan",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 163081574462,
+          "name": "ci / Local API integration tests",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 163081575205,
+          "name": "ci / Disabled Auth and disposable provider tests",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 163081614878,
+          "name": "ci / Dependency advisory scan",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 163081616952,
+          "name": "ci / Frontend production build",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 163081617983,
+          "name": "ci / Frontend type-check",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 163081623323,
+          "name": "ci / Media normalization and byte-policy tests",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 163081624238,
+          "name": "ci / Frontend Pages build",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 163081627962,
+          "name": "ci / Fresh and upgrade database migrations",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 163081637378,
+          "name": "ci / Row-level security tests",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 163081638007,
+          "name": "ci / Media security acceptance",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 163081642113,
+          "name": "ci / Backend unit tests",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 163081643271,
+          "name": "ci / Browser acceptance tests",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 163081648679,
+          "name": "ci / Frontend lint",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "status": "completed",
+      "updatedAt": "2026-12-30T06:32:52Z",
+      "url": "https://github.com/missingo01/room-point/actions/runs/52523151012"
+    }
+  ],
+  "pre_backup": {
+    "phase": "pre",
+    "timestamp": "20261230T063007945Z",
+    "relative_directory": "%LOCALAPPDATA%/RoomPoint/backups/staging/ggoqxphkqmivoikxolgt/20261230T063007945Z",
+    "files": [
+      {
+        "file": "roles.sql.dpapi",
+        "encrypted_bytes": 518,
+        "encrypted_sha256": "858bc01caad7d0a48e0e87424a65a386dbf354cee99ecd374a27266e114a2bc6",
+        "independent_decryption": true,
+        "expected_sql_content": true
+      },
+      {
+        "file": "schema.sql.dpapi",
+        "encrypted_bytes": 187462,
+        "encrypted_sha256": "4c866776ab30f9e6ad9539f2166a990fb315e0a5adbde7bb460cbf32cc90cf65",
+        "independent_decryption": true,
+        "expected_sql_content": true
+      },
+      {
+        "file": "data.sql.dpapi",
+        "encrypted_bytes": 178070,
+        "encrypted_sha256": "de697a49530c2d776484125f27785ddda5f2ceb9b12b1c574dc62398b07f96ab",
+        "independent_decryption": true,
+        "expected_sql_content": true
+      }
+    ],
+    "encryption": "Windows CurrentUser DPAPI; plaintext never written to filesystem",
+    "limitations": "Database export only; account-bound; Storage bytes/provider secrets/full restore/off-site portability not claimed"
+  },
+  "pre_environments": {
+    "staging": {
+      "checked_at_utc": "2026-12-29T12:43:29.5361513Z",
+      "project_ref": "ggoqxphkqmivoikxolgt",
+      "boundary": {
+        "counts": {
+          "deletions": 1,
+          "enquiries": 0,
+          "listings": 2,
+          "media": 0,
+          "objects": 0,
+          "profiles": 1,
+          "reports": 0,
+          "revisions": 0,
+          "staff": 0,
+          "uploads": 0,
+          "users": 1,
+          "variants": 0
+        },
+        "data": {
+          "deletions": "87006983983b3550e614591299ca2118",
+          "listings": "ad032d7dbf78fc71b735e738419bcfe2",
+          "profiles": "9f0c946aceaefc2f9199a2e17fd07e0d",
+          "users": "ef3b61b589b439dbc84d78978bedea75"
+        },
+        "gate": {
+          "byte_limit": 50000000,
+          "project_ref": "ggoqxphkqmivoikxolgt",
+          "uploads_enabled": false
+        },
+        "ledger": [
+          "20261223000000",
+          "20261224000000",
+          "20261225000000",
+          "20261225181556",
+          "20261226042054",
+          "20261226125804",
+          "20261227040000",
+          "20261227070000",
+          "20261227070100",
+          "20261227080000",
+          "20261227180000",
+          "20261228023000",
+          "20261228023500",
+          "20261228040000",
+          "20261228093400",
+          "20261228150000"
+        ],
+        "private_buckets": true,
+        "unchanged_definitions": {
+          "functions": "abfa8ff801ec8aa3d2b43c8a62d90f46",
+          "indexes": "9a2f609bf046097c0f9fb79861d08cbc",
+          "policies": "c84fd91d3b7985add81f4e9e5d9ae98c",
+          "triggers": "61d789a8d2527841d66bebdb4f455faa"
+        },
+        "original_audit_count": 595,
+        "original_audit_manifest_sha256": "02136cb8ef205ab50d4def4e405b042de0ce51396de51f65770f34e2f4b7ec93"
+      },
+      "functions": [
+        {
+          "slug": "api",
+          "status": "ACTIVE",
+          "version": 8,
+          "updated_at": 1798473229953,
+          "ezbr_sha256": "6335ea6b1f2c842a38e1b7c2372bd27f7dbb2d5c3357e3d8d9c09515163cbc88"
+        },
+        {
+          "slug": "media-processor",
+          "status": "ACTIVE",
+          "version": 3,
+          "updated_at": 1798473237130,
+          "ezbr_sha256": "6196b7ae76167253cb91036bc5a879641e21c8fe3a6ea9ff421fd92795a5a4e5"
+        },
+        {
+          "slug": "retention",
+          "status": "ACTIVE",
+          "version": 4,
+          "updated_at": 1798473232780,
+          "ezbr_sha256": "bdacccea9f53312d769b8d2b7517dc3c7d9783c1d22c5bc93d7e8f7365414697"
+        }
+      ],
+      "signup_disabled": true,
+      "enabled_providers": [],
+      "auth_api_health": 200,
+      "cors": "http://localhost:3001"
+    },
+    "production": {
+      "checked_at_utc": "2026-12-29T12:43:49.7589616Z",
+      "project_ref": "xlixjbcuvlpkdjdysqaw",
+      "boundary": {
+        "counts": {
+          "deletions": 0,
+          "enquiries": 0,
+          "listings": 0,
+          "media": 0,
+          "objects": 0,
+          "profiles": 0,
+          "reports": 0,
+          "revisions": 0,
+          "staff": 0,
+          "uploads": 0,
+          "users": 0,
+          "variants": 0
+        },
+        "data": {
+          "deletions": "d41d8cd98f00b204e9800998ecf8427e",
+          "listings": "d41d8cd98f00b204e9800998ecf8427e",
+          "profiles": "d41d8cd98f00b204e9800998ecf8427e",
+          "users": "d41d8cd98f00b204e9800998ecf8427e"
+        },
+        "gate": {
+          "byte_limit": 750000000,
+          "project_ref": "xlixjbcuvlpkdjdysqaw",
+          "uploads_enabled": false
+        },
+        "ledger": [
+          "20261223000000",
+          "20261224000000",
+          "20261225000000",
+          "20261225181556",
+          "20261226042054",
+          "20261226125804",
+          "20261227040000",
+          "20261227070000",
+          "20261227070100",
+          "20261227080000"
+        ],
+        "private_buckets": true,
+        "unchanged_definitions": {
+          "functions": "9fa7953ed9f1cdac3e61213713b66bd4",
+          "indexes": "0985afabe91ed0a99d93db8dbfceeac1",
+          "policies": "c84fd91d3b7985add81f4e9e5d9ae98c",
+          "triggers": "83201838f5830df98badd092eb49e44a"
+        },
+        "original_audit_count": 177,
+        "original_audit_manifest_sha256": "67c756d9a1817d1d6bb688c78fc691e104e8d355b800ff320467378f47be30fe"
+      },
+      "functions": [
+        {
+          "slug": "api",
+          "status": "ACTIVE",
+          "version": 4,
+          "updated_at": 1798389627975,
+          "ezbr_sha256": "9aa795e506512c1189264bf21f5df4dc3d9b88f97b1c5860e6ff001b557fb2d6"
+        },
+        {
+          "slug": "media-processor",
+          "status": "ACTIVE",
+          "version": 1,
+          "updated_at": 1798389637285,
+          "ezbr_sha256": "addb8d964f79e947c21ba2c981e5d413f19c196a385525f4b8c96b8fc003c6fc"
+        },
+        {
+          "slug": "retention",
+          "status": "ACTIVE",
+          "version": 2,
+          "updated_at": 1798389630484,
+          "ezbr_sha256": "761276e2a0bba4c08eefe5d10b5fc5199fc50195704e61bedee238237807554c"
+        }
+      ],
+      "signup_disabled": true,
+      "enabled_providers": [],
+      "auth_api_health": 200,
+      "cors": "https://missingo01.github.io"
+    }
+  },
+  "after_failed_attempt": {
+    "latest": "20261228150000",
+    "migrations": 16,
+    "uploads_enabled": false
+  },
+  "credential_rotation": {
+    "name": "room-point-staging-stage61-ci-20261229",
+    "project_ref": "ggoqxphkqmivoikxolgt",
+    "lifetime_hours": 24,
+    "equivalent_scope": true,
+    "database": "read_write",
+    "edge_functions": "read_write",
+    "project_metadata": "read_only",
+    "pooler_metadata": "read_only",
+    "production_access": false,
+    "auth_config_access": false,
+    "secret_management_access": false,
+    "github_staging_secret_saved": true,
+    "github_authenticator_confirmation_pending": false,
+    "values_in_git": false,
+    "recovery": "Existing approved scoped token encrypted in browser memory with libsodium-wrappers 0.7.15/libsodium 0.7.16 for GitHub staging public key; only ciphertext submitted through authenticated gh REST PUT. Loopback helper accepts GET only, CSP connect/form none, no request logging; plaintext input cleared; helper tab/server stopped; token-created and stale GitHub forms cleared. No account-wide credential substituted; scopes/duration/recipient unchanged.",
+    "github_saved_at_utc": "2026-12-30T06:29:47Z",
+    "reference": "https://docs.github.com/en/rest/guides/encrypting-secrets-for-the-rest-api"
+  },
+  "remaining": [],
+  "real_login_uploads_disabled": true,
+  "default_pages_mode": "mock",
+  "hosted_stage_6_1_complete": true,
+  "initial_pre_backup": {
+    "phase": "pre",
+    "timestamp": "20261229T124102720Z",
+    "relative_directory": "%LOCALAPPDATA%/RoomPoint/backups/staging/ggoqxphkqmivoikxolgt/20261229T124102720Z",
+    "files": [
+      {
+        "file": "roles.sql.dpapi",
+        "encrypted_bytes": 518,
+        "encrypted_sha256": "a920da3f112dddcfe8dd3eedc305be9973caeef6df375c881a1b0b9b2f997631",
+        "independent_decryption": true,
+        "expected_sql_content": true
+      },
+      {
+        "file": "schema.sql.dpapi",
+        "encrypted_bytes": 187462,
+        "encrypted_sha256": "3f7b3f08b8d09e1a9d095864b6508f9a7f45b3db6598fee51230ca85ea1e6bf0",
+        "independent_decryption": true,
+        "expected_sql_content": true
+      },
+      {
+        "file": "data.sql.dpapi",
+        "encrypted_bytes": 161942,
+        "encrypted_sha256": "644fa5daf5206d04db1bbda011294ad3a6d87ff72e88878a7556d3d1c7783928",
+        "independent_decryption": true,
+        "expected_sql_content": true
+      }
+    ],
+    "encryption": "Windows CurrentUser DPAPI; plaintext never written to filesystem",
+    "limitations": "Database export only; account-bound; Storage bytes/provider secrets/full restore/off-site portability not claimed"
+  },
+  "staging_secret_metadata": [
+    {
+      "name": "RETENTION_CRON_SECRET",
+      "updatedAt": "2026-12-27T05:38:46Z"
+    },
+    {
+      "name": "SUPABASE_ACCESS_TOKEN",
+      "updatedAt": "2026-12-30T06:29:47Z"
+    }
+  ],
+  "retry_observation": "Attempts 1–4 failed at the provider IPv6/pooler lookup before any migration/functions. GitHub continued to report the old secret timestamp. The verified secret update at 06:29:47Z was followed by successful attempt 5 at the unchanged runtime source; no migration/runtime correction or direct hosted deployment was used. Exact provider failure cause is not asserted.",
+  "after_attempt3": {
+    "staging": {
+      "checked_at_utc": "2026-12-30T05:56:23.5302654Z",
+      "project_ref": "ggoqxphkqmivoikxolgt",
+      "migration_count": 16,
+      "latest_migration": "20261228150000",
+      "original_data_and_counts_unchanged": true,
+      "existing_database_definitions_unchanged": true,
+      "edge_deployments_unchanged": true,
+      "original_audit_records_preserved": 595,
+      "current_audit_count": 664,
+      "current_audit_manifest_sha256": "c507eb2d0a090b96f6b9ead3e68a0508a10fe1075c9b4d88cc999478c661aa53",
+      "uploads_enabled": false,
+      "private_buckets": true,
+      "signup_disabled": true,
+      "enabled_providers": [],
+      "auth_api_health": 200,
+      "cors": "http://localhost:3001"
+    },
+    "production": {
+      "checked_at_utc": "2026-12-30T05:56:39.2879770Z",
+      "project_ref": "xlixjbcuvlpkdjdysqaw",
+      "migration_count": 10,
+      "latest_migration": "20261227080000",
+      "original_data_and_counts_unchanged": true,
+      "existing_database_definitions_unchanged": true,
+      "edge_deployments_unchanged": true,
+      "original_audit_records_preserved": 177,
+      "current_audit_count": 246,
+      "current_audit_manifest_sha256": "b80dd2102260c5c22987ca847dbed425db9018d9eeb1855468e1e1360c490877",
+      "uploads_enabled": false,
+      "private_buckets": true,
+      "signup_disabled": true,
+      "enabled_providers": [],
+      "auth_api_health": 200,
+      "cors": "https://missingo01.github.io"
+    }
+  },
+  "pre_backup_history": [
+    {
+      "phase": "pre",
+      "timestamp": "20261229T124102720Z",
+      "relative_directory": "%LOCALAPPDATA%/RoomPoint/backups/staging/ggoqxphkqmivoikxolgt/20261229T124102720Z",
+      "files": [
+        {
+          "file": "roles.sql.dpapi",
+          "encrypted_bytes": 518,
+          "encrypted_sha256": "a920da3f112dddcfe8dd3eedc305be9973caeef6df375c881a1b0b9b2f997631",
+          "independent_decryption": true,
+          "expected_sql_content": true
+        },
+        {
+          "file": "schema.sql.dpapi",
+          "encrypted_bytes": 187462,
+          "encrypted_sha256": "3f7b3f08b8d09e1a9d095864b6508f9a7f45b3db6598fee51230ca85ea1e6bf0",
+          "independent_decryption": true,
+          "expected_sql_content": true
+        },
+        {
+          "file": "data.sql.dpapi",
+          "encrypted_bytes": 161942,
+          "encrypted_sha256": "644fa5daf5206d04db1bbda011294ad3a6d87ff72e88878a7556d3d1c7783928",
+          "independent_decryption": true,
+          "expected_sql_content": true
+        }
+      ],
+      "encryption": "Windows CurrentUser DPAPI; plaintext never written to filesystem",
+      "limitations": "Database export only; account-bound; Storage bytes/provider secrets/full restore/off-site portability not claimed"
+    },
+    {
+      "phase": "pre",
+      "timestamp": "20261230T043634611Z",
+      "relative_directory": "%LOCALAPPDATA%/RoomPoint/backups/staging/ggoqxphkqmivoikxolgt/20261230T043634611Z",
+      "files": [
+        {
+          "file": "roles.sql.dpapi",
+          "encrypted_bytes": 518,
+          "encrypted_sha256": "fdd5f83586555da38ca00acbfeb008e9c28fceb495873e79a657c0740816e258",
+          "independent_decryption": true,
+          "expected_sql_content": true
+        },
+        {
+          "file": "schema.sql.dpapi",
+          "encrypted_bytes": 187462,
+          "encrypted_sha256": "d0e9b3e5c40071c873a53edcf226119138a959f46e2b0ef34b772be5895c1228",
+          "independent_decryption": true,
+          "expected_sql_content": true
+        },
+        {
+          "file": "data.sql.dpapi",
+          "encrypted_bytes": 176278,
+          "encrypted_sha256": "2eaf1e28608f757cf2a5a8c42ab7c0b48454111b5ebb72804c06816a96e55b29",
+          "independent_decryption": true,
+          "expected_sql_content": true
+        }
+      ],
+      "encryption": "Windows CurrentUser DPAPI; plaintext never written to filesystem",
+      "limitations": "Database export only; account-bound; Storage bytes/provider secrets/full restore/off-site portability not claimed"
+    }
+  ],
+  "post_backup": {
+    "phase": "post",
+    "timestamp": "20261230T065041718Z",
+    "relative_directory": "%LOCALAPPDATA%/RoomPoint/backups/staging/ggoqxphkqmivoikxolgt/20261230T065041718Z",
+    "files": [
+      {
+        "file": "roles.sql.dpapi",
+        "encrypted_bytes": 518,
+        "encrypted_sha256": "9a2be27ea7ae46b6664460b46db308474973f401b9405483fa71a10d2cbac193",
+        "independent_decryption": true,
+        "expected_sql_content": true
+      },
+      {
+        "file": "schema.sql.dpapi",
+        "encrypted_bytes": 198086,
+        "encrypted_sha256": "2cfbb9d5e1d5842b62ed3a7ace2b3a0d3fc8e102007519790c40763796673663",
+        "independent_decryption": true,
+        "expected_sql_content": true
+      },
+      {
+        "file": "data.sql.dpapi",
+        "encrypted_bytes": 188342,
+        "encrypted_sha256": "77c43ffbaa2363ba660205bf1e387436d75672f14a2dde729b0acf951ea9413f",
+        "independent_decryption": true,
+        "expected_sql_content": true
+      }
+    ],
+    "encryption": "Windows CurrentUser DPAPI; plaintext never written to filesystem",
+    "limitations": "Database export only; account-bound; Storage bytes/provider secrets/full restore/off-site portability not claimed"
+  },
+  "after_release": {
+    "staging": {
+      "checked_at_utc": "2026-12-30T06:50:53.7088708Z",
+      "project_ref": "ggoqxphkqmivoikxolgt",
+      "boundary": {
+        "counts": {
+          "deletions": 1,
+          "enquiries": 0,
+          "listings": 2,
+          "media": 0,
+          "objects": 0,
+          "profiles": 1,
+          "reports": 0,
+          "revisions": 0,
+          "staff": 0,
+          "uploads": 0,
+          "users": 1,
+          "variants": 0
+        },
+        "data": {
+          "deletions": "87006983983b3550e614591299ca2118",
+          "listings": "ad032d7dbf78fc71b735e738419bcfe2",
+          "profiles": "9f0c946aceaefc2f9199a2e17fd07e0d",
+          "users": "ef3b61b589b439dbc84d78978bedea75"
+        },
+        "gate": {
+          "byte_limit": 50000000,
+          "project_ref": "ggoqxphkqmivoikxolgt",
+          "uploads_enabled": false
+        },
+        "ledger": [
+          "20261223000000",
+          "20261224000000",
+          "20261225000000",
+          "20261225181556",
+          "20261226042054",
+          "20261226125804",
+          "20261227040000",
+          "20261227070000",
+          "20261227070100",
+          "20261227080000",
+          "20261227180000",
+          "20261228023000",
+          "20261228023500",
+          "20261228040000",
+          "20261228093400",
+          "20261228150000",
+          "20261229043000"
+        ],
+        "private_buckets": true,
+        "unchanged_definitions": {
+          "functions": "abfa8ff801ec8aa3d2b43c8a62d90f46",
+          "indexes": "9a2f609bf046097c0f9fb79861d08cbc",
+          "policies": "c84fd91d3b7985add81f4e9e5d9ae98c",
+          "triggers": "61d789a8d2527841d66bebdb4f455faa"
+        }
+      },
+      "functions": [
+        {
+          "slug": "api",
+          "status": "ACTIVE",
+          "version": 9,
+          "updated_at": 1798612357474,
+          "ezbr_sha256": "14d77d0b38a1037baf493e3210ad53bb8694420b8694d4e13f216dfbe3c44375"
+        },
+        {
+          "slug": "media-processor",
+          "status": "ACTIVE",
+          "version": 3,
+          "updated_at": 1798473237130,
+          "ezbr_sha256": "6196b7ae76167253cb91036bc5a879641e21c8fe3a6ea9ff421fd92795a5a4e5"
+        },
+        {
+          "slug": "retention",
+          "status": "ACTIVE",
+          "version": 4,
+          "updated_at": 1798473232780,
+          "ezbr_sha256": "bdacccea9f53312d769b8d2b7517dc3c7d9783c1d22c5bc93d7e8f7365414697"
+        }
+      ],
+      "signup_disabled": true,
+      "enabled_providers": [],
+      "auth_api_health": 200,
+      "cors": "http://localhost:3001",
+      "original_application_data_preserved": true,
+      "existing_sql_rls_trigger_indexes_preserved": true,
+      "original_audit_records_preserved": 595,
+      "current_audit_count": 703,
+      "current_audit_manifest_sha256": "77035baf5a5874d4feae8b287270b6624fed082587f08bd802a4d1a4b7c50086"
+    },
+    "production": {
+      "checked_at_utc": "2026-12-30T06:51:05.6636697Z",
+      "project_ref": "xlixjbcuvlpkdjdysqaw",
+      "boundary": {
+        "counts": {
+          "deletions": 0,
+          "enquiries": 0,
+          "listings": 0,
+          "media": 0,
+          "objects": 0,
+          "profiles": 0,
+          "reports": 0,
+          "revisions": 0,
+          "staff": 0,
+          "uploads": 0,
+          "users": 0,
+          "variants": 0
+        },
+        "data": {
+          "deletions": "d41d8cd98f00b204e9800998ecf8427e",
+          "listings": "d41d8cd98f00b204e9800998ecf8427e",
+          "profiles": "d41d8cd98f00b204e9800998ecf8427e",
+          "users": "d41d8cd98f00b204e9800998ecf8427e"
+        },
+        "gate": {
+          "byte_limit": 750000000,
+          "project_ref": "xlixjbcuvlpkdjdysqaw",
+          "uploads_enabled": false
+        },
+        "ledger": [
+          "20261223000000",
+          "20261224000000",
+          "20261225000000",
+          "20261225181556",
+          "20261226042054",
+          "20261226125804",
+          "20261227040000",
+          "20261227070000",
+          "20261227070100",
+          "20261227080000"
+        ],
+        "private_buckets": true,
+        "unchanged_definitions": {
+          "functions": "9fa7953ed9f1cdac3e61213713b66bd4",
+          "indexes": "0985afabe91ed0a99d93db8dbfceeac1",
+          "policies": "c84fd91d3b7985add81f4e9e5d9ae98c",
+          "triggers": "83201838f5830df98badd092eb49e44a"
+        }
+      },
+      "functions": [
+        {
+          "slug": "api",
+          "status": "ACTIVE",
+          "version": 4,
+          "updated_at": 1798389627975,
+          "ezbr_sha256": "9aa795e506512c1189264bf21f5df4dc3d9b88f97b1c5860e6ff001b557fb2d6"
+        },
+        {
+          "slug": "media-processor",
+          "status": "ACTIVE",
+          "version": 1,
+          "updated_at": 1798389637285,
+          "ezbr_sha256": "addb8d964f79e947c21ba2c981e5d413f19c196a385525f4b8c96b8fc003c6fc"
+        },
+        {
+          "slug": "retention",
+          "status": "ACTIVE",
+          "version": 2,
+          "updated_at": 1798389630484,
+          "ezbr_sha256": "761276e2a0bba4c08eefe5d10b5fc5199fc50195704e61bedee238237807554c"
+        }
+      ],
+      "signup_disabled": true,
+      "enabled_providers": [],
+      "auth_api_health": 200,
+      "cors": "https://missingo01.github.io",
+      "original_application_data_preserved": true,
+      "existing_sql_rls_trigger_indexes_preserved": true,
+      "original_audit_records_preserved": 177,
+      "current_audit_count": 250,
+      "current_audit_manifest_sha256": "419f8fc1856fe231574ec4863f594a9d4e0037b5f87273f18ffd1e54101689eb"
+    }
+  },
+  "deployment_error_history": "IPv6 is not supported on your current network; CLI requests a pooler URL; no migration/Edge deployment applied",
+  "deployment": {
+    "environment": "staging",
+    "workflow_run": 52523151012,
+    "attempt": 5,
+    "source": "686ee01a768f266285f5d8ef3829a0d5433566f0",
+    "successful_jobs": 16,
+    "migration": "20261229043000",
+    "migration_applied_at_utc": "2026-12-30T06:32:24.9985359Z",
+    "completed_at_utc": "2026-12-30T06:32:48.8353946Z",
+    "api_version": 9,
+    "retention_version": 4,
+    "media_processor_version": 3,
+    "unchanged_function_bundles_reused": true,
+    "uploads_enabled": false,
+    "byte_limit": 50000000,
+    "cleanup_schedule": "*/15 * * * *",
+    "vault_credential_present": true
+  },
+  "hosted_acceptance": {
+    "pgTAP_assertions": 784,
+    "pgTAP_files": 14,
+    "all_rolled_back": true,
+    "strict_database_lint": "public/private warnings fatal; no schema errors",
+    "executable_source_files": 15,
+    "exact_processor_wasm_sha256": "c4a8388424d5cd4989918ac953bb977d6c7ddccc1a76ad2a95fe3eeda86c0157",
+    "database_source": [
+      {
+        "name": "private.discovery_query",
+        "exact_source_body": true,
+        "body_sha256": "750913b5d92bf986a5981ee542a52079b9722e31df3c804a015272ce99520a5c",
+        "security_definer": false,
+        "empty_search_path": true
+      },
+      {
+        "name": "public.discover_listings",
+        "exact_source_body": true,
+        "body_sha256": "c12826ac345470c9b4acf2df9c4600154c2b3805565f31c97e98eeef114d478c",
+        "security_definer": true,
+        "empty_search_path": true
+      },
+      {
+        "name": "public.listing_filter_options",
+        "exact_source_body": true,
+        "body_sha256": "7ba22f46dd9716218aaf689819897054b7e64a135e8ddeab4be2eda043927be2",
+        "security_definer": true,
+        "empty_search_path": true
+      }
+    ],
+    "health_and_cors": true,
+    "private_buckets_and_base_table_denials": true,
+    "anonymous_private_routes_401": true,
+    "query_validation_and_no_store": true,
+    "empty_catalog_after_cleanup": true
+  },
+  "live_acceptance": {
+    "status": "passed",
+    "test_nodes": 9,
+    "scenarios": 8,
+    "failed": 0,
+    "skipped": 0,
+    "scope": "Staging only; privileged synthetic fixture sessions; no provider/signup/upload activation and no actual Storage bytes",
+    "coverage": [
+      "allowed/untrusted CORS and malformed UTF8",
+      "anonymous/malformed/owner/student/moderator public projection parity",
+      "exact composed filters and approved-vs-pending values",
+      "three tied keysets, bound cursors and concurrent insertion",
+      "stable validation/404 and empty 200 envelopes",
+      "UTF8 active location catalogs and keysets",
+      "Auth-context failure independence and anonymous DB denial/recovery",
+      "hidden/paused/unavailable/archive/deletion/media/owner revocation"
+    ],
+    "cleanup": "Exact inventory restored; own marked accounts/listings/locations and exact metadata-only deletion paths removed; original application data and every original audit event preserved; ordinary audit retention maintained",
+    "adapter": {
+      "source": "tests/integration/public-discovery.test.mjs",
+      "source_sha256": "36f2f51e570b0e8b23aaca649663d7815f4865edb25b7cea3df72e1ad55854c2",
+      "derived_sha256": "b4aa58a3a60d9c8366d113ff3c2224071d8f9b3d026c772e3c2fbae5644350f3",
+      "project_ref": "ggoqxphkqmivoikxolgt",
+      "approved_source": "686ee01a768f266285f5d8ef3829a0d5433566f0",
+      "notes": "Local disposable Docker transport adapted to hosted staging; operator-created magic-link fixture sessions with signup/providers disabled; closed-gate SQL transactions, exact marker cleanup, no Storage bytes; UTF8 SQL files and child-process encoding with Unicode preflight; same discovery matrix including fail-closed/recovery."
+    },
+    "restored_privileges": {
+      "authorization_context_anon_denied": true,
+      "authorization_context_authenticated_denied": true,
+      "authorization_context_service": true,
+      "discovery_anon_restored": true
+    },
+    "initial_rehearsal": {
+      "status": "failed_fixture_transport",
+      "failed_scenarios": 2,
+      "failed_nodes_including_parent": 3,
+      "other_scenarios_passed": 6,
+      "exact_cleanup_passed": true,
+      "expected_name_prefix_utf8_hex": "4dc3a965727574",
+      "observed_garbled_prefix_utf8_hex": "4de2949ce28c9065727574",
+      "diagnosis": "Node UTF8 SQL piped through Windows PowerShell/native CLI OEM stdin encoding corrupted the synthetic accented city name; UUID paths passed while exact name and selected-city catalog assertions failed.",
+      "correction": "UTF8 SQL file transport, explicit child-process encodings and a Unicode round-trip assertion before mutations; all original HTTP assertions retained and the entire matrix rerun; no backend change."
+    }
+  },
+  "raw_artifacts": [
+    {
+      "path": "test-results/stage6-1/release/attempt4-deploy.log",
+      "bytes": 52314,
+      "sha256": "68c4f59910be13ab99d9cd7298f36f7e3e8d2ad4bf48513ec4bae9b774133976"
+    },
+    {
+      "path": "test-results/stage6-1/release/attempt5-deploy.log",
+      "bytes": 58151,
+      "sha256": "21439ad2de9ecbbed055812ff26cbe8d0c19c9e7bce42cbbcaedb192eb8936f9"
+    },
+    {
+      "path": "test-results/stage6-1/release/hosted-verification.log",
+      "bytes": 3935,
+      "sha256": "6fd99cd0403549616c200cf5c9135ba7ec5b977937438afb2905aad07fd8acb2"
+    },
+    {
+      "path": "test-results/stage6-1/release/database-lint.log",
+      "bytes": 339,
+      "sha256": "b4faeae083c747d40eed9f532e929b94b3ef61ff1b56ece3f2b95f881810db0e"
+    },
+    {
+      "path": "test-results/stage6-1/release/staging-discovery-live.log",
+      "bytes": 2709,
+      "sha256": "14720ffb0490b102bbfeaa5b5bbc79bbf40af4dd8a5a34674c8f9df87ce53e9b"
+    },
+    {
+      "path": "test-results/stage6-1/release/staging-discovery-live-initial.log",
+      "bytes": 5615,
+      "sha256": "544d8c182aa1d79504eae09cc92b0a87303285fee1f3557ac08eb956fd17bfef"
+    },
+    {
+      "path": "test-results/stage6-1/release/database-source-verified.json",
+      "bytes": 785,
+      "sha256": "cdeeb58f4253de54d627e44307fc6eee183ae8bdf1861f1c930a33e3dc09d6bf"
+    },
+    {
+      "path": "test-results/stage6-1/release/fault-permissions-restored.json",
+      "bytes": 489,
+      "sha256": "8e376ff707b1883c1754958bc6d6b4b197b1ba4ec7821cb2a6018884a980f90d"
+    },
+    {
+      "path": "test-results/stage6-1/release/prebackup-verified.json",
+      "bytes": 1168,
+      "sha256": "a5298302f9f79d26cced6289ff8511609a4384073900d2e693a879ae4aee9cff"
+    },
+    {
+      "path": "test-results/stage6-1/release/postbackup-verified.json",
+      "bytes": 1169,
+      "sha256": "d8a0de4bc65edaec6328e82abeb5a46500a167020406635e62f2030d628f0083"
+    }
+  ],
+  "excluded": [
+    "Production deployment/activation",
+    "Real login/signup/provider onboarding",
+    "Real uploads/production media activation",
+    "Pages API mode/frontend Stage 6.2–6.4 and complete Phase 6",
+    "Full backup restore/off-site portability/Storage bytes/provider secrets"
+  ],
+  "final_record_checks": {
+    "runtime_files_changed_from_approved_source": false,
+    "whitespace_check": true,
+    "source_secret_scan": {
+      "engine": "gitleaks v8.30.0",
+      "findings": 0,
+      "rules_unchanged": true,
+      "report_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    }
+  }
+}

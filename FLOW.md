@@ -1,6 +1,14 @@
 # Room Point Execution Flow
 
-### Stage 6.1 public discovery (locally accepted; hosted rollout pending)
+### Stage 6.1 accepted protected staging release
+
+Owner approval for `686ee01` → main publication/fourteen checks passed → encrypted verified pre-export → protected attempts 1–4 stop before migration → existing scoped token sealed in browser for GitHub staging public key → authenticated secret API update/timestamp verified → retry attempt 5 at the same source → resolver/fourteen checks/deploy all successful → apply `20261229043000` → API v9, reused matching retention v4/processor v3 and closed-upload/Vault/15-minute schedule verification → 784 rollback policies/strict lint/exact SQL, executable source and WASM checks → synthetic real HTTP discovery matrix → scoped cleanup → original data/SQL/RLS/audit preservation and read-only production comparison → encrypted verified post-export → publish documentation/evidence only. Login/providers/uploads remain disabled; Pages remains mock; no production or Pages approval occurs.
+
+One-off credential helper: ignored seal-server.mjs serves only static local assets → libsodium crypto_box_seal encrypts in the browser for the fetched GitHub staging public key → only ciphertext enters the authenticated GitHub secret PUT → verify update timestamp → stop the helper and clear credential forms. No credential endpoint, plaintext file, new project dependency or Pages module is introduced.
+
+Verification-only Windows adapter: accepted local matrix → staging-only operator-created synthetic sessions (public signup/providers remain off) → UTF-8 SQL files/child I/O and round-trip preflight → closed-gate transactions → public requests and controlled denial/recovery → exact marker/path cleanup and inventory comparison. The initial stdin encoding defect and corrected full rerun are retained in release evidence; no assertion or backend guard is relaxed.
+
+### Stage 6.1 public discovery (accepted locally and in staging)
 
 1. API ingress normalizes request UUID and handles CORS/OPTIONS. Public GET browse, metadata and exact single-segment slug routes dispatch before service-client creation or optional Auth resolution. All public GET responses, including errors, carry no-store. Existing signed-media and protected routes continue through their provider/live authorization paths.
 2. `/v1/listings` → `discoveryQuery()` → reject unknown/duplicate/ambiguous filters, invalid limits/ranges/enums/UUIDs/names and mismatched cursor → fresh anonymous `database()` → `discover_listings(limit+1, normalized filters, sort, exact continuation)`.

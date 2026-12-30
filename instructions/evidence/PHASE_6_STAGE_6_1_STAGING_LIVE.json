@@ -1,0 +1,48 @@
+{
+  "stage": "Phase 6 Stage 6.1",
+  "source": "686ee01a768f266285f5d8ef3829a0d5433566f0",
+  "project_ref": "ggoqxphkqmivoikxolgt",
+  "checked_at_utc": "2026-12-30T06:51:45.829Z",
+  "status": "passed",
+  "test_nodes": 9,
+  "scenarios": 8,
+  "failed": 0,
+  "skipped": 0,
+  "scope": "Staging only; privileged synthetic fixture sessions; no provider/signup/upload activation and no actual Storage bytes",
+  "coverage": [
+    "allowed/untrusted CORS and malformed UTF8",
+    "anonymous/malformed/owner/student/moderator public projection parity",
+    "exact composed filters and approved-vs-pending values",
+    "three tied keysets, bound cursors and concurrent insertion",
+    "stable validation/404 and empty 200 envelopes",
+    "UTF8 active location catalogs and keysets",
+    "Auth-context failure independence and anonymous DB denial/recovery",
+    "hidden/paused/unavailable/archive/deletion/media/owner revocation"
+  ],
+  "cleanup": "Exact inventory restored; own marked accounts/listings/locations and exact metadata-only deletion paths removed; original application data and every original audit event preserved; ordinary audit retention maintained",
+  "adapter": {
+    "source": "tests/integration/public-discovery.test.mjs",
+    "source_sha256": "36f2f51e570b0e8b23aaca649663d7815f4865edb25b7cea3df72e1ad55854c2",
+    "derived_sha256": "b4aa58a3a60d9c8366d113ff3c2224071d8f9b3d026c772e3c2fbae5644350f3",
+    "project_ref": "ggoqxphkqmivoikxolgt",
+    "approved_source": "686ee01a768f266285f5d8ef3829a0d5433566f0",
+    "notes": "Local disposable Docker transport adapted to hosted staging; operator-created magic-link fixture sessions with signup/providers disabled; closed-gate SQL transactions, exact marker cleanup, no Storage bytes; UTF8 SQL files and child-process encoding with Unicode preflight; same discovery matrix including fail-closed/recovery."
+  },
+  "restored_privileges": {
+    "authorization_context_anon_denied": true,
+    "authorization_context_authenticated_denied": true,
+    "authorization_context_service": true,
+    "discovery_anon_restored": true
+  },
+  "initial_rehearsal": {
+    "status": "failed_fixture_transport",
+    "failed_scenarios": 2,
+    "failed_nodes_including_parent": 3,
+    "other_scenarios_passed": 6,
+    "exact_cleanup_passed": true,
+    "expected_name_prefix_utf8_hex": "4dc3a965727574",
+    "observed_garbled_prefix_utf8_hex": "4de2949ce28c9065727574",
+    "diagnosis": "Node UTF8 SQL piped through Windows PowerShell/native CLI OEM stdin encoding corrupted the synthetic accented city name; UUID paths passed while exact name and selected-city catalog assertions failed.",
+    "correction": "UTF8 SQL file transport, explicit child-process encodings and a Unicode round-trip assertion before mutations; all original HTTP assertions retained and the entire matrix rerun; no backend change."
+  }
+}
