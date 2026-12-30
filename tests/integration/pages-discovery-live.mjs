@@ -52,7 +52,7 @@ export async function staticDiscoveryHarness(){
   assert.equal(before.staging.boundary.reviewer_exists,false);assert.equal(before.staging.boundary.users,1);assert.equal(before.staging.boundary.listings,2);assert.equal(before.staging.boundary.objects,0);assert.equal(before.staging.boundary.staff,0);
   const sanitize=s=>{const boundary={...s.boundary};delete boundary.audit;return {...s,boundary,audit_count:s.boundary.audit.length,audit_manifest_sha256:digest(s.boundary.audit)};};
   return {key,
-    async accept(){
+    async accept({consistency=false}={}){
       const browser=await chromium.launch({headless:true}),context=await browser.newContext({serviceWorkers:"block"}),page=await context.newPage(),cases=[];let forbidden=0;
       await context.route("**/*",async route=>{const request=route.request(),url=new URL(request.url());if(url.origin==="http://localhost:3001")return route.continue();if(url.origin!=="https://"+staging+".supabase.co"||url.pathname.includes("/auth/v1/")||!["GET","OPTIONS"].includes(request.method())){forbidden++;return route.abort();}
         // Metadata-only fixture: live image processing is outside this test and
@@ -61,17 +61,35 @@ export async function staticDiscoveryHarness(){
         return route.continue();});
       const check=async(name,fn)=>{await fn();cases.push({name,status:"passed"});console.log("Static live staging: "+name+" passed");};
       try{
+        if(consistency)await page.clock.install();
         await check("STATIC-LIVE-01 actual hosted empty browse",async()=>{await page.goto("http://localhost:3001/room-point/listings/");await expect(page.getByRole("heading",{name:"No published stays match"})).toBeVisible({timeout:15000});});
         started=true;
         const helpers=["domain","discovery"].map(name=>readFileSync(join(root,"supabase/tests/helpers/"+name+".inc"),"utf8")).join("\n");
         query(`insert into auth.users(id,email,email_confirmed_at,raw_user_meta_data) values('${owner}','stage62-${run}@example.test',now(),jsonb_build_object('account_type','owner','full_name','Synthetic static owner','stage62_run','${run}'));${helpers}
           select pg_temp.discovery_fixture('${owner}','${slug}',jsonb_build_object('title',${quote(title)}));
           update auth.users set raw_user_meta_data=raw_user_meta_data||jsonb_build_object('stage62_run','${run}') where id='${reviewer}' and email='phase3-fixture-reviewer@example.test';`,true);
+        if(consistency){
+          await check("CACHE-LIVE-01 approval appears on the existing empty page at lease renewal without navigation",async()=>{
+            await page.clock.fastForward(30010);await expect(page.getByRole("heading",{name:title,exact:true})).toBeVisible({timeout:15000});
+          });
+          await check("CACHE-LIVE-02 hosted JSON is no-store and unconditional with v1/timestamp metadata",async()=>{
+            for(const path of ["listings?kind=residential&limit=3","listing-filters?kind=residential","listings/"+encodeURIComponent(slug)]){
+              const response=await fetch("https://"+staging+".supabase.co/functions/v1/api/v1/"+path,{headers:{apikey:key,Origin:"http://localhost:3001","If-None-Match":'"synthetic-old-validator"'},cache:"no-store",signal:AbortSignal.timeout(30000)});
+              assert.equal(response.status,200);assert.equal(response.headers.get("cache-control"),"no-store");assert.equal(response.headers.get("etag"),null);assert.equal(response.headers.get("last-modified"),null);
+              const json=await response.json();assert.equal(json.meta.version,"v1");if(path.startsWith("listings/"))assert.ok(Number.isFinite(Date.parse(json.data.updated_at)));
+            }
+          });
+        }
         await check("STATIC-LIVE-02 listing created after export appears in home, canonical detail and direct refresh",async()=>{
           assert.equal(readFileSync(join(root,"out/index.html"),"utf8").includes(title),false);
           await page.goto("http://localhost:3001/room-point/");await expect(page.getByRole("heading",{name:title,exact:true})).toBeVisible({timeout:15000});await page.getByRole("link",{name:/View details/}).click();await expect.poll(()=>new URL(page.url()).searchParams.get("id")).toBe(slug);await expect(page.getByRole("heading",{name:title,exact:true})).toBeVisible();const r=await page.reload();assert.equal(r.status(),200);await expect(page.getByRole("heading",{name:title,exact:true})).toBeVisible();
         });
         query(`update public.listings set status='hidden' where owner_id='${owner}' and slug='${slug}';`,true);
+        if(consistency)await check("CACHE-LIVE-03 hosted hide clears the existing detail at lease renewal without reload",async()=>{
+          await page.clock.fastForward(30010);await expect(page.getByRole("heading",{name:"Listing no longer available"})).toBeVisible({timeout:15000});
+          assert.equal(await page.locator('main img[src^="blob:"]').count(),0);
+          const response=await fetch("https://"+staging+".supabase.co/functions/v1/api/v1/listings/"+encodeURIComponent(slug),{headers:{apikey:key,Origin:"http://localhost:3001"},cache:"no-store",signal:AbortSignal.timeout(30000)});assert.equal(response.status,404);assert.equal(response.headers.get("cache-control"),"no-store");await response.arrayBuffer();
+        });
         await check("STATIC-LIVE-03 hidden listing disappears without any rebuild",async()=>{await page.reload();await expect(page.getByRole("heading",{name:"Listing no longer available"})).toBeVisible();await page.goto("http://localhost:3001/room-point/");await expect(page.getByText(/No published stays are available right now/)).toBeVisible();});
         assert.equal(forbidden,0);return {status:"passed",cases,fixture:"Operator-created synthetic SQL identity and metadata-only private photos; no public signup, provider or upload activation",created_after_export:true,rebuilds_after_creation:0,forbidden_browser_requests:forbidden};
       }finally{await context.close();await browser.close();}

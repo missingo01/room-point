@@ -71,7 +71,9 @@ export async function browserMediaAcceptance({live,fixtures,onRevoke,onRestore})
     await step("PIMG-04 tab departure drops pixels; return reauthorizes and honors revocation",async()=>{
       const before=proof.signed_requests;
       await page.evaluate(()=>window.dispatchEvent(new Event("pagehide")));
-      await expect.poll(()=>page.locator("main img").first().evaluate(node=>!node.src.startsWith("blob:"))).toBe(true);
+      // The consistency policy may unmount the whole listing/gallery. In both
+      // cases every old blob must be gone before a persisted-page restore.
+      await expect.poll(()=>page.locator('main img[src^="blob:"]').count()).toBe(0);
       if(live)await onRevoke();else behavior="denied";
       await page.evaluate(()=>window.dispatchEvent(new PageTransitionEvent("pageshow",{persisted:true})));
       await unavailable(page.locator("main img").first());assert.ok(proof.signed_requests>before);

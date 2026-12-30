@@ -5,7 +5,7 @@ import { browseSearch, browseHref, listingHref } from "../../src/features/discov
 
 const id="e6620000-0000-4000-8000-000000000001",other="e6620000-0000-4000-8000-000000000002";
 const row=()=>({id,slug:"new-after-export",kind:"residential",category:"pg",title:"Synthetic current residence",city:"Méerut",locality:"Synthetic locality",rent:5000,deposit:0,description:"Synthetic public information for static shell tests.",amenities:["Study desk"],availability:"available_now",approved_photo_ids:[other],reviewed_for_publication:true,updated_at:"2026-12-30T08:00:00Z"});
-const response=(data,meta={limit:20,has_more:false,next_cursor:null})=>new Response(JSON.stringify({data,meta}),{headers:{"content-type":"application/json"}});
+const response=(data,meta={limit:20,has_more:false,next_cursor:null})=>new Response(JSON.stringify({data,meta}),{headers:{"content-type":"application/json","cache-control":"no-store"}});
 const client=(fetcher,extra={})=>createPublicDiscoveryClient({baseUrl:"https://api.example.test/api",publishableKey:"sb_publishable_static_unit_fixture",fetcher,...extra});
 const safeError=e=>e instanceof PublicReadError&&!e.message.includes("PRIVATE");
 
@@ -35,10 +35,10 @@ test("browse retains bounded cursor metadata, passes exact filters and rejects c
 });
 test("a valid empty page is distinguishable from malformed JSON, envelopes, mismatched slugs and provider errors",async()=>{
   assert.deepEqual((await client(async()=>response([])).browse()).data,[]);
-  for(const fetcher of [async()=>new Response("PRIVATE not JSON"),async()=>new Response(JSON.stringify({})),async()=>{throw Error("PRIVATE transport detail");},async()=>new Response(JSON.stringify({error:{code:"DB_ERROR",message:"PRIVATE SQL"}}),{status:503}),async()=>new Response("Unavailable",{status:404})])await assert.rejects(client(fetcher).browse(),safeError);
+  for(const fetcher of [async()=>new Response("PRIVATE not JSON",{headers:{"cache-control":"no-store"}}),async()=>new Response(JSON.stringify({}),{headers:{"cache-control":"no-store"}}),async()=>{throw Error("PRIVATE transport detail");},async()=>new Response(JSON.stringify({error:{code:"DB_ERROR",message:"PRIVATE SQL"}}),{status:503,headers:{"cache-control":"no-store"}}),async()=>new Response("Unavailable",{status:404,headers:{"cache-control":"no-store"}})])await assert.rejects(client(fetcher).browse(),safeError);
   await assert.rejects(client(async()=>response({...row(),slug:"other"})).detail("requested"),safeError);
-  await assert.rejects(client(async()=>new Response(JSON.stringify({error:{code:"LISTING_NOT_FOUND",message:"PRIVATE"}}),{status:404})).detail("missing"),e=>safeError(e)&&e.kind==="not-found");
-  await assert.rejects(client(async()=>new Response(JSON.stringify({error:{code:"INVALID_DISCOVERY_QUERY",message:"PRIVATE"}}),{status:400})).browse(),e=>safeError(e)&&e.kind==="invalid");
+  await assert.rejects(client(async()=>new Response(JSON.stringify({error:{code:"LISTING_NOT_FOUND",message:"PRIVATE"}}),{status:404,headers:{"cache-control":"no-store"}})).detail("missing"),e=>safeError(e)&&e.kind==="not-found");
+  await assert.rejects(client(async()=>new Response(JSON.stringify({error:{code:"INVALID_DISCOVERY_QUERY",message:"PRIVATE"}}),{status:400,headers:{"cache-control":"no-store"}})).browse(),e=>safeError(e)&&e.kind==="invalid");
 });
 test("cancellation and timeout terminate requests; no insecure or privileged configuration reaches transport",async()=>{
   const pending=async(_,init)=>new Promise((_,reject)=>{if(init.signal.aborted)reject(Error("PRIVATE aborted"));else init.signal.addEventListener("abort",()=>reject(Error("PRIVATE aborted")),{once:true});});

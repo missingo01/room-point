@@ -68,6 +68,9 @@ export function createPublicDiscoveryClient(options: { baseUrl: string; publisha
         method: "GET", headers: { Accept: "application/json", apikey: options.publishableKey },
         signal: controller.signal, cache: "no-store", credentials: "omit", redirect: "error", referrerPolicy: "no-referrer",
       });
+      // Cache-Control is CORS-safelisted. A gateway advertising reusable data
+      // violates the public contract; never display it as current information.
+      if (!response.headers.get("cache-control")?.split(",").some(value => value.trim().toLowerCase() === "no-store")) return invalid();
       const json: unknown = await response.json();
       if (controller.signal.aborted) return invalid();
       if (!response.ok || !object(json) || json.error) {

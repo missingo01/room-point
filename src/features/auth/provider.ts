@@ -75,7 +75,7 @@ export function safeReturnTo(value: string | null, appUrl: string, fallback = "/
   }
 }
 
-type Settings = { appUrl: string; enabled: boolean; sessionStore?: StaticSessionStore };
+type Settings = { appUrl: string; enabled: boolean; sessionStore?: StaticSessionStore; onSessionCleared?: () => void };
 type Registration = { email: string; password: string; displayName: string; accountType: "student" | "owner" };
 
 /**
@@ -96,6 +96,8 @@ export function createAuthProvider(client: SupabaseClient, settings: Settings) {
 
   async function clearSession(scope: "local" | "global" = "local") {
     recoverySession = null;
+    // Clear rendered actor-associated data before a possibly slow/failed revoke.
+    try { settings.onSessionCleared?.(); } catch { /* Display cleanup cannot block credential cleanup. */ }
     let error: { code?: string; status?: number; name?: string } | null = null;
     try {
       ({ error } = await client.auth.signOut({ scope }));

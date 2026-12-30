@@ -6,12 +6,13 @@ import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "no
 import { extname, isAbsolute, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { discoveryBrowserAcceptance } from "../tests/integration/pages-discovery-browser.mjs";
+import { consistencyBrowserAcceptance } from "../tests/integration/pages-consistency-browser.mjs";
 import { browserMediaAcceptance, mockPagesAcceptance } from "../tests/integration/pages-media-browser.mjs";
 import { realLoginEnabled } from "../src/features/auth/provider.ts";
 
 const root=fileURLToPath(new URL("../",import.meta.url)),out=join(root,"out"),args=process.argv.slice(2);
 assert.ok(args.every(a=>["--live-staging","--staging-only"].includes(a)));assert.equal(realLoginEnabled,false);
-const live=args.includes("--live-staging"),stagingOnly=args.includes("--staging-only"),evidence=join(root,"test-results/stage6-2"),proof={stage:"6.2",cases:[],builds:[],real_login_enabled:false,uploads_enabled:false,production_writes:false};
+const live=args.includes("--live-staging"),stagingOnly=args.includes("--staging-only"),evidence=join(root,"test-results/stage6-3"),proof={stage:"6.3",cases:[],builds:[],real_login_enabled:false,uploads_enabled:false,production_writes:false};
 mkdirSync(evidence,{recursive:true});
 let server,dirty=false,failed,liveHarness;
 const types={".html":"text/html",".js":"text/javascript",".css":"text/css",".svg":"image/svg+xml",".jpg":"image/jpeg",".png":"image/png",".webp":"image/webp",".txt":"text/plain",".json":"application/json",".woff2":"font/woff2",".ico":"image/x-icon"};
@@ -55,13 +56,16 @@ try{
   dirty=true;build("staging");await serve();
   const staging=await discoveryBrowserAcceptance("staging",evidence);proof.cases.push(...staging.cases);proof.staging_browser=staging;
   const media=await browserMediaAcceptance({live:false});proof.cases.push(...media.cases);proof.retained_media=media;
-  if(liveHarness){proof.live_staging=await liveHarness.accept();proof.cases.push(...proof.live_staging.cases);}
+  proof.cache_consistency=await consistencyBrowserAcceptance("staging");proof.cases.push(...proof.cache_consistency.cases);
+  if(liveHarness){proof.live_staging=await liveHarness.accept({consistency:true});proof.cases.push(...proof.live_staging.cases);}
   await stop();
-  if(!stagingOnly)for(const mode of ["production","invalid","missing"]){build(mode);await serve();const check=await discoveryBrowserAcceptance(mode,evidence);proof.cases.push(...check.cases);await stop();}
+  if(!stagingOnly)for(const mode of ["production","invalid","missing"]){build(mode);await serve();const check=await discoveryBrowserAcceptance(mode,evidence);proof.cases.push(...check.cases);if(mode==="production"){proof.production_consistency=await consistencyBrowserAcceptance(mode);proof.cases.push(...proof.production_consistency.cases);}await stop();}
 }catch(error){failed=error;}
 finally{
   await stop();if(liveHarness)try{proof.live_cleanup=await liveHarness.cleanup();}catch(error){failed=error;}
   if(dirty)try{build("mock");await serve();proof.cases.push(await mockPagesAcceptance());await stop();proof.normal_pages_mode="mock";}catch(error){failed=error;}finally{await stop();}
 }
+proof.status=failed?"failed":"passed";proof.verified_at_utc=new Date().toISOString();
+writeFileSync(join(evidence,"static-discovery.json"),JSON.stringify(proof,null,2)+"\n");
 if(failed){console.error("Static discovery acceptance failed: "+(failed instanceof Error?failed.message:"unavailable"));process.exitCode=1;}
-else{proof.status="passed";proof.verified_at_utc=new Date().toISOString();assert.ok(existsSync(join(out,"index.html")));writeFileSync(join(evidence,"static-discovery.json"),JSON.stringify(proof,null,2)+"\n");console.log("Static discovery acceptance passed; default mock artifact restored; no hosted deployment or production write.");}
+else{assert.ok(existsSync(join(out,"index.html")));console.log("Static discovery acceptance passed; default mock artifact restored; no hosted deployment or production write.");}

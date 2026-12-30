@@ -4,8 +4,8 @@ import NextImage, { type ImageProps } from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { apiFetch } from "../../lib/backend/api";
 import { supabaseUrl } from "../../lib/backend/config";
-import { getSupabaseBrowserClient } from "../../lib/backend/client";
 import { createImageLifecycle, loadMediaImage, localPhotoSource, type MediaVariant } from "./delivery";
+import { onPublicViewsInvalidated } from "../discovery/consistency";
 
 type Props = Omit<ImageProps, "src" | "loader" | "onError" | "overrideSrc" | "blurDataURL"> & { src?: string; mediaId?: string; variant?: MediaVariant };
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
@@ -27,16 +27,11 @@ export default function ListingImage({ src, mediaId, variant = "display", alt, .
     const hide = () => control.setVisible(false);
     const restore = (event: PageTransitionEvent) => { if (event.persisted) show(); };
     let authTimer: ReturnType<typeof setTimeout> | undefined;
-    let unsubscribe = () => {};
-    try {
-      const { data: { subscription } } = getSupabaseBrowserClient().auth.onAuthStateChange(event => {
-        if (event === "INITIAL_SESSION") return;
+    const unsubscribe = onPublicViewsInvalidated(() => {
         // Drop the previous actor's pixels immediately. Fetch outside the SDK's
         // auth callback lock; this does not enable any login provider.
         hide(); if (authTimer) clearTimeout(authTimer); authTimer = setTimeout(show, 0);
-      });
-      unsubscribe = () => subscription.unsubscribe();
-    } catch { /* The guarded loader reports missing configuration as unavailable. */ }
+    });
     document.addEventListener("visibilitychange", show); window.addEventListener("focus", show); window.addEventListener("blur", hide);
     window.addEventListener("pagehide", hide); window.addEventListener("pageshow", restore); show();
     return () => {

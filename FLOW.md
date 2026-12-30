@@ -1,5 +1,11 @@
 # Room Point Execution Flow
 
+### Stage 6.3 cache and consistency flow (local and live staging accepted; publishing pending)
+
+Public entry point → `usePublicResource` → `createPublicView` generation/12-second request deadline → anonymous unconditional no-store GET → reject cacheable envelope → validated data → visible snapshot until 30 seconds from request start → clear data/unmount media → fresh GET. Hide/blur/pagehide/offline abort and discard; focus/online/popstate/persisted pageshow start fresh. Effect cleanup also clears retained React/router state. Failure renders unavailable without retaining old data; there is no persistent listing cache.
+
+Provider clearSession → payload-free `onSessionCleared`/`invalidatePublicViews` before remote revoke → mounted public resources abort/clear and images revoke blobs → queued anonymous re-fetch outside the SDK lock. Non-initial SDK events reach the same signal from the shared browser client. Disabled Auth still rejects account operations without network; no hosted runtime or production configuration changes are included. Required client/backend units → extended five-mode static runner → retained discovery/PIMG plus cache/history/offline/logout cases → guarded live approval/header/hide checks → exact scoped cleanup/read-only production comparison → always restore mock output. All 34 scenarios and the separate disposable authorization/46-browser suites passed; accepted evidence is linked from the Stage 6.3 handoff. No publishing approval has been assumed.
+
 ### Stage 6.2 accepted publication flow
 
 Owner approves exact `17df67c` and final notes → fast-forward `main` → push-triggered CI `52756445906` checks out that source → all fourteen jobs pass → automatic Pages `52757114973` builds and waits at the owner-review environment → no approval/deployment → read-only hosted checks retain original data/schema/ACL/Edge/gates → publish documentation/evidence only. The final notes may trigger another CI/Pages build; they do not change runtime code or authorize Pages/production. Main-only environment policies and CI dependencies protect releases; `main` has no branch-protection/ruleset enforcement. Login/providers/uploads stay disabled and the Pages builder remains mock.
