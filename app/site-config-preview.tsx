@@ -1,8 +1,10 @@
 "use client";
 import { useEffect } from "react";
+import { backendMode } from "../src/lib/backend/config";
 
 export default function SiteConfigPreview() {
   useEffect(() => {
+    if (backendMode !== "mock") return;
     const apply = () => {
       try {
         const raw = localStorage.getItem("roommx-admin-config-v1");

@@ -12,6 +12,12 @@ export type PublicListing = {
   amenities: string[];
   meals?: string | null;
   furnishing?: string | null;
+  occupancy?: string | null;
+  bedrooms?: string | null;
+  house_rules?: string[];
+  available_from?: string | null;
+  shop_category?: string | null;
+  business_hours?: string | null;
   availability: string;
   approved_photo_ids: string[];
   reviewed_for_publication: boolean;

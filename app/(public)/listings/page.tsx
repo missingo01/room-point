@@ -4,8 +4,8 @@
 import Image from "../../../src/features/media/listing-image";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
-import { fetchPublicListings } from "../../../src/lib/backend/listings";
 import { backendMode } from "../../../src/lib/backend/config";
+import PublicBrowse from "../../../src/features/discovery/public-browse";
 import styles from "./listings.module.css";
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
@@ -122,7 +122,6 @@ const money = (amount: number) =>
   }).format(amount);
 
 function listingDetailHref(listing: Listing) {
-  if (backendMode !== "mock") return withBasePath("/listings/view?id=" + encodeURIComponent(listing.slug));
   const ownerId = listing.ownerId || ownerIdBySlug[listing.slug];
   return ownerId
     ? withBasePath("/listings/view?id=" + encodeURIComponent(ownerId))
@@ -157,25 +156,8 @@ function ListingsContent() {
   const [page, setPage] = useState(Math.max(1, Number(searchParams.get("page") ?? "1") || 1));
   const [publishedIds,setPublishedIds]=useState<string[]>(["rmx-101","rmx-102","rmx-103","rmx-107"]);
   const [ownerListings,setOwnerListings]=useState<OwnerListing[]>([]);
-  const [apiListings,setApiListings]=useState<Listing[]>([]);
-  const [apiState,setApiState]=useState<"mock"|"loading"|"ready"|"unavailable">(backendMode === "mock" ? "mock" : "loading");
   const firstSync = useRef(true);
   useEffect(()=>{try{const data=JSON.parse(localStorage.getItem("roommx-owner-prototype-v1")||"{}");if(Array.isArray(data.listings)){setOwnerListings(data.listings);setPublishedIds(data.listings.filter((x:{status:string})=>x.status==="Published").map((x:{id:string})=>x.id));}}catch{}},[]);
-  useEffect(()=>{
-    if(backendMode === "mock") return;
-    fetchPublicListings().then((rows)=>{
-      setApiListings(rows.filter((row)=>row.kind === "residential").map((row,index)=>({
-        id:row.id, ownerId:row.id, slug:row.slug, title:row.title,
-        category:row.category === "pg" ? "PG" : row.category === "private_room" ? "Room" : "Apartment",
-        locality:row.locality, city:row.city, rent:Number(row.rent)||0, deposit:Number(row.deposit)||0,
-        image:"", mediaId:row.approved_photo_ids?.[0], imageAlt:row.title + " property photograph", description:row.description,
-        features:Array.isArray(row.amenities) ? row.amenities.slice(0,2) : [], meals:Boolean(row.meals && row.meals.toLowerCase().includes("included")),
-        furnishing:row.furnishing || "Not specified", availability:row.availability === "available_now" ? "Available now" : row.availability,
-        recentRank:-index-1,
-      })));
-      setApiState("ready");
-    }).catch(()=>setApiState("unavailable"));
-  },[]);
   const dynamicListings=useMemo<Listing[]>(()=>ownerListings
     .filter(item=>item.status==="Published"&&item.type!=="Shop"&&!["rmx-101","rmx-102","rmx-103","rmx-107"].includes(item.id))
     .flatMap((item,index)=>{
@@ -190,7 +172,7 @@ function ListingsContent() {
     const normalizedLocality = locality.trim().toLowerCase();
     const min = minRent.trim() === "" ? 0 : Number(minRent);
     const max = maxRent.trim() === "" ? Number.POSITIVE_INFINITY : Number(maxRent);
-    const seedListings = backendMode !== "mock" ? apiListings : listings.flatMap((listing) => {
+    const seedListings = listings.flatMap((listing) => {
       const ownerId = ownerIdBySlug[listing.slug];
       const saved = ownerListings.find((item) => item.id === ownerId);
       if (!saved) return [{ ...listing, ownerId }];
@@ -216,7 +198,7 @@ function ListingsContent() {
         availability: source.availability || listing.availability,
       }];
     });
-    const result = [...seedListings,...(backendMode === "mock" ? dynamicListings : [])].filter((listing) => {
+    const result = [...seedListings,...dynamicListings].filter((listing) => {
       const normalized = listing.locality.toLowerCase();
       const matchesLocality = !normalizedLocality || normalized.includes(normalizedLocality);
       const matchesCategory = category === "All" || listing.category === category;
@@ -224,14 +206,14 @@ function ListingsContent() {
       const matchesMax = Number.isFinite(max) ? listing.rent <= max : true;
       const matchesMeals = meals === "any" || (meals === "yes" ? listing.meals : !listing.meals);
       const ownerId = listing.ownerId || ownerIdBySlug[listing.slug];
-      const isPublished = backendMode !== "mock" || Boolean(ownerId && publishedIds.includes(ownerId));
+      const isPublished = Boolean(ownerId && publishedIds.includes(ownerId));
       return isPublished && matchesLocality && matchesCategory && matchesMin && matchesMax && matchesMeals;
     });
     if (sort === "price-asc") result.sort((a, b) => a.rent - b.rent || String(a.id).localeCompare(String(b.id)));
     else if (sort === "price-desc") result.sort((a, b) => b.rent - a.rent || String(a.id).localeCompare(String(b.id)));
     else result.sort((a, b) => b.recentRank - a.recentRank);
     return result;
-  }, [locality, category, minRent, maxRent, meals, sort, publishedIds, ownerListings, dynamicListings, apiListings]);
+  }, [locality, category, minRent, maxRent, meals, sort, publishedIds, ownerListings, dynamicListings]);
 
   const totalPages = Math.max(1, Math.ceil(filteredListings.length / pageSize));
   const currentPage = Math.min(page, totalPages);
@@ -270,7 +252,8 @@ function ListingsContent() {
   }
 
   return (
-    <main className={styles.page}>
+    <main className={styles.page} data-demo-mode="true">
+      <p className={styles.demoNote} role="note">Demo mode · All property listings shown here are fictional.</p>
       <header className={styles.header}>
         <a className={styles.brand} href={withBasePath("/")} aria-label="Roommx home">
           <span className={styles.brandMark}>r.</span>
@@ -283,8 +266,6 @@ function ListingsContent() {
         </nav>
         <a className={styles.signIn} href={withBasePath("/sign-in")}>Sign in <span aria-hidden="true">↗</span></a>
       </header>
-      {apiState === "loading" && <p className={styles.demoNote}>Loading published listings from the backend…</p>}
-      {apiState === "unavailable" && <p className={styles.demoNote} role="alert">Listings are temporarily unavailable. Mock data is disabled while the real backend is selected.</p>}
 
       <section className={styles.hero}>
         <div className={styles.heroInner}>
@@ -452,7 +433,7 @@ function ListingsContent() {
 export default function ListingsPage() {
   return (
     <Suspense fallback={<main className={styles.page}><p className={styles.demoNote}>Loading stays…</p></main>}>
-      <ListingsContent />
+      {backendMode === "mock" ? <ListingsContent /> : <PublicBrowse/>}
     </Suspense>
   );
 }

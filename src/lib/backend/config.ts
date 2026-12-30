@@ -1,8 +1,11 @@
-export type BackendMode = "mock" | "staging" | "production";
+export type BackendMode = "mock" | "staging" | "production" | "invalid";
 
 const configuredMode = process.env.NEXT_PUBLIC_BACKEND_MODE;
 
-export const backendMode: BackendMode = configuredMode === "staging" || configuredMode === "production" ? configuredMode : "mock";
+// An unset local environment retains the labelled demo. A typo or empty value
+// must fail closed instead of silently turning a real build into a demo.
+export const backendMode: BackendMode = configuredMode === undefined || configuredMode === "mock" ? "mock"
+  : configuredMode === "staging" || configuredMode === "production" ? configuredMode : "invalid";
 export const isRealBackend = backendMode !== "mock";
 export const apiBaseUrl = (process.env.NEXT_PUBLIC_API_BASE_URL || "").replace(/\/$/, "");
 export const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
@@ -10,7 +13,15 @@ export const supabasePublishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHAB
 
 export function assertBackendConfiguration() {
   if (!isRealBackend) return;
-  if (!apiBaseUrl || !supabaseUrl || !supabasePublishableKey) {
+  const safeUrl = (value: string) => {
+    try {
+      const url = new URL(value);
+      return (url.protocol === "https:" || (url.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname)))
+        && !url.username && !url.password && !url.search && !url.hash;
+    } catch { return false; }
+  };
+  if (backendMode === "invalid" || !safeUrl(apiBaseUrl) || !safeUrl(supabaseUrl)
+    || !/^sb_publishable_[A-Za-z0-9_-]+$/.test(supabasePublishableKey)) {
     throw new Error("The selected backend environment is missing its public configuration.");
   }
 }

@@ -7,6 +7,7 @@ import ListingView from "./listing-view";
 
 function ListingViewContent() {
   const params = useSearchParams();
+  if (params.getAll("id").length > 1) return <main><h1>Listing reference invalid</h1><Link href="/listings/">Back to listings</Link></main>;
   const id = params.get("id") || "";
   return id ? <ListingView id={id} /> : <main><h1>Listing reference missing</h1><Link href="/listings">Back to listings</Link></main>;
 }

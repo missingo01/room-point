@@ -69,7 +69,7 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/install-frontend
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:media:pages
+      - run: npm run test:discovery:pages
       - run: npm run verify:pages
 
   backend_unit:

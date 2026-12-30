@@ -41,7 +41,7 @@ export async function browserMediaAcceptance({live,fixtures,onRevoke,onRestore})
         if(networkSource==="raw")signed=signed.replace("listing-media/","listing-media-quarantine/");
         return route.fulfill({status:200,headers,json:{data:{url:signed,expires_in:60,variant}}});
       }
-      if(url.pathname.endsWith("/api/v1/listings"))return route.fulfill({status:200,headers,json:{data:url.searchParams.get("category")==="shop"?[row(true)]:[row(false),row(true)]}});
+      if(url.pathname.endsWith("/api/v1/listings"))return route.fulfill({status:200,headers,json:{data:url.searchParams.get("category")==="shop"?[row(true)]:[row(false)],meta:{limit:Number(url.searchParams.get("limit")||20),has_more:false,next_cursor:null}}});
       if(url.pathname.includes("/api/v1/listings/"))return route.fulfill({status:200,headers,json:{data:row(url.pathname.endsWith(shopSlug))}});
       return route.fulfill({status:404,headers,body:"Unavailable"});
     });

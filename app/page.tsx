@@ -3,6 +3,8 @@
 import Image from "../src/features/media/listing-image";
 import Link from "next/link";
 import styles from "./home.module.css";
+import { backendMode } from "../src/lib/backend/config";
+import PublicHome from "../src/features/discovery/public-home";
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const withBasePath = (path: string) => basePath + path;
@@ -86,8 +88,13 @@ function SearchForm() {
 }
 
 export default function HomePage() {
+  return backendMode === "mock" ? <DemoHomePage/> : <PublicHome/>;
+}
+
+function DemoHomePage() {
   return (
-    <main className={styles.home}>
+    <main className={styles.home} data-demo-mode="true">
+      <p className={styles.demoDisclaimer} role="note">Demo mode · All property listings shown here are fictional.</p>
       <header className={styles.header}>
         <Link className={styles.brand} href="/" aria-label="Roommx home">
           <span className={styles.brandMark} data-site-logo aria-hidden="true"><i /><i /><i /></span>
