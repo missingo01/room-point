@@ -4,7 +4,7 @@
   "verified_at_utc": "2026-12-31T18:26:08.991Z",
   "approved_published_source": "e6ef6212d308455e71be7fe9c39fbefc4a254258",
   "implementation_source": "c43d8dceb7b168d274e524503a628d03c7aa2d47",
-  "correction_commit": null,
+  "correction_commit": "172dac14c73f3986356597a8cccca260678a583c",
   "correction": {
     "reason": "Synchronize destination controls and cross-document media counters; CI assertions/timeouts/security limits retained.",
     "files": [
