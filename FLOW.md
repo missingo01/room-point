@@ -14,6 +14,8 @@
 
 The Stage 7.1 protected staging release is complete at `d5487e9` / run `52932964263`. These later candidate paths are not yet deployed. Hosted signup/login/uploads remain closed; Google is excluded, and SMTP/off-site backup setup remain explicit launch gates. Current acceptance and release state: [completion handoff](instructions/ROOM_POINT_FULL_STACK_COMPLETION_HANDOFF.md).
 
+Final local acceptance → implementation commit `c43d8dceb7b168d274e524503a628d03c7aa2d47` → documentation-only SHA checkpoint with unchanged 291-file tested-source manifest → explicit publication and staging credential approvals → protected exact-source CI/full staging release and independent hosted acceptance. The final three steps remain pending; production and Pages promotion are separate later owner decisions.
+
 ### Initial full-stack implementation checkpoint — 31 December 2026 (superseded above)
 
 Private browser operation → shared `apiFetch`/`apiRequest` → explicit public configuration check → in-memory Supabase session token → absolute HTTPS API request, no cookies/cache/referrer → Edge verifies Auth user and live account/staff context → fail-closed request quota → `applicationRoute` → actor-JWT RLS reads or service-only guarded owner transaction / actor-JWT admin RPC → validated envelope → server-confirmed UI state. Read transport retries once on transient failures; write failures require confirmation/reload and retain the form. A 401 emits `room-point:session-expired` for the session provider. No browser-local role or owner field authorizes a write.

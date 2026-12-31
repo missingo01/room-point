@@ -34,6 +34,13 @@ The already-approved Stage 7.1 protected staging deployment is complete, as reco
 
 The original repository plan numbers some foundation/media/static stages differently from the owner's expanded checklist. The table maps product capabilities without renumbering historical release records. Endpoint/session/authorization details are in [the integration contract](../docs/architecture/full-stack-integration.md).
 
+## Immutable local candidate
+
+- Implementation commit: `c43d8dceb7b168d274e524503a628d03c7aa2d47` (contains the tested code, decisions, flow documentation and acceptance evidence).
+- Normalized runtime/test/build/config manifest: **291 files**, SHA-256 `3ae19d7bd996af25d70b04cc64f286f30e59d2842ef6c23079763028ed5913e7`. Root narrative records and this evidence's own bookkeeping are excluded from that manifest.
+- The following documentation-only checkpoint fills in this implementation SHA without changing tested runtime files. Local synthetic acceptance stacks were stopped and their validated generated Temp workspaces removed.
+- Publication and full staging deployment still require the explicit repository publishing decision and a separately approved staging-only Database/Edge deployment credential. No new candidate source has been pushed, no token with the expanded permissions has been created, and production/Pages approvals have not been submitted.
+
 ## Stage 7.1 protected release — verified
 
 - Exact `d5487e9` deployed by [protected run 52932964263](https://github.com/missingo01/room-point/actions/runs/52932964263), all sixteen jobs successful.
@@ -57,7 +64,7 @@ The original repository plan numbers some foundation/media/static stages differe
 
 ## Remaining release and launch controls
 
-1. Local acceptance is complete. Record the implementation commit and documentation checkpoint before requesting publication; the local acceptance JSON records the tested code hashes and exact successful checks.
+1. Local acceptance is complete at implementation commit `c43d8dceb7b168d274e524503a628d03c7aa2d47`; the local acceptance JSON records tested code hashes and exact successful checks. The documentation-only checkpoint records this immutable SHA before requesting publication.
 2. Publish the concrete reviewed source under the repository's explicit publishing rule. A full staging deployment needs a fresh reviewed staging-only Database/Edge credential: the Stage 7.1 credential has database access only. Verify pre/post exports, run protected staging CI/deployment and independently accept the matching migrations/Edge bundle before production approval.
 3. Promote to production only through the required owner-review environment, then publish the compatible exact Pages artifact through its separate approval gate. Neither approval has been submitted by this candidate.
 4. **Owner decisions:** Google is excluded; public onboarding remains closed until custom SMTP is ready; live off-site backup setup remains a launch gate. Real SMTP delivery, real staff accounts, off-site recipient/destination/custody, operator notifications, privacy/terms/support approval and responsible-operator onboarding approval are not fabricated or silently bypassed.

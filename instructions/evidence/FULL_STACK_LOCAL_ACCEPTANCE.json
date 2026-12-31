@@ -5,7 +5,8 @@
   "baseline": {
     "local_parent_commit": "78e163435692d4b3624cb47d392e37dc2f7cee84",
     "published_implementation": "d5487e9926581a382b8b2f57e70b3c4be54720b2",
-    "implementation_commit": null
+    "implementation_commit": "c43d8dceb7b168d274e524503a628d03c7aa2d47",
+    "documentation_checkpoint": "Records the implementation SHA without changing the tested runtime/test/build/config manifest."
   },
   "gates": {
     "google_in_scope": false,
