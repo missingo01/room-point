@@ -1,8 +1,9 @@
 import type { AuthChangeEvent, Session, SupabaseClient, User } from "@supabase/supabase-js";
 import type { StaticSessionStore } from "./session";
 
-// Enabling public account access requires a reviewed launch change.
-export const realLoginEnabled = false;
+// Explicit build-time gate; provider-side signup/upload gates are independent.
+export const realLoginEnabled = process.env.NEXT_PUBLIC_ENABLE_REAL_LOGIN === "true"
+  && ["staging", "production"].includes(process.env.NEXT_PUBLIC_BACKEND_MODE || "");
 
 type AuthCode = "AUTH_DISABLED" | "INVALID_INPUT" | "INVALID_CALLBACK" | "INVALID_CREDENTIALS" |
   "EMAIL_NOT_CONFIRMED" | "ACCOUNT_DISABLED" | "SESSION_EXPIRED" | "RECOVERY_REQUIRED" |

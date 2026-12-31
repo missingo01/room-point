@@ -1,6 +1,6 @@
 # Enquiry schema — Stage 7.1
 
-Status: implementation/disposable acceptance and exact-source publication complete; all fourteen push CI jobs passed at `d5487e9`. The approved staging-only migration is awaiting explicit approval for its exact replacement deployment credential. Backup/read-only hosted verification passed. No hosted migration/Edge deployment occurred; login/uploads remain disabled, Pages stays mock and production is unchanged. See the handoff checkpoint.
+Status: Stage 7.1 implementation and protected staging acceptance complete at `d5487e9`, run `52932964263` (16/16 jobs), eighteen staging migrations, 873 hosted rollback assertions, strict lint and verified encrypted pre/post exports. Existing Edge versions and production ten-entry ledger are unchanged. Login/uploads remain disabled. Later enquiry/API/frontend work has a separate full-stack acceptance record.
 
 `enquiries` remains the private thread table. It contains listing/student/owner IDs, immutable creation-time `published_revision_id`, explicit `revision_snapshot_status`, legacy `state`, generated `status` (`open`, `replied`, `closed`, reserved `blocked`), creation/closure/activity timestamps, optimistic version and optional retained creation key. A composite FK binds the snapshot to its listing. New rows capture the listing pointer under a share lock; existing rows remain `legacy_unknown` because today's revision is not proof of yesterday's terms. Owner/student/source identity, snapshot, creation time and key cannot be reassigned.
 

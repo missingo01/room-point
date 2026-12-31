@@ -1,6 +1,6 @@
 #Requires -Version 7.4
 [CmdletBinding()]
-param([switch]$VerifyDatabasePolicies, [switch]$MediaOnly, [switch]$MediaSecurityOnly, [switch]$ModerationOnly, [switch]$DiscoveryOnly)
+param([switch]$VerifyDatabasePolicies, [switch]$MediaOnly, [switch]$MediaSecurityOnly, [switch]$ModerationOnly, [switch]$DiscoveryOnly, [switch]$FullStackBrowser, [switch]$RestoreAfterBrowser)
 
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
@@ -29,6 +29,18 @@ $oldMail = $env:ROOM_POINT_AUTH_TEST_MAIL
 $oldWorkspace = $env:ROOM_POINT_AUTH_TEST_WORKSPACE
 $oldMediaSecret = $env:ROOM_POINT_AUTH_TEST_MEDIA_SECRET
 $rpMediaSecret = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+function Test-LocalApiSmoke {
+  $rpPreviousGateway=$env:ROOM_POINT_TEST_GATEWAY
+  $rpPreviousHealthKey=$env:ROOM_POINT_LOCAL_HEALTH_KEY
+  try {
+    $env:ROOM_POINT_TEST_GATEWAY=$env:ROOM_POINT_AUTH_TEST_GATEWAY
+    $env:ROOM_POINT_LOCAL_HEALTH_KEY=$env:ROOM_POINT_AUTH_TEST_ANON_KEY
+    npm run test:api
+  } finally {
+    $env:ROOM_POINT_TEST_GATEWAY=$rpPreviousGateway
+    $env:ROOM_POINT_LOCAL_HEALTH_KEY=$rpPreviousHealthKey
+  }
+}
 try {
   node (Join-Path $PSScriptRoot 'prepare-media-processor.mjs')
   New-Item -ItemType Directory -Path $configDir | Out-Null
@@ -53,7 +65,7 @@ smtp_port = $($ports[4])
 enabled = true
 jwt_expiry = 3600
 site_url = "http://localhost:3001"
-additional_redirect_urls = ["http://localhost:3001/auth/callback", "http://localhost:3001/reset-password"]
+additional_redirect_urls = ["http://localhost:3001/auth/callback", "http://localhost:3001/reset-password", "http://localhost:3001/room-point/auth/callback", "http://localhost:3001/room-point/reset-password"]
 enable_signup = true
 [auth.email]
 enabled = true
@@ -117,22 +129,19 @@ select jsonb_build_object(
   }
   Push-Location -LiteralPath $root
   try {
-    if ($DiscoveryOnly) { node --test tests/integration/public-discovery.test.mjs }
+    if ($FullStackBrowser) {
+      npm run test:auth:integration
+      Test-LocalApiSmoke
+      node tests/integration/full-stack-browser.mjs
+      if($RestoreAfterBrowser){node scripts/operations/restore-rehearsal.mjs}
+    }
+    elseif ($DiscoveryOnly) { node --test tests/integration/public-discovery.test.mjs }
     elseif ($ModerationOnly) { node --test --test-concurrency=1 tests/integration/moderation-queue.test.mjs tests/integration/moderation-decisions.test.mjs tests/integration/publication-transaction.test.mjs tests/integration/revision-safety.test.mjs tests/integration/audit-history.test.mjs }
     elseif ($MediaSecurityOnly) { node --test --test-concurrency=1 tests/integration/media-security.test.mjs }
     elseif ($MediaOnly) { node --test --test-concurrency=1 tests/integration/media-upload.test.mjs }
     else {
       npm run test:auth:integration
-      $rpPreviousGateway=$env:ROOM_POINT_TEST_GATEWAY
-      $rpPreviousHealthKey=$env:ROOM_POINT_LOCAL_HEALTH_KEY
-      try {
-        $env:ROOM_POINT_TEST_GATEWAY=$env:ROOM_POINT_AUTH_TEST_GATEWAY
-        $env:ROOM_POINT_LOCAL_HEALTH_KEY=$env:ROOM_POINT_AUTH_TEST_ANON_KEY
-        npm run test:api
-      } finally {
-        $env:ROOM_POINT_TEST_GATEWAY=$rpPreviousGateway
-        $env:ROOM_POINT_LOCAL_HEALTH_KEY=$rpPreviousHealthKey
-      }
+      Test-LocalApiSmoke
     }
   } finally { Pop-Location }
 } finally {
@@ -143,6 +152,9 @@ select jsonb_build_object(
   $env:ROOM_POINT_AUTH_TEST_WORKSPACE = $oldWorkspace
   $env:ROOM_POINT_AUTH_TEST_MEDIA_SECRET = $oldMediaSecret
   $rpMediaSecret = $null
+  if ($env:ROOM_POINT_KEEP_AUTH_TEST_WORKSPACE -ceq 'true' -or ($FullStackBrowser -and $env:ROOM_POINT_KEEP_FAILED_BROWSER_WORKSPACE -ceq 'true')) {
+    Write-Host "Disposable acceptance workspace retained for local debugging: $workspace"
+  } else {
   try { npx --yes supabase@3.8.0 --workdir $workspace stop --no-backup | Out-Null }
   finally {
     $resolved = (Resolve-Path -LiteralPath $workspace).ProviderPath
@@ -150,5 +162,6 @@ select jsonb_build_object(
       throw 'Refusing cleanup outside the disposable Auth workspace.'
     }
     Remove-Item -LiteralPath $resolved -Recurse -Force
+  }
   }
 }

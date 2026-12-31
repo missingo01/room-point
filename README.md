@@ -15,7 +15,13 @@ Implemented frontend surfaces:
 - Authentication interface routes: sign-in, student registration, owner registration, forgot password and reset password. Sign-in also offers an explicitly labelled local-only student/seller demo session.
 - Responsive layouts and shared navigation across the implemented surfaces.
 
-## Prototype behavior and limitations
+## API integration candidate
+
+The local implementation now also includes real email/password/PKCE sessions, API-backed owner/media/student/staff/admin workflows, private reports, account deletion and recovery tooling. Google is excluded. The candidate is not yet a hosted release; public onboarding remains closed pending custom SMTP, and live off-site backup setup remains an owner-accepted launch gate. [Verified state and release handoff](instructions/ROOM_POINT_FULL_STACK_COMPLETION_HANDOFF.md) · [Integration contract](docs/architecture/full-stack-integration.md) · [Operations](docs/runbooks/full-stack-operations.md).
+
+Use Node 24, PowerShell 7.4+, Docker and `npm ci`. `npx playwright install chromium` prepares the local browser; `npm run test:full-stack` prepares checksum-pinned age and verifies a fresh disposable Supabase project, synthetic emailed Auth, actual API/private Storage/static Pages workflows and database/object recovery. It does not change hosted projects. `npm run test:auth:integration` requires the disposable environment prepared by `scripts/verify-stage2-auth.ps1 -VerifyDatabasePolicies`. Normal development/build remains explicit mock mode unless matching public API/project variables are set. Never enable production login/upload gates merely to run tests.
+
+## Published mock behavior and limitations
 
 - Listings, owners, students, enquiries, reports and moderation activity use synthetic fixtures and browser-local storage.
 - Demo actions can update the local browser state; they do not write to a server or shared database.

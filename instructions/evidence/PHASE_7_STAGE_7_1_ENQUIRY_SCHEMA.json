@@ -3,7 +3,7 @@
   "verified_at_utc": "2026-12-31T07:36:29.375Z",
   "source_baseline": "230d190d2478aa66371c5cccbfe35f2b4c3ca409",
   "status": "passed",
-  "scope": "Stage 7.1 implementation/local acceptance and exact-source publication complete. All fourteen push CI jobs passed and staging prebackup was verified. Owner-approved staging rollout is blocked on explicit approval for the exact replacement staging credential; no migration or Edge deployment occurred.",
+  "scope": "Stage 7.1 implementation, exact-source publication and protected staging acceptance complete. Login/uploads remain disabled and production is unchanged. Later full-stack integration has separate acceptance.",
   "migration": "20261231070000_enquiry_schema.sql",
   "local_migration_count": 18,
   "verification": {
@@ -482,5 +482,14 @@
     "network_disabled": true,
     "report_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
   },
-  "staging_release_evidence": "PHASE_7_STAGE_7_1_STAGING_RELEASE.json"
+  "staging_release_evidence": "PHASE_7_STAGE_7_1_STAGING_RELEASE.json",
+  "hosted_release": {
+    "status": "passed",
+    "run": 52932964263,
+    "source_sha": "d5487e9926581a382b8b2f57e70b3c4be54720b2",
+    "staging_migrations": 18,
+    "hosted_assertions": 873,
+    "production_migrations": 10,
+    "production_unchanged": true
+  }
 }

@@ -1,7 +1,7 @@
 {
   "stage": "7.1",
-  "verified_at_utc": "2026-12-31T08:27:09.154Z",
-  "status": "awaiting_staging_credential_creation_approval",
+  "verified_at_utc": "2026-12-31T12:22:35.725Z",
+  "status": "passed",
   "approved_source_sha": "d5487e9926581a382b8b2f57e70b3c4be54720b2",
   "published_to_main": true,
   "ci": {
@@ -181,30 +181,30 @@
   },
   "staging_prebackup": {
     "Phase": "before",
-    "VerifiedAtUtc": "2026-12-31T08:17:38.7879391Z",
+    "VerifiedAtUtc": "2026-12-31T08:37:45.3489940Z",
     "Environment": "staging",
     "Project": "ggoqxphkqmivoikxolgt",
-    "UtcTimestamp": "20261231T080831989Z",
-    "BackupDirectory": "%LOCALAPPDATA%/RoomPoint/backups/staging/ggoqxphkqmivoikxolgt/20261231T080831989Z",
+    "UtcTimestamp": "20261231T083708752Z",
+    "BackupDirectory": "C:\\Users\\Asus\\AppData\\Local\\RoomPoint\\backups\\staging\\ggoqxphkqmivoikxolgt\\20261231T083708752Z",
     "Files": [
       {
         "File": "roles.sql.dpapi",
         "Bytes": 518,
-        "EncryptedSha256": "38283265F946D07770BBD8A80CE8831A6CE5116FA5A2AD9675EE265272971183",
+        "EncryptedSha256": "3D9FC7ACC6EC71A9EF6F8D0EB93CB296DC823978A79E25ABFCED94F06115C8FA",
         "DecryptedInMemory": true,
         "SqlMarkersVerified": true
       },
       {
         "File": "schema.sql.dpapi",
         "Bytes": 198086,
-        "EncryptedSha256": "691DBE27847C303065F75F5CA408BFDFEA32577FBFE1EDF90D4582B1F0DA7438",
+        "EncryptedSha256": "FB200DF650DF46215254F9D1C6EA27E1D4EB1C55D9BF4CC654D2BF5DA43A4E4B",
         "DecryptedInMemory": true,
         "SqlMarkersVerified": true
       },
       {
         "File": "data.sql.dpapi",
-        "Bytes": 216934,
-        "EncryptedSha256": "565C1DD337FC2E8D3B47130DDABCCC2AD767326039361D122404EBD5F62B5535",
+        "Bytes": 217382,
+        "EncryptedSha256": "D319D115064AFD2F9CEDE64563324AA59F46874471775D4F4626EFD2EC80748A",
         "DecryptedInMemory": true,
         "SqlMarkersVerified": true
       }
@@ -643,9 +643,9 @@
       "status": "completed"
     }
   ],
-  "protected_backend_workflow_dispatched": false,
-  "migration_applied": false,
-  "staging_migration_count": 17,
+  "protected_backend_workflow_dispatched": true,
+  "migration_applied": true,
+  "staging_migration_count": 18,
   "production_migration_count": 10,
   "credential": {
     "name": "room-point-staging-stage71-ci-20261231",
@@ -663,19 +663,156 @@
       "auth_configuration",
       "secret_management"
     ],
-    "created": false,
-    "stored": false,
-    "blocking_reason": "Automatic approval review rejected Create token because this exact new scoped database-write credential lacked explicit approval. An action-time approval question is pending."
+    "created": true,
+    "stored": true,
+    "blocking_reason": null,
+    "secret_metadata": {
+      "name": "SUPABASE_ACCESS_TOKEN",
+      "updated_at": "2026-12-31T08:37:56Z",
+      "project": "ggoqxphkqmivoikxolgt",
+      "duration_hours": 24,
+      "scope": {
+        "database": "read_write",
+        "project_metadata": "read",
+        "connection_pooling": "read",
+        "edge_functions": "none",
+        "production": "none",
+        "auth_config": "none",
+        "secret_management": "none"
+      },
+      "method": "libsodium 0.9.0 sealed box in browser; ciphertext-only loopback; existing authenticated GitHub CLI REST update",
+      "plaintext_written": false,
+      "plaintext_transmitted_to_helper": false
+    }
   },
   "prepared_verification": {
     "new_SQL_function_source_comparisons": 7,
     "hosted_policy_files": 15,
     "hosted_policy_assertions": 873,
     "policy_transactions": "rollback",
-    "executed_on_hosted": false
+    "executed_on_hosted": true
   },
   "real_login_uploads_disabled": true,
   "production_unchanged": true,
   "implementation_changed": false,
-  "backup_limitations": "Windows CurrentUser DPAPI exports; account-bound; no full restore, off-site portability, Storage bytes or provider-secret recovery claimed."
+  "backup_limitations": "Windows CurrentUser DPAPI exports; account-bound; no full restore, off-site portability, Storage bytes or provider-secret recovery claimed.",
+  "hosted_acceptance": {
+    "status": "passed",
+    "policy_assertions": 873,
+    "policy_files": 15,
+    "transactions": "rollback",
+    "strict_public_private_lint": "passed",
+    "approved_SQL_bodies": 7,
+    "original_data_and_audit_preserved": true,
+    "edge_unchanged": true,
+    "closed_auth_upload_gates": true,
+    "production_unchanged": true
+  },
+  "staging_postbackup": {
+    "Phase": "after",
+    "VerifiedAtUtc": "2026-12-31T08:55:14.3338873Z",
+    "Environment": "staging",
+    "Project": "ggoqxphkqmivoikxolgt",
+    "UtcTimestamp": "20261231T085442550Z",
+    "BackupDirectory": "C:\\Users\\Asus\\AppData\\Local\\RoomPoint\\backups\\staging\\ggoqxphkqmivoikxolgt\\20261231T085442550Z",
+    "Files": [
+      {
+        "File": "roles.sql.dpapi",
+        "Bytes": 518,
+        "EncryptedSha256": "A7EACCBA453F1B99A3D19B82C0BBF7DBDFF8723A84D57F0C0FD771708D244531",
+        "DecryptedInMemory": true,
+        "SqlMarkersVerified": true
+      },
+      {
+        "File": "schema.sql.dpapi",
+        "Bytes": 213830,
+        "EncryptedSha256": "C6AAF2629E7A741A2E4FF7F9D10F33BA166B05EF4644C80047D1DF8A88DD5A11",
+        "DecryptedInMemory": true,
+        "SqlMarkersVerified": true
+      },
+      {
+        "File": "data.sql.dpapi",
+        "Bytes": 217958,
+        "EncryptedSha256": "C75DC717F74DF1C726D56FE1C45683436198FC57FC438B064BF6DB174BEBC3B8",
+        "DecryptedInMemory": true,
+        "SqlMarkersVerified": true
+      }
+    ],
+    "PlaintextWritten": false,
+    "AccountBound": true,
+    "FullRestoreClaimed": false
+  },
+  "deployment": {
+    "id": 52932964263,
+    "url": "https://github.com/missingo01/room-point/actions/runs/52932964263",
+    "source_sha": "d5487e9926581a382b8b2f57e70b3c4be54720b2",
+    "mode": "migrations_only",
+    "conclusion": "success",
+    "jobs": [
+      {
+        "name": "resolve_release",
+        "conclusion": "success"
+      },
+      {
+        "name": "ci / Frontend Pages build",
+        "conclusion": "success"
+      },
+      {
+        "name": "ci / Frontend production build",
+        "conclusion": "success"
+      },
+      {
+        "name": "ci / Row-level security tests",
+        "conclusion": "success"
+      },
+      {
+        "name": "ci / Frontend type-check",
+        "conclusion": "success"
+      },
+      {
+        "name": "ci / Disabled Auth and disposable provider tests",
+        "conclusion": "success"
+      },
+      {
+        "name": "ci / Frontend lint",
+        "conclusion": "success"
+      },
+      {
+        "name": "ci / Dependency advisory scan",
+        "conclusion": "success"
+      },
+      {
+        "name": "ci / Local API integration tests",
+        "conclusion": "success"
+      },
+      {
+        "name": "ci / Media security acceptance",
+        "conclusion": "success"
+      },
+      {
+        "name": "ci / Browser acceptance tests",
+        "conclusion": "success"
+      },
+      {
+        "name": "ci / Fresh and upgrade database migrations",
+        "conclusion": "success"
+      },
+      {
+        "name": "ci / Backend unit tests",
+        "conclusion": "success"
+      },
+      {
+        "name": "ci / Source secret scan",
+        "conclusion": "success"
+      },
+      {
+        "name": "ci / Media normalization and byte-policy tests",
+        "conclusion": "success"
+      },
+      {
+        "name": "deploy",
+        "conclusion": "success"
+      }
+    ]
+  }
 }

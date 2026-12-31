@@ -1,8 +1,14 @@
 # Room Point implementation status
 
+## Current full-stack candidate — 31 December 2026
+
+API-backed email/password/session, owner listing/media, student/owner enquiries, private report history/escalation, moderation/audit, provisioned admin and account deletion are implemented. Four new append-only migrations extend the deployed eighteen-file staging baseline. The actual local static Pages application passed eighteen authenticated browser scenarios, including separate shop drafts, interrupted upload retry/removal/replacement/publication, private conversations/reports, admin maintenance, loaded-data clearing after staff revocation, IDOR denial, XSS text handling, keyboard focus, emailed confirmation/recovery and due Auth deletion. All 966 policy assertions, 173 API integration nodes, five API smokes, 22-migration fresh/upgrade/repeat rehearsals, encrypted empty-target database/complete private-object recovery, 47 mock browser regressions, 41 static scenarios and seventeen media-security cases passed. Exact-source evidence and release controls are maintained in the [completion handoff](../instructions/ROOM_POINT_FULL_STACK_COMPLETION_HANDOFF.md).
+
+This candidate has not been deployed. The already-approved Stage 7.1 release below is complete; staging remains at eighteen migrations and production at ten. Independent hosted health/CORS/data/SQL/Edge/gate comparison passed again. Google integration is excluded by the owner. Public onboarding stays closed until custom SMTP is ready; live off-site backup setup remains an explicitly accepted launch gate. Production Auth/uploads and Pages deployment approval have not been changed. Older stage records below describe their historical accepted scopes, not a new full-stack launch.
+
 ## Stage 7.1 enquiry schema
 
-Stage 7.1 implementation/local acceptance and exact-source publication are complete. Owner-approved `d5487e9` is on `main`; [CI 52928854423](https://github.com/missingo01/room-point/actions/runs/52928854423) passed all fourteen jobs on attempt 1. The encrypted staging prebackup is independently verified. The approved staging migration-only rollout has not started: automatic approval review requires explicit permission to create the exact replacement staging credential. Staging remains at seventeen migrations and production at ten; login/uploads stay disabled and production is unchanged. Immutable same-listing revision provenance, generated status/activity/key fields and separate original/one-reply history are implemented with guarded API compatibility mirrors. Legacy bodies, missing-body markers, IDs, timestamps, versions and provable keys survive fresh/upgrade/repeat checks without fabricated provenance. All 873 RLS assertions, 166 disposable integration nodes, unit/API/lint/type/Pages checks passed. Read-only hosted boundaries match; no Edge or provider setting changed. [Verified handoff](../instructions/ROOM_POINT_PHASE_7_STAGE_7_1_ENQUIRY_SCHEMA.md).
+Stage 7.1 implementation and protected staging acceptance are complete. Exact owner-approved `d5487e9` deployed through [run 52932964263](https://github.com/missingo01/room-point/actions/runs/52932964263), all sixteen jobs successful. Staging now has eighteen migrations through `20261231070000`; all 873 hosted rollback policy assertions, strict public/private lint, seven SQL-source comparisons, original data/audit/Edge/health/CORS/privacy checks and independently verified encrypted pre/post exports passed. Login/uploads remain disabled; production remains at ten migrations and was not changed. Later full-stack integration is in progress and is not included in this completed release. Immutable same-listing revision provenance, generated status/activity/key fields and separate original/one-reply history are implemented with guarded API compatibility mirrors. Legacy bodies, missing-body markers, IDs, timestamps, versions and provable keys survive fresh/upgrade/repeat checks without fabricated provenance. All 873 RLS assertions, 166 disposable integration nodes, unit/API/lint/type/Pages checks passed. Read-only hosted boundaries match; no Edge or provider setting changed. [Verified handoff](../instructions/ROOM_POINT_PHASE_7_STAGE_7_1_ENQUIRY_SCHEMA.md).
 
 ## Stage 6.4 shop integration
 
@@ -126,19 +132,18 @@ The production Phase 4 backend deployment subsequently completed as recorded abo
 
 The current public site is a static GitHub Pages export. Demo mode records remain browser-local. The following release steps are still required and must not be represented as complete:
 
-- Extend the passing database policy suite for later features, and complete their full staging security and product integration tests.
-- Connect Google and provision staff memberships when the owner opens the final launch setup.
-- Extend the completed media/API/security acceptance to full authenticated product workflows and the final privacy/launch review.
-- Maintain separate encrypted Free-plan exports and monitor the verified scheduled cleanup; complete full backup recovery and off-site portability before onboarding real users.
+- Complete protected staging and separately approved production promotion of the tested full-stack candidate, with fresh verified exports and hosted acceptance.
+- Configure custom SMTP and verify actual delivery before opening public onboarding. Google is excluded; it is not a pending integration requirement.
+- Provision real staff only through the protected workflow after real confirmed accounts exist; synthetic acceptance identities are not launch staff.
+- Maintain the verified encrypted exports and scheduled cleanup. Local portable database/Storage recovery is tested; live off-site recipient custody, destination and daily automation remain the owner's explicit launch gate.
 - Complete the production privacy/security review and pilot readiness checklist.
 
 ## Required before full-stack completion
 
-1. Continue applying versioned migrations through the isolated environments and complete policy testing with synthetic data.
-2. Configure separate Google OAuth clients and the staff provisioning procedure for the final launch.
-3. Run and verify the implemented database policies, API/service authorization, private media, rate limits, idempotency, backups, and operational controls against the uploaded blueprint.
-4. Set the real-mode frontend variables and verify API integration without weakening the existing mock/demo mode.
-5. Run a separate security/privacy review before any real student or owner onboarding.
+1. Record the final passing candidate checks and publish the exact reviewed source through protected CI.
+2. Deploy and independently accept staging first, then production only after the required owner approval. Publish the compatible exact Pages artifact through its separate gate.
+3. Configure/verify real SMTP delivery, actual operator monitoring notifications, protected staff provisioning, privacy/retention/terms/support and off-site recovery custody before real onboarding.
+4. Open frontend/provider login and upload gates only after that launch decision. Current production workflow intentionally forces login false.
 
 The uploaded Room_Point_Prototype_Build_Blueprint.md remains unchanged and is the full-stack source of truth. Completion of this frontend prototype is not production launch approval.
 

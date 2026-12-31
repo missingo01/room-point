@@ -212,13 +212,13 @@ begin
   if not exists (
     select 1 from pg_constraint
     where conrelid = 'public.listings'::regclass and conname = 'listings_owner_id_fkey'
-      and contype = 'f' and convalidated and confrelid = 'auth.users'::regclass and confdeltype = 'r'
+      and contype = 'f' and convalidated and confrelid = 'private.retained_subjects'::regclass and confdeltype = 'r'
   ) or not exists (
     select 1 from pg_constraint
     where conrelid = 'public.enquiry_replies'::regclass and conname = 'enquiry_replies_enquiry_id_key'
       and contype = 'u' and convalidated
   ) then
-    raise exception 'The listing owner foreign key or reply uniqueness constraint is missing';
+    raise exception 'The retained listing owner foreign key or reply uniqueness constraint is missing';
   end if;
 
   if exists (

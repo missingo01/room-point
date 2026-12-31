@@ -1,6 +1,8 @@
 import type { PublicListing } from "../../shared/contracts/listings";
 
 export type PublicFailure = "unavailable" | "not-found" | "invalid";
+import { browserPublicKey } from "./public-key.ts";
+
 export class PublicReadError extends Error {
   kind: PublicFailure;
   constructor(kind: PublicFailure = "unavailable") {
@@ -66,7 +68,7 @@ export function createPublicDiscoveryClient(options: { baseUrl: string; publisha
       options.configure?.();
       const url = new URL(options.baseUrl);
       if ((url.protocol !== "https:" && !(url.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname)))
-        || url.username || url.password || url.search || url.hash || !/^sb_publishable_[A-Za-z0-9_-]+$/.test(options.publishableKey)) return invalid();
+        || url.username || url.password || url.search || url.hash || !browserPublicKey(options.publishableKey, options.baseUrl)) return invalid();
       const response = await fetcher(options.baseUrl.replace(/\/$/, "") + path, {
         method: "GET", headers: { Accept: "application/json", apikey: options.publishableKey },
         signal: controller.signal, cache: "no-store", credentials: "omit", redirect: "error", referrerPolicy: "no-referrer",

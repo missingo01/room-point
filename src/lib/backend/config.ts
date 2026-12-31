@@ -1,3 +1,4 @@
+import { browserPublicKey } from "./public-key.ts";
 export type BackendMode = "mock" | "staging" | "production" | "invalid";
 
 const configuredMode = process.env.NEXT_PUBLIC_BACKEND_MODE;
@@ -21,7 +22,7 @@ export function assertBackendConfiguration() {
     } catch { return false; }
   };
   if (backendMode === "invalid" || !safeUrl(apiBaseUrl) || !safeUrl(supabaseUrl)
-    || !/^sb_publishable_[A-Za-z0-9_-]+$/.test(supabasePublishableKey)) {
+    || !browserPublicKey(supabasePublishableKey, supabaseUrl)) {
     throw new Error("The selected backend environment is missing its public configuration.");
   }
 }

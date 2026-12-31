@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import type { PublicListing } from "../../shared/contracts/listings";
 import { backendMode } from "../../lib/backend/config";
 import ListingImage from "../media/listing-image";
+import { realLoginEnabled } from "../auth/provider";
 import { listingHref, type DiscoveryKind } from "./search";
 import styles from "./public-discovery.module.css";
 
@@ -12,8 +13,8 @@ export const money = (amount: number) => new Intl.NumberFormat("en-IN", { style:
 export function PublicShell({ children }: { children: ReactNode }) {
   return <main className={styles.page} data-public-mode={backendMode}>
     <header className={styles.header}><Link className={styles.brand} href="/">Roommx</Link><nav className={styles.nav} aria-label="Main navigation"><Link href="/listings/">Rooms for rent</Link><Link href="/shops/">Shops for rent</Link></nav><Link href="/account/">Account</Link></header>
-    <div className={styles.content}>{backendMode === "staging" && <p className={styles.preview}>Staging preview · Account access opens at launch.</p>}{children}</div>
-    <footer className={styles.footer}>Reviewed for publication. Confirm current availability and terms before making a decision. Account access opens at launch.</footer>
+    <div className={styles.content}>{backendMode === "staging" && <p className={styles.preview}>{realLoginEnabled?"Staging preview · Synthetic accounts only.":"Staging preview · Account access opens at launch."}</p>}{children}</div>
+    <footer className={styles.footer}>Reviewed for publication. Confirm current availability and terms before making a decision. {!realLoginEnabled&&"Account access opens at launch."}</footer>
   </main>;
 }
 export function PublicStatus({ loading, notFound, invalid, retry, kind = "residential" }: { loading?: boolean; notFound?: boolean; invalid?: boolean; retry?: () => void; kind?: DiscoveryKind }) {

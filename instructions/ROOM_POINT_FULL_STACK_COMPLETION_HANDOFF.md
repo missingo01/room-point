@@ -1,0 +1,67 @@
+# Full-stack completion record
+
+## Active scope
+
+Owner request: independently recheck completed stages, finish the remaining backend and frontend integration, and exclude Google login. Email/password uses the existing Supabase adapter. This record distinguishes implementation, local acceptance, hosted acceptance, and launch approval; none implies the others.
+
+## Starting audit — 31 December 2026
+
+- Clean starting commit `78e1634`; published implementation `d5487e9`.
+- Docker 29.7.2 and authenticated GitHub/Supabase CLI access verified.
+- Both isolated Mumbai Supabase projects report `ACTIVE_HEALTHY`.
+- Existing backend unit suite freshly passed: 51 tests, no failures/skips.
+- Existing owner, student, moderation and admin screens still contain browser-local demo workflows. Public discovery has a separate validated API adapter.
+- Pages build currently forces mock mode; real login is hard-disabled. These are integration gaps, not evidence of a functioning production application.
+- Approved 24-hour staging-only Database read/write token created and encrypted directly for GitHub staging. Secret metadata updated `2026-12-31T08:37:56Z`; no plaintext token written or logged. It has no Edge deployment, production or Auth-configuration access.
+- Refreshed staging export `20261231T083708752Z`: three encrypted files independently checked by size/hash and in-memory DPAPI decryption. This is account-bound export verification, not a complete restore rehearsal.
+
+## Current acceptance and release boundary
+
+The already-approved Stage 7.1 protected staging deployment is complete, as recorded below. All remaining application workstreams are implemented in this candidate, and final serial local acceptance passed. The new candidate has not been published/deployed and does not inherit the old release's green status. The machine-readable [local acceptance record](evidence/FULL_STACK_LOCAL_ACCEPTANCE.json) records measured checks and source hashes.
+
+| Area | Implemented and observed |
+| --- | --- |
+| Phases 0–1 | Existing isolated static/external-API architecture, migration/CI/provider boundaries retained; current installed Next.js guides reviewed |
+| Phase 2 | Actual email/password, emailed PKCE confirmation/recovery, memory-session provider, server profile/staff authority, expiry/sign-out/disabled handling; Google excluded |
+| Phase 3 | Atomic idempotent owner creation, persistent editor/revisions/preview and versioned lifecycle APIs; existing transactional publication constraints retained |
+| Phase 4 | Actual browser quarantine upload/progress/retry/finalize/private preview/removal; existing byte validation, metadata stripping and controlled public media |
+| Phase 5 | Server-backed staff listing/report queues, decisions, independent publication, escalation and read-only audit UI |
+| Phase 6 | Existing public residential/shop discovery and static/base-path/cache/error policies retained; explicit production API build replaces forced mock release configuration |
+| Phase 7 | Serialized quotas, late enquiry retry protection, private student/owner conversations, one reply/close, report creation/history and internal-note column protection |
+| Phase 8 | Central private transport, typed DTOs, API workspaces, protected paginated administration, explicit mock isolation, account profile/deletion and visible error states |
+| Phase 9 | Expanded unit/RLS/API/browser/static/security suites; redacted metrics, monitoring workflow, retention/deletion worker, portable export/recovery tools and runbook |
+| Phase 10 | Existing protected exact-source release/rollback controls retained and new CI acceptance wired; candidate publication, hosted rollout/acceptance and Pages approval still pending |
+
+The original repository plan numbers some foundation/media/static stages differently from the owner's expanded checklist. The table maps product capabilities without renumbering historical release records. Endpoint/session/authorization details are in [the integration contract](../docs/architecture/full-stack-integration.md).
+
+## Stage 7.1 protected release — verified
+
+- Exact `d5487e9` deployed by [protected run 52932964263](https://github.com/missingo01/room-point/actions/runs/52932964263), all sixteen jobs successful.
+- Only `20261231070000` applied. Staging has eighteen migrations; production still has its ten-entry Phase 4 ledger. API/retention/processor deployments were unchanged.
+- All **873 hosted policy assertions in fifteen rollback transactions** passed. Strict `public,private` warning-level lint found no errors.
+- Seven approved SQL bodies, definer boundaries/search paths, old data/SQL/ACL/policy/index fingerprints, original audit records, private buckets, health/CORS and closed gates passed post-test comparison.
+- Pre-export `20261231T083708752Z` and post-export `20261231T085442550Z` each passed independent encrypted length/hash/in-memory DPAPI/SQL-marker verification. A first post-export attempt collided with the temporary CLI login role while other hosted commands ran; the serialized retry passed. Future commands sharing that provider login role must be serialized.
+- Both hosted projects passed credential-free API liveness and public database-read monitoring probes (four HTTP 200 responses).
+
+## Candidate implementation and verification
+
+- New forward migrations: `20261231110000_enquiry_rules.sql`, `20261231120000_application_workflows.sql`, `20261231130000_account_deletion.sql`, `20261231140000_report_escalation.sql`. The original eighteen deployed migration files are unchanged.
+- The private client owns validated bearer transport, safe retry/cancellation/error behavior, live server session/role state and actor-scoped resources. All owner, media, enquiry/report, staff/admin and account writes in API mode reach the external API; localStorage remains only in explicit mock branches and non-authoritative UI preferences.
+- Actual static Pages browser acceptance: **18/18 passed**, including owner and separate shop draft persistence, interrupted upload retry with one capability, removal/replacement/normalization/submission, independent publication, text-only rendering of injected markup, private enquiry/reply/close, separate internal escalation and reporter-visible resolution, protected admin/maintenance/audit, loaded-note clearing after staff revocation, IDOR denial, mobile outage, in-memory reload expiry, sign-out, emailed signup/recovery and reauthenticated deletion through the due Auth Admin purge.
+- Existing mock browser regression: **47/47 passed**, including the new exported report-history route; no real Auth request was enabled in mock mode.
+- Portable encrypted recovery passed: an empty-target restore of **61 tables**, every table digest, migration ledger, function source/security path/owner, RLS policy and effective table/column grant. All **nine** current synthetic private Storage objects were physically removed and restored/downloaded/hash-checked. This uses a discarded synthetic age identity, not an operational production backup.
+- Backend units **65/65**, Auth/session units **11/11**, media units **15/15**, media client units **7/7**, release/boundary units **7/7** passed. TypeScript and lint passed. Current lockfile audit reports zero vulnerabilities. The five-mode static suite passed **41/41** scenarios. Pages checks verified **22 routes, 41 browser chunks, 302 files and 250 static documents**, with no server/secret/private-media artifact content. All **17 media-security cases (18 test nodes)** passed, including real sixty-second signed URL expiry, with no skipped cases. Pinned gitleaks scanning covers tracked and nonignored untracked candidate source.
+- Fresh RLS acceptance passed **966 assertions in eighteen pgTAP files**. All **173 API integration nodes and five smoke tests** passed. The full **22-migration** rehearsal passed fresh/previous (`20261231130000`)/Phase 0 (`20261223000000`)/deployed (`20261231070000`) upgrades, repeats, exact history, constraints/indexes/permissions, warnings-fatal public/private lint and twenty measured query plans.
+- Earlier regression failures came from fixture setup/cleanup, not relaxed access rules: protected staff revocation requires its reason/reference; the SQL-only reviewer fixture must be cleaned through SQL rather than an Auth Admin lookup; the new publication fixture must be removed before global discovery assertions. Migration assertions now require the intended retained-subject restrictive owner FK. Strict lint required an explicit JSONB initialization cast. Controlled media fixtures now include the required success-envelope metadata; the isolated provider probe substitutes the same explicit public build values as Next. The original validation, rate, CPU/memory, expiry and privacy thresholds remain intact. A concurrent earlier processor benchmark returned an empty body; the unchanged complete suite passed when resource-heavy rehearsals were serialized.
+- Independent hosted comparison passed again: exact existing data/SQL/ACL/policy/index/Edge boundaries preserved, all original audit rows retained, Auth/API health and CORS correct, private buckets and closed gates unchanged. Staging remains eighteen migrations; production remains ten. The production browser-safe build variable was configured at `2026-12-31T13:23:23Z`; it is not a secret and no backend/provider setting was changed.
+
+## Remaining release and launch controls
+
+1. Local acceptance is complete. Record the implementation commit and documentation checkpoint before requesting publication; the local acceptance JSON records the tested code hashes and exact successful checks.
+2. Publish the concrete reviewed source under the repository's explicit publishing rule. A full staging deployment needs a fresh reviewed staging-only Database/Edge credential: the Stage 7.1 credential has database access only. Verify pre/post exports, run protected staging CI/deployment and independently accept the matching migrations/Edge bundle before production approval.
+3. Promote to production only through the required owner-review environment, then publish the compatible exact Pages artifact through its separate approval gate. Neither approval has been submitted by this candidate.
+4. **Owner decisions:** Google is excluded; public onboarding remains closed until custom SMTP is ready; live off-site backup setup remains a launch gate. Real SMTP delivery, real staff accounts, off-site recipient/destination/custody, operator notifications, privacy/terms/support approval and responsible-operator onboarding approval are not fabricated or silently bypassed.
+
+Parallel agents were authorized but could not start because the workspace reported exhausted agent credits; work continued directly.
+
+Production has not been changed by this work. Hosted provider login and upload gates have not been opened. No Pages approval has been submitted.

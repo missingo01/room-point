@@ -39,10 +39,10 @@ export async function browserMediaAcceptance({live,fixtures,onRevoke,onRestore})
         let signed=base+"/storage/v1/object/sign/listing-media/"+parts+"?token="+canary;
         if(networkSource==="foreign")signed=signed.replace(base,"https://untrusted.example.test");
         if(networkSource==="raw")signed=signed.replace("listing-media/","listing-media-quarantine/");
-        return route.fulfill({status:200,headers,json:{data:{url:signed,expires_in:60,variant}}});
+        return route.fulfill({status:200,headers,json:{data:{url:signed,expires_in:60,variant},meta:{version:"v1",request_id:crypto.randomUUID()}}});
       }
       if(url.pathname.endsWith("/api/v1/listings"))return route.fulfill({status:200,headers,json:{data:url.searchParams.get("category")==="shop"?[row(true)]:[row(false)],meta:{limit:Number(url.searchParams.get("limit")||20),has_more:false,next_cursor:null}}});
-      if(url.pathname.includes("/api/v1/listings/"))return route.fulfill({status:200,headers,json:{data:row(url.pathname.endsWith(shopSlug))}});
+      if(url.pathname.includes("/api/v1/listings/"))return route.fulfill({status:200,headers,json:{data:row(url.pathname.endsWith(shopSlug)),meta:{version:"v1",request_id:crypto.randomUUID()}}});
       return route.fulfill({status:404,headers,body:"Unavailable"});
     });
   }
@@ -50,7 +50,7 @@ export async function browserMediaAcceptance({live,fixtures,onRevoke,onRestore})
   const ready=async image=>{await expect.poll(()=>image.evaluate(node=>node.src.startsWith("blob:")&&node.complete&&node.naturalWidth>0),{timeout:20000}).toBe(true);};
   const unavailable=async image=>{await expect.poll(()=>image.evaluate(node=>node.getAttribute("data-media-state")==="unavailable"&&new URL(node.src).pathname==="/room-point/images/photo-unavailable.svg"&&node.complete&&node.naturalWidth>0),{timeout:20000}).toBe(true);};
   const allUnavailable=async()=>{await expect.poll(()=>page.locator("main img").evaluateAll(nodes=>nodes.length>0&&nodes.every(node=>node.getAttribute("data-media-state")==="unavailable"&&node.complete&&node.naturalWidth>0)),{timeout:20000}).toBe(true);};
-  const step=async(name,fn)=>{await fn();proof.cases.push({name,status:"passed"});console.log(`Pages media: ${name} passed`);};
+  const step=async(name,fn)=>{try{await fn();}catch(error){throw Error(name+": "+(error instanceof Error?error.message:"Media acceptance failed"));}proof.cases.push({name,status:"passed"});console.log(`Pages media: ${name} passed`);};
   try{
     await step("PIMG-01 residential thumbnail and query detail display",async()=>{
       await page.goto("http://localhost:3001/room-point/listings/");

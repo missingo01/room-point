@@ -5,7 +5,7 @@ const routes = [
   "/listings/bright-private-room-pallavpuram", "/listings/two-bedroom-flat-modipuram", "/listings/view?id=rmx-103",
   "/shops", "/about", "/contact", "/account", "/sign-in", "/sign-in?role=seller",
   "/register/student", "/register/owner", "/forgot-password", "/reset-password",
-  "/student", "/student/enquiries", "/student/enquiries/view?id=enq-201",
+  "/student", "/student/enquiries", "/student/enquiries/view?id=enq-201", "/student/reports",
   "/owner", "/owner/listings", "/owner/listings/new", "/owner/listings/new?type=Shop",
   "/owner/listings/preview?id=rmx-101", "/owner/enquiries",
   "/owner/enquiries/view?id=enq-201", "/moderation", "/moderation/listings",

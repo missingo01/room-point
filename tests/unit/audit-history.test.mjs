@@ -43,3 +43,11 @@ test("ingress correlation accepts UUID only and replaces untrusted header conten
     assert.match(correlationId(value), /^[0-9a-f-]{36}$/);
   }
 });
+
+test("operational audit envelopes remain readable without exposing administrator reasons",()=>{
+  for(const target_type of ['platform','profile']){
+    const value=auditItem({...row,actor_role:'admin',action:target_type==='platform'?'platform.maintenance_changed':'account.suspended',target_type,metadata:{reason_present:true,reason:'PRIVATE'}});
+    assert.equal(value.target_type,target_type);assert.equal(JSON.stringify(value).includes('PRIVATE'),false);
+    assert.equal(auditQuery(new URLSearchParams({target_type})).target_type,target_type);
+  }
+});

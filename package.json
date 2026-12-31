@@ -13,7 +13,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test:pages-boundary": "node --test tests/unit/pages-boundary.test.mjs",
-    "test:backend": "node --test tests/unit/backend-validation.test.mjs tests/unit/staff-operator.test.mjs tests/unit/authorization.test.mjs tests/unit/public-listing.test.mjs tests/unit/moderation-queue.test.mjs tests/unit/moderation-decision.test.mjs tests/unit/audit-history.test.mjs tests/unit/discovery.test.mjs tests/unit/public-discovery-client.test.mjs tests/unit/public-consistency.test.mjs tests/unit/public-shop.test.mjs",
+    "test:backend": "node --test tests/unit/backend-validation.test.mjs tests/unit/staff-operator.test.mjs tests/unit/authorization.test.mjs tests/unit/public-listing.test.mjs tests/unit/moderation-queue.test.mjs tests/unit/moderation-decision.test.mjs tests/unit/audit-history.test.mjs tests/unit/discovery.test.mjs tests/unit/public-discovery-client.test.mjs tests/unit/public-consistency.test.mjs tests/unit/public-shop.test.mjs tests/unit/private-transport.test.mjs tests/unit/operations.test.mjs tests/unit/workspace-client.test.mjs tests/unit/account-deletion.test.mjs",
     "test:discovery:client": "node --test tests/unit/public-discovery-client.test.mjs tests/unit/public-consistency.test.mjs tests/unit/public-shop.test.mjs",
     "test:discovery:pages": "node scripts/verify-pages-discovery.mjs",
     "test:auth": "node --test tests/unit/auth-provider.test.mjs tests/unit/static-session.test.mjs",
@@ -23,11 +23,13 @@
     "test:media:client": "node --test tests/unit/media-delivery.test.mjs",
     "test:media:pages": "node scripts/verify-pages-media.mjs",
     "test:authorization": "pwsh -NoProfile -File scripts/verify-stage2-authorization.ps1",
-    "test:auth:integration": "node --test --test-concurrency=1 tests/integration/auth-provider.test.mjs tests/integration/profile-records.test.mjs tests/integration/authorization.test.mjs tests/integration/media-upload.test.mjs tests/integration/moderation-queue.test.mjs tests/integration/moderation-decisions.test.mjs tests/integration/publication-transaction.test.mjs tests/integration/revision-safety.test.mjs tests/integration/audit-history.test.mjs tests/integration/public-discovery.test.mjs",
+    "test:auth:integration": "node --test --test-concurrency=1 tests/integration/auth-provider.test.mjs tests/integration/profile-records.test.mjs tests/integration/authorization.test.mjs tests/integration/media-upload.test.mjs tests/integration/moderation-queue.test.mjs tests/integration/moderation-decisions.test.mjs tests/integration/publication-transaction.test.mjs tests/integration/revision-safety.test.mjs tests/integration/audit-history.test.mjs tests/integration/public-discovery.test.mjs tests/integration/application-workflows.test.mjs",
     "test:moderation": "pwsh -NoProfile -File scripts/verify-stage2-auth.ps1 -VerifyDatabasePolicies -ModerationOnly",
     "test:discovery": "pwsh -NoProfile -File scripts/verify-stage2-auth.ps1 -VerifyDatabasePolicies -DiscoveryOnly",
     "test:api": "node --test tests/integration/local-api.test.mjs",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "pretest:full-stack": "pwsh -NoProfile -File scripts/operations/prepare-age.ps1",
+    "test:full-stack": "pwsh -NoProfile -File scripts/verify-stage2-auth.ps1 -VerifyDatabasePolicies -FullStackBrowser -RestoreAfterBrowser"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.121.0",

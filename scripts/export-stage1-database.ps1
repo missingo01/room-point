@@ -15,7 +15,7 @@ New-Item -ItemType Directory -Path $backup | Out-Null
 $sections = [ordered]@{
   roles = @('--role-only')
   schema = @()
-  data = @('--data-only', '--use-copy', '--schema', 'public,auth,storage')
+  data = @('--data-only', '--use-copy', '--schema', 'public,private,auth,storage,supabase_migrations')
 }
 
 $verified = foreach ($section in $sections.Keys) {

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import "./globals.css";
 import SiteConfigPreview from "./site-config-preview";
+import { AccountSessionProvider } from "../src/features/auth/session-provider";
 
 export const metadata = {
   title: "Roommx",
@@ -10,7 +11,7 @@ export const metadata = {
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <html lang="en">
-      <body><SiteConfigPreview />{children}</body>
+      <body><AccountSessionProvider><SiteConfigPreview />{children}</AccountSessionProvider></body>
     </html>
   );
 }

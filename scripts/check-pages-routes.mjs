@@ -4,6 +4,9 @@ const routes = [
   "", "auth/callback/", "reset-password/", "listings/", "listings/view/", "shops/", "shops/view/",
   "moderation/listings/review/", "owner/enquiries/view/", "student/enquiries/view/",
   "admin/", "admin/sign-in/",
+  "account/", "owner/listings/", "owner/listings/new/", "owner/listings/preview/",
+  "student/enquiries/", "student/reports/", "owner/enquiries/", "moderation/reports/",
+  "moderation/reports/review/", "moderation/audit/",
 ];
 const missing = routes.filter((route) => !existsSync(new URL(`../out/${route}index.html`, import.meta.url)));
 

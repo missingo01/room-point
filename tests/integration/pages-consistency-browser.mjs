@@ -7,8 +7,11 @@ import { staticRow } from "./pages-discovery-browser.mjs";
 import { initFixtureCodec, syntheticImage } from "./media-fixtures.mjs";
 
 const site="http://localhost:3001/room-point",signal="room-point:public-views-invalidated",canary="CACHE_SIGNED_MEDIA_CANARY";
-const providerProbe=ts.transpileModule(readFileSync("src/features/auth/provider.ts","utf8"),{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText+"\nwindow.__cacheProvider=createAuthProvider;window.__realLoginFlag=realLoginEnabled;";
+const providerSource=readFileSync("src/features/auth/provider.ts","utf8");
 export async function consistencyBrowserAcceptance(mode="staging") {
+  // Match Next's explicit public compile-time substitutions in this isolated
+  // adapter probe; never add process/env shims or enabled hooks to Pages.
+  const providerProbe=ts.transpileModule(providerSource.replaceAll("process.env.NEXT_PUBLIC_ENABLE_REAL_LOGIN",JSON.stringify("false")).replaceAll("process.env.NEXT_PUBLIC_BACKEND_MODE",JSON.stringify(mode)),{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText+"\nwindow.__cacheProvider=createAuthProvider;window.__realLoginFlag=realLoginEnabled;";
   await initFixtureCodec();const jpeg=Buffer.from(syntheticImage("jpeg")),browser=await chromium.launch({headless:true});
   const base="https://"+(mode==="production"?"xlixjbcuvlpkdjdysqaw":"ggoqxphkqmivoikxolgt")+".supabase.co";
   const proof={mode,cases:[],auth_requests:0,writes:0,credential_headers:0,conditional_headers:0,unexpected_egress:0,page_errors:0,capability_logs:0};
@@ -31,7 +34,7 @@ export async function consistencyBrowserAcceptance(mode="staging") {
       if(url.pathname.includes("/storage/v1/object/sign/"))return route.fulfill({status:200,headers:{...headers,"Content-Type":"image/jpeg"},body:jpeg});
       if(url.pathname.includes("/api/v1/media/")){
         const id=url.pathname.split("/").at(-1),variant=url.searchParams.get("variant");
-        return route.fulfill({status:200,headers,json:{data:{url:base+"/storage/v1/object/sign/listing-media/"+[id,id,id,id,id,variant+".jpg"].join("/")+"?token="+canary,expires_in:60,variant}}});
+        return route.fulfill({status:200,headers,json:{data:{url:base+"/storage/v1/object/sign/listing-media/"+[id,id,id,id,id,variant+".jpg"].join("/")+"?token="+canary,expires_in:60,variant},meta:{version:"v1",request_id:crypto.randomUUID()}}});
       }
       if(url.pathname.endsWith("/v1/listing-filters"))return route.fulfill({status:200,headers,json:{data:{kind:"residential",cities:[],localities:[]},meta:{version:"v1",mode:"cities",limit:50,has_more:false,next_cursor:null}}});
       if(!url.pathname.includes("/v1/listings")){proof.unexpected_egress++;return route.abort();}

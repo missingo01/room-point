@@ -1,4 +1,6 @@
 "use client";
+import { isRealBackend } from "../../../src/lib/backend/config";
+import { ApiOwnerListings } from "../../../src/features/workspace/owner";
 
 import Link from "next/link";
 import styles from "./owner.module.css";
@@ -36,7 +38,7 @@ function StatusPill({ status }: { status: ListingStatus }) {
   return <span className={`${styles.status} ${className}`}>{status}</span>;
 }
 
-export default function OwnerDashboardPage() {
+function DemoOwnerDashboardPage() {
   return (
     <main className={styles.dashboard}>
       <aside className={styles.sidebar}>
@@ -155,3 +157,5 @@ export default function OwnerDashboardPage() {
     </main>
   );
 }
+
+export default function OwnerDashboardPage(){return isRealBackend?<ApiOwnerListings/>:<DemoOwnerDashboardPage/>;}

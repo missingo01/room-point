@@ -1,4 +1,7 @@
-﻿import Link from "next/link";
+"use client";
+import { isRealBackend } from "../../../src/lib/backend/config";
+import { ApiAccount } from "../../../src/features/workspace/account";
+import Link from "next/link";
 import styles from "./account.module.css";
 
 const roles = [
@@ -7,7 +10,7 @@ const roles = [
   { number: "03", title: "Admin", description: "Restricted platform controls for administrators provisioned by the Room Point backend.", primary: "Admin access", primaryHref: "/admin/sign-in", secondary: "No public admin registration", secondaryHref: "" },
 ];
 
-export default function AccountChoicePage() {
+function DemoAccountChoicePage() {
   return <main className={styles.page}>
     <header className={styles.header}><Link href="/" className={styles.brand}><span>r.</span> Roommx</Link><Link href="/listings" className={styles.back}>Explore listings â†—</Link></header>
     <section className={styles.intro}><p>ROOM POINT ACCOUNT ACCESS</p><h1>How would you like to continue?</h1><span>Choose the account type that matches how you use Roommx.</span></section>
@@ -22,3 +25,5 @@ export default function AccountChoicePage() {
     <footer className={styles.footer}><span>Â© Roommx Â· Prototype</span><Link href="/">Back to home</Link></footer>
   </main>;
 }
+
+export default function AccountChoicePage(){return isRealBackend?<ApiAccount/>:<DemoAccountChoicePage/>;}

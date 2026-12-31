@@ -8,6 +8,9 @@ import { moderationCursor, moderationQuery, moderationQueueItem } from "../_shar
 import { decisionKeys, moderationDecisionInput, moderationDecisionResult } from "../_shared/moderation-decision.ts";
 import { auditCursor, auditItem, auditQuery, correlationId } from "../_shared/audit-history.ts";
 import { catalogCursor, catalogItem, catalogQuery, discoveryCursor, discoveryQuery, filterChoices } from "../_shared/discovery.ts";
+import { applicationBody, applicationRoute, privatePage } from "../_shared/application.ts";
+import { requestMetric } from "../_shared/observability.ts";
+import { privateRateBucket } from "../_shared/request-policy.ts";
 
 const jsonHeaders = { "Content-Type": "application/json; charset=utf-8", "Vary": "Origin" };
 const apiVersion = "v1";
@@ -25,6 +28,11 @@ function requestOrigin(request: Request) {
 
 function responseHeaders(request: Request, extra?: HeadersInit) {
   const headers = new Headers(jsonHeaders);
+  headers.set("Cache-Control", "private, no-store");
+  headers.set("X-Content-Type-Options", "nosniff");
+  headers.set("Referrer-Policy", "no-referrer");
+  headers.set("x-request-id", request.headers.get("x-request-id") || crypto.randomUUID());
+  headers.set("Access-Control-Expose-Headers", "x-request-id, Retry-After");
   const origin = requestOrigin(request);
   if (origin) {
     headers.set("Access-Control-Allow-Origin", origin);
@@ -82,21 +90,17 @@ async function authenticated(request: Request, admin: SupabaseClient, required =
 }
 
 async function checkRateLimit(request: Request, admin: SupabaseClient, userId?: string) {
-  const address = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-  const bucketKey = `${userId || "anon"}:${address}:${new URL(request.url).pathname}`.slice(0, 240);
+  // Account quotas need no raw IP storage or caller-controlled forwarding data.
+  const bucketKey = privateRateBucket(userId || "anon",new URL(request.url).pathname,request.method);
   const { data, error } = await admin.rpc("consume_rate_limit", { p_bucket_key: bucketKey, p_limit: userId ? 60 : 120, p_window_seconds: 60 }).maybeSingle();
-  if (error || !data) return null;
+  if (error || !data) return fail(request, 503, "BACKEND_UNAVAILABLE", "Request limits are temporarily unavailable.");
   const result = data as { allowed: boolean; retry_after_seconds: number };
   return result.allowed ? null : fail(request, 429, "RATE_LIMITED", "Too many requests. Please try again shortly.", {}, { "Retry-After": String(result.retry_after_seconds) });
 }
 
 async function body(request: Request) {
-  try {
-    const value = await request.json();
-    return value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : null;
-  } catch {
-    return null;
-  }
+  // Legacy commands ignore submitted actor IDs; the verified identity always wins.
+  return applicationBody(request, ["message", "idempotency_key", "category", "explanation", "expected_version", "owner_id", "student_id", "reporter_id", "role"]);
 }
 
 async function hash(value: unknown) {
@@ -179,13 +183,16 @@ async function listMyEnquiries(request: Request, admin: SupabaseClient, user: Us
   if (roleError) return roleError;
   const limited = await checkRateLimit(request, admin, user.id);
   if (limited) return limited;
-  const { data, error } = await database(request).from("enquiries").select("id,listing_id,owner_id,message,state,version,created_at,updated_at,closed_at,listings(title,slug),enquiry_replies(id,message,created_at)").eq("student_id", user.id).order("created_at", { ascending: false }).limit(50);
+  const page = privatePage(new URL(request.url).searchParams);
+  if (!page) return fail(request, 400, "VALIDATION_ERROR", "Choose a valid enquiry page.");
+  const { data, error } = await database(request).from("enquiries").select("id,listing_id,owner_id,message,state,version,created_at,updated_at,closed_at,enquiry_replies(id,message,created_at)").eq("student_id", user.id).order("created_at", { ascending: false }).order("id", { ascending: false }).range(page.offset, page.offset + page.limit);
   if (error) return fail(request, 500, "ENQUIRIES_UNAVAILABLE", "Enquiries are temporarily unavailable.");
-  return ok(request, data || []);
+  return ok(request, (data || []).slice(0,page.limit), 200, noStore, {...page,has_more:(data?.length || 0)>page.limit});
 }
 
 async function enquiryDetail(request: Request, _admin: SupabaseClient, user: User, id: string) {
-  const { data, error } = await database(request).from("enquiries").select("id,listing_id,student_id,owner_id,message,state,version,created_at,updated_at,closed_at,listings(title,slug),enquiry_replies(id,message,created_at)").eq("id", id).or(`student_id.eq.${user.id},owner_id.eq.${user.id}`).maybeSingle();
+  if (!uuidPattern.test(id)) return fail(request, 404, "ENQUIRY_NOT_FOUND", "The enquiry could not be found.");
+  const { data, error } = await database(request).from("enquiries").select("id,listing_id,student_id,owner_id,message,state,version,created_at,updated_at,closed_at,enquiry_replies(id,message,created_at)").eq("id", id).or(`student_id.eq.${user.id},owner_id.eq.${user.id}`).maybeSingle();
   if (error || !data) return fail(request, 404, "ENQUIRY_NOT_FOUND", "The enquiry could not be found.");
   return ok(request, data);
 }
@@ -205,9 +212,11 @@ async function closeEnquiry(request: Request, admin: SupabaseClient, user: User,
 async function ownerEnquiries(request: Request, admin: SupabaseClient, user: User) {
   const roleError = await requireRole(request, admin, user, "owner");
   if (roleError) return roleError;
-  const { data, error } = await database(request).from("enquiries").select("id,listing_id,student_id,message,state,version,created_at,updated_at,closed_at,listings(title,slug),enquiry_replies(id,message,created_at)").eq("owner_id", user.id).order("created_at", { ascending: false }).limit(50);
+  const page = privatePage(new URL(request.url).searchParams);
+  if (!page) return fail(request, 400, "VALIDATION_ERROR", "Choose a valid enquiry page.");
+  const { data, error } = await database(request).from("enquiries").select("id,listing_id,student_id,message,state,version,created_at,updated_at,closed_at,enquiry_replies(id,message,created_at)").eq("owner_id", user.id).order("created_at", { ascending: false }).order("id", { ascending: false }).range(page.offset, page.offset + page.limit);
   if (error) return fail(request, 500, "ENQUIRIES_UNAVAILABLE", "Enquiries are temporarily unavailable.");
-  return ok(request, data || []);
+  return ok(request, (data || []).slice(0,page.limit), 200, noStore, {...page,has_more:(data?.length || 0)>page.limit});
 }
 
 async function ownerReply(request: Request, admin: SupabaseClient, user: User, id: string) {
@@ -414,6 +423,9 @@ async function auditHistory(request: Request, admin: SupabaseClient, user: User)
 
 function databaseError(request: Request, error: { message?: string; code?: string }) {
   const code = error.message || "";
+  if (error.code === "54000" || code.includes("RATE_LIMITED")) return fail(request, 429, "RATE_LIMITED", "Too many requests. Try again later.", {}, { "Retry-After": "60" });
+  if (error.code === "55000") return fail(request, 409, "STATE_NOT_ALLOWED", "This record no longer allows that action.");
+  if (["22023", "22P02", "22007", "22008"].includes(error.code || "") && !code.includes("IDEMPOTENCY_KEY_REUSED")) return fail(request, 400, "VALIDATION_ERROR", "Check the submitted fields and current versions.");
   if (error.code === "42501") return fail(request, 403, "AUTHORIZATION_DENIED", "This account cannot perform that action.");
   if (error.code === "40001") return fail(request, 409, "VERSION_CONFLICT", "This record changed. Reload it before trying again.");
   if (code.includes("REQUEST_VERSION_REQUIRED")) return fail(request, 400, "VERSION_REQUIRED", "A current record version is required.");
@@ -425,10 +437,11 @@ function databaseError(request: Request, error: { message?: string; code?: strin
   if (code.includes("OWNER_REPLY_ALREADY_SENT")) return fail(request, 409, "OWNER_REPLY_ALREADY_SENT", "The owner response has already been sent.");
   if (code.includes("OWNER_CANNOT_ENQUIRE")) return fail(request, 422, "OWNER_CANNOT_ENQUIRE", "Owners cannot enquire about their own listing.");
   if (code.includes("ENQUIRY_NOT_AVAILABLE")) return fail(request, 409, "ENQUIRY_NOT_AVAILABLE", "This enquiry is no longer available for that action.");
+  if (!error.code || /^(08|53|57|PGRST)/.test(error.code)) return fail(request, 503, "BACKEND_UNAVAILABLE", "The service is temporarily unavailable.");
   return fail(request, 422, "BUSINESS_RULE_FAILED", "The request could not be completed.");
 }
 
-Deno.serve(async (request) => {
+async function handleRequest(request: Request) {
   const headers = new Headers(request.headers);
   headers.set("x-request-id", correlationId(headers.get("x-request-id")));
   request = new Request(request, { headers });
@@ -437,6 +450,12 @@ Deno.serve(async (request) => {
   const path = url.pathname.replace(/^\/api/, "").replace(/\/$/, "") || "/";
   if (path === `/${apiVersion}/health` && request.method === "GET") return ok(request, { status: "ok", service: "room-point-api" });
   try {
+    if (path === "/v1/status" || path === "/v1/listing-filters" || path === "/v1/listings" || path.startsWith("/v1/listings/")) {
+      const availability = await database().rpc("platform_availability");
+      if (availability.error || typeof availability.data?.maintenance !== "boolean") return fail(request, 503, "LISTINGS_UNAVAILABLE", "Listings are temporarily unavailable.");
+      if (path === "/v1/status" && request.method === "GET") return ok(request, availability.data, 200, noStore);
+      if (availability.data.maintenance) return fail(request, 503, "MAINTENANCE", "Room Point is undergoing maintenance.", {}, {"Retry-After":"60"});
+    }
     // Public discovery never resolves a session or uses the service credential.
     if (path === `/${apiVersion}/listings` && request.method === "GET") return await publicListings(request);
     if (path === `/${apiVersion}/listing-filters` && request.method === "GET") return await publicFilters(request);
@@ -454,6 +473,26 @@ Deno.serve(async (request) => {
     const protectedUser = maybeUser || await authenticated(request, admin, true);
     if (protectedUser instanceof Response) return protectedUser;
     if (!protectedUser) return fail(request, 401, "AUTHENTICATION_REQUIRED", "Sign in is required for this action.");
+
+    if (["POST","PATCH"].includes(request.method) && !path.startsWith("/v1/admin/") && !path.startsWith("/v1/moderation/")) {
+      const availability = await database(request).rpc("platform_availability");
+      if (availability.error) return fail(request, 503, "BACKEND_UNAVAILABLE", "The service is temporarily unavailable.");
+      if (availability.data?.maintenance !== false) return fail(request, 503, "MAINTENANCE", "Room Point is undergoing maintenance.", {}, {"Retry-After":"60"});
+    }
+
+    const domainQuota = path === "/v1/moderation/listings" || path === "/v1/moderation/audit-events"
+      || /^\/v1\/moderation\/listings\/[0-9a-f-]{36}\/decisions$/i.test(path)
+      || /^\/v1\/listings\/[0-9a-f-]{36}\/(?:enquiries|reports)$/i.test(path)
+      || path.startsWith("/v1/owner/media-uploads/") || path.startsWith("/v1/owner/revisions/");
+    if (!domainQuota) {
+      const requestLimit = await checkRateLimit(request, admin, protectedUser.id);
+      if (requestLimit) return requestLimit;
+    }
+    const applicationResponse = await applicationRoute({ request, path, user: protectedUser, db: database(request), admin,
+      ok: (data, status = 200, meta = {}) => ok(request, data, status, noStore, meta),
+      fail: (status, code, message) => fail(request, status, code, message, {}, noStore),
+      databaseError: error => databaseError(request, error) });
+    if (applicationResponse) return applicationResponse;
     const reserve = path.match(/^\/v1\/owner\/revisions\/([0-9a-f-]{36})\/media-uploads$/i);
     if (reserve && uuidPattern.test(reserve[1]) && request.method === "POST") return reserveMedia(request, admin, protectedUser, reserve[1]);
     const upload = path.match(/^\/v1\/owner\/media-uploads\/([0-9a-f-]{36})(?:\/(finalize|remove))?$/i);
@@ -468,6 +507,10 @@ Deno.serve(async (request) => {
     if (path.startsWith(`/${apiVersion}/listings/`) && path.endsWith("/enquiries") && request.method === "POST") return createEnquiry(request, admin, protectedUser, path.split("/")[3] || "");
     if (path.startsWith(`/${apiVersion}/listings/`) && path.endsWith("/reports") && request.method === "POST") return createReport(request, admin, protectedUser, path.split("/")[3] || "");
     if (path === `/${apiVersion}/owner/enquiries` && request.method === "GET") return ownerEnquiries(request, admin, protectedUser);
+    if (/^\/v1\/owner\/enquiries\/[0-9a-f-]{36}$/i.test(path) && request.method === "GET") {
+      const roleError = await requireRole(request, admin, protectedUser, "owner");
+      return roleError || enquiryDetail(request, admin, protectedUser, path.split("/")[4]);
+    }
     if (path.startsWith(`/${apiVersion}/owner/enquiries/`) && path.endsWith("/reply") && request.method === "POST") return ownerReply(request, admin, protectedUser, path.split("/")[4] || "");
     if (path.startsWith(`/${apiVersion}/moderation/`)) {
       const staffError = await requireStaff(request, admin, protectedUser);
@@ -486,5 +529,13 @@ Deno.serve(async (request) => {
     console.error("room-point-api", { event: "request_failed" });
     return fail(request, 500, "INTERNAL_ERROR", "The backend could not complete the request.");
   }
+}
+
+Deno.serve(async request => {
+  const started = performance.now();
+  const response = await handleRequest(request);
+  console.log(JSON.stringify(requestMetric({method:request.method,pathname:new URL(request.url).pathname,
+    status:response.status,elapsedMs:performance.now()-started,requestId:response.headers.get("x-request-id")})));
+  return response;
 });
 

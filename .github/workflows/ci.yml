@@ -222,6 +222,35 @@ jobs:
         shell: pwsh
         run: npm run test:media:security
 
+  full_stack:
+    name: Authenticated Pages and recovery acceptance
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.source_sha || github.sha }}
+          persist-credentials: false
+      - uses: ./.github/actions/install-frontend
+      - uses: supabase/setup-cli@v3
+        with:
+          version: "3.8.0"
+      - run: npx playwright install --with-deps chromium
+      - name: Prepare pinned standard backup encryption
+        shell: pwsh
+        run: ./scripts/operations/prepare-age.ps1
+      - name: Verify actual API workflows and database/Storage recovery
+        shell: pwsh
+        run: ./scripts/verify-stage2-auth.ps1 -VerifyDatabasePolicies -FullStackBrowser -RestoreAfterBrowser
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: synthetic-full-stack-acceptance
+          path: |
+            test-results/full-stack/browser-acceptance.json
+            test-results/operations/restore-rehearsal.json
+          retention-days: 7
+
   secret_scan:
     name: Source secret scan
     runs-on: ubuntu-latest

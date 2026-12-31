@@ -1,6 +1,6 @@
 const uuid = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const timestamp = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2})$/;
-const targets = ["listing", "report", "media", "media_deletion", "staff_membership", "enquiry"];
+const targets = ["listing", "report", "media", "media_deletion", "staff_membership", "enquiry", "platform", "profile"];
 const roles = ["legacy_unknown", "unknown", "system", "operator", "owner", "student", "moderator", "admin"];
 type Query = { limit: number; target_type: string | null; target_id: string | null; action: string | null; request_id: string | null;
   before: { created_at: string; id: string } | null };
