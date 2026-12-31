@@ -148,7 +148,11 @@ try{
   assert.equal(new URL(registration.url()).search,'');assert.equal(new URL(registration.url()).hash,'');
  });
  await check('password recovery uses the emailed PKCE flow and clears the recovery session',async()=>{
-  await registration.getByRole('link',{name:'Continue to sign in',exact:true}).click();await registration.getByRole('link',{name:'Forgot password?',exact:true}).click();await registration.getByLabel('Email address',{exact:true}).fill(email);await registration.getByRole('button',{name:'Send reset instructions',exact:true}).click();await expect(registration.getByRole('status')).toContainText('If the account is eligible');
+  await registration.getByRole('link',{name:'Continue to sign in',exact:true}).click();await registration.getByRole('link',{name:'Forgot password?',exact:true}).click();
+  // Email exists on both forms. Wait for the destination before filling it so
+  // a fast CI runner cannot fill the departing sign-in form during navigation.
+  await expect(registration.getByRole('heading',{name:'Reset your password',exact:true})).toBeVisible();
+  await registration.getByLabel('Email address',{exact:true}).fill(email);await registration.getByRole('button',{name:'Send reset instructions',exact:true}).click();await expect(registration.getByRole('status')).toContainText('If the account is eligible');
   await registration.goto(await emailLink(email,'recovery'));const replacement='Changed-'+crypto.randomUUID()+'-8b!';recoveredPassword=replacement;await registration.getByLabel('Password',{exact:true}).fill(replacement);await registration.getByLabel('Confirm password',{exact:true}).fill(replacement);await registration.getByRole('button',{name:'Save new password',exact:true}).click();await expect(registration.getByText('Your password was changed. Sign in with your new password.',{exact:true})).toBeVisible({timeout:30000});
   const probe=createClient(gateway,key,{auth:{persistSession:false,autoRefreshToken:false}});assert.ok((await probe.auth.signInWithPassword({email,password})).error);assert.equal((await probe.auth.signInWithPassword({email,password:replacement})).error,null);await probe.auth.signOut();
  });

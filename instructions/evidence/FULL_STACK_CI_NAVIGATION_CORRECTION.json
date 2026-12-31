@@ -1,0 +1,608 @@
+{
+  "schema_version": 1,
+  "status": "local_navigation_correction_verified_publication_and_staging_release_pending",
+  "verified_at_utc": "2026-12-31T18:26:08.991Z",
+  "approved_published_source": "e6ef6212d308455e71be7fe9c39fbefc4a254258",
+  "implementation_source": "c43d8dceb7b168d274e524503a628d03c7aa2d47",
+  "correction_commit": null,
+  "correction": {
+    "reason": "Synchronize destination controls and cross-document media counters; CI assertions/timeouts/security limits retained.",
+    "files": [
+      {
+        "file": "tests/integration/full-stack-browser.mjs",
+        "before_sha256": "bafd46033f762b7f43bf6241a14bfaffee572e79f86d84c2f050d61f1c56f5d0",
+        "after_sha256": "0124580e93ce2bb8db2a2c55c6b4824bff21191bfd3bfac26d6aa0d6208d2501"
+      },
+      {
+        "file": "tests/integration/pages-media-browser.mjs",
+        "before_sha256": "4163bcdfc13966b4c11e8d05fc358b8682ed4446fd9be45d6dc9e21237a07147",
+        "after_sha256": "86fe146fdb7cef0f42821436abcf8c8b4048c665cffb3d2ca217fa0c614c7f55"
+      }
+    ],
+    "runtime_workflows_migrations_unchanged": true,
+    "source_manifest_file_count": 291,
+    "source_manifest_digest": "ca34d26d91f4f7dbf241cbd63cf41d57810e9280e75893c105dfb1b9006f0497",
+    "base_manifest_digest": "3ae19d7bd996af25d70b04cc64f286f30e59d2842ef6c23079763028ed5913e7"
+  },
+  "checks": {
+    "database_assertions": 966,
+    "API_test_nodes": 173,
+    "API_smoke_tests": 5,
+    "authenticated_browser": {
+      "scope": "disposable local synthetic integration; not public onboarding",
+      "google": false,
+      "cases": [
+        {
+          "name": "staging-mode static Pages export contains no private runtime modules or secrets",
+          "status": "passed",
+          "milliseconds": 15713
+        },
+        {
+          "name": "owner draft persists through real API with actor-bound identity",
+          "status": "passed",
+          "milliseconds": 899
+        },
+        {
+          "name": "commercial owner drafts persist separately and private forms remain keyboard accessible",
+          "status": "passed",
+          "milliseconds": 907
+        },
+        {
+          "name": "private image upload, normalization, finalization and submission work in the browser",
+          "status": "passed",
+          "milliseconds": 3594
+        },
+        {
+          "name": "staff approval transaction publishes the exact validated revision",
+          "status": "passed",
+          "milliseconds": 439
+        },
+        {
+          "name": "user-supplied markup renders as text and never executes in the public listing",
+          "status": "passed",
+          "milliseconds": 12
+        },
+        {
+          "name": "public API discovery and private student enquiry create no localStorage authority",
+          "status": "passed",
+          "milliseconds": 192
+        },
+        {
+          "name": "one owner response and student close preserve private history",
+          "status": "passed",
+          "milliseconds": 1016
+        },
+        {
+          "name": "private reports and staff resolution use durable server state",
+          "status": "passed",
+          "milliseconds": 1280
+        },
+        {
+          "name": "provisioned admin and staff-only audit screens use protected server records",
+          "status": "passed",
+          "milliseconds": 911
+        },
+        {
+          "name": "revoked staff loses loaded internal notes on the next denied request",
+          "status": "passed",
+          "milliseconds": 398
+        },
+        {
+          "name": "cross-account navigation is denied by real API and RLS",
+          "status": "passed",
+          "milliseconds": 1260
+        },
+        {
+          "name": "mobile API outage is explicit and never falls back to demo listings",
+          "status": "passed",
+          "milliseconds": 551
+        },
+        {
+          "name": "full document reload loses in-memory login and requires authentication",
+          "status": "passed",
+          "milliseconds": 124
+        },
+        {
+          "name": "explicit sign-out clears private screens",
+          "status": "passed",
+          "milliseconds": 45
+        },
+        {
+          "name": "student registration and emailed PKCE verification work under the Pages base path",
+          "status": "passed",
+          "milliseconds": 718
+        },
+        {
+          "name": "password recovery uses the emailed PKCE flow and clears the recovery session",
+          "status": "passed",
+          "milliseconds": 838
+        },
+        {
+          "name": "reauthenticated deletion disables access, then the leased worker performs the due Auth purge",
+          "status": "passed",
+          "milliseconds": 1609
+        }
+      ],
+      "started_at": "2026-12-31T18:24:00.989Z",
+      "status": "passed",
+      "completed_at": "2026-12-31T18:24:35.958Z"
+    },
+    "static_modes": {
+      "status": "passed",
+      "cases": 41,
+      "modes": [
+        "staging",
+        "production",
+        "invalid",
+        "missing",
+        "mock"
+      ]
+    },
+    "recovery": {
+      "scope": "synthetic local database recovery plus physical private Storage byte recovery",
+      "started_at": "2026-12-31T18:24:36.404Z",
+      "status": "passed",
+      "table_count": 61,
+      "table_digests_equal": true,
+      "migration_ledger_equal": true,
+      "target_was_empty": true,
+      "physical_object_deleted_and_restored": true,
+      "object_bytes": 78,
+      "object_sha256": "9957f3619545423759d499459dcc0aa5ef6019313bdc3732bd7c40b0418e3461",
+      "ciphertext_sha256": "2f3860ed895076c682666b339f8cac2b1659661cf538f82a75568357fee713c0",
+      "portable_age_roundtrip": true,
+      "all_synthetic_objects_deleted_and_restored": true,
+      "storage_object_count": 5,
+      "storage_total_bytes": 8978,
+      "schema_restored_into_empty_database": true,
+      "function_security_boundaries_equal": true,
+      "RLS_policy_definitions_equal": true,
+      "table_security_boundaries_equal": true,
+      "limitations": [
+        "Restored into a new empty database in the same disposable provider cluster; cluster roles and extension binaries are provisioned infrastructure.",
+        "Storage bytes restored physically in the disposable local Storage service; restored DB references verified separately.",
+        "Ephemeral rehearsal identity is discarded; these synthetic artifacts are not production backups.",
+        "Production export recipient, off-site retention and recovery custody require operator configuration."
+      ],
+      "elapsed_ms": 22025,
+      "completed_at": "2026-12-31T18:24:58.429Z"
+    },
+    "Pages": {
+      "status": "passed",
+      "routes": 22,
+      "browser_chunks": 41,
+      "exported_files": 302,
+      "static_documents": 250
+    },
+    "lint": {
+      "status": "passed",
+      "log_sha256": "b9a9b011f7bbce643016de0f1b4c841ca2d7ae0f8555be0a0fbfb0656d193c07"
+    },
+    "typecheck": {
+      "status": "passed",
+      "log_sha256": "e33c314bb1ef3d2176669d96f9ea6512d96300a8f913570b6ebce6bf6a44d979"
+    },
+    "secret_scan": {
+      "verified_at": "2026-12-31T18:26:08.243Z",
+      "status": "passed",
+      "tool": "gitleaks v8.30.0",
+      "source_files": 401,
+      "source_bytes_digest": "6b9058aaad30d079de72815608c98c0c4aea0327332c2078bbd3b4382861a290",
+      "scope": "tracked and nonignored untracked candidate files; ignored credentials/backups/test artifacts excluded"
+    }
+  },
+  "blocked_release": {
+    "push_CI": {
+      "attempt": 1,
+      "conclusion": "failure",
+      "created_at": "2026-12-31T18:08:28Z",
+      "head_sha": "e6ef6212d308455e71be7fe9c39fbefc4a254258",
+      "id": 53014219630,
+      "jobs": [
+        {
+          "conclusion": "success",
+          "id": 164151262508,
+          "name": "Frontend lint",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "id": 164151262805,
+          "name": "Frontend Pages build",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "id": 164151262833,
+          "name": "Frontend type-check",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "id": 164151262865,
+          "name": "Backend unit tests",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "id": 164151262927,
+          "name": "Fresh and upgrade database migrations",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "id": 164151262980,
+          "name": "Browser acceptance tests",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "id": 164151263008,
+          "name": "Media normalization and byte-policy tests",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "id": 164151263011,
+          "name": "Row-level security tests",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "id": 164151263048,
+          "name": "Frontend production build",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "id": 164151263072,
+          "name": "Local API integration tests",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "id": 164151263103,
+          "name": "Disabled Auth and disposable provider tests",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "id": 164151263137,
+          "name": "Source secret scan",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "id": 164151263158,
+          "name": "Dependency advisory scan",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "id": 164151263245,
+          "name": "Media security acceptance",
+          "status": "completed"
+        },
+        {
+          "conclusion": "failure",
+          "id": 164151263399,
+          "name": "Authenticated Pages and recovery acceptance",
+          "status": "completed"
+        }
+      ],
+      "status": "completed",
+      "updated_at": "2026-12-31T18:13:24Z",
+      "url": "https://github.com/missingo01/room-point/actions/runs/53014219630"
+    },
+    "protected_CI": {
+      "attempt": 1,
+      "conclusion": "failure",
+      "created_at": "2026-12-31T18:12:03Z",
+      "head_sha": "e6ef6212d308455e71be7fe9c39fbefc4a254258",
+      "id": 53014732297,
+      "jobs": [
+        {
+          "conclusion": "success",
+          "id": 164152996971,
+          "name": "resolve_release",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "id": 164153099802,
+          "name": "ci / Frontend lint",
+          "status": "completed"
+        },
+        {
+          "conclusion": "failure",
+          "id": 164153099813,
+          "name": "ci / Frontend Pages build",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "id": 164153100047,
+          "name": "ci / Row-level security tests",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "id": 164153100050,
+          "name": "ci / Source secret scan",
+          "status": "completed"
+        },
+        {
+          "conclusion": "failure",
+          "id": 164153100071,
+          "name": "ci / Authenticated Pages and recovery acceptance",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "id": 164153100077,
+          "name": "ci / Frontend type-check",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "id": 164153100161,
+          "name": "ci / Disabled Auth and disposable provider tests",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "id": 164153100172,
+          "name": "ci / Dependency advisory scan",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "id": 164153100182,
+          "name": "ci / Browser acceptance tests",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "id": 164153100205,
+          "name": "ci / Media normalization and byte-policy tests",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "id": 164153100206,
+          "name": "ci / Backend unit tests",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "id": 164153100232,
+          "name": "ci / Fresh and upgrade database migrations",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "id": 164153100275,
+          "name": "ci / Media security acceptance",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "id": 164153100380,
+          "name": "ci / Frontend production build",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "id": 164153100665,
+          "name": "ci / Local API integration tests",
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "id": 164155517615,
+          "name": "deploy",
+          "status": "completed"
+        }
+      ],
+      "status": "completed",
+      "updated_at": "2026-12-31T18:17:16Z",
+      "url": "https://github.com/missingo01/room-point/actions/runs/53014732297"
+    },
+    "failed_checks_blocked_deployment": true,
+    "provider_changes_applied": false
+  },
+  "staging_credential": {
+    "name": "SUPABASE_ACCESS_TOKEN",
+    "updated_at": "2026-12-31T18:07:17Z",
+    "project": "ggoqxphkqmivoikxolgt",
+    "duration_hours": 24,
+    "scope": {
+      "database": "read_write",
+      "project_metadata": "read",
+      "connection_pooling": "read",
+      "edge_functions": "read_write",
+      "production": "none",
+      "auth_config": "none",
+      "secret_management": "none"
+    },
+    "method": "libsodium 0.9.0 sealed box in browser; ciphertext-only loopback; existing authenticated GitHub CLI REST update",
+    "plaintext_written": false,
+    "plaintext_transmitted_to_helper": false
+  },
+  "verified_pre_export": {
+    "Phase": "before",
+    "VerifiedAtUtc": "2026-12-31T18:10:18.1458408Z",
+    "Environment": "staging",
+    "Project": "ggoqxphkqmivoikxolgt",
+    "UtcTimestamp": "20261231T180843354Z",
+    "Files": [
+      {
+        "File": "roles.sql.dpapi",
+        "Bytes": 518,
+        "EncryptedSha256": "6987D976E5D9F9BA412CBD0EC05CA517D80461BB1CC80C4EE5E210EFFF11624D",
+        "DecryptedInMemory": true,
+        "SqlMarkersVerified": true
+      },
+      {
+        "File": "schema.sql.dpapi",
+        "Bytes": 213830,
+        "EncryptedSha256": "DF44900DBE7786F7EB15D93AA7767184E5764C49EDA830DB2111F6D6EDC530F1",
+        "DecryptedInMemory": true,
+        "SqlMarkersVerified": true
+      },
+      {
+        "File": "data.sql.dpapi",
+        "Bytes": 428118,
+        "EncryptedSha256": "242BEDFB457CD05D42783EC16A2E541C2F77C2D3A9143C8ECE103F2D488D13A5",
+        "DecryptedInMemory": true,
+        "SqlMarkersVerified": true
+      }
+    ],
+    "PlaintextWritten": false,
+    "AccountBound": true,
+    "FullRestoreClaimed": false
+  },
+  "hosted_unchanged": {
+    "verified_at_utc": "2026-12-31T18:20:20.912Z",
+    "staging": {
+      "project_ref": "ggoqxphkqmivoikxolgt",
+      "ledger": [
+        "20261223000000",
+        "20261224000000",
+        "20261225000000",
+        "20261225181556",
+        "20261226042054",
+        "20261226125804",
+        "20261227040000",
+        "20261227070000",
+        "20261227070100",
+        "20261227080000",
+        "20261227180000",
+        "20261228023000",
+        "20261228023500",
+        "20261228040000",
+        "20261228093400",
+        "20261228150000",
+        "20261229043000",
+        "20261231070000"
+      ],
+      "counts": {
+        "enquiries": 0,
+        "listings": 2,
+        "messages": 0,
+        "objects": 0,
+        "replies": 0,
+        "staff": 0,
+        "users": 1
+      },
+      "gate": {
+        "byte_limit": 50000000,
+        "project_ref": "ggoqxphkqmivoikxolgt",
+        "uploads_enabled": false
+      },
+      "private_buckets": true,
+      "Edge": [
+        {
+          "slug": "api",
+          "status": "ACTIVE",
+          "version": 9,
+          "updated_at": 1798612357474,
+          "ezbr_sha256": "14d77d0b38a1037baf493e3210ad53bb8694420b8694d4e13f216dfbe3c44375"
+        },
+        {
+          "slug": "media-processor",
+          "status": "ACTIVE",
+          "version": 3,
+          "updated_at": 1798473237130,
+          "ezbr_sha256": "6196b7ae76167253cb91036bc5a879641e21c8fe3a6ea9ff421fd92795a5a4e5"
+        },
+        {
+          "slug": "retention",
+          "status": "ACTIVE",
+          "version": 4,
+          "updated_at": 1798473232780,
+          "ezbr_sha256": "bdacccea9f53312d769b8d2b7517dc3c7d9783c1d22c5bc93d7e8f7365414697"
+        }
+      ],
+      "health": 200,
+      "cors": "http://localhost:3001",
+      "signup_disabled": true,
+      "audit_count": 865,
+      "audit_manifest_sha256": "698c290a5b10a933713e9dde48dcbeb298d3db0b7b8f7b9273778b4be7f6f330"
+    },
+    "production": {
+      "project_ref": "xlixjbcuvlpkdjdysqaw",
+      "ledger": [
+        "20261223000000",
+        "20261224000000",
+        "20261225000000",
+        "20261225181556",
+        "20261226042054",
+        "20261226125804",
+        "20261227040000",
+        "20261227070000",
+        "20261227070100",
+        "20261227080000"
+      ],
+      "counts": {
+        "enquiries": 0,
+        "listings": 0,
+        "messages": null,
+        "objects": 0,
+        "replies": 0,
+        "staff": 0,
+        "users": 0
+      },
+      "gate": {
+        "byte_limit": 750000000,
+        "project_ref": "xlixjbcuvlpkdjdysqaw",
+        "uploads_enabled": false
+      },
+      "private_buckets": true,
+      "Edge": [
+        {
+          "slug": "api",
+          "status": "ACTIVE",
+          "version": 4,
+          "updated_at": 1798389627975,
+          "ezbr_sha256": "9aa795e506512c1189264bf21f5df4dc3d9b88f97b1c5860e6ff001b557fb2d6"
+        },
+        {
+          "slug": "media-processor",
+          "status": "ACTIVE",
+          "version": 1,
+          "updated_at": 1798389637285,
+          "ezbr_sha256": "addb8d964f79e947c21ba2c981e5d413f19c196a385525f4b8c96b8fc003c6fc"
+        },
+        {
+          "slug": "retention",
+          "status": "ACTIVE",
+          "version": 2,
+          "updated_at": 1798389630484,
+          "ezbr_sha256": "761276e2a0bba4c08eefe5d10b5fc5199fc50195704e61bedee238237807554c"
+        }
+      ],
+      "health": 200,
+      "cors": "https://missingo01.github.io",
+      "signup_disabled": true,
+      "audit_count": 392,
+      "audit_manifest_sha256": "6bcc30868ea4ff0ae7c788801a62ce8efdaaeb0f83fd74b06fc7d276330e0573"
+    }
+  },
+  "gates": {
+    "new_correction_published": false,
+    "staging_candidate_deployed": false,
+    "production_writes": false,
+    "Pages_approval": false,
+    "real_login": false,
+    "uploads": false,
+    "google_in_scope": false,
+    "SMTP": "owner launch gate",
+    "live_off_site_backup": "owner launch gate"
+  },
+  "limitations": [
+    "The published e6ef621 failed CI; protected deployment was skipped. This correction requires an explicit publishing decision and green exact-source CI before staging release.",
+    "The existing staging deployment token is valid for 24 hours with the approved project-only scopes; no new token is needed while valid.",
+    "Synthetic local recovery is not operational off-site backup custody or automation. Public onboarding remains closed."
+  ]
+}

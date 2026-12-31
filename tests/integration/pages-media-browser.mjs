@@ -89,7 +89,14 @@ export async function browserMediaAcceptance({live,fixtures,onRevoke,onRestore})
         for(const value of ["storage-denied","wrong-mime","oversize","broken-jpeg"]){behavior=value;await page.goto("http://localhost:3001/room-point/listings/view/?id="+slug);await allUnavailable();}behavior="normal";
       });
       await step("PIMG-07 foreign/quarantine capabilities are rejected without following them",async()=>{
-        for(const value of ["foreign","raw"]){networkSource=value;const before=proof.storage_requests;await page.goto("http://localhost:3001/room-point/listings/view/?id="+slug);await allUnavailable();assert.equal(proof.storage_requests,before);}networkSource="normal";
+        for(const value of ["foreign","raw"]){
+          // Finish leaving the previous document before taking a counter.
+          // Its already-authorized thumbnails may still start while goto is
+          // committing; they must not be attributed to the hostile new page.
+          await page.goto("about:blank");
+          networkSource=value;const before=proof.storage_requests;
+          await page.goto("http://localhost:3001/room-point/listings/view/?id="+slug);await allUnavailable();assert.equal(proof.storage_requests,before);
+        }networkSource="normal";
       });
     }
     assert.equal(proof.auth_requests,0);assert.equal(proof.capability_log_leaks,0);assert.equal(proof.page_errors,0);

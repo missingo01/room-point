@@ -17,7 +17,7 @@ Owner request: independently recheck completed stages, finish the remaining back
 
 ## Current acceptance and release boundary
 
-The already-approved Stage 7.1 protected staging deployment is complete, as recorded below. All remaining application workstreams are implemented in this candidate, and final serial local acceptance passed. The new candidate has not been published/deployed and does not inherit the old release's green status. The machine-readable [local acceptance record](evidence/FULL_STACK_LOCAL_ACCEPTANCE.json) records measured checks and source hashes.
+The already-approved Stage 7.1 protected staging deployment is complete, as recorded below. All remaining application workstreams are implemented, and final serial local acceptance passed. The owner subsequently approved publication and full staging rollout of documentation checkpoint `e6ef621`; publication is complete, but new CI browser failures have blocked deployment. The original [local acceptance record](evidence/FULL_STACK_LOCAL_ACCEPTANCE.json) remains evidence for implementation `c43d8dc`, not a claim of successful hosted release. The current correction checkpoint below supersedes the publication-pending statements in that historical record.
 
 | Area | Implemented and observed |
 | --- | --- |
@@ -39,7 +39,16 @@ The original repository plan numbers some foundation/media/static stages differe
 - Implementation commit: `c43d8dceb7b168d274e524503a628d03c7aa2d47` (contains the tested code, decisions, flow documentation and acceptance evidence).
 - Normalized runtime/test/build/config manifest: **291 files**, SHA-256 `3ae19d7bd996af25d70b04cc64f286f30e59d2842ef6c23079763028ed5913e7`. Root narrative records and this evidence's own bookkeeping are excluded from that manifest.
 - The following documentation-only checkpoint fills in this implementation SHA without changing tested runtime files. Local synthetic acceptance stacks were stopped and their validated generated Temp workspaces removed.
-- Publication and full staging deployment still require the explicit repository publishing decision and a separately approved staging-only Database/Edge deployment credential. No new candidate source has been pushed, no token with the expanded permissions has been created, and production/Pages approvals have not been submitted.
+- At this initial local checkpoint, publication and the staging credential were pending. The owner subsequently approved both, as recorded in the current release checkpoint below. Production/Pages approvals have not been submitted.
+
+## Published candidate and blocked release — current checkpoint
+
+- The owner approved publishing `e6ef6212d308455e71be7fe9c39fbefc4a254258` and its full staging rollout. An ordinary fast-forward published that exact source to `main`; production and Pages were excluded.
+- The separately approved 24-hour staging-only token was created with Database/Edge Functions read/write and project/pooler metadata read-only, excluding production/Auth configuration/secret management. Browser-side libsodium sealed-box encryption sent only ciphertext to the helper/GitHub. GitHub staging `SUPABASE_ACCESS_TOKEN` metadata verified `updated_at=2026-12-31T18:07:17Z`; no plaintext token was logged or written.
+- Pre-export `20261231T180843354Z` passed independent encrypted length/SHA-256, in-memory decryption and schema/data/ledger marker checks for all three sections. A fresh read-only hosted snapshot verified staging's eighteen-entry ledger, production's unchanged ten-entry ledger, original data/audit/SQL/Edge boundaries, private buckets, health/CORS and closed gates.
+- [Push CI 53014219630](https://github.com/missingo01/room-point/actions/runs/53014219630) failed the new authenticated Pages/recovery job at recovery-form navigation. [Protected staging run 53014732297](https://github.com/missingo01/room-point/actions/runs/53014732297) independently encountered the same navigation failure plus PIMG-07's cross-document request-counter race. Its CI dependency prevents deployment. No new migration or Edge Function was applied.
+- Protected run `53014732297` completed with the deployment job **skipped**, directly demonstrating that failed acceptance blocks the release. Two local test corrections wait for their own publishing decision: wait for the recovery destination heading before filling an email field shared with the departing sign-in form; leave the prior media document before taking the hostile-capability request counter. These preserve all assertions, timeouts, and authorization/media/privacy limits. No application runtime, workflow gate or migration is changed.
+- Fresh correction acceptance passed **41 static scenarios, all eighteen authenticated browser scenarios, 966 database assertions, 173 API nodes plus five smokes**, and portable empty-target recovery of **61 tables and all five private objects present in that fresh rehearsal**. The earlier repeat-browser rehearsal's nine-object proof remains in the original implementation record; counts describe different complete synthetic object sets. Exact correction hashes, CI failure/skip evidence, credential metadata and independently verified pre-export are in [the correction record](evidence/FULL_STACK_CI_NAVIGATION_CORRECTION.json).
 
 ## Stage 7.1 protected release — verified
 
@@ -65,7 +74,7 @@ The original repository plan numbers some foundation/media/static stages differe
 ## Remaining release and launch controls
 
 1. Local acceptance is complete at implementation commit `c43d8dceb7b168d274e524503a628d03c7aa2d47`; the local acceptance JSON records tested code hashes and exact successful checks. The documentation-only checkpoint records this immutable SHA before requesting publication.
-2. Publish the concrete reviewed source under the repository's explicit publishing rule. A full staging deployment needs a fresh reviewed staging-only Database/Edge credential: the Stage 7.1 credential has database access only. Verify pre/post exports, run protected staging CI/deployment and independently accept the matching migrations/Edge bundle before production approval.
+2. Review the locally accepted browser-navigation correction and obtain the repository's explicit publishing decision for its immutable commit. The approved staging-only Database/Edge credential is now stored; do not create another equivalent token while it is valid. Re-run protected staging CI/deployment only from accepted source, refresh/verify exports and independently accept matching migrations/Edge bundles before production approval.
 3. Promote to production only through the required owner-review environment, then publish the compatible exact Pages artifact through its separate approval gate. Neither approval has been submitted by this candidate.
 4. **Owner decisions:** Google is excluded; public onboarding remains closed until custom SMTP is ready; live off-site backup setup remains a launch gate. Real SMTP delivery, real staff accounts, off-site recipient/destination/custody, operator notifications, privacy/terms/support approval and responsible-operator onboarding approval are not fabricated or silently bypassed.
 

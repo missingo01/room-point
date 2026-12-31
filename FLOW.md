@@ -1,5 +1,9 @@
 # Room Point Execution Flow
 
+### Current release checkpoint — navigation correction pending
+
+Owner approves `e6ef621` and reviewed staging-only deployment token → sealed-box GitHub staging update (`2026-12-31T18:07:17Z`) → normal fast-forward publication → verified encrypted pre-export `20261231T180843354Z` and read-only hosted baseline → push/protected CI detect browser navigation races → deployment dependency skips the deployment job. The correction waits for the recovery destination before filling shared controls and leaves the previous media document before taking a no-egress counter → fresh 41-case static/966-assertion database/173-node API/five-smoke/eighteen-case authenticated browser acceptance → empty-target recovery of sixty-one tables and all five present private objects. Assertions and runtime are unchanged. Save immutable correction → explicit publishing decision for its new SHA → protected staging CI/release and independent hosted acceptance. Production/Pages remain excluded.
+
 ### Full-stack API candidate — current execution paths
 
 1. `scripts/build-pages.mjs` validates the selected isolated project, absolute API URL, browser-safe key and login gate → static Next.js export under `/room-point`. No API handler, database/service credential, Edge module or server action runs inside Pages. `deploy-pages.yml` selects the production public configuration and forces login false; the tested artifact still waits for owner review.
