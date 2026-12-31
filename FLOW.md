@@ -1,6 +1,11 @@
 # Room Point Execution Flow
 
-### Stage 7.1 enquiry schema flow (local acceptance complete; publishing/staging pending)
+### Stage 7.1 publication checkpoint (staging credential approval pending)
+
+Owner-approved `d5487e9` → fast-forward to main → fourteen successful [push CI jobs](https://github.com/missingo01/room-point/actions/runs/52928854423) → encrypted staging roles/schema/data exports and independent verification → read-only original hosted-boundary comparison → review a 24-hour staging-only database credential → automatic approval review rejects Create token pending explicit approval → hold backend dispatch. No credential was created/stored, no migration/Edge deployment occurred and no Pages approval was submitted. Staging stays at seventeen migrations, production at ten; real login/uploads remain disabled. After approval: securely store the scoped credential in GitHub staging → refresh backup if needed → protected migration-only deployment of exact `d5487e9` → seven SQL-source comparisons, 873 hosted rollback assertions, privacy/health/CORS/gate/original-data checks → verified encrypted post-export. These final hosted steps are prepared, not executed.
+
+
+### Stage 7.1 enquiry schema flow (local acceptance complete; published; staging pending)
 
 Existing Edge create → service-only `public.create_enquiry` → active-student/listing authorization and row locks → `private.legacy_create_enquiry` → thread INSERT with creation key → `guard_enquiry_thread` captures the approved same-listing revision/owner → `sync_enquiry_messages` appends the initial message → deferred source/history consistency check → unchanged cached HTTP 201 response. A reply uses the existing version-guarded RPC → immutable legacy reply INSERT → separate owner message → existing single thread state/version update and last-activity calculation. The original body is never replaced by the reply.
 

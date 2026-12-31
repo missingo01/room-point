@@ -1,0 +1,681 @@
+{
+  "stage": "7.1",
+  "verified_at_utc": "2026-12-31T08:27:09.154Z",
+  "status": "awaiting_staging_credential_creation_approval",
+  "approved_source_sha": "d5487e9926581a382b8b2f57e70b3c4be54720b2",
+  "published_to_main": true,
+  "ci": {
+    "id": 52928854423,
+    "name": "Room Point CI",
+    "head_sha": "d5487e9926581a382b8b2f57e70b3c4be54720b2",
+    "head_branch": "main",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "run_attempt": 1,
+    "created_at": "2026-12-31T08:09:03Z",
+    "updated_at": "2026-12-31T08:13:36Z",
+    "html_url": "https://github.com/missingo01/room-point/actions/runs/52928854423",
+    "total_jobs": 14,
+    "successful_jobs": 14,
+    "jobs": [
+      {
+        "id": 163866477226,
+        "name": "Fresh and upgrade database migrations",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 163866477454,
+        "name": "Disabled Auth and disposable provider tests",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 163866477466,
+        "name": "Backend unit tests",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 163866477521,
+        "name": "Media normalization and byte-policy tests",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 163866477537,
+        "name": "Source secret scan",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 163866477588,
+        "name": "Local API integration tests",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 163866477595,
+        "name": "Frontend lint",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 163866477640,
+        "name": "Frontend Pages build",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 163866477657,
+        "name": "Browser acceptance tests",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 163866477683,
+        "name": "Frontend type-check",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 163866477705,
+        "name": "Row-level security tests",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 163866477749,
+        "name": "Dependency advisory scan",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 163866477779,
+        "name": "Media security acceptance",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 163866477798,
+        "name": "Frontend production build",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
+    "verified_log_summary": {
+      "status": "passed",
+      "static_scenarios": 41,
+      "static_case_results": [
+        "Static discovery: STATIC-01 staging home and unseen query-detail shell use runtime public data passed",
+        "Static discovery: STATIC-02 slow then healthy API shows loading without fixture substitution passed",
+        "Static discovery: STATIC-03 empty results, unavailable/offline/malformed responses and retry remain distinct passed",
+        "Static discovery: STATIC-04 GET filters, legacy aliases, IDs and cursor navigation reach the API passed",
+        "Static discovery: STATIC-05 invalid links fail visibly and location suggestions have bounded pages/retry passed",
+        "Static discovery: STATIC-06 missing/private details, stale response races and timeout fail closed passed",
+        "Static discovery: STATIC-07 responsive shell keeps controls usable and unknown pretty paths remain true 404 passed",
+        "Pages media: PIMG-01 residential thumbnail and query detail display passed",
+        "Pages media: PIMG-02 gallery selection and commercial images passed",
+        "Pages media: PIMG-03 no capability in markup, persistence, logs or referrers passed",
+        "Pages media: PIMG-04 tab departure drops pixels; return reauthorizes and honors revocation passed",
+        "Pages media: PIMG-05 scheduled refresh and denied reauthorization passed",
+        "Pages media: PIMG-06 Storage errors, wrong MIME, oversized bytes and decode errors use placeholders passed",
+        "Pages media: PIMG-07 foreign/quarantine capabilities are rejected without following them passed",
+        "Cache consistency: CACHE-01 empty results observe approval and clear before the 30-second renewal passed",
+        "Cache consistency: CACHE-02 replacement and hide/pause/unavailable/deletion responses replace the visible snapshot passed",
+        "Cache consistency: CACHE-03 page departure discards data/pixels and persisted pageshow/focus revalidates passed",
+        "Cache consistency: CACHE-04 offline clears instead of serving stale and reconnect fetches current data passed",
+        "Cache consistency: CACHE-05 actual provider revoke failure clears current views/media before the remote result passed",
+        "Cache consistency: CACHE-06 invalidation fences a delayed previous response without persisting snapshots/capabilities passed",
+        "Cache consistency: CACHE-08 router Back/Forward reacquires data instead of reviving a retained snapshot passed",
+        "Cache consistency: CACHE-07 cacheable/missing upstream policy never reuses an old response passed",
+        "Shop integration: SHOP-01 staging browse and post-build static detail display only approved commercial facts passed",
+        "Shop integration: SHOP-02 filters and paged location suggestions remain server-bound commercial queries passed",
+        "Shop integration: SHOP-03 cursor next/first and browser history preserve filters and the shop route passed",
+        "Shop integration: SHOP-04 loading, empty and failure/retry never fall back to mock or pending content passed",
+        "Shop integration: SHOP-05 domain substitution and invalid residential selectors fail closed; business text is escaped passed",
+        "Shop integration: SHOP-06 shared expiry/session invalidation removes withdrawn shop data and pixels passed",
+        "Shop integration: SHOP-07 invalid references, legacy generic links and true static 404s preserve commercial navigation passed",
+        "Shop integration: SHOP-08 narrow shop browse/detail keeps controls and bounded commercial text usable passed",
+        "Static discovery: STATIC-01 production home and unseen query-detail shell use runtime public data passed",
+        "Static discovery: STATIC-PROD production outage has no fixture fallback passed",
+        "Cache consistency: CACHE-PROD cacheable upstream JSON fails closed passed",
+        "Shop integration: SHOP-01 production browse and post-build static detail display only approved commercial facts passed",
+        "Shop integration: SHOP-PROD public failure never substitutes fictional production shops passed",
+        "Static discovery: STATIC-CFG invalid configuration never becomes demo passed",
+        "Shop integration: SHOP-CFG invalid never substitutes demo shops passed",
+        "Static discovery: STATIC-CFG missing configuration never becomes demo passed",
+        "Shop integration: SHOP-CFG missing never substitutes demo shops passed",
+        "Pages media: PIMG-08 normal mock export/base path/gallery and no remote Auth/API passed",
+        "Shop integration: SHOP-MOCK fictional directory and static detail keep Auth/API inert passed"
+      ],
+      "backend_units": 51,
+      "auth_session_units": 11,
+      "pgTAP_RLS_assertions": 873,
+      "disposable_integration_nodes": 166,
+      "local_API_tests": 5,
+      "demo_browser_tests": 46,
+      "media_units": 15,
+      "media_client_units": 7,
+      "media_security_cases": 17,
+      "media_security_nodes": 18,
+      "migration_target": "20261231070000",
+      "source_secret_scan_findings": 0,
+      "dependency_audit": {
+        "threshold": "high",
+        "result": "passed",
+        "moderate": 2,
+        "packages": [
+          "@isaacs/nonrecursive-glob-match",
+          "minimatch"
+        ],
+        "advisories": [
+          "GHSA-69rp-mmxg-f33g",
+          "GHSA-p9q2-3w37-w9wr",
+          "GHSA-x3pc-7mcg-p4r2"
+        ],
+        "dependency_changes": false
+      }
+    }
+  },
+  "staging_prebackup": {
+    "Phase": "before",
+    "VerifiedAtUtc": "2026-12-31T08:17:38.7879391Z",
+    "Environment": "staging",
+    "Project": "ggoqxphkqmivoikxolgt",
+    "UtcTimestamp": "20261231T080831989Z",
+    "BackupDirectory": "%LOCALAPPDATA%/RoomPoint/backups/staging/ggoqxphkqmivoikxolgt/20261231T080831989Z",
+    "Files": [
+      {
+        "File": "roles.sql.dpapi",
+        "Bytes": 518,
+        "EncryptedSha256": "38283265F946D07770BBD8A80CE8831A6CE5116FA5A2AD9675EE265272971183",
+        "DecryptedInMemory": true,
+        "SqlMarkersVerified": true
+      },
+      {
+        "File": "schema.sql.dpapi",
+        "Bytes": 198086,
+        "EncryptedSha256": "691DBE27847C303065F75F5CA408BFDFEA32577FBFE1EDF90D4582B1F0DA7438",
+        "DecryptedInMemory": true,
+        "SqlMarkersVerified": true
+      },
+      {
+        "File": "data.sql.dpapi",
+        "Bytes": 216934,
+        "EncryptedSha256": "565C1DD337FC2E8D3B47130DDABCCC2AD767326039361D122404EBD5F62B5535",
+        "DecryptedInMemory": true,
+        "SqlMarkersVerified": true
+      }
+    ],
+    "PlaintextWritten": false,
+    "AccountBound": true,
+    "FullRestoreClaimed": false
+  },
+  "hosted_predeployment_comparison": {
+    "verified_at_utc": "2026-12-31T08:26:18.686Z",
+    "mode": "read-only comparison; fixture writer never called",
+    "baseline": "230d190d2478aa66371c5cccbfe35f2b4c3ca409",
+    "acceptance": "instructions/evidence/PHASE_6_STAGE_6_4_SHOP_INTEGRATION.json",
+    "status": "passed",
+    "before": {
+      "staging": {
+        "project_ref": "ggoqxphkqmivoikxolgt",
+        "boundary": {
+          "data": {
+            "cities": "5f76645a6939a31cef22fad56125954e",
+            "enquiries": "d751713988987e9331980363e24189ce",
+            "listing_media": "d751713988987e9331980363e24189ce",
+            "listing_reports": "d751713988987e9331980363e24189ce",
+            "listing_revisions": "d751713988987e9331980363e24189ce",
+            "listings": "3e518e5f42aa039eb528cda6a99a8d34",
+            "localities": "3cf13187eedced8f39afca312822b1db",
+            "media_deletions": "89dd53f974d7005a42e28ffb0c268739",
+            "media_holds": "d751713988987e9331980363e24189ce",
+            "media_uploads": "d751713988987e9331980363e24189ce",
+            "media_variants": "d751713988987e9331980363e24189ce",
+            "profiles": "85b7477550da594caeaf9e8fa3fc79f1",
+            "staff_memberships": "d751713988987e9331980363e24189ce",
+            "users": "5cf03048d38f1467d4700986d0d10b93"
+          },
+          "functions": "a0da2f3fc0b1b35a3065fa529d1c5b6b",
+          "gate": {
+            "byte_limit": 50000000,
+            "project_ref": "ggoqxphkqmivoikxolgt",
+            "uploads_enabled": false
+          },
+          "indexes": "6cf0666dba9eeaed43f01c59b8393c4f",
+          "ledger": [
+            "20261223000000",
+            "20261224000000",
+            "20261225000000",
+            "20261225181556",
+            "20261226042054",
+            "20261226125804",
+            "20261227040000",
+            "20261227070000",
+            "20261227070100",
+            "20261227080000",
+            "20261227180000",
+            "20261228023000",
+            "20261228023500",
+            "20261228040000",
+            "20261228093400",
+            "20261228150000",
+            "20261229043000"
+          ],
+          "listings": 2,
+          "objects": 0,
+          "policies": "c84fd91d3b7985add81f4e9e5d9ae98c",
+          "private_buckets": true,
+          "reviewer_exists": false,
+          "staff": 0,
+          "users": 1
+        },
+        "functions": [
+          {
+            "slug": "api",
+            "status": "ACTIVE",
+            "version": 9,
+            "updated_at": 1798612357474,
+            "ezbr_sha256": "14d77d0b38a1037baf493e3210ad53bb8694420b8694d4e13f216dfbe3c44375"
+          },
+          {
+            "slug": "media-processor",
+            "status": "ACTIVE",
+            "version": 3,
+            "updated_at": 1798473237130,
+            "ezbr_sha256": "6196b7ae76167253cb91036bc5a879641e21c8fe3a6ea9ff421fd92795a5a4e5"
+          },
+          {
+            "slug": "retention",
+            "status": "ACTIVE",
+            "version": 4,
+            "updated_at": 1798473232780,
+            "ezbr_sha256": "bdacccea9f53312d769b8d2b7517dc3c7d9783c1d22c5bc93d7e8f7365414697"
+          }
+        ],
+        "signup_disabled": true,
+        "enabled_providers": [],
+        "health": 200,
+        "cors": "http://localhost:3001",
+        "audit_count": 825,
+        "audit_manifest_sha256": "d1e98d518e9e1c0b742c042c28cf53d4ea578a7049cc89999543b86e873961a1"
+      },
+      "production": {
+        "project_ref": "xlixjbcuvlpkdjdysqaw",
+        "boundary": {
+          "data": {
+            "cities": "1050dfd51922c74ab74d8140387a997c",
+            "enquiries": "d751713988987e9331980363e24189ce",
+            "listing_media": "d751713988987e9331980363e24189ce",
+            "listing_reports": "d751713988987e9331980363e24189ce",
+            "listing_revisions": "d751713988987e9331980363e24189ce",
+            "listings": "d751713988987e9331980363e24189ce",
+            "localities": "6ac516ae8b85f39eef6527d5dd57f7ba",
+            "media_deletions": "d751713988987e9331980363e24189ce",
+            "media_holds": "d751713988987e9331980363e24189ce",
+            "media_uploads": "d751713988987e9331980363e24189ce",
+            "media_variants": "d751713988987e9331980363e24189ce",
+            "profiles": "d751713988987e9331980363e24189ce",
+            "staff_memberships": "d751713988987e9331980363e24189ce",
+            "users": "d751713988987e9331980363e24189ce"
+          },
+          "functions": "f7f5e20b1677264c9feb0eb694696012",
+          "gate": {
+            "byte_limit": 750000000,
+            "project_ref": "xlixjbcuvlpkdjdysqaw",
+            "uploads_enabled": false
+          },
+          "indexes": "0985afabe91ed0a99d93db8dbfceeac1",
+          "ledger": [
+            "20261223000000",
+            "20261224000000",
+            "20261225000000",
+            "20261225181556",
+            "20261226042054",
+            "20261226125804",
+            "20261227040000",
+            "20261227070000",
+            "20261227070100",
+            "20261227080000"
+          ],
+          "listings": 0,
+          "objects": 0,
+          "policies": "c84fd91d3b7985add81f4e9e5d9ae98c",
+          "private_buckets": true,
+          "reviewer_exists": false,
+          "staff": 0,
+          "users": 0
+        },
+        "functions": [
+          {
+            "slug": "api",
+            "status": "ACTIVE",
+            "version": 4,
+            "updated_at": 1798389627975,
+            "ezbr_sha256": "9aa795e506512c1189264bf21f5df4dc3d9b88f97b1c5860e6ff001b557fb2d6"
+          },
+          {
+            "slug": "media-processor",
+            "status": "ACTIVE",
+            "version": 1,
+            "updated_at": 1798389637285,
+            "ezbr_sha256": "addb8d964f79e947c21ba2c981e5d413f19c196a385525f4b8c96b8fc003c6fc"
+          },
+          {
+            "slug": "retention",
+            "status": "ACTIVE",
+            "version": 2,
+            "updated_at": 1798389630484,
+            "ezbr_sha256": "761276e2a0bba4c08eefe5d10b5fc5199fc50195704e61bedee238237807554c"
+          }
+        ],
+        "signup_disabled": true,
+        "enabled_providers": [],
+        "health": 200,
+        "cors": "https://missingo01.github.io",
+        "audit_count": 352,
+        "audit_manifest_sha256": "4642f34a507929d41ed86d4aa015b49acfa32f017f975bc3e98f6fe40f3e3a29"
+      }
+    },
+    "after": {
+      "staging": {
+        "project_ref": "ggoqxphkqmivoikxolgt",
+        "boundary": {
+          "data": {
+            "cities": "5f76645a6939a31cef22fad56125954e",
+            "enquiries": "d751713988987e9331980363e24189ce",
+            "listing_media": "d751713988987e9331980363e24189ce",
+            "listing_reports": "d751713988987e9331980363e24189ce",
+            "listing_revisions": "d751713988987e9331980363e24189ce",
+            "listings": "3e518e5f42aa039eb528cda6a99a8d34",
+            "localities": "3cf13187eedced8f39afca312822b1db",
+            "media_deletions": "89dd53f974d7005a42e28ffb0c268739",
+            "media_holds": "d751713988987e9331980363e24189ce",
+            "media_uploads": "d751713988987e9331980363e24189ce",
+            "media_variants": "d751713988987e9331980363e24189ce",
+            "profiles": "85b7477550da594caeaf9e8fa3fc79f1",
+            "staff_memberships": "d751713988987e9331980363e24189ce",
+            "users": "5cf03048d38f1467d4700986d0d10b93"
+          },
+          "functions": "a0da2f3fc0b1b35a3065fa529d1c5b6b",
+          "gate": {
+            "byte_limit": 50000000,
+            "project_ref": "ggoqxphkqmivoikxolgt",
+            "uploads_enabled": false
+          },
+          "indexes": "6cf0666dba9eeaed43f01c59b8393c4f",
+          "ledger": [
+            "20261223000000",
+            "20261224000000",
+            "20261225000000",
+            "20261225181556",
+            "20261226042054",
+            "20261226125804",
+            "20261227040000",
+            "20261227070000",
+            "20261227070100",
+            "20261227080000",
+            "20261227180000",
+            "20261228023000",
+            "20261228023500",
+            "20261228040000",
+            "20261228093400",
+            "20261228150000",
+            "20261229043000"
+          ],
+          "listings": 2,
+          "objects": 0,
+          "policies": "c84fd91d3b7985add81f4e9e5d9ae98c",
+          "private_buckets": true,
+          "reviewer_exists": false,
+          "staff": 0,
+          "users": 1
+        },
+        "functions": [
+          {
+            "slug": "api",
+            "status": "ACTIVE",
+            "version": 9,
+            "updated_at": 1798612357474,
+            "ezbr_sha256": "14d77d0b38a1037baf493e3210ad53bb8694420b8694d4e13f216dfbe3c44375"
+          },
+          {
+            "slug": "media-processor",
+            "status": "ACTIVE",
+            "version": 3,
+            "updated_at": 1798473237130,
+            "ezbr_sha256": "6196b7ae76167253cb91036bc5a879641e21c8fe3a6ea9ff421fd92795a5a4e5"
+          },
+          {
+            "slug": "retention",
+            "status": "ACTIVE",
+            "version": 4,
+            "updated_at": 1798473232780,
+            "ezbr_sha256": "bdacccea9f53312d769b8d2b7517dc3c7d9783c1d22c5bc93d7e8f7365414697"
+          }
+        ],
+        "signup_disabled": true,
+        "enabled_providers": [],
+        "health": 200,
+        "cors": "http://localhost:3001",
+        "audit_count": 825,
+        "audit_manifest_sha256": "d1e98d518e9e1c0b742c042c28cf53d4ea578a7049cc89999543b86e873961a1"
+      },
+      "production": {
+        "project_ref": "xlixjbcuvlpkdjdysqaw",
+        "boundary": {
+          "data": {
+            "cities": "1050dfd51922c74ab74d8140387a997c",
+            "enquiries": "d751713988987e9331980363e24189ce",
+            "listing_media": "d751713988987e9331980363e24189ce",
+            "listing_reports": "d751713988987e9331980363e24189ce",
+            "listing_revisions": "d751713988987e9331980363e24189ce",
+            "listings": "d751713988987e9331980363e24189ce",
+            "localities": "6ac516ae8b85f39eef6527d5dd57f7ba",
+            "media_deletions": "d751713988987e9331980363e24189ce",
+            "media_holds": "d751713988987e9331980363e24189ce",
+            "media_uploads": "d751713988987e9331980363e24189ce",
+            "media_variants": "d751713988987e9331980363e24189ce",
+            "profiles": "d751713988987e9331980363e24189ce",
+            "staff_memberships": "d751713988987e9331980363e24189ce",
+            "users": "d751713988987e9331980363e24189ce"
+          },
+          "functions": "f7f5e20b1677264c9feb0eb694696012",
+          "gate": {
+            "byte_limit": 750000000,
+            "project_ref": "xlixjbcuvlpkdjdysqaw",
+            "uploads_enabled": false
+          },
+          "indexes": "0985afabe91ed0a99d93db8dbfceeac1",
+          "ledger": [
+            "20261223000000",
+            "20261224000000",
+            "20261225000000",
+            "20261225181556",
+            "20261226042054",
+            "20261226125804",
+            "20261227040000",
+            "20261227070000",
+            "20261227070100",
+            "20261227080000"
+          ],
+          "listings": 0,
+          "objects": 0,
+          "policies": "c84fd91d3b7985add81f4e9e5d9ae98c",
+          "private_buckets": true,
+          "reviewer_exists": false,
+          "staff": 0,
+          "users": 0
+        },
+        "functions": [
+          {
+            "slug": "api",
+            "status": "ACTIVE",
+            "version": 4,
+            "updated_at": 1798389627975,
+            "ezbr_sha256": "9aa795e506512c1189264bf21f5df4dc3d9b88f97b1c5860e6ff001b557fb2d6"
+          },
+          {
+            "slug": "media-processor",
+            "status": "ACTIVE",
+            "version": 1,
+            "updated_at": 1798389637285,
+            "ezbr_sha256": "addb8d964f79e947c21ba2c981e5d413f19c196a385525f4b8c96b8fc003c6fc"
+          },
+          {
+            "slug": "retention",
+            "status": "ACTIVE",
+            "version": 2,
+            "updated_at": 1798389630484,
+            "ezbr_sha256": "761276e2a0bba4c08eefe5d10b5fc5199fc50195704e61bedee238237807554c"
+          }
+        ],
+        "signup_disabled": true,
+        "enabled_providers": [],
+        "health": 200,
+        "cors": "https://missingo01.github.io",
+        "audit_count": 352,
+        "audit_manifest_sha256": "4642f34a507929d41ed86d4aa015b49acfa32f017f975bc3e98f6fe40f3e3a29"
+      }
+    },
+    "original_data_and_audit_preserved": true,
+    "production_unchanged": true,
+    "synthetic_fixtures_remaining": 0,
+    "real_login_uploads_disabled": true
+  },
+  "protection": {
+    "verified_at_utc": "2026-12-31T08:08:30.388Z",
+    "github-pages": {
+      "required_reviewers": [
+        {
+          "prevent_self_review": false,
+          "reviewers": [
+            {
+              "type": "User",
+              "login": "missingo01",
+              "id": 206388687
+            }
+          ]
+        }
+      ],
+      "branch_policies": [
+        {
+          "name": "main",
+          "type": "branch"
+        }
+      ]
+    },
+    "production": {
+      "required_reviewers": [
+        {
+          "prevent_self_review": false,
+          "reviewers": [
+            {
+              "type": "User",
+              "login": "missingo01",
+              "id": 206388687
+            }
+          ]
+        }
+      ],
+      "branch_policies": [
+        {
+          "name": "main",
+          "type": "branch"
+        }
+      ]
+    },
+    "staging": {
+      "required_reviewers": [],
+      "branch_policies": [
+        {
+          "name": "main",
+          "type": "branch"
+        }
+      ]
+    },
+    "main": {
+      "sha": "230d190d2478aa66371c5cccbfe35f2b4c3ca409",
+      "protected": false
+    },
+    "rulesets": [],
+    "staging_secret_metadata": [
+      {
+        "name": "RETENTION_CRON_SECRET",
+        "updated_at": "2026-12-27T05:38:46Z"
+      },
+      {
+        "name": "SUPABASE_ACCESS_TOKEN",
+        "updated_at": "2026-12-30T06:29:47Z"
+      }
+    ]
+  },
+  "pages": {
+    "run_id": 52929472441,
+    "build": "success",
+    "deploy": "waiting",
+    "pending": [
+      {
+        "current_user_can_approve": true,
+        "environment": "github-pages",
+        "reviewers": [
+          {
+            "login": "missingo01",
+            "type": "User"
+          }
+        ]
+      }
+    ],
+    "approval_submitted": false
+  },
+  "previous_backend_run": [
+    {
+      "conclusion": "success",
+      "created_at": "2026-12-29T12:43:34Z",
+      "event": "workflow_dispatch",
+      "head_sha": "686ee01a768f266285f5d8ef3829a0d5433566f0",
+      "html_url": "https://github.com/missingo01/room-point/actions/runs/52523151012",
+      "id": 52523151012,
+      "name": "Deploy Supabase backend",
+      "status": "completed"
+    }
+  ],
+  "protected_backend_workflow_dispatched": false,
+  "migration_applied": false,
+  "staging_migration_count": 17,
+  "production_migration_count": 10,
+  "credential": {
+    "name": "room-point-staging-stage71-ci-20261231",
+    "project_ref": "ggoqxphkqmivoikxolgt",
+    "duration_hours": 24,
+    "destination": "GitHub staging / SUPABASE_ACCESS_TOKEN",
+    "permissions": {
+      "database": "read_write",
+      "project_metadata": "read_only",
+      "connection_pooling": "read_only"
+    },
+    "excluded": [
+      "production",
+      "edge_functions",
+      "auth_configuration",
+      "secret_management"
+    ],
+    "created": false,
+    "stored": false,
+    "blocking_reason": "Automatic approval review rejected Create token because this exact new scoped database-write credential lacked explicit approval. An action-time approval question is pending."
+  },
+  "prepared_verification": {
+    "new_SQL_function_source_comparisons": 7,
+    "hosted_policy_files": 15,
+    "hosted_policy_assertions": 873,
+    "policy_transactions": "rollback",
+    "executed_on_hosted": false
+  },
+  "real_login_uploads_disabled": true,
+  "production_unchanged": true,
+  "implementation_changed": false,
+  "backup_limitations": "Windows CurrentUser DPAPI exports; account-bound; no full restore, off-site portability, Storage bytes or provider-secret recovery claimed."
+}

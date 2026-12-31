@@ -3,7 +3,7 @@
   "verified_at_utc": "2026-12-31T07:36:29.375Z",
   "source_baseline": "230d190d2478aa66371c5cccbfe35f2b4c3ca409",
   "status": "passed",
-  "scope": "Stage 7.1 implementation and disposable-database acceptance are 100% complete for the approved enquiry-schema, disabled-login/upload scope. Publishing, protected CI and a staging migration-only rollout await an explicit owner decision. No hosted migration, Edge deployment or real-user activation was performed; production remains unchanged.",
+  "scope": "Stage 7.1 implementation/local acceptance and exact-source publication complete. All fourteen push CI jobs passed and staging prebackup was verified. Owner-approved staging rollout is blocked on explicit approval for the exact replacement staging credential; no migration or Edge deployment occurred.",
   "migration": "20261231070000_enquiry_schema.sql",
   "local_migration_count": 18,
   "verification": {
@@ -458,10 +458,17 @@
     }
   ],
   "publication": {
-    "pushed": false,
-    "protected_CI": "pending owner decision",
-    "hosted_staging": "unchanged; candidate migration not applied",
-    "production": "unchanged; migration not applied",
+    "pushed": true,
+    "approved_source_sha": "d5487e9926581a382b8b2f57e70b3c4be54720b2",
+    "github_CI": {
+      "id": 52928854423,
+      "url": "https://github.com/missingo01/room-point/actions/runs/52928854423",
+      "conclusion": "success",
+      "jobs": 14,
+      "attempt": 1
+    },
+    "hosted_staging": "not deployed; exact scoped credential creation awaits approval",
+    "production": "unchanged",
     "backend_Edge": "unchanged",
     "real_login_enabled": false,
     "uploads_enabled": false,
@@ -474,5 +481,6 @@
     "rule_changes": false,
     "network_disabled": true,
     "report_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-  }
+  },
+  "staging_release_evidence": "PHASE_7_STAGE_7_1_STAGING_RELEASE.json"
 }
