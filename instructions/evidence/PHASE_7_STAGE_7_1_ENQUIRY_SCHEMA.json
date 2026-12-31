@@ -1,0 +1,478 @@
+{
+  "stage": "7.1",
+  "verified_at_utc": "2026-12-31T07:36:29.375Z",
+  "source_baseline": "230d190d2478aa66371c5cccbfe35f2b4c3ca409",
+  "status": "passed",
+  "scope": "Stage 7.1 implementation and disposable-database acceptance are 100% complete for the approved enquiry-schema, disabled-login/upload scope. Publishing, protected CI and a staging migration-only rollout await an explicit owner decision. No hosted migration, Edge deployment or real-user activation was performed; production remains unchanged.",
+  "migration": "20261231070000_enquiry_schema.sql",
+  "local_migration_count": 18,
+  "verification": {
+    "fresh_database": "passed",
+    "previous_version_upgrade": "20261229043000 -> 20261231070000 passed",
+    "phase0_upgrade": "20261223000000 -> 20261231070000 passed",
+    "repeat_migrations": "passed on both upgrade baselines",
+    "legacy_sources": "Exact original bodies, missing bodies, reply IDs, owner/student IDs, state, created/updated/closed timestamps, cached responses and initial optimistic versions preserved",
+    "database_lint": "public/private warning-level strict lint passed on all three rehearsals",
+    "measured_query_plans": "passed",
+    "backend_units": 51,
+    "auth_session_units": 11,
+    "pgTAP_RLS_assertions": 873,
+    "new_enquiry_assertions": 89,
+    "disposable_integration_nodes": 166,
+    "new_enquiry_integration_nodes": 3,
+    "local_API_tests": 5,
+    "lint": "passed",
+    "typecheck": "passed",
+    "existing_mock_Pages_artifact": {
+      "required_routes": 12,
+      "boundary_units": 6,
+      "browser_chunks": 41,
+      "files": 298,
+      "private_media_free_documents": 246,
+      "fresh_build_performed": false
+    }
+  },
+  "verified_source": [
+    {
+      "path": "scripts/verify-migrations.ps1",
+      "normalized_sha256": "d0d5dcb96a758dfa77029c0f210c2d2879250ef89f00f11e9219d91bfe11f660"
+    },
+    {
+      "path": "supabase/migrations/20261231070000_enquiry_schema.sql",
+      "normalized_sha256": "51c86897da9fee8b05ce880b7db118e87aa860c8db2a12837939cd88c1b14568"
+    },
+    {
+      "path": "supabase/tests/004_authorization.sql",
+      "normalized_sha256": "fd3bf05eeaa9db863fd2ba19794a04bffbd218ac08ddb9a069542615e77225b4"
+    },
+    {
+      "path": "supabase/tests/015_enquiry_schema.sql",
+      "normalized_sha256": "8e8b8c964fdfe4d754651c854a89817c4213935118651cde13a993154f32aadb"
+    },
+    {
+      "path": "tests/integration/authorization.test.mjs",
+      "normalized_sha256": "3b1741867d990b00380da9a9ad4e49a11b4dcb4a8eff3375daa7b6cde2bbf523"
+    },
+    {
+      "path": "tests/integration/listing-query-plans.sql",
+      "normalized_sha256": "0916154c43f438c852651486d7b692056503a378b16e1035b12f447a9e298dd2"
+    },
+    {
+      "path": "tests/integration/migration-fixture-snapshot.sql",
+      "normalized_sha256": "c036d1f5a3ed3089b7d9c90e712312e92b395da2655ca148751dc3b7fa7e95e1"
+    },
+    {
+      "path": "tests/integration/migration-schema.sql",
+      "normalized_sha256": "f10c601ff64e031012dd733fabf54ff09e857d27ed70d24a13978e2b92c38f93"
+    },
+    {
+      "path": "tests/integration/enquiry-upgrade-fixture.sql",
+      "normalized_sha256": "9841009f3fcd8134ddaf29aef87f4fed9fce167c5a630c8ba25d0e626e2239a0"
+    }
+  ],
+  "hosted_unchanged": {
+    "verified_at_utc": "2026-12-31T07:26:18.433Z",
+    "mode": "read-only comparison; fixture writer never called",
+    "baseline": "230d190d2478aa66371c5cccbfe35f2b4c3ca409",
+    "acceptance": "instructions/evidence/PHASE_6_STAGE_6_4_SHOP_INTEGRATION.json",
+    "status": "passed",
+    "before": {
+      "staging": {
+        "project_ref": "ggoqxphkqmivoikxolgt",
+        "boundary": {
+          "data": {
+            "cities": "5f76645a6939a31cef22fad56125954e",
+            "enquiries": "d751713988987e9331980363e24189ce",
+            "listing_media": "d751713988987e9331980363e24189ce",
+            "listing_reports": "d751713988987e9331980363e24189ce",
+            "listing_revisions": "d751713988987e9331980363e24189ce",
+            "listings": "3e518e5f42aa039eb528cda6a99a8d34",
+            "localities": "3cf13187eedced8f39afca312822b1db",
+            "media_deletions": "89dd53f974d7005a42e28ffb0c268739",
+            "media_holds": "d751713988987e9331980363e24189ce",
+            "media_uploads": "d751713988987e9331980363e24189ce",
+            "media_variants": "d751713988987e9331980363e24189ce",
+            "profiles": "85b7477550da594caeaf9e8fa3fc79f1",
+            "staff_memberships": "d751713988987e9331980363e24189ce",
+            "users": "5cf03048d38f1467d4700986d0d10b93"
+          },
+          "functions": "a0da2f3fc0b1b35a3065fa529d1c5b6b",
+          "gate": {
+            "byte_limit": 50000000,
+            "project_ref": "ggoqxphkqmivoikxolgt",
+            "uploads_enabled": false
+          },
+          "indexes": "6cf0666dba9eeaed43f01c59b8393c4f",
+          "ledger": [
+            "20261223000000",
+            "20261224000000",
+            "20261225000000",
+            "20261225181556",
+            "20261226042054",
+            "20261226125804",
+            "20261227040000",
+            "20261227070000",
+            "20261227070100",
+            "20261227080000",
+            "20261227180000",
+            "20261228023000",
+            "20261228023500",
+            "20261228040000",
+            "20261228093400",
+            "20261228150000",
+            "20261229043000"
+          ],
+          "listings": 2,
+          "objects": 0,
+          "policies": "c84fd91d3b7985add81f4e9e5d9ae98c",
+          "private_buckets": true,
+          "reviewer_exists": false,
+          "staff": 0,
+          "users": 1
+        },
+        "functions": [
+          {
+            "slug": "api",
+            "status": "ACTIVE",
+            "version": 9,
+            "updated_at": 1798612357474,
+            "ezbr_sha256": "14d77d0b38a1037baf493e3210ad53bb8694420b8694d4e13f216dfbe3c44375"
+          },
+          {
+            "slug": "media-processor",
+            "status": "ACTIVE",
+            "version": 3,
+            "updated_at": 1798473237130,
+            "ezbr_sha256": "6196b7ae76167253cb91036bc5a879641e21c8fe3a6ea9ff421fd92795a5a4e5"
+          },
+          {
+            "slug": "retention",
+            "status": "ACTIVE",
+            "version": 4,
+            "updated_at": 1798473232780,
+            "ezbr_sha256": "bdacccea9f53312d769b8d2b7517dc3c7d9783c1d22c5bc93d7e8f7365414697"
+          }
+        ],
+        "signup_disabled": true,
+        "enabled_providers": [],
+        "health": 200,
+        "cors": "http://localhost:3001",
+        "audit_count": 821,
+        "audit_manifest_sha256": "bc6fddefd453a80e77d6bec01231a3715e4ba0a821e7fd7a46553a2a5e66b320"
+      },
+      "production": {
+        "project_ref": "xlixjbcuvlpkdjdysqaw",
+        "boundary": {
+          "data": {
+            "cities": "1050dfd51922c74ab74d8140387a997c",
+            "enquiries": "d751713988987e9331980363e24189ce",
+            "listing_media": "d751713988987e9331980363e24189ce",
+            "listing_reports": "d751713988987e9331980363e24189ce",
+            "listing_revisions": "d751713988987e9331980363e24189ce",
+            "listings": "d751713988987e9331980363e24189ce",
+            "localities": "6ac516ae8b85f39eef6527d5dd57f7ba",
+            "media_deletions": "d751713988987e9331980363e24189ce",
+            "media_holds": "d751713988987e9331980363e24189ce",
+            "media_uploads": "d751713988987e9331980363e24189ce",
+            "media_variants": "d751713988987e9331980363e24189ce",
+            "profiles": "d751713988987e9331980363e24189ce",
+            "staff_memberships": "d751713988987e9331980363e24189ce",
+            "users": "d751713988987e9331980363e24189ce"
+          },
+          "functions": "f7f5e20b1677264c9feb0eb694696012",
+          "gate": {
+            "byte_limit": 750000000,
+            "project_ref": "xlixjbcuvlpkdjdysqaw",
+            "uploads_enabled": false
+          },
+          "indexes": "0985afabe91ed0a99d93db8dbfceeac1",
+          "ledger": [
+            "20261223000000",
+            "20261224000000",
+            "20261225000000",
+            "20261225181556",
+            "20261226042054",
+            "20261226125804",
+            "20261227040000",
+            "20261227070000",
+            "20261227070100",
+            "20261227080000"
+          ],
+          "listings": 0,
+          "objects": 0,
+          "policies": "c84fd91d3b7985add81f4e9e5d9ae98c",
+          "private_buckets": true,
+          "reviewer_exists": false,
+          "staff": 0,
+          "users": 0
+        },
+        "functions": [
+          {
+            "slug": "api",
+            "status": "ACTIVE",
+            "version": 4,
+            "updated_at": 1798389627975,
+            "ezbr_sha256": "9aa795e506512c1189264bf21f5df4dc3d9b88f97b1c5860e6ff001b557fb2d6"
+          },
+          {
+            "slug": "media-processor",
+            "status": "ACTIVE",
+            "version": 1,
+            "updated_at": 1798389637285,
+            "ezbr_sha256": "addb8d964f79e947c21ba2c981e5d413f19c196a385525f4b8c96b8fc003c6fc"
+          },
+          {
+            "slug": "retention",
+            "status": "ACTIVE",
+            "version": 2,
+            "updated_at": 1798389630484,
+            "ezbr_sha256": "761276e2a0bba4c08eefe5d10b5fc5199fc50195704e61bedee238237807554c"
+          }
+        ],
+        "signup_disabled": true,
+        "enabled_providers": [],
+        "health": 200,
+        "cors": "https://missingo01.github.io",
+        "audit_count": 348,
+        "audit_manifest_sha256": "fada70d348f1551b749461fddf7d691b015e1126c5c75a40336a9fc5d4a8110d"
+      }
+    },
+    "after": {
+      "staging": {
+        "project_ref": "ggoqxphkqmivoikxolgt",
+        "boundary": {
+          "data": {
+            "cities": "5f76645a6939a31cef22fad56125954e",
+            "enquiries": "d751713988987e9331980363e24189ce",
+            "listing_media": "d751713988987e9331980363e24189ce",
+            "listing_reports": "d751713988987e9331980363e24189ce",
+            "listing_revisions": "d751713988987e9331980363e24189ce",
+            "listings": "3e518e5f42aa039eb528cda6a99a8d34",
+            "localities": "3cf13187eedced8f39afca312822b1db",
+            "media_deletions": "89dd53f974d7005a42e28ffb0c268739",
+            "media_holds": "d751713988987e9331980363e24189ce",
+            "media_uploads": "d751713988987e9331980363e24189ce",
+            "media_variants": "d751713988987e9331980363e24189ce",
+            "profiles": "85b7477550da594caeaf9e8fa3fc79f1",
+            "staff_memberships": "d751713988987e9331980363e24189ce",
+            "users": "5cf03048d38f1467d4700986d0d10b93"
+          },
+          "functions": "a0da2f3fc0b1b35a3065fa529d1c5b6b",
+          "gate": {
+            "byte_limit": 50000000,
+            "project_ref": "ggoqxphkqmivoikxolgt",
+            "uploads_enabled": false
+          },
+          "indexes": "6cf0666dba9eeaed43f01c59b8393c4f",
+          "ledger": [
+            "20261223000000",
+            "20261224000000",
+            "20261225000000",
+            "20261225181556",
+            "20261226042054",
+            "20261226125804",
+            "20261227040000",
+            "20261227070000",
+            "20261227070100",
+            "20261227080000",
+            "20261227180000",
+            "20261228023000",
+            "20261228023500",
+            "20261228040000",
+            "20261228093400",
+            "20261228150000",
+            "20261229043000"
+          ],
+          "listings": 2,
+          "objects": 0,
+          "policies": "c84fd91d3b7985add81f4e9e5d9ae98c",
+          "private_buckets": true,
+          "reviewer_exists": false,
+          "staff": 0,
+          "users": 1
+        },
+        "functions": [
+          {
+            "slug": "api",
+            "status": "ACTIVE",
+            "version": 9,
+            "updated_at": 1798612357474,
+            "ezbr_sha256": "14d77d0b38a1037baf493e3210ad53bb8694420b8694d4e13f216dfbe3c44375"
+          },
+          {
+            "slug": "media-processor",
+            "status": "ACTIVE",
+            "version": 3,
+            "updated_at": 1798473237130,
+            "ezbr_sha256": "6196b7ae76167253cb91036bc5a879641e21c8fe3a6ea9ff421fd92795a5a4e5"
+          },
+          {
+            "slug": "retention",
+            "status": "ACTIVE",
+            "version": 4,
+            "updated_at": 1798473232780,
+            "ezbr_sha256": "bdacccea9f53312d769b8d2b7517dc3c7d9783c1d22c5bc93d7e8f7365414697"
+          }
+        ],
+        "signup_disabled": true,
+        "enabled_providers": [],
+        "health": 200,
+        "cors": "http://localhost:3001",
+        "audit_count": 821,
+        "audit_manifest_sha256": "bc6fddefd453a80e77d6bec01231a3715e4ba0a821e7fd7a46553a2a5e66b320"
+      },
+      "production": {
+        "project_ref": "xlixjbcuvlpkdjdysqaw",
+        "boundary": {
+          "data": {
+            "cities": "1050dfd51922c74ab74d8140387a997c",
+            "enquiries": "d751713988987e9331980363e24189ce",
+            "listing_media": "d751713988987e9331980363e24189ce",
+            "listing_reports": "d751713988987e9331980363e24189ce",
+            "listing_revisions": "d751713988987e9331980363e24189ce",
+            "listings": "d751713988987e9331980363e24189ce",
+            "localities": "6ac516ae8b85f39eef6527d5dd57f7ba",
+            "media_deletions": "d751713988987e9331980363e24189ce",
+            "media_holds": "d751713988987e9331980363e24189ce",
+            "media_uploads": "d751713988987e9331980363e24189ce",
+            "media_variants": "d751713988987e9331980363e24189ce",
+            "profiles": "d751713988987e9331980363e24189ce",
+            "staff_memberships": "d751713988987e9331980363e24189ce",
+            "users": "d751713988987e9331980363e24189ce"
+          },
+          "functions": "f7f5e20b1677264c9feb0eb694696012",
+          "gate": {
+            "byte_limit": 750000000,
+            "project_ref": "xlixjbcuvlpkdjdysqaw",
+            "uploads_enabled": false
+          },
+          "indexes": "0985afabe91ed0a99d93db8dbfceeac1",
+          "ledger": [
+            "20261223000000",
+            "20261224000000",
+            "20261225000000",
+            "20261225181556",
+            "20261226042054",
+            "20261226125804",
+            "20261227040000",
+            "20261227070000",
+            "20261227070100",
+            "20261227080000"
+          ],
+          "listings": 0,
+          "objects": 0,
+          "policies": "c84fd91d3b7985add81f4e9e5d9ae98c",
+          "private_buckets": true,
+          "reviewer_exists": false,
+          "staff": 0,
+          "users": 0
+        },
+        "functions": [
+          {
+            "slug": "api",
+            "status": "ACTIVE",
+            "version": 4,
+            "updated_at": 1798389627975,
+            "ezbr_sha256": "9aa795e506512c1189264bf21f5df4dc3d9b88f97b1c5860e6ff001b557fb2d6"
+          },
+          {
+            "slug": "media-processor",
+            "status": "ACTIVE",
+            "version": 1,
+            "updated_at": 1798389637285,
+            "ezbr_sha256": "addb8d964f79e947c21ba2c981e5d413f19c196a385525f4b8c96b8fc003c6fc"
+          },
+          {
+            "slug": "retention",
+            "status": "ACTIVE",
+            "version": 2,
+            "updated_at": 1798389630484,
+            "ezbr_sha256": "761276e2a0bba4c08eefe5d10b5fc5199fc50195704e61bedee238237807554c"
+          }
+        ],
+        "signup_disabled": true,
+        "enabled_providers": [],
+        "health": 200,
+        "cors": "https://missingo01.github.io",
+        "audit_count": 348,
+        "audit_manifest_sha256": "fada70d348f1551b749461fddf7d691b015e1126c5c75a40336a9fc5d4a8110d"
+      }
+    },
+    "original_data_and_audit_preserved": true,
+    "production_unchanged": true,
+    "synthetic_fixtures_remaining": 0,
+    "real_login_uploads_disabled": true
+  },
+  "corrections": [
+    "Corrected a CASE-expression syntax error in the unpublished forward migration before accepting any rehearsal. The initial failed disposable migration was cleaned up and its log is retained.",
+    "Preserved the initial successful 870-assertion rehearsal as preliminary evidence; final coverage adds immediate-constraint creation/redaction, closure timestamps and retained-key reuse assertions.",
+    "Alphabetical AFTER-trigger ordering now appends/clears compatibility mirrors before immediate history checks. The final 873-assertion suite explicitly exercises SET CONSTRAINTS ALL IMMEDIATE.",
+    "Added closure/activity consistency for SQL-inserted closed threads and reran the final frozen source. Earlier successful rehearsal logs are not treated as proof of that final revision.",
+    "The query-plan fixture uses approved revisions for new enquiries and analyzes thread/message statistics before bulk deferred-history validation. Original index/query-plan assertions remain."
+  ],
+  "raw_logs": [
+    {
+      "path": "test-results/stage7-1/migrations-final.log",
+      "bytes": 17385,
+      "sha256": "7f8e3b4e81d7cbe076fcbcf358968782f3f67cc106aafdef0161f6dae67fc37f"
+    },
+    {
+      "path": "test-results/stage7-1/authorization-final.log",
+      "bytes": 39260,
+      "sha256": "ff0f44f719754e36c18aeb399b306d60939bab82558e250ea9bd0dcc573c22c1"
+    },
+    {
+      "path": "test-results/stage7-1/lint.log",
+      "bytes": 41,
+      "sha256": "90298be68327a25f0de6913d9c3ccff7bd9731e9df4d70332ba2581afcff4e4f"
+    },
+    {
+      "path": "test-results/stage7-1/typecheck.log",
+      "bytes": 50,
+      "sha256": "6e94bb53f8160e957295872988a939c06774fb952864a1ce499b174475308b92"
+    },
+    {
+      "path": "test-results/stage7-1/pages.log",
+      "bytes": 1269,
+      "sha256": "7fbc12ff5a99ccfdc3783c36a4ed8e398f919c8a3f42ff20a661a8e3d6571d04"
+    },
+    {
+      "path": "test-results/stage7-1/hosted-unchanged.log",
+      "bytes": 180,
+      "sha256": "2ef1b41d3ac00d913ac59ea6f7be03731f518b360c36f91f26084afce0d1ce43"
+    },
+    {
+      "path": "test-results/stage7-1/migrations-initial.log",
+      "bytes": 3852,
+      "sha256": "d520f6c8964c51deb6a19ef4f3293a13492731543dcfd3d5a9c4369c425c40fb"
+    },
+    {
+      "path": "test-results/stage7-1/migrations-preliminary.log",
+      "bytes": 17386,
+      "sha256": "bf0f5088efaf8ac5d81ddcdde3da9a90a5f728c986d7ef66034b6a91677a3b84"
+    },
+    {
+      "path": "test-results/stage7-1/authorization-preliminary.log",
+      "bytes": 39782,
+      "sha256": "4cd48ffde662e06f3b2cb44103149b0042a321971b07201b5a5355329391221f"
+    }
+  ],
+  "publication": {
+    "pushed": false,
+    "protected_CI": "pending owner decision",
+    "hosted_staging": "unchanged; candidate migration not applied",
+    "production": "unchanged; migration not applied",
+    "backend_Edge": "unchanged",
+    "real_login_enabled": false,
+    "uploads_enabled": false,
+    "normal_Pages_mode": "mock"
+  },
+  "source_secret_scan": {
+    "engine": "gitleaks",
+    "version": "8.30.0",
+    "findings": 0,
+    "rule_changes": false,
+    "network_disabled": true,
+    "report_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+  }
+}

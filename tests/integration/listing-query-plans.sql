@@ -50,12 +50,15 @@ insert into public.listing_revisions(listing_id,submitted_by,payload,status,crea
 select id,owner_id,'{}','pending_review',created_at from public.listings where slug like 'phase3-plan-%';
 insert into public.enquiries(listing_id,student_id,owner_id,message,created_at)
 select id,md5('phase3-plan-owner:64')::uuid,owner_id,'Synthetic query-plan enquiry',created_at
-from public.listings where slug like 'phase3-plan-%';
+from public.listings where slug like 'phase3-plan-%' and published_revision_id is not null;
 insert into public.listing_reports(listing_id,reporter_id,category,status,created_at)
 select id,md5('phase3-plan-owner:64')::uuid,'other_concern',case when category='pg' then 'resolved' else 'open' end,created_at
 from public.listings where slug like 'phase3-plan-%';
 insert into public.audit_events(action,target_type,target_id,created_at)
 select 'listing.synthetic_plan','listing',id,created_at from public.listings where slug like 'phase3-plan-%';
+-- Bulk fixture inserts need current thread/message statistics before queued
+-- history checks; otherwise empty-table estimates distort this large rehearsal.
+analyze public.enquiries; analyze public.enquiry_messages;
 set constraints all immediate;
 analyze public.listings; analyze public.listing_revisions; analyze public.listing_media;
 analyze public.enquiries; analyze public.listing_reports; analyze public.audit_events;

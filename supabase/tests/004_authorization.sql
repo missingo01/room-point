@@ -30,6 +30,9 @@ insert into public.listing_media(id, listing_id, revision_id, uploaded_by, stora
  ('e1244000-0000-4000-8000-000000000002', 'e1241000-0000-4000-8000-000000000001', 'e1242000-0000-4000-8000-000000000004', 'e1240000-0000-4000-8000-000000000001', 'authz/pending.jpg', 'image/jpeg', 10, true);
 -- Cross-listing media is prevented by the new composite FK (tested in 006).
 insert into storage.objects(bucket_id, name, owner_id) values ('listing-media', 'authz/approved.jpg', 'e1240000-0000-4000-8000-000000000001');
+-- New enquiries capture an already approved revision at creation time.
+select pg_temp.publish_fixture('e1241000-0000-4000-8000-000000000001',null,'e1244000-0000-4000-8000-000000000001');
+select pg_temp.publish_fixture(id) from public.listings where slug in ('authz-unavailable','authz-public-b');
 insert into public.enquiries(id, listing_id, student_id, owner_id, message, state) values
  ('e1243000-0000-4000-8000-000000000001', 'e1241000-0000-4000-8000-000000000001', 'e1240000-0000-4000-8000-000000000003', 'e1240000-0000-4000-8000-000000000001', 'Synthetic private message A', 'open'),
  ('e1243000-0000-4000-8000-000000000002', 'e1241000-0000-4000-8000-000000000001', 'e1240000-0000-4000-8000-000000000004', 'e1240000-0000-4000-8000-000000000001', 'Synthetic private message B', 'closed'),
@@ -39,8 +42,6 @@ do $$begin
  perform private.grant_staff_membership('e1240000-0000-4000-8000-000000000005', 'moderator', null, 'Synthetic reviewer test', 'TEST-AUTHZ-MOD');
 end$$;
 
-select pg_temp.publish_fixture('e1241000-0000-4000-8000-000000000001',null,'e1244000-0000-4000-8000-000000000001');
-select pg_temp.publish_fixture(id) from public.listings where slug in ('authz-unavailable','authz-public-b');
 set constraints all immediate;
 set constraints all deferred;
 set local role anon;

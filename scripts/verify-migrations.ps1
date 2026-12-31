@@ -134,6 +134,9 @@ select current_setting('server_version') || '|' || (
       Invoke-DatabaseSql $container $fixtureSql | Out-Null
       Invoke-DatabaseSql $container $profileStaffFixture | Out-Null
       Invoke-DatabaseSql $container $authorizationFixture | Out-Null
+      if ($Baseline -clt '20261231070000') {
+        Invoke-DatabaseSql $container (Get-Content -LiteralPath (Join-Path $root 'tests/integration/enquiry-upgrade-fixture.sql') -Raw) | Out-Null
+      }
       if ($Baseline -clt '20261228023500') {
         Invoke-DatabaseSql $container @'
 insert into public.listing_reports(id,listing_id,reporter_id,category,explanation)

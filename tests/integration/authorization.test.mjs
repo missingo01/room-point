@@ -255,6 +255,25 @@ commit;`);
       assert.deepEqual(row.data, { student_id: accounts.studentA.id, owner_id: accounts.ownerA.id });
     });
 
+    let enquiryRevision;
+    await t.test("Stage 7.1 captures the approved revision, creation key and independent initial message", async () => {
+      const thread = await admin.from("enquiries").select("id,published_revision_id,revision_snapshot_status,status,state,last_activity_at,created_at,idempotency_key").eq("id", enquiry).single();
+      assert.equal(thread.error, null);
+      const projection = await admin.from("listings").select("published_revision_id").eq("id", listing).single();
+      assert.equal(projection.error, null);
+      enquiryRevision = thread.data.published_revision_id;
+      assert.equal(enquiryRevision, projection.data.published_revision_id);
+      assert.equal(thread.data.revision_snapshot_status, "captured");
+      assert.equal(thread.data.status, "open");
+      assert.equal(thread.data.state, thread.data.status);
+      assert.equal(thread.data.last_activity_at, thread.data.created_at);
+      assert.equal(thread.data.idempotency_key, idem);
+      const ledger = await accounts.studentA.sdk.from("enquiry_messages").select("id,sender_id,sender_role,body,message_type,redaction_status,created_at").eq("enquiry_id", enquiry);
+      assert.equal(ledger.error, null);
+      assert.deepEqual(ledger.data, [{ id: enquiry, sender_id: accounts.studentA.id, sender_role: "student", body: message,
+        message_type: "initial", redaction_status: "visible", created_at: thread.data.created_at }]);
+    });
+
     await t.test("only participants can read enquiry text, including through the direct Data API", async () => {
       assert.equal((await request("studentA", `me/enquiries/${enquiry}`)).status, 200);
       assert.equal((await request("ownerA", `me/enquiries/${enquiry}`)).status, 200);
@@ -263,6 +282,18 @@ commit;`);
         const direct = await accounts[name].sdk.from("enquiries").select("id,message").eq("id", enquiry);
         assert.equal(direct.error, null);
         assert.deepEqual(direct.data, []);
+        const messages = await accounts[name].sdk.from("enquiry_messages").select("id,body").eq("enquiry_id", enquiry);
+        assert.equal(messages.error, null);
+        assert.deepEqual(messages.data, [], "Staff and unrelated accounts receive no message override.");
+      }
+    });
+
+    await t.test("Stage 7.1 API credentials cannot insert or overwrite private message history", async () => {
+      for (const client of [admin, accounts.studentA.sdk, accounts.ownerA.sdk]) {
+        assert.equal((await client.from("enquiry_messages").insert({ enquiry_id: enquiry, sender_id: accounts.studentB.id,
+          sender_role: "student", message_type: "initial", body: "Forged ledger body" })).error?.code, "42501");
+        assert.equal((await client.from("enquiry_messages").update({ body: "Overwrite" }).eq("enquiry_id", enquiry)).error?.code, "42501");
+        assert.equal((await client.from("enquiry_messages").delete().eq("enquiry_id", enquiry)).error?.code, "42501");
       }
     });
 
@@ -286,12 +317,31 @@ commit;`);
       assert.deepEqual(after.data, before.data, "Rejected participant/role forgeries must not mutate state or version.");
       assert.equal((await request("ownerA", `owner/enquiries/${enquiry}/reply`, "POST", { message })).status, 400);
       assert.equal((await request("ownerA", `owner/enquiries/${enquiry}/reply`, "POST", { message, expected_version: 999 })).status, 409);
-      const reply = await request("ownerA", `owner/enquiries/${enquiry}/reply`, "POST", { message, owner_id: accounts.ownerB.id }, { "If-Match": '"1"' });
+      const reply = await request("ownerA", `owner/enquiries/${enquiry}/reply`, "POST", { message: "Synthetic owner reply.", owner_id: accounts.ownerB.id }, { "If-Match": '"1"' });
       assert.equal(reply.status, 201);
       assert.equal(reply.payload.data.version, 2);
       assert.equal((await request("studentA", `me/enquiries/${enquiry}/close`, "POST", { expected_version: 1 })).status, 409);
       assert.equal((await request("studentA", `me/enquiries/${enquiry}/close`, "POST", { expected_version: 2 })).status, 200);
       assert.equal((await request("ownerA", `owner/enquiries/${enquiry}/reply`, "POST", { message, expected_version: 3 })).status, 409);
+    });
+
+    await t.test("Stage 7.1 reply/close history keeps the original revision and both immutable bodies", async () => {
+      const thread = await admin.from("enquiries").select("published_revision_id,status,state,message,last_activity_at,closed_at,version").eq("id", enquiry).single();
+      assert.equal(thread.error, null);
+      assert.equal(thread.data.published_revision_id, enquiryRevision);
+      assert.equal(thread.data.status, "closed");
+      assert.equal(thread.data.state, "closed");
+      assert.equal(thread.data.version, 3);
+      assert.equal(thread.data.message, message);
+      assert.ok(Date.parse(thread.data.last_activity_at) >= Date.parse(thread.data.closed_at));
+      for (const name of ["studentA", "ownerA"]) {
+        const ledger = await accounts[name].sdk.from("enquiry_messages").select("sender_id,sender_role,body,message_type").eq("enquiry_id", enquiry).order("message_type");
+        assert.equal(ledger.error, null);
+        assert.deepEqual(ledger.data, [
+          { sender_id: accounts.studentA.id, sender_role: "student", body: message, message_type: "initial" },
+          { sender_id: accounts.ownerA.id, sender_role: "owner", body: "Synthetic owner reply.", message_type: "owner_reply" },
+        ]);
+      }
     });
 
     await t.test("a real reply/close race has exactly one winner and no overwritten transition", async () => {

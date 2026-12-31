@@ -1,5 +1,26 @@
 do $$
 begin
+  if to_regclass('public.enquiry_messages') is null or
+     not exists(select 1 from pg_class where oid='public.enquiry_messages'::regclass and relrowsecurity) or
+     exists(select 1 from unnest(array['anon','authenticated','service_role']) actor
+      where has_table_privilege(actor,'public.enquiry_messages','INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')) or
+     not has_table_privilege('authenticated','public.enquiry_messages','SELECT') or
+     has_table_privilege('anon','public.enquiry_messages','SELECT') or
+     not exists(select 1 from pg_constraint where conrelid='public.enquiries'::regclass and conname='enquiries_revision_listing_fk' and convalidated) or
+     not exists(select 1 from information_schema.columns where table_schema='public' and table_name='enquiries' and column_name='status' and is_generated='ALWAYS') then
+    raise exception 'Stage 7.1 enquiry history, provenance, generated status or private grant boundary missing';
+  end if;
+  if exists(select 1 from public.enquiries where id::text like 'e1719100-%') then
+    if (select count(*) from public.enquiry_messages where enquiry_id::text like 'e1719100-%')<>6 or
+       exists(select 1 from public.enquiries where id::text like 'e1719100-%'
+        and (revision_snapshot_status<>'legacy_unknown' or published_revision_id is not null or version<>1
+         or updated_at<>'2026-01-04T00:00:00Z'::timestamptz or last_activity_at<>'2026-01-04T00:00:00Z'::timestamptz)) or
+       (select count(*) from public.enquiry_messages where enquiry_id::text like 'e1719100-%' and redaction_status='legacy_missing')<>2 or
+       (select idempotency_key from public.enquiries where id='e1719100-0000-4000-8000-000000000001') is distinct from 'stage71-upgrade-key' or
+       exists(select 1 from public.enquiries where id::text like 'e1719100-%' and id<>'e1719100-0000-4000-8000-000000000001' and idempotency_key is not null) then
+      raise exception 'Legacy enquiry upgrade fabricated provenance/content/key or changed versions/timestamps';
+    end if;
+  end if;
   if exists(select 1 from unnest(array[
     'public.discover_listings(integer,text,text,uuid,uuid,integer,integer,text,text,timestamptz,integer,uuid,text,text)',
     'public.listing_filter_options(text,uuid,text,integer,text,uuid)']) signature
@@ -171,6 +192,8 @@ begin
       ('listings_public_idx', false), ('listings_owner_idx', false),
       ('listing_revisions_queue_idx', false), ('listing_media_listing_idx', false),
       ('enquiries_student_idx', false), ('enquiries_owner_idx', false),
+      ('enquiries_creation_key_idx', true), ('enquiries_student_activity_idx', false),
+      ('enquiries_owner_activity_idx', false), ('enquiry_messages_thread_order_idx', false),
       ('listing_reports_queue_idx', false), ('audit_events_entity_history_idx', false),
       ('audit_events_history_idx', false), ('audit_events_request_idx', false), ('listings_owner_slug_idx', true),
       ('listings_discovery_recent_idx', false), ('listings_discovery_rent_idx', false),
