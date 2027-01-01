@@ -1,6 +1,14 @@
 # Room Point Execution Flow
 
-### Preview, notices and recovery candidate — local acceptance, not hosted activation
+### Current accepted prelaunch flow — `ff8362e`
+
+Explicit owner publication/custody approval → main `ff8362e` → fifteen green push CI jobs → independent Pages artifact inspection → owner-reviewed Pages run `53149026314` → all 316 served hashes match → live synthetic preview/reset/mobile/notices/closed-login checks. `/admin` while login is disabled and `/admin/preview` use only fictional reducer state; production staff endpoints/RLS remain protected. Backend stays `d4de616`.
+
+Exact-source CI verification → required main-only `production-backup` owner review → scoped 90-day token + public recipient → stable read-only export/encryption → first seven-day off-site artifact `53149064942` → independent download/manifest/hash verification → recovery dispatch of that exact run → existing production owner review releases only the recovery identity → no-network empty Docker target → all 60 covered tables/23 migrations/sequences/security/grants match → container/volumes removed → redacted hosted receipt `53149564481`. Private identity remains out of the backup artifact; local encrypted custody is retained. Each daily trigger still waits for owner review, and no natural scheduled daily run is claimed yet.
+
+Manual labelled monitor rehearsal `53149068334` → four successful public probes → redacted public issue #2 assigned to owner → verify bot/assignment/body → close synthetic rehearsal. This proves the GitHub issue channel, not SMTP receipt. Final read-only production HTTP/aggregate checks retain disabled Auth/uploads, private buckets/RLS and zero real accounts/listings/objects. [Accepted evidence](instructions/evidence/PRELAUNCH_PROTECTED_RELEASE.json) supersedes the initial local/pending checkpoints below.
+
+### Initial preview/notice/recovery candidate — historical local acceptance
 
 `/admin` → `AdminUnavailable` → real-backend **and** explicitly enabled login selects existing protected `ApiAdmin`; otherwise selects isolated `AdminPreview`. `/admin/preview` → `AdminPreview` independently. `createPreviewState` creates non-UUID fictional records → `previewReducer` permits only bounded sample changes → React renders labelled simulation feedback → reset/reload discards it. No network, provider SDK, identity or Web Storage capability is imported by the preview. Production API/RLS staff authorization is untouched. Static Pages staging/production acceptance injects a forged legacy browser role, simulates changes, reloads and verifies zero Supabase requests.
 
@@ -12,7 +20,7 @@ Manual recovery → green main controls → same-repository successful backup-ru
 
 Public monitor or backup failure → fixed repository/workflow validation → redacted public issue assigned to the owner → sanitized receipt. Explicit notification rehearsal uses a separate title and states there is no outage. No SMTP delivery is inferred. Identity/token custody, SMTP, real staff and onboarding approval remain separately recorded operator decisions. See [backup runbook](docs/runbooks/offsite-backups.md).
 
-### Current Pages release and admin-preview follow-up
+### Initial production API Pages and preview follow-up — historical checkpoint
 
 Owner approval for exact `6613e5f` → fifteen green push CI jobs → production API-mode static artifact / real-login build gate false → artifact secret/private-media checks → required `github-pages` owner review → successful run `53120766638` → all 302 live served-file hashes equal the approved artifact → live home/filter/shop/not-found/account/upload/mobile checks. Public views call the absolute production API with the `/room-point` static route prefix. No Next.js server runtime or privileged key is shipped. Backend stays at `d4de616` and its accepted 23-migration/Edge source.
 

@@ -1,6 +1,6 @@
 # Encrypted off-site backup and recovery
 
-Status, 1 January 2027: export and isolated recovery tooling passed against the closed-gate production database. The GitHub destination, protected key custody, dedicated credential and scheduled workflow have **not** been activated. A local encrypted export is not evidence of off-site custody or scheduled recovery.
+Status, 1 January 2027: **protected activation and first off-site/hosted recovery acceptance passed at `ff8362e`**. Backup run `53149064942` created five age-encrypted files (827494 ciphertext bytes, zero objects); independent download/hash validation passed. Owner-approved recovery run `53149564481` matched all 60 covered tables/23 migrations, sequence positions and compared function/RLS/owner/table/column grants at 14:10:08 UTC. Main-only owner-reviewed `production-backup` custody, separate protected production recovery key and local DPAPI identity copy are verified. The 90-day project-only token expires 1 April 2027 and must be rotated beforehand. [Sanitized release evidence](../../instructions/evidence/PRELAUNCH_PROTECTED_RELEASE.json).
 
 ## Destination and cost boundary
 
@@ -10,10 +10,10 @@ The repository is public: [people with repository read access can download artif
 
 This is a separate provider from Supabase, but it shares the GitHub release account. It does not protect against loss of both GitHub custody and the only local recovery identity. Keep an independently recoverable operator copy before onboarding real users.
 
-## Protected configuration requiring explicit owner approval
+## Protected configuration — owner-approved and activated; retain for recreation
 
 1. Create environment `production-backup`, main-only, with `missingo01` as required reviewer. Preserve existing production release protections.
-2. Create a dedicated production-project-only Supabase token for `xlixjbcuvlpkdjdysqaw`, proposed lifetime 90 days, with Database read/write and project metadata/connection-pooling read-only. CLI JIT dump access requires Database write scope even though this exporter makes only read-only SQL queries. Do not grant Edge Functions, Auth configuration, secret-management or staging access. Store only as `production-backup/SUPABASE_ACCESS_TOKEN` and record expiry/rotation. Do not copy a broader operator token into CI.
+2. Create a dedicated production-project-only Supabase token for `xlixjbcuvlpkdjdysqaw`, owner-approved lifetime 90 days, with Database read/write and project metadata/connection-pooling read-only. CLI JIT dump access requires Database write scope even though this exporter makes only read-only SQL queries. Do not grant Edge Functions, Auth configuration, secret-management or staging access. Store only as `production-backup/SUPABASE_ACCESS_TOKEN` and record expiry/rotation. Do not copy a broader operator token into CI.
 3. Set `production-backup/ROOM_POINT_BACKUP_AGE_RECIPIENT` to the reviewed public recipient. The current private identity is DPAPI-encrypted under the Windows operator account outside the repository. Its exact local location is in ignored operator metadata, not this document.
 4. Store the reviewed private identity as **existing protected production environment** secret `BACKUP_AGE_IDENTITY`, solely for owner-approved isolated recovery. Never place it in `production-backup` or repository-wide variables/secrets. This is new recovery-key custody and needs explicit approval before storage. The local DPAPI copy must remain available to the operator.
 5. If private Storage objects exist, configure protected `ROOM_POINT_STORAGE_BACKUP_KEY` with the minimum provider-supported read capability. Current production has zero objects. The exporter refuses to complete an export with objects but no credential; opening uploads before arranging Storage custody is prohibited.
@@ -42,7 +42,7 @@ Private object bytes, if present, are decrypted only inside the disposable conta
 
 On 1 January 2027 at 13:40:00 UTC, a fresh encrypted production export restored successfully into a new isolated container: **60 tables, all 23 application migrations, all sequence positions and compared function/RLS/owner/table/column grants matched**. Production had zero Storage objects, all zero recovered. No plaintext export was written to disk; source fingerprints were stable. Container cleanup completed. Sanitized committed release evidence records the result; private artifacts and identity remain outside Git.
 
-This proves current logical recovery with the provider-compatible image. A GitHub-hosted off-site download and recovery still needs activation and a successful protected run. SMTP/email delivery, real staff identities and final onboarding remain owner-deferred launch gates.
+The subsequent GitHub-hosted off-site recovery passed using the separately protected identity and downloaded artifact, as recorded above. The workflow is active at 02:07 UTC; the first natural scheduled trigger is due 2 January and has not yet been observed. Every backup still requires owner review, so unattended automation is not claimed. SMTP/email delivery, real staff identities and final onboarding remain owner-held launch gates.
 
 ## Notifications and failure response
 

@@ -1,5 +1,9 @@
 # Full-stack completion record
 
+**Accepted prelaunch follow-up — 1 January 2027:** Owner-approved `ff8362e` is published and live in production API mode. [Push CI 53148488350](https://github.com/missingo01/room-point/actions/runs/53148488350) passed **15/15 jobs**; [protected Pages 53149026314](https://github.com/missingo01/room-point/actions/runs/53149026314) deployed the independently verified artifact, with **316/316 live file hashes** matching. Public `/admin` and `/admin/preview` use only fictional memory state; real production admin authorization is retained. The privacy/use notices and seven live UI checks passed. [Protected backup 53149064942](https://github.com/missingo01/room-point/actions/runs/53149064942) created the first encrypted off-site artifact; independent download/hash verification passed. [Owner-approved hosted recovery 53149564481](https://github.com/missingo01/room-point/actions/runs/53149564481) recovered **60 tables/23 migrations**, sequence positions and compared function/RLS/owner/table/column grants in an isolated no-network container. The owner-assigned public notification rehearsal passed and was closed. Real login/signup/providers/uploads remain disabled, backend `d4de616` is unchanged and SMTP is owner-deferred. [Full sanitized release evidence](evidence/PRELAUNCH_PROTECTED_RELEASE.json).
+
+**Current remaining launch controls:** SMTP is explicitly deferred to the owner; real accounts/uploads stay closed. Real staff/private support, account-data notices/retention choices and responsible-operator onboarding approval remain required before a real pilot. Current backup custody/recovery works for the closed-gate zero-object database; a busy writable service needs a shared-snapshot/capacity review and real-photo provider reimport acceptance. Daily backups at 02:07 UTC require owner review; first natural scheduled run is not yet observed. No new backend release is necessary.
+
 ## Active scope
 
 Owner request: independently recheck completed stages, finish the remaining backend and frontend integration, and exclude Google login. Email/password uses the existing Supabase adapter. This record distinguishes implementation, local acceptance, hosted acceptance, and launch approval; none implies the others.
@@ -15,7 +19,7 @@ Owner request: independently recheck completed stages, finish the remaining back
 - Approved 24-hour staging-only Database read/write token created and encrypted directly for GitHub staging. Secret metadata updated `2026-12-31T08:37:56Z`; no plaintext token written or logged. It has no Edge deployment, production or Auth-configuration access.
 - Refreshed staging export `20261231T083708752Z`: three encrypted files independently checked by size/hash and in-memory DPAPI decryption. This is account-bound export verification, not a complete restore rehearsal.
 
-## Current acceptance and release boundary
+## Earlier Pages/backend checkpoint — superseded by current follow-up above
 
 **Pages update:** Exact owner-approved `6613e5f` is now deployed in production API mode through [protected run 53120766638](https://github.com/missingo01/room-point/actions/runs/53120766638). All 302 live served files match its artifact and eight live UI cases passed. Backend deployment is already complete at `d4de616`. Login/signup/providers/uploads remain disabled. The owner explicitly deferred SMTP and approved an isolated no-login admin preview that preserves backend staff authorization; that preview is a separately tested local follow-up, not part of the already-deployed `6613e5f` artifact. Free off-site backup/recovery setup is in progress; no unverified custody, automation or pilot approval is claimed.
 
@@ -36,7 +40,7 @@ Full application implementation, staging acceptance and the approved full produc
 
 The original repository plan numbers some foundation/media/static stages differently from the owner's expanded checklist. The table maps product capabilities without renumbering historical release records. Endpoint/session/authorization details are in [the integration contract](../docs/architecture/full-stack-integration.md).
 
-## Verified local preview and operations follow-up — 1 January 2027
+## Initial local preview and operations acceptance — historical, 1 January 2027
 
 This candidate adds the owner-requested no-login synthetic admin preview, factual prelaunch privacy/use notices, real-mode About/Contact copy, encrypted off-site/recovery workflows and redacted owner-assigned public issue alerts. No database migration, Edge redeployment, Auth activation or upload activation is included. `/admin` selects the existing authenticated workspace again only when real login is explicitly enabled; `/admin/preview` remains an isolated fictional demonstration. Production staff authorization/RLS is unchanged.
 
@@ -131,8 +135,8 @@ The subsequent accepted Pages release is recorded in [PAGES_PRODUCTION_RELEASE.j
 ## Remaining release and launch controls
 
 1. Approved full production backend rollout is complete and verified. No backend redeployment is needed for these notes.
-2. Pages promotion at exact `6613e5f` is approved, deployed and independently verified. The synthetic admin preview, prelaunch notices and backup/notification workflow are a separate local follow-up and require publication/protected activation before appearing live.
-3. Google is excluded. Public onboarding and uploads remain closed pending custom SMTP, live off-site backup custody/automation, real staff/policy/support readiness and responsible-operator onboarding approval. None of those controls was silently bypassed.
+2. Pages production API mode at `6613e5f` and the separately approved synthetic preview/notices/backup follow-up at `ff8362e` are deployed and verified. The first off-site artifact, hosted isolated recovery and owner notification rehearsal passed through protected workflows.
+3. Google is excluded and SMTP is explicitly owner-deferred. Public onboarding/uploads remain closed pending SMTP, real staff/private support, account-data policy/operator approval and writable-service backup/Storage readiness. Current off-site custody and isolated hosted recovery are complete for the closed-gate database; daily backup runs still require owner review. None of the deferred launch controls was bypassed.
 
 Parallel agents were authorized but could not start because the workspace reported exhausted agent credits; work continued directly.
 

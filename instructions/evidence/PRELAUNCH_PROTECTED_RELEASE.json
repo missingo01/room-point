@@ -1,0 +1,546 @@
+{
+  "format": "room-point-prelaunch-protected-release-v1",
+  "recorded_at": "2027-01-01T14:12:27.443Z",
+  "status": "accepted_for_approved_prelaunch_scope",
+  "source_sha": "ff8362e328327a098516a8a0304f5e4012007b4c",
+  "unchanged_backend_payload": "d4de616c2f0a9055e458f7f6f2afa89594392ee9",
+  "CI": {
+    "id": 53148488350,
+    "conclusion": "success",
+    "jobs": [
+      {
+        "name": "Frontend production build",
+        "conclusion": "success"
+      },
+      {
+        "name": "Fresh and upgrade database migrations",
+        "conclusion": "success"
+      },
+      {
+        "name": "Frontend Pages build",
+        "conclusion": "success"
+      },
+      {
+        "name": "Row-level security tests",
+        "conclusion": "success"
+      },
+      {
+        "name": "Frontend type-check",
+        "conclusion": "success"
+      },
+      {
+        "name": "Dependency advisory scan",
+        "conclusion": "success"
+      },
+      {
+        "name": "Media security acceptance",
+        "conclusion": "success"
+      },
+      {
+        "name": "Frontend lint",
+        "conclusion": "success"
+      },
+      {
+        "name": "Local API integration tests",
+        "conclusion": "success"
+      },
+      {
+        "name": "Source secret scan",
+        "conclusion": "success"
+      },
+      {
+        "name": "Authenticated Pages and recovery acceptance",
+        "conclusion": "success"
+      },
+      {
+        "name": "Backend unit tests",
+        "conclusion": "success"
+      },
+      {
+        "name": "Disabled Auth and disposable provider tests",
+        "conclusion": "success"
+      },
+      {
+        "name": "Browser acceptance tests",
+        "conclusion": "success"
+      },
+      {
+        "name": "Media normalization and byte-policy tests",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "Pages": {
+    "id": 53149026314,
+    "url": "https://github.com/missingo01/room-point/actions/runs/53149026314",
+    "conclusion": "success",
+    "jobs": [
+      {
+        "name": "build",
+        "conclusion": "success"
+      },
+      {
+        "name": "deploy",
+        "conclusion": "success"
+      }
+    ],
+    "reviews": [
+      {
+        "state": "approved",
+        "user": "missingo01",
+        "environments": [
+          "github-pages"
+        ]
+      }
+    ],
+    "artifact": {
+      "id": 18404953120,
+      "zip_digest": "sha256:23efb0d071db6e8bcd5d6ada6c2a37c2208e0e72fcda862e8f91cc14c5e06d56",
+      "tar_sha256": "3e5012a83a5a2d9a7f2367bc8444466f1cdb88e9faa6eca6a840ee5856eefe2a",
+      "files": 316,
+      "browser_chunks": 42,
+      "production_API": true
+    },
+    "live": {
+      "status": "passed",
+      "verified_at_utc": "2027-01-01T14:06:25.420Z",
+      "source": "ff8362e328327a098516a8a0304f5e4012007b4c",
+      "Pages_run": 53149026314,
+      "live_url": "https://missingo01.github.io/room-point/",
+      "matched_live_files": 316,
+      "build_only_control_files": [],
+      "all_served_file_hashes_match": true,
+      "production_API_mode": true,
+      "login_enabled": false,
+      "private_media_or_secrets_embedded": false
+    },
+    "browser": {
+      "source": "ff8362e328327a098516a8a0304f5e4012007b4c",
+      "method": "Observed live production UI through Computer Use; no production account or fixture created",
+      "cases": [
+        {
+          "name": "Updated home retains genuine empty inventory and exposes base-path policy/preview links",
+          "passed": true
+        },
+        {
+          "name": "Explicit admin preview displays fictional-only boundary and no-login label",
+          "passed": true
+        },
+        {
+          "name": "Owner suspension, listing approval and maintenance simulations change only sample view",
+          "passed": true
+        },
+        {
+          "name": "Reload resets all simulated decisions and availability",
+          "passed": true
+        },
+        {
+          "name": "Root admin route at 390x844 is the synthetic preview, fits width, and contains no password/file inputs",
+          "passed": true
+        },
+        {
+          "name": "Published privacy and use/safety notices retain real-mode closed-gate/provider/support scope",
+          "passed": true
+        },
+        {
+          "name": "Live sign-in states account access opens at launch and has no password or file input",
+          "passed": true
+        }
+      ],
+      "viewport_override_reset": true,
+      "production_private_mutations": 0,
+      "simulation_state_reset_before_handoff": true
+    }
+  },
+  "backup": {
+    "id": 53149064942,
+    "url": "https://github.com/missingo01/room-point/actions/runs/53149064942",
+    "conclusion": "success",
+    "jobs": [
+      {
+        "name": "source",
+        "conclusion": "success"
+      },
+      {
+        "name": "backup",
+        "conclusion": "success"
+      },
+      {
+        "name": "recovery",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "notify",
+        "conclusion": "skipped"
+      }
+    ],
+    "reviews": [
+      {
+        "state": "approved",
+        "user": "missingo01",
+        "environments": [
+          "production-backup"
+        ]
+      }
+    ],
+    "artifact": {
+      "digest": "sha256:41c499572f39e62d4f60767a07374b67a005409889a8c14b9cffc0fe3d519125",
+      "expires_at": "2027-01-08T14:07:54Z",
+      "id": 18405781353,
+      "name": "production-age-backup-53149064942",
+      "size_in_bytes": 829511
+    },
+    "download_verification": {
+      "status": "passed",
+      "source": "ff8362e328327a098516a8a0304f5e4012007b4c",
+      "run": "53149064942",
+      "encrypted_files": 5,
+      "encrypted_bytes": 827494,
+      "private_objects": 0,
+      "plaintext_files": 0,
+      "source_stable": true,
+      "downloaded_and_all_ciphertext_hashes_verified": true
+    },
+    "environment": {
+      "id": 32876233878,
+      "name": "production-backup",
+      "required_owner_review": true,
+      "allowed_branches": [
+        "main"
+      ],
+      "prevent_self_review": false,
+      "checked_at": "2027-01-01T14:02:02.051Z"
+    },
+    "token_custody": {
+      "name": "SUPABASE_ACCESS_TOKEN",
+      "updated_at": "2027-01-01T14:03:02Z",
+      "project": "xlixjbcuvlpkdjdysqaw",
+      "duration_hours": 2160,
+      "scope": {
+        "database": "read_write",
+        "project_metadata": "read",
+        "connection_pooling": "read",
+        "edge_functions": "none",
+        "staging": "none",
+        "auth_config": "none",
+        "secret_management": "none"
+      },
+      "method": "libsodium 0.9.0 sealed box in browser; ciphertext-only loopback; existing authenticated GitHub CLI REST update",
+      "plaintext_written": false,
+      "plaintext_transmitted_to_helper": false,
+      "GitHub_environment": "production-backup",
+      "provider_token_name": "room-point-production-backup-20270101",
+      "expires_on_UTC": "2027-04-01"
+    },
+    "recovery_identity_custody": {
+      "name": "BACKUP_AGE_IDENTITY",
+      "created_at": "2027-01-01T14:02:05Z",
+      "updated_at": "2027-01-01T14:02:05Z",
+      "GitHub_environment": "production",
+      "local_DPAPI_copy_retained": true,
+      "public_recipient_SHA256": "b163cf009d0afb74969cc2a7c14c0d7557132bba9750ddc1973dba2752830307",
+      "private_identity_logged_or_committed": false
+    },
+    "schedule": {
+      "cron": "7 2 * * *",
+      "timezone": "UTC",
+      "workflow_active": true,
+      "requires_owner_review_each_backup": true,
+      "unattended": false,
+      "natural_scheduled_run_observed": false,
+      "next_scheduled_UTC": "2027-01-02T02:07:00Z",
+      "retention_days": 7,
+      "max_complete_ciphertext_bytes": 33554432
+    }
+  },
+  "isolated_GitHub_hosted_recovery": {
+    "id": 53149564481,
+    "url": "https://github.com/missingo01/room-point/actions/runs/53149564481",
+    "conclusion": "success",
+    "jobs": [
+      {
+        "name": "source",
+        "conclusion": "success"
+      },
+      {
+        "name": "recovery",
+        "conclusion": "success"
+      },
+      {
+        "name": "backup",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "notify",
+        "conclusion": "skipped"
+      }
+    ],
+    "reviews": [
+      {
+        "state": "approved",
+        "user": "missingo01",
+        "environments": [
+          "production"
+        ]
+      }
+    ],
+    "receipt": {
+      "format": "room-point-offsite-recovery-v2",
+      "source_environment": "production",
+      "source_project": "xlixjbcuvlpkdjdysqaw",
+      "started_at": "2027-01-01T14:09:43.191Z",
+      "no_hosted_restore_connection": true,
+      "no_network": true,
+      "no_published_ports": true,
+      "no_host_mounts": true,
+      "stage": "private object recovery",
+      "status": "passed",
+      "table_count": 60,
+      "all_table_digests_equal": true,
+      "migration_ledger": [
+        "20261223000000",
+        "20261224000000",
+        "20261225000000",
+        "20261225181556",
+        "20261226042054",
+        "20261226125804",
+        "20261227040000",
+        "20261227070000",
+        "20261227070100",
+        "20261227080000",
+        "20261227180000",
+        "20261228023000",
+        "20261228023500",
+        "20261228040000",
+        "20261228093400",
+        "20261228150000",
+        "20261229043000",
+        "20261231070000",
+        "20261231110000",
+        "20261231120000",
+        "20261231130000",
+        "20261231140000",
+        "20261231190000"
+      ],
+      "function_security_RLS_table_column_grants_equal": true,
+      "target_was_empty": true,
+      "storage_object_count": 0,
+      "storage_bytes": 0,
+      "all_private_object_bytes_recovered_and_hash_verified": true,
+      "source_snapshot_stable": true,
+      "encrypted_manifest_sha256": "e2f9a3975f197c3f5a75d21b993c62cd99fdb91bb0b0c5603d9119dba7b6d487",
+      "roles_note": "Provider roles/extension binaries are provisioned infrastructure; logical owner/ACL definitions are verified, not applied to another live cluster.",
+      "storage_note": "Private object mappings and bytes are recovered in the isolated container. This is not a live provider Storage API import or a restore over a hosted Supabase project.",
+      "completed_at": "2027-01-01T14:10:08.734Z",
+      "elapsed_ms": 25543
+    },
+    "no_hosted_Supabase_restore": true,
+    "real_photo_provider_import_tested": false
+  },
+  "monitoring": {
+    "notification": {
+      "status": "passed",
+      "channel": "owner-assigned GitHub issue",
+      "recipient": "missingo01",
+      "rehearsal": true,
+      "issue_number": 2,
+      "url": "https://github.com/missingo01/room-point/issues/2",
+      "run_id": "53149068334",
+      "private_payload": false,
+      "verified_at_utc": "2027-01-01T14:04:28.842Z",
+      "email_delivery_claimed": false
+    },
+    "controlled_rehearsal_closed": {
+      "number": 2,
+      "state": "CLOSED",
+      "url": "https://github.com/missingo01/room-point/issues/2",
+      "closed_at": "2027-01-01T14:08:03Z"
+    },
+    "health": {
+      "checked_at": "2027-01-01T14:04:27.144Z",
+      "results": [
+        {
+          "environment": "staging",
+          "probe": "api_liveness",
+          "status": 200,
+          "valid": true,
+          "elapsed_ms": 608
+        },
+        {
+          "environment": "staging",
+          "probe": "public_database_read",
+          "status": 200,
+          "valid": true,
+          "elapsed_ms": 2960
+        },
+        {
+          "environment": "production",
+          "probe": "api_liveness",
+          "status": 200,
+          "valid": true,
+          "elapsed_ms": 331
+        },
+        {
+          "environment": "production",
+          "probe": "public_database_read",
+          "status": 200,
+          "valid": true,
+          "elapsed_ms": 2592
+        }
+      ]
+    },
+    "email_delivery_claimed": false
+  },
+  "production_read_only_verification": {
+    "verified_at": "2027-01-01T14:09:59.458Z",
+    "HTTP_cases": [
+      {
+        "name": "production Auth health",
+        "status": 200
+      },
+      {
+        "name": "production API health",
+        "status": 200
+      },
+      {
+        "name": "provider signup and login gates",
+        "status": 200
+      },
+      {
+        "name": "database-backed availability",
+        "status": 200
+      },
+      {
+        "name": "residential empty public discovery",
+        "status": 200
+      },
+      {
+        "name": "residential filter catalog",
+        "status": 200
+      },
+      {
+        "name": "shop empty public discovery",
+        "status": 200
+      },
+      {
+        "name": "shop filter catalog",
+        "status": 200
+      },
+      {
+        "name": "invalid discovery query",
+        "status": 400
+      },
+      {
+        "name": "missing publication",
+        "status": 404
+      },
+      {
+        "name": "anonymous denial /me",
+        "status": 401
+      },
+      {
+        "name": "anonymous denial /owner/listings",
+        "status": 401
+      },
+      {
+        "name": "anonymous denial /owner/enquiries",
+        "status": 401
+      },
+      {
+        "name": "anonymous denial /me/enquiries",
+        "status": 401
+      },
+      {
+        "name": "anonymous denial /me/reports",
+        "status": 401
+      },
+      {
+        "name": "anonymous denial /moderation/listings",
+        "status": 401
+      },
+      {
+        "name": "anonymous denial /moderation/reports",
+        "status": 401
+      },
+      {
+        "name": "anonymous denial /moderation/audit-events",
+        "status": 401
+      },
+      {
+        "name": "anonymous denial /admin/overview",
+        "status": 401
+      },
+      {
+        "name": "anonymous denial /admin/owners",
+        "status": 401
+      },
+      {
+        "name": "invalid bearer denial",
+        "status": 401
+      },
+      {
+        "name": "anonymous upload denial",
+        "status": 401
+      },
+      {
+        "name": "untrusted preflight has no grant",
+        "status": 204
+      },
+      {
+        "name": "provider queue schema excluded",
+        "status": 406
+      },
+      {
+        "name": "anonymous private table profiles",
+        "status": 401,
+        "private_records_returned": 0
+      },
+      {
+        "name": "anonymous private table staff_memberships",
+        "status": 401,
+        "private_records_returned": 0
+      },
+      {
+        "name": "anonymous private table enquiries",
+        "status": 401,
+        "private_records_returned": 0
+      },
+      {
+        "name": "anonymous private table enquiry_messages",
+        "status": 401,
+        "private_records_returned": 0
+      },
+      {
+        "name": "anonymous private table listing_reports",
+        "status": 401,
+        "private_records_returned": 0
+      }
+    ],
+    "all_buckets_private": true,
+    "all_public_tables_RLS": true,
+    "auth_users": 0,
+    "latest_migration": "20261231190000",
+    "listings": 0,
+    "maintenance": false,
+    "migrations": 23,
+    "profiles": 0,
+    "staff_memberships": 0,
+    "storage_objects": 0,
+    "uploads_enabled": false,
+    "signup_login_providers_disabled": true,
+    "existing_production_and_Pages_protections_unchanged": true
+  },
+  "scope": {
+    "production_backend_redeployed": false,
+    "migrations_changed": false,
+    "real_login": false,
+    "uploads": false,
+    "private_production_admin_authorization_retained": true,
+    "public_admin_uses_only_fictional_memory_state": true,
+    "SMTP": "owner deferred",
+    "Google": "excluded",
+    "real_staff_created": false,
+    "private_customer_support_ready": false,
+    "real_user_account_policy_and_operator_onboarding_approved": false
+  }
+}
