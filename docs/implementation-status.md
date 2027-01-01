@@ -1,5 +1,7 @@
 # Room Point implementation status
 
+**Scheduler correction freeze — 1 January 2027:** Verified implementation `d5e586c` is committed locally, with 978 policy assertions, complete API/browser/recovery, fresh/upgrade/repeat migration and static checks passed. Its explicit publication decision and protected staging migration-only rollout remain pending. Production and Pages approval are unchanged.
+
 ## Current full-stack staging rollout — 31 December 2026
 
 Approved source `27647f2` is on main and deployed to staging. Push CI `53016968519` passed all fifteen checks; protected run `53017134858` passed all seventeen jobs with no skips. Staging has 22 migrations through `20261231140000`, API v10, retention v5 and processor v4. All 966 hosted policy assertions, strict database lint, nineteen executable-source/exact-WASM and thirteen SQL-body comparisons, seven live API groups, original-data/closed-gate checks and independently verified pre/post encrypted exports passed. Synthetic cleanup was corrected to remove its enquiry before the parent listing; the original one-user/two-draft baseline is restored.

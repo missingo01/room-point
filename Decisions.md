@@ -1,5 +1,10 @@
 # Room Point Decisions Log
 
+### 2027-01-01 — Freeze the verified scheduler correction
+
+- **Immutable source:** `d5e586cfc375052d56e3ffb6d18dc278d138586c` contains the forward migration, real queue/API regressions, decisions/flows/handoff and staging evidence. Its 293-file tested-source manifest is SHA-256 `b8b32b05682397c8c66c54eb32596c4791279a7f58ebcc62206ee1f828408b07`.
+- **Decision/reason:** Record that SHA in a documentation-only follow-up without rewriting the tested commit. All local acceptance passed; generated synthetic stacks were stopped/removed. The exact new source still requires the repository's publishing decision and a protected staging migration-only rollout. Existing staging credential scopes are sufficient while its approved 24-hour lifetime remains valid; no new token or Edge deployment is required.
+
 ### 2026-12-31 — Bound the real scheduled retention transport
 
 - **Observed release:** Approved `27647f2` published/deployed to staging through protected run `53017134858`, all seventeen jobs passed (fifteen CI checks plus resolver/deploy). Independent nineteen-module/exact-WASM, thirteen-SQL-body, 966-policy, strict-lint, seven live API-group, closed-gate and original-data/production-preservation checks passed. Pre/post encrypted exports verified independently. The live helper's initial cleanup correctly failed on the restrictive enquiry/listing FK; removing only its synthetic enquiry before the parent listing restored the original one-user/two-draft baseline without changing any constraint.

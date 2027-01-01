@@ -3,7 +3,7 @@
   "status": "local_scheduler_correction_verified_publication_and_protected_staging_pending",
   "verified_at_utc": "2027-01-01T08:01:18.932Z",
   "base_deployed_source": "27647f2f64679cd208c766f372d3830d48746135",
-  "correction_commit": null,
+  "correction_commit": "d5e586cfc375052d56e3ffb6d18dc278d138586c",
   "correction": {
     "migration": "20261231190000_retention_dispatch_timeout.sql",
     "private_function": "private.dispatch_media_cleanup()",
