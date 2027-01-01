@@ -26,9 +26,11 @@ test('full-stack application routes enforce direct-call boundaries',{timeout:120
   const json=await res.json();assert.match(res.headers.get('x-request-id')||'',/^[a-f0-9-]{36}$/);return {status:res.status,body:json,headers:res.headers};
  }
  let listing,report;
- await t.test('anonymous, wrong-role and unknown routes fail without leaking private rows',async()=>{
+ await t.test('anonymous, wrong-role and unknown routes fail; infrastructure schemas stay outside the Data API',async()=>{
   assert.equal((await api(null,'/v1/owner/listings')).status,401);assert.equal((await api('student','/v1/owner/listings')).status,403);
   assert.equal((await api('moderator','/v1/admin/overview')).status,403);assert.equal((await api('student','/v1/me/not-a-route')).status,404);
+  const internal=await fetch(gateway+'/rest/v1/http_request_queue?select=headers&limit=1',{headers:{apikey:key,'accept-profile':'net'}});
+  assert.equal(internal.status,406);assert.equal((await internal.json()).code,'PGRST106');
  });
  await t.test('profiles reject role escalation, unknown fields, oversized bodies and invalid media types',async()=>{
   for(const body of [{display_name:'Synthetic',role:'admin'},{display_name:'x'},{display_name:'x'.repeat(20000)},null])assert.equal((await api('student','/v1/me',{method:'PATCH',body})).status,400);

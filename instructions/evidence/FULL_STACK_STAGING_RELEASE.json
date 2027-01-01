@@ -1,0 +1,661 @@
+{
+  "schema_version": 1,
+  "status": "application_staging_release_verified_scheduled_transport_correction_pending",
+  "verified_at_utc": "2027-01-01T07:57:36.369Z",
+  "approved_source": "27647f2f64679cd208c766f372d3830d48746135",
+  "published": true,
+  "CI": {
+    "attempt": 1,
+    "conclusion": "success",
+    "created_at": "2026-12-31T18:27:35Z",
+    "head_sha": "27647f2f64679cd208c766f372d3830d48746135",
+    "id": 53016968519,
+    "jobs": [
+      {
+        "conclusion": "success",
+        "id": 164160435546,
+        "name": "Frontend production build",
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "id": 164160435746,
+        "name": "Row-level security tests",
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "id": 164160435794,
+        "name": "Frontend lint",
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "id": 164160435796,
+        "name": "Frontend Pages build",
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "id": 164160435824,
+        "name": "Dependency advisory scan",
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "id": 164160435837,
+        "name": "Disabled Auth and disposable provider tests",
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "id": 164160435866,
+        "name": "Backend unit tests",
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "id": 164160435876,
+        "name": "Media normalization and byte-policy tests",
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "id": 164160435880,
+        "name": "Frontend type-check",
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "id": 164160435893,
+        "name": "Authenticated Pages and recovery acceptance",
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "id": 164160435969,
+        "name": "Fresh and upgrade database migrations",
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "id": 164160435997,
+        "name": "Source secret scan",
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "id": 164160436014,
+        "name": "Media security acceptance",
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "id": 164160436169,
+        "name": "Browser acceptance tests",
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "id": 164160436354,
+        "name": "Local API integration tests",
+        "status": "completed"
+      }
+    ],
+    "status": "completed",
+    "updated_at": "2026-12-31T18:32:33Z",
+    "url": "https://github.com/missingo01/room-point/actions/runs/53016968519"
+  },
+  "protected_release": {
+    "attempt": 1,
+    "conclusion": "success",
+    "created_at": "2026-12-31T18:28:48Z",
+    "head_sha": "27647f2f64679cd208c766f372d3830d48746135",
+    "id": 53017134858,
+    "jobs": [
+      {
+        "conclusion": "success",
+        "id": 164161012664,
+        "name": "resolve_release",
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "id": 164161218129,
+        "name": "ci / Frontend type-check",
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "id": 164161218180,
+        "name": "ci / Fresh and upgrade database migrations",
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "id": 164161218185,
+        "name": "ci / Frontend Pages build",
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "id": 164161218225,
+        "name": "ci / Browser acceptance tests",
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "id": 164161218242,
+        "name": "ci / Frontend production build",
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "id": 164161218290,
+        "name": "ci / Backend unit tests",
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "id": 164161218295,
+        "name": "ci / Local API integration tests",
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "id": 164161218298,
+        "name": "ci / Media security acceptance",
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "id": 164161218300,
+        "name": "ci / Media normalization and byte-policy tests",
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "id": 164161218305,
+        "name": "ci / Source secret scan",
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "id": 164161218326,
+        "name": "ci / Frontend lint",
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "id": 164161218346,
+        "name": "ci / Dependency advisory scan",
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "id": 164161218373,
+        "name": "ci / Disabled Auth and disposable provider tests",
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "id": 164161218419,
+        "name": "ci / Row-level security tests",
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "id": 164161218441,
+        "name": "ci / Authenticated Pages and recovery acceptance",
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "id": 164163508245,
+        "name": "deploy",
+        "status": "completed"
+      }
+    ],
+    "status": "completed",
+    "updated_at": "2026-12-31T18:35:16Z",
+    "url": "https://github.com/missingo01/room-point/actions/runs/53017134858"
+  },
+  "configuration": {
+    "byte_limit": 50000000,
+    "credential_present": true,
+    "project_ref": "ggoqxphkqmivoikxolgt",
+    "schedule": "*/15 * * * *",
+    "scheduled": true,
+    "uploads_enabled": false
+  },
+  "checks": {
+    "hosted_policy_files": 18,
+    "hosted_policy_assertions": 966,
+    "strict_public_private_lint": "passed",
+    "approved_SQL_bodies": 13,
+    "source": {
+      "status": "passed",
+      "verified_at_utc": "2026-12-31T18:41:50.793Z",
+      "approved_source": "27647f2f64679cd208c766f372d3830d48746135",
+      "files": [
+        {
+          "file": "api/index.ts",
+          "executable_sha256": "fe4893c8f3934bf39fd270a34f894659ba14f01e372733f6ffbcd465d327f811"
+        },
+        {
+          "file": "retention/index.ts",
+          "executable_sha256": "5d863ef6e849d81da64e69cefca9aa29e66b0e03aad971ffd9c97649e864494c"
+        },
+        {
+          "file": "_shared/authorization.ts",
+          "executable_sha256": "a08c2b11621ea48e1feb465a176aece22d96222b34b206960aa212599f30379f"
+        },
+        {
+          "file": "_shared/validation.ts",
+          "executable_sha256": "b86472db5a7de059b8d6afde68bea414812f0d9fb6efbfde8dd3885ea1d2d63b"
+        },
+        {
+          "file": "_shared/public-listing.ts",
+          "executable_sha256": "f7d6bf40f33a080adbf451196d038e5daea88485879a11ea498998839652a730"
+        },
+        {
+          "file": "_shared/moderation-queue.ts",
+          "executable_sha256": "3bfb5e516999bf7157cfd42dac8293983106b440026389840a2e6cbf108d3e07"
+        },
+        {
+          "file": "_shared/moderation-decision.ts",
+          "executable_sha256": "eac2bdae78b4b2d78ce71b635754063c8412922e8b15cfabdc523002ecf58f9b"
+        },
+        {
+          "file": "_shared/audit-history.ts",
+          "executable_sha256": "1408f51d95984a0d8a3cac57dddf91256d61ac96e94c0599f5e0c3bf422933d3"
+        },
+        {
+          "file": "_shared/discovery.ts",
+          "executable_sha256": "536456c0a6ce0057409d333f06fd50434ec69c9fb604553b23d8227fd9cbe577"
+        },
+        {
+          "file": "media-processor/index.ts",
+          "executable_sha256": "647bc21886febdf370d787ebca77b3a2c4a92ab4c36987681e25f875ae96f8ab"
+        },
+        {
+          "file": "_shared/media/policy.ts",
+          "executable_sha256": "5da7a3d89c68d7e63c896090bbfb423a614661916743b336775c9af814271cc3"
+        },
+        {
+          "file": "_shared/media/io.ts",
+          "executable_sha256": "47e76e68588abf27eefdf2ceaaede1c46ee8bf1db9fda456e35eb5b28ecc94b4"
+        },
+        {
+          "file": "_shared/media/normalize.ts",
+          "executable_sha256": "f0aab10dbe7de3c41ea9e8ac4a5c7cdbb859c5392f08adbaccab4d799d44db0a"
+        },
+        {
+          "file": "_shared/media/srgb-profile.ts",
+          "executable_sha256": "778b834aceb4c54bde12b3711fceefc424818a7555bdbfe77eef4203daa06533"
+        },
+        {
+          "file": "_shared/media/cleanup.ts",
+          "executable_sha256": "a802e154fc5d0e9ae40ea595a2e03b9b9ee73db0326905d79d8e0b797d0bdb57"
+        },
+        {
+          "file": "_shared/application.ts",
+          "executable_sha256": "fb8407a720dd4f49a31052e27ea05b473a8fea99529a9a430675966e0505d1d6"
+        },
+        {
+          "file": "_shared/request-policy.ts",
+          "executable_sha256": "32f2c552082caade09fea3f6e197c00e3e89466849f75b3a6b6c1d5933dc69fd"
+        },
+        {
+          "file": "_shared/observability.ts",
+          "executable_sha256": "d0bdcd30625a854e824db9db0ecfb15e310f6e57bbf6d6e80a994e13878214d9"
+        },
+        {
+          "file": "_shared/account-deletion.ts",
+          "executable_sha256": "41a3585735cb7c4638c0d2b8f2906f72392c763e8b404161c1361abcdc782f33"
+        }
+      ],
+      "exact_WASM_sha256": "c4a8388424d5cd4989918ac953bb977d6c7ddccc1a76ad2a95fe3eeda86c0157"
+    },
+    "synthetic_application": {
+      "scope": "synthetic fixed staging; providers and uploads stayed closed",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "anonymous/wrong-role/unknown-path boundaries and exact staging CORS",
+          "status": "passed"
+        },
+        {
+          "name": "profile authority, rejected role injection and safe private fields",
+          "status": "passed"
+        },
+        {
+          "name": "atomic owner create, matching retry, conflicting retry and cross-owner denial",
+          "status": "passed"
+        },
+        {
+          "name": "participant enquiry persistence, retry deduplication, owner response and student close",
+          "status": "passed"
+        },
+        {
+          "name": "internal report privacy, staff escalation, own-reporter exclusion and live revocation",
+          "status": "passed"
+        },
+        {
+          "name": "protected admin workspace, maintenance/recovery and audit history",
+          "status": "passed"
+        },
+        {
+          "name": "deletion rejects non-password session; hosted onboarding and upload gates stay closed",
+          "status": "passed"
+        }
+      ],
+      "completed_at": "2026-12-31T18:45:25.296Z",
+      "active_domain_baseline_restored": true,
+      "baseline": {
+        "enabled": false,
+        "listings": 2,
+        "objects": 0,
+        "staff": 0,
+        "uploads": 0,
+        "users": 1,
+        "variants": 0
+      },
+      "real_login_uploads_disabled": true,
+      "production_writes": false,
+      "cleanup": "Original cleanup order hit the intended restrictive enquiry/listing FK and rolled back. The exact five synthetic identities were independently checked; enquiry threads were removed before their parent listings, then supported Auth Admin deletion removed only those users. SQL-only reviewer cleanup was restricted to its new profile creation time. Constraints and application code were unchanged.",
+      "retained_receipts": "Body-free synthetic audit receipts and opaque retained subject identifiers follow the implemented retention policy."
+    },
+    "private_worker": {
+      "status": "passed",
+      "verified_at_utc": "2026-12-31T18:46:01.6764837Z",
+      "project_ref": "ggoqxphkqmivoikxolgt",
+      "missing_credential_status": 404,
+      "authorized_status": 200,
+      "account_worker": {
+        "revoked": 0,
+        "purged": 0,
+        "retry": 0
+      },
+      "no_store": true,
+      "production_writes": false,
+      "secret_logged": false
+    },
+    "CI_authenticated_browser_cases": 18,
+    "CI_recovery": {
+      "scope": "synthetic local database recovery plus physical private Storage byte recovery",
+      "started_at": "2026-12-31T18:32:58.426Z",
+      "status": "passed",
+      "table_count": 61,
+      "table_digests_equal": true,
+      "migration_ledger_equal": true,
+      "target_was_empty": true,
+      "physical_object_deleted_and_restored": true,
+      "object_bytes": 78,
+      "object_sha256": "e0aa3fab0c4d2b09b4a9a2a82fab1d1cb2e896617c8e20f86f84367ab2251895",
+      "ciphertext_sha256": "8233fd72dd18b5d0475fc10a119a010949358ea95c69653546895d09a253109e",
+      "portable_age_roundtrip": true,
+      "all_synthetic_objects_deleted_and_restored": true,
+      "storage_object_count": 5,
+      "storage_total_bytes": 8978,
+      "schema_restored_into_empty_database": true,
+      "function_security_boundaries_equal": true,
+      "RLS_policy_definitions_equal": true,
+      "table_security_boundaries_equal": true,
+      "limitations": [
+        "Restored into a new empty database in the same disposable provider cluster; cluster roles and extension binaries are provisioned infrastructure.",
+        "Storage bytes restored physically in the disposable local Storage service; restored DB references verified separately.",
+        "Ephemeral rehearsal identity is discarded; these synthetic artifacts are not production backups.",
+        "Production export recipient, off-site retention and recovery custody require operator configuration."
+      ],
+      "elapsed_ms": 2158,
+      "completed_at": "2026-12-31T18:33:00.584Z"
+    },
+    "provider_API_boundary": {
+      "status": "passed",
+      "verified_at_utc": "2026-12-31T18:57:34.201Z",
+      "results": [
+        {
+          "environment": "staging",
+          "project_ref": "ggoqxphkqmivoikxolgt",
+          "status": 406,
+          "code": "PGRST106",
+          "credential_or_queue_body_read": false
+        },
+        {
+          "environment": "production",
+          "project_ref": "xlixjbcuvlpkdjdysqaw",
+          "status": 406,
+          "code": "PGRST106",
+          "credential_or_queue_body_read": false
+        }
+      ],
+      "provider_writes": false
+    }
+  },
+  "original_data_audit_SQL_policy_index_preservation": true,
+  "staging": {
+    "project_ref": "ggoqxphkqmivoikxolgt",
+    "ledger": [
+      "20261223000000",
+      "20261224000000",
+      "20261225000000",
+      "20261225181556",
+      "20261226042054",
+      "20261226125804",
+      "20261227040000",
+      "20261227070000",
+      "20261227070100",
+      "20261227080000",
+      "20261227180000",
+      "20261228023000",
+      "20261228023500",
+      "20261228040000",
+      "20261228093400",
+      "20261228150000",
+      "20261229043000",
+      "20261231070000",
+      "20261231110000",
+      "20261231120000",
+      "20261231130000",
+      "20261231140000"
+    ],
+    "counts": {
+      "enquiries": 0,
+      "listings": 2,
+      "messages": 0,
+      "objects": 0,
+      "replies": 0,
+      "staff": 0,
+      "users": 1
+    },
+    "gate": {
+      "byte_limit": 50000000,
+      "project_ref": "ggoqxphkqmivoikxolgt",
+      "uploads_enabled": false
+    },
+    "private_buckets": true,
+    "Edge": [
+      {
+        "slug": "api",
+        "status": "ACTIVE",
+        "version": 10,
+        "updated_at": 1798742100424,
+        "ezbr_sha256": "51e035088265c7019dc3568b6689ffcd62be85cb6c90fceaa8bbaa23e39daa90"
+      },
+      {
+        "slug": "media-processor",
+        "status": "ACTIVE",
+        "version": 4,
+        "updated_at": 1798742105748,
+        "ezbr_sha256": "74059220157b00de310289e3b94658951d0747af6d4b70dbb899da71fb6ad4b6"
+      },
+      {
+        "slug": "retention",
+        "status": "ACTIVE",
+        "version": 5,
+        "updated_at": 1798742102339,
+        "ezbr_sha256": "679fe16a11f9e26fa482c8ffff5f23a7b1656f2cbd09c9fcd33dd3a7db25fe0a"
+      }
+    ],
+    "health": 200,
+    "cors": "http://localhost:3001",
+    "signup_disabled": true,
+    "audit_count": 884,
+    "audit_manifest_sha256": "287a1175701ab4790d9a40ce429c04396020f8f7995c0c239884101c56badb43"
+  },
+  "production": {
+    "project_ref": "xlixjbcuvlpkdjdysqaw",
+    "ledger": [
+      "20261223000000",
+      "20261224000000",
+      "20261225000000",
+      "20261225181556",
+      "20261226042054",
+      "20261226125804",
+      "20261227040000",
+      "20261227070000",
+      "20261227070100",
+      "20261227080000"
+    ],
+    "counts": {
+      "enquiries": 0,
+      "listings": 0,
+      "messages": null,
+      "objects": 0,
+      "replies": 0,
+      "staff": 0,
+      "users": 0
+    },
+    "gate": {
+      "byte_limit": 750000000,
+      "project_ref": "xlixjbcuvlpkdjdysqaw",
+      "uploads_enabled": false
+    },
+    "private_buckets": true,
+    "Edge": [
+      {
+        "slug": "api",
+        "status": "ACTIVE",
+        "version": 4,
+        "updated_at": 1798389627975,
+        "ezbr_sha256": "9aa795e506512c1189264bf21f5df4dc3d9b88f97b1c5860e6ff001b557fb2d6"
+      },
+      {
+        "slug": "media-processor",
+        "status": "ACTIVE",
+        "version": 1,
+        "updated_at": 1798389637285,
+        "ezbr_sha256": "addb8d964f79e947c21ba2c981e5d413f19c196a385525f4b8c96b8fc003c6fc"
+      },
+      {
+        "slug": "retention",
+        "status": "ACTIVE",
+        "version": 2,
+        "updated_at": 1798389630484,
+        "ezbr_sha256": "761276e2a0bba4c08eefe5d10b5fc5199fc50195704e61bedee238237807554c"
+      }
+    ],
+    "health": 200,
+    "cors": "https://missingo01.github.io",
+    "signup_disabled": true,
+    "audit_count": 394,
+    "audit_manifest_sha256": "618ab63ccc3a65fc6803df9e7ede775605e04abc9c55319f04002612c021cf5b"
+  },
+  "backups": {
+    "before": {
+      "Phase": "before",
+      "VerifiedAtUtc": "2026-12-31T18:28:08.1140931Z",
+      "Environment": "staging",
+      "Project": "ggoqxphkqmivoikxolgt",
+      "UtcTimestamp": "20261231T182733651Z",
+      "Files": [
+        {
+          "File": "roles.sql.dpapi",
+          "Bytes": 518,
+          "EncryptedSha256": "D3D4F07B043736F0BEAC1532B6826ABA264CFF6B534A69F44CB1478AD20C22F7",
+          "DecryptedInMemory": true,
+          "SqlMarkersVerified": true
+        },
+        {
+          "File": "schema.sql.dpapi",
+          "Bytes": 213830,
+          "EncryptedSha256": "302339E14DEFD1A17999E888F62D09A10A87FAD2613E3F0E63C8581042A180D9",
+          "DecryptedInMemory": true,
+          "SqlMarkersVerified": true
+        },
+        {
+          "File": "data.sql.dpapi",
+          "Bytes": 428342,
+          "EncryptedSha256": "EEF4C418C8436A72362CB2FE942752318F6ECCCE46992313A2FD5AB5FE2E2509",
+          "DecryptedInMemory": true,
+          "SqlMarkersVerified": true
+        }
+      ],
+      "PlaintextWritten": false,
+      "AccountBound": true,
+      "FullRestoreClaimed": false
+    },
+    "after": {
+      "Phase": "after",
+      "VerifiedAtUtc": "2026-12-31T18:46:59.6535524Z",
+      "Environment": "staging",
+      "Project": "ggoqxphkqmivoikxolgt",
+      "UtcTimestamp": "20261231T184625796Z",
+      "Files": [
+        {
+          "File": "roles.sql.dpapi",
+          "Bytes": 518,
+          "EncryptedSha256": "7C49C2587B6AB8C82FBC95723CDA7686671EF4C5D7A0A1C474DAC8F7EF54DC4E",
+          "DecryptedInMemory": true,
+          "SqlMarkersVerified": true
+        },
+        {
+          "File": "schema.sql.dpapi",
+          "Bytes": 240934,
+          "EncryptedSha256": "1BFD5D60D3E485F15CA85246884B2E79938A80BFA74FB753EB0DD2E1B2DA05FF",
+          "DecryptedInMemory": true,
+          "SqlMarkersVerified": true
+        },
+        {
+          "File": "data.sql.dpapi",
+          "Bytes": 464662,
+          "EncryptedSha256": "EBC1718188DD3D9BBD1D80AF788ECEBA3AE3037B39A4A3B3B1BED817601934CB",
+          "DecryptedInMemory": true,
+          "SqlMarkersVerified": true
+        }
+      ],
+      "PlaintextWritten": false,
+      "AccountBound": true,
+      "FullRestoreClaimed": false
+    },
+    "encoding": {
+      "PowerShell": "7.7.0",
+      "native_input_code_page": 65001,
+      "native_output_code_page": 65001
+    },
+    "limitations": "User-bound encrypted SQL exports; not live off-site custody/automation or a hosted restore rehearsal."
+  },
+  "outstanding": {
+    "scheduled_HTTP": {
+      "cron_enqueue_succeeded": true,
+      "request_id": 439,
+      "default_timeout_ms": 5000,
+      "transport_result": "Timeout of 5000 ms reached. Total time: 5003.420000 ms (DNS time: 77.296000 ms, TCP/SSL handshake time: 36.655000 ms, HTTP Request/Response time: 4887.343000 ms)",
+      "forward_migration": "20261231190000_retention_dispatch_timeout.sql",
+      "requested_timeout_ms": 60000,
+      "hosted_fix_applied": false
+    },
+    "production_deployment": "not approved",
+    "Pages": {
+      "run_id": 53017676963,
+      "status": "waiting for owner review",
+      "approved": false
+    },
+    "SMTP": "owner launch gate",
+    "live_off_site_backup": "owner launch gate",
+    "real_staff_operator_policy_and_onboarding": "launch gates"
+  },
+  "real_login_uploads_disabled": true,
+  "production_writes": false
+}

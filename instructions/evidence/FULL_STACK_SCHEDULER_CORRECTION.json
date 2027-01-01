@@ -1,0 +1,1484 @@
+{
+  "schema_version": 1,
+  "status": "local_scheduler_correction_verified_publication_and_protected_staging_pending",
+  "verified_at_utc": "2027-01-01T08:01:18.932Z",
+  "base_deployed_source": "27647f2f64679cd208c766f372d3830d48746135",
+  "correction_commit": null,
+  "correction": {
+    "migration": "20261231190000_retention_dispatch_timeout.sql",
+    "private_function": "private.dispatch_media_cleanup()",
+    "observed_default_ms": 5000,
+    "observed_timeout_ms": 5003.42,
+    "explicit_deadline_ms": 60000,
+    "old_migrations_unchanged": true,
+    "Edge_frontend_runtime_unchanged": true,
+    "provider_extension_ACLs_unchanged": true,
+    "planned_rollout": "protected staging migration-only; reuse existing approved credential"
+  },
+  "checks": {
+    "policy_files": 19,
+    "policy_assertions": 978,
+    "rollback_only_queue_assertions_added": 12,
+    "API_nodes": 173,
+    "API_smoke_tests": 5,
+    "focused_updated_API_nodes": 7,
+    "focused_reason": "New explicit infrastructure-schema REST denial regression; same full API suite plus focused changed-file acceptance.",
+    "authenticated_browser": {
+      "scope": "disposable local synthetic integration; not public onboarding",
+      "google": false,
+      "cases": [
+        {
+          "name": "staging-mode static Pages export contains no private runtime modules or secrets",
+          "status": "passed",
+          "milliseconds": 12081
+        },
+        {
+          "name": "owner draft persists through real API with actor-bound identity",
+          "status": "passed",
+          "milliseconds": 883
+        },
+        {
+          "name": "commercial owner drafts persist separately and private forms remain keyboard accessible",
+          "status": "passed",
+          "milliseconds": 823
+        },
+        {
+          "name": "private image upload, normalization, finalization and submission work in the browser",
+          "status": "passed",
+          "milliseconds": 3455
+        },
+        {
+          "name": "staff approval transaction publishes the exact validated revision",
+          "status": "passed",
+          "milliseconds": 320
+        },
+        {
+          "name": "user-supplied markup renders as text and never executes in the public listing",
+          "status": "passed",
+          "milliseconds": 8
+        },
+        {
+          "name": "public API discovery and private student enquiry create no localStorage authority",
+          "status": "passed",
+          "milliseconds": 176
+        },
+        {
+          "name": "one owner response and student close preserve private history",
+          "status": "passed",
+          "milliseconds": 885
+        },
+        {
+          "name": "private reports and staff resolution use durable server state",
+          "status": "passed",
+          "milliseconds": 1182
+        },
+        {
+          "name": "provisioned admin and staff-only audit screens use protected server records",
+          "status": "passed",
+          "milliseconds": 565
+        },
+        {
+          "name": "revoked staff loses loaded internal notes on the next denied request",
+          "status": "passed",
+          "milliseconds": 333
+        },
+        {
+          "name": "cross-account navigation is denied by real API and RLS",
+          "status": "passed",
+          "milliseconds": 1137
+        },
+        {
+          "name": "mobile API outage is explicit and never falls back to demo listings",
+          "status": "passed",
+          "milliseconds": 251
+        },
+        {
+          "name": "full document reload loses in-memory login and requires authentication",
+          "status": "passed",
+          "milliseconds": 70
+        },
+        {
+          "name": "explicit sign-out clears private screens",
+          "status": "passed",
+          "milliseconds": 29
+        },
+        {
+          "name": "student registration and emailed PKCE verification work under the Pages base path",
+          "status": "passed",
+          "milliseconds": 512
+        },
+        {
+          "name": "password recovery uses the emailed PKCE flow and clears the recovery session",
+          "status": "passed",
+          "milliseconds": 924
+        },
+        {
+          "name": "reauthenticated deletion disables access, then the leased worker performs the due Auth purge",
+          "status": "passed",
+          "milliseconds": 1472
+        }
+      ],
+      "started_at": "2026-12-31T18:58:28.398Z",
+      "status": "passed",
+      "completed_at": "2026-12-31T18:58:57.027Z"
+    },
+    "recovery": {
+      "scope": "synthetic local database recovery plus physical private Storage byte recovery",
+      "started_at": "2026-12-31T18:58:57.350Z",
+      "status": "passed",
+      "table_count": 61,
+      "table_digests_equal": true,
+      "migration_ledger_equal": true,
+      "target_was_empty": true,
+      "physical_object_deleted_and_restored": true,
+      "object_bytes": 78,
+      "object_sha256": "9b1c1f46b0add501d9cb46a41badc8fd57cca18ab602f465660dcca4f07e4a89",
+      "ciphertext_sha256": "d6dd89afd73911db857742bde04693ff4885ab58f1d62cf1f48621248451a6c2",
+      "portable_age_roundtrip": true,
+      "all_synthetic_objects_deleted_and_restored": true,
+      "storage_object_count": 5,
+      "storage_total_bytes": 8978,
+      "schema_restored_into_empty_database": true,
+      "function_security_boundaries_equal": true,
+      "RLS_policy_definitions_equal": true,
+      "table_security_boundaries_equal": true,
+      "limitations": [
+        "Restored into a new empty database in the same disposable provider cluster; cluster roles and extension binaries are provisioned infrastructure.",
+        "Storage bytes restored physically in the disposable local Storage service; restored DB references verified separately.",
+        "Ephemeral rehearsal identity is discarded; these synthetic artifacts are not production backups.",
+        "Production export recipient, off-site retention and recovery custody require operator configuration."
+      ],
+      "elapsed_ms": 21503,
+      "completed_at": "2026-12-31T18:59:18.853Z"
+    },
+    "migrations": {
+      "versions": 23,
+      "fresh": true,
+      "upgrade_from": [
+        "20261231140000",
+        "20261223000000"
+      ],
+      "repeat": true,
+      "history_preserved": true,
+      "strict_public_private_lint": true,
+      "query_plans": {
+        "source": "Observed verify-migrations.ps1 PowerShell information-stream output returned by the execution tool; native stdout is recorded separately.",
+        "status": "passed",
+        "target_version": "20261231190000",
+        "measurements": [
+          {
+            "query": "discovery recent",
+            "execution_ms": 57.748
+          },
+          {
+            "query": "discovery rent ascending",
+            "execution_ms": 25.873
+          },
+          {
+            "query": "discovery rent descending",
+            "execution_ms": 85.089
+          },
+          {
+            "query": "discovery location and rent",
+            "execution_ms": 131.415
+          },
+          {
+            "query": "discovery category",
+            "execution_ms": 21.603
+          },
+          {
+            "query": "public recent",
+            "execution_ms": 22.609
+          },
+          {
+            "query": "public category",
+            "execution_ms": 21.184
+          },
+          {
+            "query": "public location/rent",
+            "execution_ms": 9.874
+          },
+          {
+            "query": "public rent only",
+            "execution_ms": 5.341
+          },
+          {
+            "query": "public slug",
+            "execution_ms": 17.265
+          },
+          {
+            "query": "public cursor",
+            "execution_ms": 39.018
+          },
+          {
+            "query": "owner",
+            "execution_ms": 0.105
+          },
+          {
+            "query": "review queue",
+            "execution_ms": 0.638
+          },
+          {
+            "query": "student enquiries",
+            "execution_ms": 0.353
+          },
+          {
+            "query": "owner listing enquiries",
+            "execution_ms": 0.254
+          },
+          {
+            "query": "reports",
+            "execution_ms": 0.102
+          },
+          {
+            "query": "entity audit",
+            "execution_ms": 0.448
+          },
+          {
+            "query": "audit global keyset",
+            "execution_ms": 0.264
+          },
+          {
+            "query": "audit entity keyset",
+            "execution_ms": 0.03
+          },
+          {
+            "query": "audit correlation",
+            "execution_ms": 0.218
+          }
+        ]
+      }
+    },
+    "Pages": {
+      "routes": 22,
+      "browser_chunks": 41,
+      "files": 302,
+      "static_documents": 250
+    },
+    "lint": "passed",
+    "typecheck": "passed",
+    "secret_scan": {
+      "verified_at": "2027-01-01T08:01:18.461Z",
+      "status": "passed",
+      "tool": "gitleaks v8.30.0",
+      "source_files": 405,
+      "source_bytes_digest": "f7d9115d27b7489cda6e6028ee9f32cc432d9489cea5f298b636405982f4ac82",
+      "scope": "tracked and nonignored untracked candidate files; ignored credentials/backups/test artifacts excluded"
+    },
+    "hosted_infrastructure_API_denial": {
+      "status": "passed",
+      "verified_at_utc": "2026-12-31T18:57:34.201Z",
+      "results": [
+        {
+          "environment": "staging",
+          "project_ref": "ggoqxphkqmivoikxolgt",
+          "status": 406,
+          "code": "PGRST106",
+          "credential_or_queue_body_read": false
+        },
+        {
+          "environment": "production",
+          "project_ref": "xlixjbcuvlpkdjdysqaw",
+          "status": 406,
+          "code": "PGRST106",
+          "credential_or_queue_body_read": false
+        }
+      ],
+      "provider_writes": false
+    }
+  },
+  "source_manifest": {
+    "format": "SHA-256; LF-normalized JS/TS/JSON/SQL/PowerShell/YAML/Markdown/TOML; other files exact bytes; runtime/test/build/config only",
+    "digest": "b8b32b05682397c8c66c54eb32596c4791279a7f58ebcc62206ee1f828408b07",
+    "files": [
+      {
+        "file": ".github/actions/install-frontend/action.yml",
+        "sha256": "97afb1d55acb874fef2616d76fe426e4a155d7f0aa408e663237bed5756869aa"
+      },
+      {
+        "file": ".github/workflows/README.md",
+        "sha256": "1ac2855c68c7a781aa0a153414296a4b9b6c9e993f87f2f7166d6cef62b76fc7"
+      },
+      {
+        "file": ".github/workflows/ci.yml",
+        "sha256": "eac0bb79a27bfc87862be348457fa806b03155fc7ed85f51b82291448fa7bf4e"
+      },
+      {
+        "file": ".github/workflows/deploy-backend.yml",
+        "sha256": "1dc9dafe9f440d93e168361708fa96a5c23db92adc1655308912646047b347de"
+      },
+      {
+        "file": ".github/workflows/deploy-pages.yml",
+        "sha256": "9ce804acf877c03e1c02709037d37e3e477dfcfc0379da2a9f283b04c4edf375"
+      },
+      {
+        "file": ".github/workflows/manage-staff.yml",
+        "sha256": "cef2598ed2cc91cf17a49293767492071179d9fdf212f66bd22f1bcb71baac12"
+      },
+      {
+        "file": ".github/workflows/operations.yml",
+        "sha256": "a37e77b488ae01d96d414b94de4423dacb5d3193e9aea44f549e0a5532345861"
+      },
+      {
+        "file": "app/(auth)/README.md",
+        "sha256": "2f48052c16b683c336a6af8ab5cd0173c3e69e4e80f6e7165c9ac147b021d2ed"
+      },
+      {
+        "file": "app/(auth)/account/account.module.css",
+        "sha256": "12b3960603d4ea2a60d972614406523ad98e6ca3bea52a95e1433baca19ab6f1"
+      },
+      {
+        "file": "app/(auth)/account/page.tsx",
+        "sha256": "520ef8143219509998bb886c94b3860b73e4c3c73df82c1a1b18c146c9b28c49"
+      },
+      {
+        "file": "app/(auth)/auth-form.tsx",
+        "sha256": "dd3d135cd2225930ae135811ba7c31e3f52b5175e8cac84235b07d5613297b6c"
+      },
+      {
+        "file": "app/(auth)/auth.module.css",
+        "sha256": "498b8022c0436c5df9f2ec9f0ad49da4d8debd4e969a630c57bc18b766b7886d"
+      },
+      {
+        "file": "app/(auth)/auth/callback/page.tsx",
+        "sha256": "abf9852d455565f99ac323ba74cd5d659f950da0ffe80d7e60cc867b7a3735cf"
+      },
+      {
+        "file": "app/(auth)/forgot-password/page.tsx",
+        "sha256": "4eb78f2affc956572a1acf2d13d7ceb3c37df055ae9a4afabf51adcd183a3046"
+      },
+      {
+        "file": "app/(auth)/register/owner/page.tsx",
+        "sha256": "9ba518f9b836aa8475a8476a54d37a9643ad563ff53aeb12639056afe95944cf"
+      },
+      {
+        "file": "app/(auth)/register/student/page.tsx",
+        "sha256": "79eeb5d58893a1692d6a4b135edfdfd8b42907d16a6193c007ebac158a8feb69"
+      },
+      {
+        "file": "app/(auth)/reset-password/page.tsx",
+        "sha256": "4606a0506da01e2584cb1be96ae8e4bdaf818d3ceb6d0371925c58ed538a70a1"
+      },
+      {
+        "file": "app/(auth)/sign-in/README.md",
+        "sha256": "b4ceb9f4ab592185a4cb0544129dd055a50d2d5da8a361f6d04f5d95870d15cb"
+      },
+      {
+        "file": "app/(auth)/sign-in/page.tsx",
+        "sha256": "a1c340033cb2b56d13c7657f4e8d03439a5ef1a2ab4d83039396937dc2d14cac"
+      },
+      {
+        "file": "app/(owner)/owner/enquiries/README.md",
+        "sha256": "397f902227ee83b22dcee9c2c68a95951db20cffab1d311a2f1956be006636af"
+      },
+      {
+        "file": "app/(owner)/owner/enquiries/[id]/page.tsx",
+        "sha256": "6608abc5561b48ae388d8b846cdae71148e9681f8f773288731de8fa052c6ab7"
+      },
+      {
+        "file": "app/(owner)/owner/enquiries/page.tsx",
+        "sha256": "c9b73b09801e76908b1527ebd3935937c87b1ded73cf4038949905cc14af4f44"
+      },
+      {
+        "file": "app/(owner)/owner/enquiries/view/page.tsx",
+        "sha256": "5b65ae3e530e94350fb023673aea379dc1ea691db12bd437d554fb67decb51a0"
+      },
+      {
+        "file": "app/(owner)/owner/listings/README.md",
+        "sha256": "4caeb03d6d37582c6269ccb7468943649e02afebb7c21c8f6ddb2828aa70eae3"
+      },
+      {
+        "file": "app/(owner)/owner/listings/[id]/edit/page.tsx",
+        "sha256": "69da5cdbb5b0d695f08940878b32b88f0c4e6fe8c024f90064c5bc1091ef87d8"
+      },
+      {
+        "file": "app/(owner)/owner/listings/new/page.tsx",
+        "sha256": "eabeddc4b1cfb247ba1509bc519bbfd0507326b0e9fa459be5ab2b8f20d4a259"
+      },
+      {
+        "file": "app/(owner)/owner/listings/page.tsx",
+        "sha256": "312dd6d9c714245d69d6ac244db47318e5aebcb6db35d9d75ff9b00f54adf6a2"
+      },
+      {
+        "file": "app/(owner)/owner/listings/preview/page.tsx",
+        "sha256": "aee47934ab6472615875dcb7c2fe9199bdcebd92cb0455ce6b80b5f2d6ba4981"
+      },
+      {
+        "file": "app/(owner)/owner/owner-workflows.tsx",
+        "sha256": "af892e9565796dbbb50c641f452d238354f666fc851912215c2aae5136cd5f04"
+      },
+      {
+        "file": "app/(owner)/owner/owner.module.css",
+        "sha256": "632a040bc0b2026482748bceb1dfb61bab01506cef111a455a17f56bd16ff60d"
+      },
+      {
+        "file": "app/(owner)/owner/page.tsx",
+        "sha256": "d0a5b90fdb53e58fcdd9cf75d03722b9a42668805735d77760e03d22cd347ce8"
+      },
+      {
+        "file": "app/(owner)/owner/workflows.module.css",
+        "sha256": "652d9854f93d6c1672ea66b2b1e0fd69f48bb294e477e7c8d06c06157c446607"
+      },
+      {
+        "file": "app/(public)/about/info.module.css",
+        "sha256": "9bfeea25f2ea8ea6449b6dc572aa74b27e06f279b1e8efdf7666051b767cfe8c"
+      },
+      {
+        "file": "app/(public)/about/page.tsx",
+        "sha256": "4f98c446ed86d5238782985c0b79130e3f02aee3fb10809a766c4e09e8faeff3"
+      },
+      {
+        "file": "app/(public)/contact/page.tsx",
+        "sha256": "247fdc1d594cdc30eea93e8680c30bcf353fc6aba51303efecd9a046c4fb7f77"
+      },
+      {
+        "file": "app/(public)/listings/README.md",
+        "sha256": "0fa0ad7bc5606a92b0cb9065e4ff8b04f680c33affe4bc478ee26fac8cdebc8d"
+      },
+      {
+        "file": "app/(public)/listings/[slug]/README.md",
+        "sha256": "3170d4f652788f5a41a1637789784390dafa8e187da67b5ed9b3f710cb2c56d0"
+      },
+      {
+        "file": "app/(public)/listings/[slug]/detail.module.css",
+        "sha256": "8f040930078955de22c0550a13a5877b1498c88004647eb63d45a326164ffc33"
+      },
+      {
+        "file": "app/(public)/listings/[slug]/gallery.tsx",
+        "sha256": "def8ff0aaf5bbcf62bedc2d4d86b37737b1fc05e5716562930ca701483428e88"
+      },
+      {
+        "file": "app/(public)/listings/[slug]/page.tsx",
+        "sha256": "0cde9dc47fa8fe8dd93d5a1a188035566e575d9aa60511b05e65d7c9f2ef5577"
+      },
+      {
+        "file": "app/(public)/listings/listings.module.css",
+        "sha256": "b8371ea6461ca000b02541b19d1072f2410cbef2d5eb14c9443258d18b342e70"
+      },
+      {
+        "file": "app/(public)/listings/page.tsx",
+        "sha256": "e4e06c7a985cf74bdaf9f6b71f68d6955b097dd53d3bf5a54cc66427fc07003c"
+      },
+      {
+        "file": "app/(public)/listings/view/listing-view.tsx",
+        "sha256": "66fcf06cf6fbecf52fbac004b30a65dee91cd0ad3fbf070abb97054e4d1bd24e"
+      },
+      {
+        "file": "app/(public)/listings/view/page.tsx",
+        "sha256": "f8db854330b7e58099dca67152214757a249d37a536d5ecb87a48b8cdfc00e25"
+      },
+      {
+        "file": "app/(public)/listings/visibility-guard.tsx",
+        "sha256": "6f256afd540593d91c86bfffa5a580345fe323a0e623d3eadb331b2b5eeb0d17"
+      },
+      {
+        "file": "app/(public)/shops/page.tsx",
+        "sha256": "cc238c2e2f39efc5696f1f0e4a863cdce4e78816e1ece045892aa0580873f26f"
+      },
+      {
+        "file": "app/(public)/shops/shops-page.tsx",
+        "sha256": "7d3b373e8b95ad146e0a8c5d767aacb2e6084f9807b8681d2121afed630b8aaa"
+      },
+      {
+        "file": "app/(public)/shops/shops.module.css",
+        "sha256": "7cacb443cf64fdd5d94aea0f9a2ab9da1c026377135cec166977f68e51fd8f51"
+      },
+      {
+        "file": "app/(public)/shops/view/page.tsx",
+        "sha256": "6ddb4e40770a7d1a22b1f55dca308557041d0428c0d8e095201533fd8003585e"
+      },
+      {
+        "file": "app/(staff)/admin/README.md",
+        "sha256": "26c1b1de3554c32ce45a0a4a8687aeed6f6c7510ca9d9d2fc820e2ae56674229"
+      },
+      {
+        "file": "app/(staff)/admin/admin-portal.tsx",
+        "sha256": "733777d94734498887de8c7e492274e3e9ada05abab17261e2a30e06dd76e61c"
+      },
+      {
+        "file": "app/(staff)/admin/admin.module.css",
+        "sha256": "d227486603fb0079051e37298cd85b7cd5c1ea22b5143fc7c4b3f03b6894b45c"
+      },
+      {
+        "file": "app/(staff)/admin/page.tsx",
+        "sha256": "0df58f3cd80ddece857774f4d880946c2b866714ab917283b5271ec412966550"
+      },
+      {
+        "file": "app/(staff)/admin/sign-in/page.tsx",
+        "sha256": "d27f541bac89e7704346994373f66bba669d7c5915e1bd60ff8eef340b6b339c"
+      },
+      {
+        "file": "app/(staff)/moderation/README.md",
+        "sha256": "f9f26fa29d5873f7897b3b7b2333539c72a15e384e98718ebaa80fad1501f9f6"
+      },
+      {
+        "file": "app/(staff)/moderation/audit/page.tsx",
+        "sha256": "bd8d6e8ad86f99064979b175ac30c5001dff1224a84f3e84d832e4e0deeef75b"
+      },
+      {
+        "file": "app/(staff)/moderation/listings/[id]/page.tsx",
+        "sha256": "5c03a4e34347328f39e132f387725a3bdf20a3d4d1042fe6c73183957749f869"
+      },
+      {
+        "file": "app/(staff)/moderation/listings/page.tsx",
+        "sha256": "c8efef384d6b2563d6afd108ff39c6a0661bb7ff468dfe0e6d104f7b84a6c9ed"
+      },
+      {
+        "file": "app/(staff)/moderation/listings/review/page.tsx",
+        "sha256": "638a99b2d78defc8b57c8c95f1ba396b956c54a2bdbb465a9bfd0028de48fe14"
+      },
+      {
+        "file": "app/(staff)/moderation/moderation-workflows.tsx",
+        "sha256": "8908f59720dbae2a86604ac757f0ef3a3259b5e25d66ff61f1bf96abddc5e864"
+      },
+      {
+        "file": "app/(staff)/moderation/moderation.module.css",
+        "sha256": "df72fa03a792d0ed0ed3833d52fb8da3f971c869fde29d9563e4f7c56691fe3c"
+      },
+      {
+        "file": "app/(staff)/moderation/page.tsx",
+        "sha256": "7de7ac1c18def3101430ffd532a7b03ba395e73967e30a4a6530ced111d36ad1"
+      },
+      {
+        "file": "app/(staff)/moderation/reports/[id]/page.tsx",
+        "sha256": "19d5421c1c940cb1e8ab91ade7db8f923fd9f29d56d9d3cba8157b451e5b21de"
+      },
+      {
+        "file": "app/(staff)/moderation/reports/page.tsx",
+        "sha256": "2587e0d9a02c2f4e81e79b1f21ce57e6433a8be7b059dc00b4f1c8ab96b4df5c"
+      },
+      {
+        "file": "app/(staff)/moderation/reports/review/page.tsx",
+        "sha256": "a7cc1ac49134b3d3f3b747069078465f4002660681c888776a0aafd8204352ca"
+      },
+      {
+        "file": "app/(student)/my/enquiries/README.md",
+        "sha256": "1da6c096a72b8bfee8f4485df894e22fa1a9fa63e958f4db4b47f76af7d1f610"
+      },
+      {
+        "file": "app/(student)/student/README.md",
+        "sha256": "bc16926c1448cebdd101ab420f822811a7b2208cb377104a1c3e22206084dc4e"
+      },
+      {
+        "file": "app/(student)/student/enquiries/[id]/page.tsx",
+        "sha256": "80a17cc600dc8837f407985cae2f05311e371938fdb6ee4df3611bc18cb2ad7c"
+      },
+      {
+        "file": "app/(student)/student/enquiries/page.tsx",
+        "sha256": "0ad935b6df06167de2a1143e8bb2a6546af7c5aa013a4693f609817175707f27"
+      },
+      {
+        "file": "app/(student)/student/enquiries/view/page.tsx",
+        "sha256": "f25cd2b6e18b591ca68052996a672e25dc1e5c077853205b2ceea98154bc35b9"
+      },
+      {
+        "file": "app/(student)/student/enquiry-composer.tsx",
+        "sha256": "7ee09877b6ae4767814d1edaf876563dff036838ab6745bba572bafba4932432"
+      },
+      {
+        "file": "app/(student)/student/page.tsx",
+        "sha256": "b0c509b1913f47f9c2c99cb5055e1fb56e631042ce366d1a6983b9a9d6448633"
+      },
+      {
+        "file": "app/(student)/student/reports/page.tsx",
+        "sha256": "1b67f85807802ca04932f4fcdcf4e1ef1c902a0c4c8af2e0357b6b3fd07491cb"
+      },
+      {
+        "file": "app/(student)/student/student-workflows.tsx",
+        "sha256": "5de0897032e9cb7ad5f6774109dc72c710eb49833d7e3bbaae9c6766a8526b7f"
+      },
+      {
+        "file": "app/(student)/student/student.module.css",
+        "sha256": "9f4f2486f8eb4c652b80a6cf364c645ae85141c87ee00caf14ffce8d505d6224"
+      },
+      {
+        "file": "app/api/v1/README.md",
+        "sha256": "184c7fc563ec4a6738ae044b1d9d8e8742607f01eb157f99814a7053250a337f"
+      },
+      {
+        "file": "app/globals.css",
+        "sha256": "d3cda3e5d64499e95c58d17632bee207c015578cf75dbbd5d6dcae859931d4b1"
+      },
+      {
+        "file": "app/home.module.css",
+        "sha256": "1fc62b7a396fea196f6a7d4dbe163bdf69ff4299b87d7a892eb83271d59fcab6"
+      },
+      {
+        "file": "app/layout.tsx",
+        "sha256": "de4867816577bad2e24ed37fda7a26522218bff1e1b3a866f85eb6e59c8f1449"
+      },
+      {
+        "file": "app/page.tsx",
+        "sha256": "f5284593bee7c49d67dcadd76e9ce19a5a33a4d3549da709f6d4959fd8a84282"
+      },
+      {
+        "file": "app/site-config-preview.tsx",
+        "sha256": "fef1e2acf00ca38474218d8121a7db988d51c16ad8596cdd19ef7be73d3885b2"
+      },
+      {
+        "file": "next.config.ts",
+        "sha256": "a86a40a0691474741a57c4fc2d3124b7acb6436bb073e9b1f6749d9e97c30e01"
+      },
+      {
+        "file": "package-lock.json",
+        "sha256": "38861e270b54f468661acbfe1d2af4047e2775cff7bee5164820c10ed9964322"
+      },
+      {
+        "file": "package.json",
+        "sha256": "7127774f35dd59ee6643a347c87cc890c77a64ee75f6a1ec7bed9bdfc54e35fe"
+      },
+      {
+        "file": "scripts/README.md",
+        "sha256": "12bc27a4679c4fd048bd6100c21ed4ab1196bedba35768536265316af8eb8c28"
+      },
+      {
+        "file": "scripts/build-pages.mjs",
+        "sha256": "72ce0ca33891fb5bda73446e8f13e23fe09d655f323539836e58fef34971d5a3"
+      },
+      {
+        "file": "scripts/check-pages-boundary.mjs",
+        "sha256": "9afcbcc6966a1384ddc2177911c97ecaa5e26de53dcf054077646064940de90f"
+      },
+      {
+        "file": "scripts/check-pages-environment.mjs",
+        "sha256": "7d89c8d6ac6bbaaa256b06ffa22608620e33f8fff2a872d6c419cd252b386a0d"
+      },
+      {
+        "file": "scripts/check-pages-media.mjs",
+        "sha256": "5f6cdc875dbe2e8c78ac80f6ad666b0e8764c08da6ecfa203886ef32bc92227e"
+      },
+      {
+        "file": "scripts/check-pages-routes.mjs",
+        "sha256": "ee920baaab91592efe93f2d538896c14cf1adb046ba1eb026521ec62f3eb6b56"
+      },
+      {
+        "file": "scripts/configure-stage1-retention.ps1",
+        "sha256": "03516e7c529bc6985cab758a90c45b0deabf455132f5a39109883664235bef68"
+      },
+      {
+        "file": "scripts/configure-stage4-media.ps1",
+        "sha256": "092b466a95671e084218d5728255070732866d2a231a06a6957adbbe3a387589"
+      },
+      {
+        "file": "scripts/deploy-supabase.ps1",
+        "sha256": "ddd473c5e6dd00256680dc41a2bcf2e062689dbf2f905d08b43f20931bdba00d"
+      },
+      {
+        "file": "scripts/export-stage1-database.ps1",
+        "sha256": "e63d6715f6ea6268eabf623540764eb675b57a4d7e7c9d538ecc0da1bac9aed7"
+      },
+      {
+        "file": "scripts/local-supabase-bootstrap.ps1",
+        "sha256": "791d5ef51d6b1ec3712ac28d9316e48c9aff52af8e43cd538aaadb5014f8509f"
+      },
+      {
+        "file": "scripts/manage-staff-membership.ps1",
+        "sha256": "4cceca0b637a06eac26b52395d15b5d28a2913c68f5219c889aa54b9e5fb9c01"
+      },
+      {
+        "file": "scripts/monitor-backend.mjs",
+        "sha256": "66d71b28f4187ff9c31c0498e085b7933ed4c20c4e1e460401ef29d9c6e3b489"
+      },
+      {
+        "file": "scripts/operations/export-portable-backup.mjs",
+        "sha256": "961304aecf70674a3a89b2549a95286ec17a95bd6cb2f4492754d37b839b733f"
+      },
+      {
+        "file": "scripts/operations/prepare-age.ps1",
+        "sha256": "e4a1e4fffba1ffbe3b506addf5ed345e2cd49663a47dbe66a93ce4a2e3f96e49"
+      },
+      {
+        "file": "scripts/operations/restore-rehearsal.mjs",
+        "sha256": "54ec1d941c7fdcbb7d437dd94435b71c75214c2d81a1afa9a0de42cf9800d441"
+      },
+      {
+        "file": "scripts/pages-discovery-build-guard.mjs",
+        "sha256": "37aadead6cb616a7d8b28fa972b1fe71bfdbc57826bb86c0d9e8e74674c8d769"
+      },
+      {
+        "file": "scripts/prepare-media-processor.mjs",
+        "sha256": "3b5735a9003903219c16f133cdbc841e36a085aab428b91a3c0e8cc0cb4de223"
+      },
+      {
+        "file": "scripts/resolve-release-source.ps1",
+        "sha256": "aae559c9fb87ffea8519469acf8fb57fba29b2662cd7c885b39083544b3f37ce"
+      },
+      {
+        "file": "scripts/restore-stage1-fixtures.ps1",
+        "sha256": "cf918149bca4f9dfbc818d191b2fc9cd7deae4bda10a3a9969d03d33f30b0562"
+      },
+      {
+        "file": "scripts/retry-full-stack-browser.ps1",
+        "sha256": "59177dba2574c47d8534fa1471d63ab55f97351703d71d93957914ed93e8819a"
+      },
+      {
+        "file": "scripts/start-local-supabase.ps1",
+        "sha256": "e543a7a6a6e435c697943b6076fba4536d154ffe96c382e0cc293b7d809809a5"
+      },
+      {
+        "file": "scripts/verify-media-source.mjs",
+        "sha256": "3782f5b691951538c5a8d89f8d77e748927e8ce71147a922603e3175b904c6e9"
+      },
+      {
+        "file": "scripts/verify-migrations.ps1",
+        "sha256": "d0d5dcb96a758dfa77029c0f210c2d2879250ef89f00f11e9219d91bfe11f660"
+      },
+      {
+        "file": "scripts/verify-pages-discovery.mjs",
+        "sha256": "a5e965a58a88f399c79c7255c34f63267df553de23462fac402816f450cf429f"
+      },
+      {
+        "file": "scripts/verify-pages-media.mjs",
+        "sha256": "69767050bde6447bc5c712f86173392c55db0ec56159ab74e8ced40a4c9f987d"
+      },
+      {
+        "file": "scripts/verify-stage1-environments.ps1",
+        "sha256": "5dd4f0d182c5d807c4f3868112b2a2da44d18f062447dee770c9dd9132b60b0c"
+      },
+      {
+        "file": "scripts/verify-stage2-auth.ps1",
+        "sha256": "4303b60e5c85a5820ce851f754ace6d7b82ebe050fa0cc066caaec32981e897d"
+      },
+      {
+        "file": "scripts/verify-stage2-authorization.ps1",
+        "sha256": "e414254ad73be9bf41d3d4b04b29e2e04d8bfa80b918f677f97a6dd7a08c693f"
+      },
+      {
+        "file": "scripts/verify-stage3-hosted.ps1",
+        "sha256": "ba28f6cf0ce0fb31e73a287ef3a5bec67eb678ea0bc8905963a5e967914f10fa"
+      },
+      {
+        "file": "scripts/verify-stage4-hosted.ps1",
+        "sha256": "84d98ab3bbda853bdcd1f5e9d2af68fdebd0c62b986a2818a8c85d5f9d07b09a"
+      },
+      {
+        "file": "scripts/verify-stage4-staging-media.ps1",
+        "sha256": "9500984f4def21a500521bb2489a6fb4ba98eb70ea64585f36ae4414b0cdf7fd"
+      },
+      {
+        "file": "src/features/auth/README.md",
+        "sha256": "b259b6210efb1481d92250474987e3722a1b4af174ef321102a29e1f39058ab6"
+      },
+      {
+        "file": "src/features/auth/callback.tsx",
+        "sha256": "5cf981aaae66742d842d977719a07cda9e3da589a658192f8c436e452c15f1ed"
+      },
+      {
+        "file": "src/features/auth/provider.ts",
+        "sha256": "d7d7202333031cc45be97fba330d46d8fa183f1763bb727d7b14022e197c7c67"
+      },
+      {
+        "file": "src/features/auth/session-provider.tsx",
+        "sha256": "5af37be9b2ebcc5e6b071b2fee16bc48809d5ed80bcfc4dda52ac75399230374"
+      },
+      {
+        "file": "src/features/auth/session.ts",
+        "sha256": "960188745fefba77da389349d38aaa629c259861a52472458bd0b26d50ffdaae"
+      },
+      {
+        "file": "src/features/discovery/consistency.ts",
+        "sha256": "2799a87cf4a77ab6974fad263dd35d21b3864aeaac82f7c92a1e6b3959cc6e2a"
+      },
+      {
+        "file": "src/features/discovery/public-browse.tsx",
+        "sha256": "c9579d76379b36ae6eb2367c769f313f37b55c33adfc42c217bf1579367c42b0"
+      },
+      {
+        "file": "src/features/discovery/public-components.tsx",
+        "sha256": "c03109dc11add1c138a80504ead5536673954d3f1d309282f6825dca6556523a"
+      },
+      {
+        "file": "src/features/discovery/public-discovery.module.css",
+        "sha256": "7c298deabcb10464e1e55f7cf07ec80118864f1a09e021b030198da3f4900985"
+      },
+      {
+        "file": "src/features/discovery/public-home.tsx",
+        "sha256": "d8a1f576be25808428fee349c5dbfc6609b95c8a87bef6e17def9b42992237dc"
+      },
+      {
+        "file": "src/features/discovery/search.ts",
+        "sha256": "a7a0a4519bc5e7839fe36c59d1da855e084b6dd434f55249f4d2dcded3af1ac3"
+      },
+      {
+        "file": "src/features/discovery/use-public-resource.ts",
+        "sha256": "7293e28d03ab66c4248653212031a5ddb316b27c4fe9014c23b96933c4fc84cd"
+      },
+      {
+        "file": "src/features/enquiries/README.md",
+        "sha256": "44ced8caa54596608cd4e189830e81891e98e06528e464e242ede23da3fafce6"
+      },
+      {
+        "file": "src/features/listings/README.md",
+        "sha256": "896f3eb2fc47b8f510825aaaa43a1d6974361df8c599a6ee48b497f2079403bd"
+      },
+      {
+        "file": "src/features/media/README.md",
+        "sha256": "0d8fb4d120811a14a967b6ec0ca718cc2d35e3ff0249baeb7645eb8bbacf290f"
+      },
+      {
+        "file": "src/features/media/delivery.ts",
+        "sha256": "1806c10d5165fe4ac023fc0fd7343c23bf226f3c906daa66e1f43b7d5e1459de"
+      },
+      {
+        "file": "src/features/media/listing-image.tsx",
+        "sha256": "f7c450ca76c690b0e14190e061f31608f4f544e8a46b8caacc80e6cf1c136af7"
+      },
+      {
+        "file": "src/features/media/public-listing-detail.tsx",
+        "sha256": "60de5226eb6461fa99fb5847049f7d80aea34ae849712f2898fce0d33dbc2b62"
+      },
+      {
+        "file": "src/features/media/public-shop-directory.tsx",
+        "sha256": "63a0648fc0bdc4ad86cee5ae4967340459c2225d51defbb3b9ceddbae4e53df6"
+      },
+      {
+        "file": "src/features/moderation/README.md",
+        "sha256": "f8f47f1db9731cd48da2bcd856c7fed7c7d79920e9acf69bb23ddc8d18b75b59"
+      },
+      {
+        "file": "src/features/workspace/account.tsx",
+        "sha256": "1777b3cf809ef8e01d92539fcf03277db3b5c70df44dbfe2344e66716dea012b"
+      },
+      {
+        "file": "src/features/workspace/admin.tsx",
+        "sha256": "07284fdc04c6f597ce972cc6879b30cc328f2d31aae8e977405829c83480c082"
+      },
+      {
+        "file": "src/features/workspace/enquiries.tsx",
+        "sha256": "564fdcec0d76d55c952e42f3736a609c30dd6c24f9251e250dd6c9f071048047"
+      },
+      {
+        "file": "src/features/workspace/moderation.tsx",
+        "sha256": "4081e933d18962057a82f31a263c89c386665cf8b4a96a1a5b9275bbc601de0f"
+      },
+      {
+        "file": "src/features/workspace/owner.tsx",
+        "sha256": "f9a562b041df3f1db021b9da20222935440b403af6d0843fb7d7168b68e428e1"
+      },
+      {
+        "file": "src/features/workspace/shell.tsx",
+        "sha256": "8fce3bf6dc255d14ef8c9c7fde4e357e271fc06b91b16ba98a10d66ef396b5c8"
+      },
+      {
+        "file": "src/features/workspace/workspace.module.css",
+        "sha256": "5c673adb9a0801c6165f64149541a06840f6953bf2a2d445fd92ae56b88f045e"
+      },
+      {
+        "file": "src/lib/backend/api.ts",
+        "sha256": "f2b38d7f38470415ef5172e0d35fa2fc19ed0795c898ad4bebb2a5a2d10b00d9"
+      },
+      {
+        "file": "src/lib/backend/auth.ts",
+        "sha256": "a8e7404add1aeab4c8cc87730bf7b20b907d024c977855fc389f70239817d9aa"
+      },
+      {
+        "file": "src/lib/backend/client.ts",
+        "sha256": "bfb373054c988c649e25bc1ec41884fe9f868b21c628700dcb01d9366621231d"
+      },
+      {
+        "file": "src/lib/backend/config.ts",
+        "sha256": "d1ac5d02f5ea3f05b0606012f98aabb66fb86378f96d5c74f8bb3fe4e725f2e5"
+      },
+      {
+        "file": "src/lib/backend/listings.ts",
+        "sha256": "a38b84ebc25f87c6a93fe74afbea67a35b672c0117941d2d9dede502b8bb14d3"
+      },
+      {
+        "file": "src/lib/backend/public-discovery.ts",
+        "sha256": "b140265d0e3040a298b1c7346853ecff3e97b4cdc02140cd12660937bf333963"
+      },
+      {
+        "file": "src/lib/backend/public-key.ts",
+        "sha256": "0fb5e7067a85c53d62f1749d1fd46a12caece1a69f8491ed94877b7d907f653d"
+      },
+      {
+        "file": "src/lib/backend/transport.ts",
+        "sha256": "0c95b3880ea375193eb0b2cdb72759d4dc6f30d4577d13f735379ceb068d7bd9"
+      },
+      {
+        "file": "src/lib/backend/uploads.ts",
+        "sha256": "1e7a1705267e95228bb27ed24aec8faf171bd33b341123749fad5400945709e5"
+      },
+      {
+        "file": "src/lib/backend/workspace.ts",
+        "sha256": "2f2e424a77ac76847921cedef83946eba98e29929c797573ff03e12ccb5ffff8"
+      },
+      {
+        "file": "src/server/README.md",
+        "sha256": "e1b94cc792f883d85a905db2c3bc65cacd0b409bc16ff71f2c7b374cdf7f21c1"
+      },
+      {
+        "file": "src/shared/README.md",
+        "sha256": "6c7d4a57e5d8238fd6b6b36c1e5719f49e1336372e88c04897f025f9924644bb"
+      },
+      {
+        "file": "src/shared/contracts/api.ts",
+        "sha256": "a52a7bcd25d8b33629a848b5108548b8aa9e8ae8c9ee582ec8cd89b902f12c9e"
+      },
+      {
+        "file": "src/shared/contracts/listings.ts",
+        "sha256": "db58a419e269b8253af390448bebdd85a0e76b1c44416e7a0d3f5a2a5ecdbad9"
+      },
+      {
+        "file": "src/shared/contracts/moderation.ts",
+        "sha256": "252a703ba71ebe4b0d63f92411718847f54678bc2bf40047c1275c8383c1b3bd"
+      },
+      {
+        "file": "src/shared/contracts/private-workspace.ts",
+        "sha256": "136007483b208d8e4246a29c3066a948553e6a1529ceabb7e2f5449704d4fd88"
+      },
+      {
+        "file": "src/shared/validation/json.ts",
+        "sha256": "c709cc8aed61de2cd5462dbaaa1fd9f7d8320fd7e98ee582bdb25aa6a96676c4"
+      },
+      {
+        "file": "supabase/README.md",
+        "sha256": "7a9aec80af2fcda356432f45543696c30d9379904c6dd9e8ad2ab0b1aff498e1"
+      },
+      {
+        "file": "supabase/config.toml",
+        "sha256": "16af0da840400932dab0a13265f5baa121ad7e972ed558b57f700ec2834d43b5"
+      },
+      {
+        "file": "supabase/fixtures/stage1.sql",
+        "sha256": "b73c20d359717a1eb871172f2ea411b945c68bf3f4c93606a600e97a702ca491"
+      },
+      {
+        "file": "supabase/functions/.env.example",
+        "sha256": "aed1e48d9121ef3dcbca1c5c5c91b3561e925c2870ff7b1d0284c67a3d9883af"
+      },
+      {
+        "file": "supabase/functions/README.md",
+        "sha256": "cba766348547ab03a26d4cfe719e00791624b31162a3a9f02dafbd47e8200853"
+      },
+      {
+        "file": "supabase/functions/_shared/account-deletion.ts",
+        "sha256": "f36a5572f6510af5f7d3392c4c53f9ceefb1a048f5c36791876d1c193391be8a"
+      },
+      {
+        "file": "supabase/functions/_shared/application.ts",
+        "sha256": "47cb3ca7abb94afbf4e2fdf72ce5734d2c8755835cd5368ee9d3df2cd243e5b1"
+      },
+      {
+        "file": "supabase/functions/_shared/audit-history.ts",
+        "sha256": "168fd8acef10747d320636ba7551e65b94d8ba2c30a47acdc54cfb57c04d09a2"
+      },
+      {
+        "file": "supabase/functions/_shared/authorization.ts",
+        "sha256": "f859fa8345ce2c018d10b94453a77cab8710f22fe7a68f143e82de171d6349e2"
+      },
+      {
+        "file": "supabase/functions/_shared/discovery.ts",
+        "sha256": "7728a09df7dd1e3f5c9528c1fac2caaa59d9f420b246e952291428d4f8a66b99"
+      },
+      {
+        "file": "supabase/functions/_shared/media/cleanup.ts",
+        "sha256": "be201ff58feac69301f403fbd3827b1f6be00d3a553856fc27688bbcbc9b02ce"
+      },
+      {
+        "file": "supabase/functions/_shared/media/io.ts",
+        "sha256": "0d32f89f80bd1d2219d5f00e7d0bf6118aa162f543920bdeaee4ab5786a1d07a"
+      },
+      {
+        "file": "supabase/functions/_shared/media/normalize.ts",
+        "sha256": "506f15e53ef2b4b4ef2a4e9f9408b0ed18ad99fb4d4f7ae606c0b493278046c3"
+      },
+      {
+        "file": "supabase/functions/_shared/media/policy.ts",
+        "sha256": "42182a5ed4d6856fa2e5278836fba73b494f671c0fb89b804802fa313718bb38"
+      },
+      {
+        "file": "supabase/functions/_shared/media/srgb-profile.ts",
+        "sha256": "020510b5fb6f8b6040d048de1ecd21925c81762489969ac0d4967d2857885e36"
+      },
+      {
+        "file": "supabase/functions/_shared/moderation-decision.ts",
+        "sha256": "82f6cea62a2f421995127bf9e2911b48191971149795d55ec763c7942285d890"
+      },
+      {
+        "file": "supabase/functions/_shared/moderation-queue.ts",
+        "sha256": "6d36f0344fc52528ef909be657e29fd3dfba89bc5f6eb1725577cf4d16bd6df8"
+      },
+      {
+        "file": "supabase/functions/_shared/observability.ts",
+        "sha256": "ae62ea6d6242ebbb1d5da007cef13c8748e7c62e008f9294a127a822364b5ce9"
+      },
+      {
+        "file": "supabase/functions/_shared/public-listing.ts",
+        "sha256": "9ccea4005ff60b06c8ac4c1b34fc6ae59dcf8f071ca26b673e43a55844aa4c46"
+      },
+      {
+        "file": "supabase/functions/_shared/request-policy.ts",
+        "sha256": "54ebe6e6d70d0e089e48621be43b375421caecd461a82add588668158d23f0bd"
+      },
+      {
+        "file": "supabase/functions/_shared/validation.ts",
+        "sha256": "56034b24a6c8f5ae18428a2e0dabade316e7795385db95201db1636646c08621"
+      },
+      {
+        "file": "supabase/functions/api/index.ts",
+        "sha256": "e2a981db3ad5dbb224afe6d0af1f4f7e64c972dbcbce33bd686f81407802ff42"
+      },
+      {
+        "file": "supabase/functions/deno.json",
+        "sha256": "c0f064733ea5e94b58a72fb8fdd80efac13010a06c1558f52eebfcafefdd35bc"
+      },
+      {
+        "file": "supabase/functions/media-processor/deno.json",
+        "sha256": "2fc003fb524d275a288f1b0c2453d2edd470470621c840ae103f20c4c9d59c75"
+      },
+      {
+        "file": "supabase/functions/media-processor/index.ts",
+        "sha256": "4858c71c29196c10c3d057fb8b2660b1b67872a79ff6df59c4f78621a6cbab77"
+      },
+      {
+        "file": "supabase/functions/retention/index.ts",
+        "sha256": "cf88169c1a3cca489f7bcf57e057965c9187eada8ee3debf029243e8972b43dc"
+      },
+      {
+        "file": "supabase/migrations/20261223000000_room_point_initial_schema.sql",
+        "sha256": "38314919e616eb32af8c84f2502026ccc00ba7c069db3fd3d827158b879a7c62"
+      },
+      {
+        "file": "supabase/migrations/20261224000000_restrict_backend_rpcs.sql",
+        "sha256": "a946c8fe6b99208e3ab6fcefcae7ed183dd5fa9b1e2a4a943dd5ef0ae3cff177"
+      },
+      {
+        "file": "supabase/migrations/20261225000000_grant_edge_service_access.sql",
+        "sha256": "aa607f4e5ba9c0197b82f39c2ed62dc89a16b370a13956786c0b5cae966c1a97"
+      },
+      {
+        "file": "supabase/migrations/20261225181556_reconcile_storage_owner_policies.sql",
+        "sha256": "ac40eec0861b2c752357ba6c417c031173360a59209d071ced490c2378836244"
+      },
+      {
+        "file": "supabase/migrations/20261226042054_profiles_and_staff_memberships.sql",
+        "sha256": "495dd9babb226483ca575485ad6c5f4efd50ee093cd5a53c07ed635ccd3cf87e"
+      },
+      {
+        "file": "supabase/migrations/20261226125804_authorization_predicates.sql",
+        "sha256": "76345be21bb2e7ae01d2fa8964769ba1b0786e27c7300b9c4f794b6f4f15c03b"
+      },
+      {
+        "file": "supabase/migrations/20261227040000_listing_domain.sql",
+        "sha256": "0b4fa4a64ab940b444c8137d58fc84fa58b0a3372427810ba43e886ca9d10d9f"
+      },
+      {
+        "file": "supabase/migrations/20261227070000_staged_listing_media.sql",
+        "sha256": "58a1edcf40d38cf4a2a41b5a2d50beb4738e10b64acd983947c95fb1d17f4c8b"
+      },
+      {
+        "file": "supabase/migrations/20261227070100_media_cleanup.sql",
+        "sha256": "ae3f7d480c2407382ad61bc229540b34b7fe62e271f19374a5637ac950563b90"
+      },
+      {
+        "file": "supabase/migrations/20261227080000_account_deletion_media_retention.sql",
+        "sha256": "aeb4d309eeb9ce0de50e67807e31a53060b92644262f462ba9ea3791e0a8574c"
+      },
+      {
+        "file": "supabase/migrations/20261227180000_moderation_queue.sql",
+        "sha256": "5b78daecc61cc38f30fd7d5e0510ca2fc6477b72f06b4ef24086d68bf9cbd2f4"
+      },
+      {
+        "file": "supabase/migrations/20261228023000_moderation_decisions.sql",
+        "sha256": "91b66ab5337175165caffebefa83ebe33865d6e72516690712ba16324cc68cea"
+      },
+      {
+        "file": "supabase/migrations/20261228023500_explicit_audit_privileges.sql",
+        "sha256": "7f503d6abe7dd1161c17b60141e8bd7e2d06a1f2ab1507e13304892e617589bd"
+      },
+      {
+        "file": "supabase/migrations/20261228040000_publication_transaction.sql",
+        "sha256": "03262bd3887633f332f7ed1712482872c855f0488e9e81dfce094561238a654e"
+      },
+      {
+        "file": "supabase/migrations/20261228093400_revision_safety.sql",
+        "sha256": "c1281faa7932e907f8b773778457648484265f46c449c67a0dbf3be67ce5001c"
+      },
+      {
+        "file": "supabase/migrations/20261228150000_audit_history.sql",
+        "sha256": "63ca138d32daf57a46a0c15edfc99108761eb6f7672cf6dc046e46565763b212"
+      },
+      {
+        "file": "supabase/migrations/20261229043000_public_discovery.sql",
+        "sha256": "aa6d5ccbff99f4c2a70e012a915c5707c15d48a00f33dad7195eaf9eadd45cd4"
+      },
+      {
+        "file": "supabase/migrations/20261231070000_enquiry_schema.sql",
+        "sha256": "51c86897da9fee8b05ce880b7db118e87aa860c8db2a12837939cd88c1b14568"
+      },
+      {
+        "file": "supabase/migrations/20261231110000_enquiry_rules.sql",
+        "sha256": "ee18b920b8cf7f293471722b59e8215ddb64945f22f39095ed6f119328fa1a49"
+      },
+      {
+        "file": "supabase/migrations/20261231120000_application_workflows.sql",
+        "sha256": "b717cfda747f598eb8df16ceb227efbbf86e57ee0dba45352617cba5790d48eb"
+      },
+      {
+        "file": "supabase/migrations/20261231130000_account_deletion.sql",
+        "sha256": "e241bbebf2f71610ad82f3af2d9704d1241651632c31f72b8686b0f3e14e02db"
+      },
+      {
+        "file": "supabase/migrations/20261231140000_report_escalation.sql",
+        "sha256": "528180dbefaa464c64e8cc1f080c406c4fe1a1b8c213c0c5bafaac0d3d639ed4"
+      },
+      {
+        "file": "supabase/migrations/20261231190000_retention_dispatch_timeout.sql",
+        "sha256": "1acc3b268d2b1811d8e03ae51270f759b02d45aaa121e0060acb8bb1e5686eae"
+      },
+      {
+        "file": "supabase/seed.sql",
+        "sha256": "66b85e7c3a75e8d49ef03c340886064ba8e9e9db2bda5e29208d2f7b6cbee5c3"
+      },
+      {
+        "file": "supabase/tests/001_rls.sql",
+        "sha256": "fabc0488483e26759e158d978eaad97d4adcd27fd5c1a90d93bceaca5773bf52"
+      },
+      {
+        "file": "supabase/tests/002_storage_owner_rls.sql",
+        "sha256": "b94c69b413a6aea1b220c68f6161f95d32dbc6424cbe10df09f9e4989b9a8fa6"
+      },
+      {
+        "file": "supabase/tests/003_profiles_staff.sql",
+        "sha256": "4275e97bbc464c8db91754c955b9b3d4fa73a05039ffeddc544633b699a74531"
+      },
+      {
+        "file": "supabase/tests/004_authorization.sql",
+        "sha256": "fd3bf05eeaa9db863fd2ba19794a04bffbd218ac08ddb9a069542615e77225b4"
+      },
+      {
+        "file": "supabase/tests/005_authorization_acceptance.sql",
+        "sha256": "433977ad0012348e21369c54e01f1047c2902f007c67f1e813588752d1e5e177"
+      },
+      {
+        "file": "supabase/tests/006_listing_domain.sql",
+        "sha256": "a3ed40112cb559f53a746bd15bffae4f629e5776b17744507e0b46cf94e76307"
+      },
+      {
+        "file": "supabase/tests/007_staged_media.sql",
+        "sha256": "ca6ff5442ef7ec11226c29e605565095f68f6dbd95b1b58acc3765e9c7e39dfa"
+      },
+      {
+        "file": "supabase/tests/008_media_account_retention.sql",
+        "sha256": "0f0fcf432d97f28408d26adab69efef02b1a0984344863542754fe12c4892cc1"
+      },
+      {
+        "file": "supabase/tests/009_moderation_queue.sql",
+        "sha256": "12e07ec03be72c65f9336bf886c0b86b898881dba1251240de6a77253fbd3c6f"
+      },
+      {
+        "file": "supabase/tests/010_moderation_decisions.sql",
+        "sha256": "4175056f176250e258ad2701690b2efa4cb9eaf34fa085daa409e3ee3cab3ff0"
+      },
+      {
+        "file": "supabase/tests/011_publication_transaction.sql",
+        "sha256": "fc2d082cf34130c9cccd92c6f102bddba3e87edb877fb5bddd625886880aadc5"
+      },
+      {
+        "file": "supabase/tests/012_revision_safety.sql",
+        "sha256": "e26f8c2bc5ef2bf8dbe4c9555583ef9e35d845d03c02c8a87827932dded7ba76"
+      },
+      {
+        "file": "supabase/tests/013_audit_history.sql",
+        "sha256": "5c6b4d9eecd34c14e3ec592fb0328e584577d047a6641de46bd18a6e90e52cd8"
+      },
+      {
+        "file": "supabase/tests/014_public_discovery.sql",
+        "sha256": "0a6e002d4f23d933958f22cbe2d5259bb5d26ce10306df34b1e02322c7d1eeeb"
+      },
+      {
+        "file": "supabase/tests/015_enquiry_schema.sql",
+        "sha256": "8e8b8c964fdfe4d754651c854a89817c4213935118651cde13a993154f32aadb"
+      },
+      {
+        "file": "supabase/tests/016_application_workflows.sql",
+        "sha256": "d07226b00f8beffcf7a3e1d04ab10872d679b9651b3ae22e8d202bf4ccbd632a"
+      },
+      {
+        "file": "supabase/tests/017_account_deletion.sql",
+        "sha256": "8692cb2bf8f8f4e1639771eb1c9e970bc1222a104c83662f9817040b787fa427"
+      },
+      {
+        "file": "supabase/tests/018_report_escalation.sql",
+        "sha256": "f3f91c518414fb5aad8ebb256dd35ea209db2787beeb1cf29ca812fc89a8f4bf"
+      },
+      {
+        "file": "supabase/tests/019_retention_dispatch.sql",
+        "sha256": "fbe2761423afa2cd574d667c772bee5192aba2e45db213987aba42d72b445ce9"
+      },
+      {
+        "file": "supabase/tests/helpers/discovery.inc",
+        "sha256": "a7029f338d33c482834371a72e911839d1b15b347befef7e6f520d633bddf58c"
+      },
+      {
+        "file": "supabase/tests/helpers/domain.inc",
+        "sha256": "49e673db89ba2a2416654bc6bacdd381dba35b80a386c3cfbbde63870f039506"
+      },
+      {
+        "file": "supabase/tests/helpers/moderation.inc",
+        "sha256": "6d6953c80f703947a10e69d19636891a3db793bc7fe3164eaa5ceafb81349cbd"
+      },
+      {
+        "file": "tests/README.md",
+        "sha256": "4ba18545783591f69c080f9404d8025c2837ca60165433aaa57cd873b1f35621"
+      },
+      {
+        "file": "tests/e2e/room-point.spec.ts",
+        "sha256": "b6f5bd146979391c109a91e0e8df67144ffa4cdc91c5b81b8c80e2973cdc83a2"
+      },
+      {
+        "file": "tests/e2e/static-session.spec.ts",
+        "sha256": "b004401d831d19220529752634420b4cebb9ad301161235777e6ba62f4064bbc"
+      },
+      {
+        "file": "tests/integration/application-workflows.test.mjs",
+        "sha256": "aa30ce6ed45906e9d633e839b1c10c6a43d7a6765624d84e8fe98db94fa7189b"
+      },
+      {
+        "file": "tests/integration/audit-history.test.mjs",
+        "sha256": "461246533d8bef09874715ac167985eddf3af787dfead9da54aaf4a5101fc209"
+      },
+      {
+        "file": "tests/integration/auth-provider.test.mjs",
+        "sha256": "4deb05aa76a030f2ad38f7dbe3e1a7599a79d6ac60118ae330ef25f48fbfdfc2"
+      },
+      {
+        "file": "tests/integration/authorization-environment.mjs",
+        "sha256": "f6a1d3bc59cac6dbfe1f04425a9807000cce8313bd54f100726fb1ab55631d29"
+      },
+      {
+        "file": "tests/integration/authorization-upgrade-fixture.sql",
+        "sha256": "0dd1359e77cfd707fb10492226cb43248e3381a536626cf0542e56e484e08185"
+      },
+      {
+        "file": "tests/integration/authorization.test.mjs",
+        "sha256": "3b1741867d990b00380da9a9ad4e49a11b4dcb4a8eff3375daa7b6cde2bbf523"
+      },
+      {
+        "file": "tests/integration/enquiry-upgrade-fixture.sql",
+        "sha256": "9841009f3fcd8134ddaf29aef87f4fed9fce167c5a630c8ba25d0e626e2239a0"
+      },
+      {
+        "file": "tests/integration/full-stack-browser.mjs",
+        "sha256": "0124580e93ce2bb8db2a2c55c6b4824bff21191bfd3bfac26d6aa0d6208d2501"
+      },
+      {
+        "file": "tests/integration/listing-domain-upgrade-fixture.sql",
+        "sha256": "0578a37a2759a13a3b9ae1d5ffdbe85980c2a529023641867c7e08c2e53a8160"
+      },
+      {
+        "file": "tests/integration/listing-query-plans.sql",
+        "sha256": "0916154c43f438c852651486d7b692056503a378b16e1035b12f447a9e298dd2"
+      },
+      {
+        "file": "tests/integration/local-api.test.mjs",
+        "sha256": "690a51ac9293355cd6a09bde7c3d69db196e0c7897bd08b8f3f794263f459d12"
+      },
+      {
+        "file": "tests/integration/media-fixtures.mjs",
+        "sha256": "471db6ad37c3ed1a7a6fd627525ad57f3f155e892ea1fec34eca4ac92284aa0f"
+      },
+      {
+        "file": "tests/integration/media-security-fixtures.mjs",
+        "sha256": "da5c08a6cb7bdf116f851d409885c08c6b3b2c132345b4d6514c5cbb46186949"
+      },
+      {
+        "file": "tests/integration/media-security-harness.mjs",
+        "sha256": "d1f72a318c6e90abc7a648a71abc296681f639d634b05bb780422f5e0a5659f2"
+      },
+      {
+        "file": "tests/integration/media-security-suite.mjs",
+        "sha256": "96ecc4fa3b3b9f73fc8be71e8f9ec554a3ae36e2171b8ee908288ef1a2cb37ad"
+      },
+      {
+        "file": "tests/integration/media-security.test.mjs",
+        "sha256": "ee27e2dde30f92cf7969bbba40e2e58bd840d79704aee241985e0c849f0abd5c"
+      },
+      {
+        "file": "tests/integration/media-upload.test.mjs",
+        "sha256": "9ec0f1bdeafbab7fce71af0e3ea018f40019ed4224bb3ad2d780fdf5b7737daf"
+      },
+      {
+        "file": "tests/integration/migration-fixture-snapshot.sql",
+        "sha256": "c036d1f5a3ed3089b7d9c90e712312e92b395da2655ca148751dc3b7fa7e95e1"
+      },
+      {
+        "file": "tests/integration/migration-schema.sql",
+        "sha256": "25f734c5c916bd65f4ec0400f92e48aa4edb31530ce34e159d23807d075b5553"
+      },
+      {
+        "file": "tests/integration/moderation-decisions.test.mjs",
+        "sha256": "8da88fb17909490fc135195b15e185c3ef1f8fe11d0e33dc13e934f2a87324c2"
+      },
+      {
+        "file": "tests/integration/moderation-queue.test.mjs",
+        "sha256": "100cab39f7749e3c81d9eb9b2659835b43f66155e1f8ffa12ba9f2b49aa2a8a6"
+      },
+      {
+        "file": "tests/integration/pages-consistency-browser.mjs",
+        "sha256": "ea3037d2af278df6223edeb76127f8a288a864355471ce0ec18e1c6594e50863"
+      },
+      {
+        "file": "tests/integration/pages-discovery-browser.mjs",
+        "sha256": "948e935c8ceb7c94aeee7b377d8b34c113a0bfd118a7e1c2242c455b5b7712be"
+      },
+      {
+        "file": "tests/integration/pages-discovery-live.mjs",
+        "sha256": "ca5e9748416f05d57a7ab92cb544c10167f7a2ea5a576223df173e60c28542ea"
+      },
+      {
+        "file": "tests/integration/pages-media-browser.mjs",
+        "sha256": "86fe146fdb7cef0f42821436abcf8c8b4048c665cffb3d2ca217fa0c614c7f55"
+      },
+      {
+        "file": "tests/integration/pages-shop-browser.mjs",
+        "sha256": "b0561c24b124fb94cabc05a2fbdcf54ccbb683add64794d2807e43edf8ed8d4f"
+      },
+      {
+        "file": "tests/integration/profile-records.test.mjs",
+        "sha256": "7ae51110d5b3726153b53589c5be06d4f03979bd0d119b157caaa3fc2b9f72b1"
+      },
+      {
+        "file": "tests/integration/profile-staff-upgrade-fixture.sql",
+        "sha256": "549e5a83cfa607abfbaba20b95f2671feabe9f45e35157e7ba916e0598e1aa46"
+      },
+      {
+        "file": "tests/integration/public-discovery.test.mjs",
+        "sha256": "a7c569355f7b5290dcca1a14101a647c73089c8f022611ce59a1b8e6880383fd"
+      },
+      {
+        "file": "tests/integration/publication-transaction.test.mjs",
+        "sha256": "e7ba8f211ab20a767e9c19202085487e4174914897e79e042a853fbeb0fbde59"
+      },
+      {
+        "file": "tests/integration/revision-safety.test.mjs",
+        "sha256": "accb561678d1ed34017109ba24b85257eee1cbc97249583d4e24e0554fa96c7e"
+      },
+      {
+        "file": "tests/integration/staging-media-security.test.mjs",
+        "sha256": "116b6e9ca3f29c63e861e4eabbf2985a261741dd0e61ad3c0e8659598f4b1b7f"
+      },
+      {
+        "file": "tests/integration/staging-media.test.mjs",
+        "sha256": "d31c38ef56ec61271d658fbe816123cee5f16235681af359de6c20dd4e031e27"
+      },
+      {
+        "file": "tests/unit/account-deletion.test.mjs",
+        "sha256": "9c7ceb4143a972487a015466390d890e73e08e81360bdccbfca983e37ca08a45"
+      },
+      {
+        "file": "tests/unit/audit-history.test.mjs",
+        "sha256": "13febff9f2853ac957d4fa7f3de0d6dad1a75f690624ce70e81cfad4c31fa39c"
+      },
+      {
+        "file": "tests/unit/auth-provider.test.mjs",
+        "sha256": "f3a20fef679fe40c1fe23c7ebdb92ba234a3b9c873e4d615738c229011dd051a"
+      },
+      {
+        "file": "tests/unit/authorization.test.mjs",
+        "sha256": "306e39b9da43db05265442cc8f97c74744851442c12ef56fa1795cdf86de31f7"
+      },
+      {
+        "file": "tests/unit/backend-validation.test.mjs",
+        "sha256": "2c7cf3ee9e682239c338a2d8ba8b5d52bd6335c638d63215bad3d887e402a0ce"
+      },
+      {
+        "file": "tests/unit/discovery.test.mjs",
+        "sha256": "b13c188e764d8f13ab3ef678fd47e93e027b3dbd640d0439864ac30d146a6ae8"
+      },
+      {
+        "file": "tests/unit/media-delivery.test.mjs",
+        "sha256": "c8b0627ac041918d78c9fb25a1b2bcf3d5ef6d73b9c961e393fc37386a821886"
+      },
+      {
+        "file": "tests/unit/media-normalizer.test.mjs",
+        "sha256": "6b8385f2a21bac63262ef3e5b11c1802c151020ae33d3c313b11695776cac195"
+      },
+      {
+        "file": "tests/unit/media-operator.test.mjs",
+        "sha256": "60f1512c038e12e4ee8f51d00c28d953ed93c3e982073ded907cb690ddcfd206"
+      },
+      {
+        "file": "tests/unit/media-policy.test.mjs",
+        "sha256": "3ffc4a8b90b1a27f3047b562f231896da7fa4e3ca1ba7b6e7585445b6976a51d"
+      },
+      {
+        "file": "tests/unit/media-source.test.mjs",
+        "sha256": "c056e5ff39f596da3e63346f24d1be34ebd0a99b13d732967f311453e3b68550"
+      },
+      {
+        "file": "tests/unit/moderation-decision.test.mjs",
+        "sha256": "cff96add440ea0891a5c6dcbbdc4c64acd35af9629210e5334c15eae082d519c"
+      },
+      {
+        "file": "tests/unit/moderation-queue.test.mjs",
+        "sha256": "2286a08c25b140046ec5deccb32c86abad4b079c786ae33c5760a4c86e2067fa"
+      },
+      {
+        "file": "tests/unit/operations.test.mjs",
+        "sha256": "1644906485859f74c378e699a4c0c6c20f3c61de0c0f5a25dd013dd5311ba6e0"
+      },
+      {
+        "file": "tests/unit/pages-boundary.test.mjs",
+        "sha256": "9a64e7e96ce871ff1357011a1df631536ff9f5118ced70205d58fc0ad2df00e0"
+      },
+      {
+        "file": "tests/unit/private-transport.test.mjs",
+        "sha256": "c0eed3af6f3ff371a5527ddb32d0f4dc1239f00717aa94db57795af9dd87fb2a"
+      },
+      {
+        "file": "tests/unit/public-consistency.test.mjs",
+        "sha256": "71029699da38bf29fdf60aad9394de594c9b745b34f9414d174e56d13dbb6200"
+      },
+      {
+        "file": "tests/unit/public-discovery-client.test.mjs",
+        "sha256": "acb1300c4535fe06f62ce450715db0f948b0dab8552ea8521a981e70d94b9708"
+      },
+      {
+        "file": "tests/unit/public-listing.test.mjs",
+        "sha256": "b46fb0342815a6c818b2e195e041f1dfaac7b6822f2bba5c88ef01a98c3d140f"
+      },
+      {
+        "file": "tests/unit/public-shop.test.mjs",
+        "sha256": "0d06a910779f0b5e80bf060d1237b5dd4a55addddd90bdef21e5edd1cc2cc049"
+      },
+      {
+        "file": "tests/unit/release-source.test.mjs",
+        "sha256": "2732fe22ab02415ff658fd7ac282b101ddec9e133c0f669e75082130ac923549"
+      },
+      {
+        "file": "tests/unit/staff-operator.test.mjs",
+        "sha256": "ad6e0f510c3ccfbef4c6964a9f9e672595f114e0142298d8f505aebe274fada9"
+      },
+      {
+        "file": "tests/unit/static-session.test.mjs",
+        "sha256": "0115a48ac3384b506df0f929b86d4ceffcefcbe42dde6c716209accee4f23289"
+      },
+      {
+        "file": "tests/unit/workspace-client.test.mjs",
+        "sha256": "242601bfcfb8ac26d992f34076214c28977adde800e36c3a8749e23713e21f11"
+      },
+      {
+        "file": "tsconfig.json",
+        "sha256": "95a9ead828938583e182863eaa4e9cbe6c57695a1d98fbfaf7be9e2f8d0c4b9f"
+      }
+    ]
+  },
+  "hosted": {
+    "staging_versions": 22,
+    "staging_source": "27647f2f64679cd208c766f372d3830d48746135",
+    "production_versions": 10,
+    "production_writes": false,
+    "Pages_approved": false,
+    "real_login_uploads_disabled": true,
+    "overall_staging_operations_acceptance": "pending actual scheduled HTTP success after correction"
+  },
+  "launch_gates": {
+    "Google": "excluded",
+    "SMTP": "owner gate; onboarding closed",
+    "live_off_site_backup": "owner gate",
+    "production_and_Pages": "explicit approval required",
+    "real_staff_policy_support_and_onboarding": "operator gate"
+  }
+}

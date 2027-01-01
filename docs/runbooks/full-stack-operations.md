@@ -4,6 +4,10 @@ Operator: repository owner `missingo01`. Review this assignment and the private 
 
 ## Availability and incident triage
 
+For scheduled work, inspect both `cron.job_run_details` and its `net._http_response` HTTP status/timeout/error flags. A cron success only proves enqueueing. Staging request 439 timed out at the installed 5000 ms default after the application rollout, despite a direct authenticated worker 200. Forward migration `20261231190000` sets an explicit 60000 ms deadline; hosted acceptance of that correction is still pending. Require a real scheduled HTTP 200 after rollout, including the deletion-worker result. Keep the fifteen-minute schedule and existing leases; never infer worker completion from a queue ID.
+
+Do not print pg_net queue headers, Vault plaintext or full response bodies during diagnosis. Its provider-owned internal ACLs are separate from the public API surface: `net` must stay excluded from the Data API and browser roles must remain NOLOGIN. The direct regression expects 406/PGRST106 for `Accept-Profile: net`; both hosted projects passed this probe without reading a queue body. Keep provider extension objects intact. See [provider networking permissions and request semantics](https://supabase.com/docs/guides/database/extensions/pg_net).
+
 `Backend availability monitoring` runs two credential-free probes per environment every thirty minutes: API liveness and a public database-backed listing read. A failed probe fails the workflow; configure the operator's GitHub Actions failure notifications. Run `node scripts/monitor-backend.mjs` for the same check. Liveness alone does not prove Auth, Storage or private workflows work. Review the redacted `api.request` structured events by correlation ID, status, route group and elapsed time in Supabase logs. Never collect bearer headers, signed URLs, IPs, passwords or message bodies in incident notes.
 
 - **API outage:** compare the exact deployed source and migration ledger with the release record. Inspect redacted error counts/latency. Leave unavailable states visible. Do not switch production to mock data.
