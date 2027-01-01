@@ -17,7 +17,7 @@ Owner request: independently recheck completed stages, finish the remaining back
 
 ## Current acceptance and release boundary
 
-Full application implementation and approved staging acceptance are complete, including the scheduled-worker correction at `d4de616`. Staging has 23 migrations through `20261231190000`, with the existing API10/retention5/processor4 bundles preserved. Production/Pages deployment and real onboarding remain unapproved. The original [local acceptance record](evidence/FULL_STACK_LOCAL_ACCEPTANCE.json), browser correction record and historical checkpoints below retain their measured scopes; the current rollout checkpoint supersedes their former publication/deployment-pending statements.
+Full application implementation, staging acceptance and the approved full production backend rollout at `d4de616` are complete for the disabled-login/upload scope. Both projects have 23 migrations through `20261231190000`; production runs API v5, retention v3, media-processor v2. Live Pages remains unchanged and public onboarding remains closed. The original [local acceptance record](evidence/FULL_STACK_LOCAL_ACCEPTANCE.json), browser correction record and historical checkpoints below retain their measured scopes; the current rollout checkpoint supersedes their former publication/deployment-pending statements.
 
 | Area | Implemented and observed |
 | --- | --- |
@@ -30,11 +30,23 @@ Full application implementation and approved staging acceptance are complete, in
 | Phase 7 | Serialized quotas, late enquiry retry protection, private student/owner conversations, one reply/close, report creation/history and internal-note column protection |
 | Phase 8 | Central private transport, typed DTOs, API workspaces, protected paginated administration, explicit mock isolation, account profile/deletion and visible error states |
 | Phase 9 | Expanded unit/RLS/API/browser/static/security suites; redacted metrics, monitoring workflow, retention/deletion worker, portable export/recovery tools and runbook |
-| Phase 10 | Protected application rollout at `27647f2` plus migration-only scheduler correction at `d4de616` accepted, including actual scheduled HTTP 200; production and Pages promotion remain unapproved |
+| Phase 10 | Full protected production backend rollout at `d4de616` accepted after staging, including backups and scheduled HTTP 200; Pages promotion and real onboarding remain unapproved |
 
 The original repository plan numbers some foundation/media/static stages differently from the owner's expanded checklist. The table maps product capabilities without renumbering historical release records. Endpoint/session/authorization details are in [the integration contract](../docs/architecture/full-stack-integration.md).
 
-## Accepted staging scheduler release — 1 January 2027
+## Accepted full production backend release — 1 January 2027
+
+- Exact payload: **`d4de616c2f0a9055e458f7f6f2afa89594392ee9`**. [protected production run 53118678525](https://github.com/missingo01/room-point/actions/runs/53118678525) passed all **seventeen jobs**, including fifteen CI gates and the required owner production review. Workflow/controller SHA `0c7f5059bd615a051bba6eb06d01cfa7a4585506` is a documentation checkpoint; the actual CI/deployment checkout was the approved payload.
+- Applied **thirteen forward migrations**, preserving the original ten, for **23** through `20261231190000`. Production **API v5, retention v3, media-processor v2** match the approved executable source. Existing private buckets, exact production CORS `https://missingo01.github.io`, Vault-backed credential, 750000000-byte capacity and fifteen-minute schedule are retained; uploads=false.
+- All **978 hosted policy assertions in nineteen rollback-only files**, strict public/private warnings-fatal lint, SQL/policy/index equivalence to accepted staging, **nineteen executable Edge source comparisons and exact processor WASM**, 29 HTTP boundary/health/discovery/privacy checks and original-data/audit preservation passed.
+- Natural scheduled cleanup at **2027-01-01T09:30:00.205Z** returned **HTTP 200**, request **452**, with no timeout/transport error and zero account retries. Missing-secret retention returned 404 and the authorized empty worker returned 200.
+- The production verifier compares every original audit field/ID using the pre-release row digest, excluding only the four columns added by the approved audit-envelope migration: event_version, actor_role, revision_id and conflict_owner_id. PostgreSQL ACL entries are compared as exact sets, preserving grantors and grant options; differing grant order is not a permission difference. Initial shape/order failures are retained in evidence. No deployed source or assertion was weakened. All hosted fixtures run within explicit BEGIN/ROLLBACK; zero synthetic accounts, listings, enquiries, staff or objects are committed. Original production domain inventory remains empty; actual empty discovery responses are expected.
+- Production pre-export **20270101T092113501Z** and post-export **20270101T093335202Z** independently passed encrypted length/SHA-256, in-memory decryption and schema/migration-ledger checks for all three roles/schema/data sections. No plaintext SQL was written. These account-bound DPAPI exports do not establish live off-site custody/automation or a hosted restore; those remain launch gates.
+- The expired deployment credential was renewed only after explicit owner approval for the exact 24-hour production-only scope and GitHub production destination. Secret metadata updated `2027-01-01T09:25:26Z`; plaintext was not written/logged or sent to the helper. The one-use helper and sensitive token UI were closed. The initial automatic approval rejection is resolved by that explicit approval.
+- Real login, signup, external Auth providers and uploads remain disabled. No real staff or customer account was provisioned. Live Pages HTML is unchanged; no Pages approval or deployment was submitted. Staging data/schema/Edge boundaries remain unchanged. Google is excluded. Custom SMTP, off-site backup custody/automation, real staff/policy/support readiness, Pages promotion and responsible-operator onboarding approval remain owner launch gates.
+- [Machine-readable production evidence](evidence/FULL_STACK_PRODUCTION_RELEASE.json) records exact migration files, all jobs/review, deployed source hashes, original audit comparison, real scheduled HTTP response, encrypted export hashes and unchanged Pages fingerprint. The 293-file runtime/test/build/config digest remains `b8b32b05682397c8c66c54eb32596c4791279a7f58ebcc62206ee1f828408b07`; no migration redeployment is needed for final verification notes.
+
+## Accepted staging scheduler release — historical checkpoint
 
 - Exact approved source: `d4de616c2f0a9055e458f7f6f2afa89594392ee9`, published to main by fast-forward. Implementation remains `d5e586cfc375052d56e3ffb6d18dc278d138586c`; the normalized 293-file runtime/test/build/config manifest remains SHA-256 `b8b32b05682397c8c66c54eb32596c4791279a7f58ebcc62206ee1f828408b07`.
 - Push CI `53112963186` passed all fifteen jobs. [protected staging run 53113176485](https://github.com/missingo01/room-point/actions/runs/53113176485) passed all seventeen and applied **only** `20261231190000`, completing at **08:33:51Z**. No Edge bundle was deployed; the existing staging credential was reused without creating or expanding access.
@@ -102,10 +114,10 @@ The original repository plan numbers some foundation/media/static stages differe
 
 ## Remaining release and launch controls
 
-1. Approved application and scheduler staging acceptance is complete. No staging migration or Edge redeployment is needed for these verification notes.
-2. Production promotion requires its protected owner approval; the compatible Pages artifact has a separate approval gate. Neither was approved or deployed by this release.
-3. **Owner decisions:** Google is excluded; public onboarding remains closed until custom SMTP is ready; live off-site backup setup remains a launch gate. Real SMTP delivery, real staff accounts, off-site recipient/destination/custody, operator notifications, privacy/terms/support approval and responsible-operator onboarding approval remain operator controls.
+1. Approved full production backend rollout is complete and verified. No backend redeployment is needed for these notes.
+2. Pages promotion requires its separate protected approval. The live site remains unchanged; backend acceptance does not activate its new authenticated workspaces.
+3. Google is excluded. Public onboarding and uploads remain closed pending custom SMTP, live off-site backup custody/automation, real staff/policy/support readiness and responsible-operator onboarding approval. None of those controls was silently bypassed.
 
 Parallel agents were authorized but could not start because the workspace reported exhausted agent credits; work continued directly.
 
-Production has not been changed by this work. Hosted provider login and upload gates have not been opened. No Pages approval has been submitted.
+Production was updated only through the approved protected release recorded above. Hosted provider login and upload gates remain closed. No Pages approval has been submitted.

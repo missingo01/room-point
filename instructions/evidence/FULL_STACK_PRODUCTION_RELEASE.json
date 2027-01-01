@@ -1,0 +1,743 @@
+{
+  "schema_version": 1,
+  "status": "approved_full_production_backend_rollout_and_acceptance_complete_login_uploads_closed_Pages_unchanged",
+  "verified_at_utc": "2027-01-01T09:35:27.743Z",
+  "approved_source": "d4de616c2f0a9055e458f7f6f2afa89594392ee9",
+  "workflow_controller_source": "0c7f5059bd615a051bba6eb06d01cfa7a4585506",
+  "workflow_controller_note": "Workflow is on main at documentation-only 0c7f505; resolver/CI/deployment checked out exact approved d4de616 payload, independently confirmed by deployment log and deployed executable source.",
+  "protected_run": {
+    "conclusion": "success",
+    "created_at": "2027-01-01T09:21:44Z",
+    "head_sha": "0c7f5059bd615a051bba6eb06d01cfa7a4585506",
+    "html_url": "https://github.com/missingo01/room-point/actions/runs/53118678525",
+    "id": 53118678525,
+    "run_attempt": 1,
+    "status": "completed",
+    "updated_at": "2027-01-01T09:28:21Z",
+    "jobs": [
+      {
+        "completed_at": "2027-01-01T09:22:03Z",
+        "conclusion": "success",
+        "id": 164488724173,
+        "name": "resolve_release",
+        "started_at": "2027-01-01T09:21:47Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2027-01-01T09:22:47Z",
+        "conclusion": "success",
+        "id": 164488824362,
+        "name": "ci / Frontend lint",
+        "started_at": "2027-01-01T09:22:17Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2027-01-01T09:23:32Z",
+        "conclusion": "success",
+        "id": 164488824371,
+        "name": "ci / Local API integration tests",
+        "started_at": "2027-01-01T09:22:14Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2027-01-01T09:25:52Z",
+        "conclusion": "success",
+        "id": 164488824378,
+        "name": "ci / Fresh and upgrade database migrations",
+        "started_at": "2027-01-01T09:22:05Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2027-01-01T09:22:26Z",
+        "conclusion": "success",
+        "id": 164488824381,
+        "name": "ci / Frontend type-check",
+        "started_at": "2027-01-01T09:22:05Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2027-01-01T09:23:18Z",
+        "conclusion": "success",
+        "id": 164488824384,
+        "name": "ci / Frontend Pages build",
+        "started_at": "2027-01-01T09:22:05Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2027-01-01T09:22:19Z",
+        "conclusion": "success",
+        "id": 164488824385,
+        "name": "ci / Source secret scan",
+        "started_at": "2027-01-01T09:22:05Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2027-01-01T09:22:33Z",
+        "conclusion": "success",
+        "id": 164488824390,
+        "name": "ci / Media normalization and byte-policy tests",
+        "started_at": "2027-01-01T09:22:05Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2027-01-01T09:25:17Z",
+        "conclusion": "success",
+        "id": 164488824395,
+        "name": "ci / Disabled Auth and disposable provider tests",
+        "started_at": "2027-01-01T09:22:22Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2027-01-01T09:23:20Z",
+        "conclusion": "success",
+        "id": 164488824403,
+        "name": "ci / Row-level security tests",
+        "started_at": "2027-01-01T09:22:06Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2027-01-01T09:22:44Z",
+        "conclusion": "success",
+        "id": 164488824404,
+        "name": "ci / Backend unit tests",
+        "started_at": "2027-01-01T09:22:24Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2027-01-01T09:22:21Z",
+        "conclusion": "success",
+        "id": 164488824409,
+        "name": "ci / Dependency advisory scan",
+        "started_at": "2027-01-01T09:22:05Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2027-01-01T09:23:19Z",
+        "conclusion": "success",
+        "id": 164488824422,
+        "name": "ci / Browser acceptance tests",
+        "started_at": "2027-01-01T09:22:05Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2027-01-01T09:26:41Z",
+        "conclusion": "success",
+        "id": 164488824427,
+        "name": "ci / Authenticated Pages and recovery acceptance",
+        "started_at": "2027-01-01T09:22:05Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2027-01-01T09:25:26Z",
+        "conclusion": "success",
+        "id": 164488824458,
+        "name": "ci / Media security acceptance",
+        "started_at": "2027-01-01T09:22:21Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2027-01-01T09:22:34Z",
+        "conclusion": "success",
+        "id": 164488824603,
+        "name": "ci / Frontend production build",
+        "started_at": "2027-01-01T09:22:05Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2027-01-01T09:28:20Z",
+        "conclusion": "success",
+        "id": 164490339694,
+        "name": "deploy",
+        "started_at": "2027-01-01T09:27:19Z",
+        "status": "completed"
+      }
+    ],
+    "approval_history": [
+      {
+        "environments": [
+          "production"
+        ],
+        "state": "approved",
+        "user": "missingo01"
+      }
+    ]
+  },
+  "migration_files_applied": [
+    "20261227180000_moderation_queue.sql",
+    "20261228023000_moderation_decisions.sql",
+    "20261228023500_explicit_audit_privileges.sql",
+    "20261228040000_publication_transaction.sql",
+    "20261228093400_revision_safety.sql",
+    "20261228150000_audit_history.sql",
+    "20261229043000_public_discovery.sql",
+    "20261231070000_enquiry_schema.sql",
+    "20261231110000_enquiry_rules.sql",
+    "20261231120000_application_workflows.sql",
+    "20261231130000_account_deletion.sql",
+    "20261231140000_report_escalation.sql",
+    "20261231190000_retention_dispatch_timeout.sql"
+  ],
+  "configuration": {
+    "byte_limit": 750000000,
+    "credential_present": true,
+    "project_ref": "xlixjbcuvlpkdjdysqaw",
+    "schedule": "*/15 * * * *",
+    "scheduled": true,
+    "uploads_enabled": false
+  },
+  "credential_renewal": {
+    "name": "SUPABASE_ACCESS_TOKEN",
+    "updated_at": "2027-01-01T09:25:26Z",
+    "project": "xlixjbcuvlpkdjdysqaw",
+    "duration_hours": 24,
+    "scope": {
+      "database": "read_write",
+      "project_metadata": "read",
+      "connection_pooling": "read",
+      "edge_functions": "read_write",
+      "staging": "none",
+      "auth_config": "none",
+      "secret_management": "none"
+    },
+    "method": "libsodium 0.9.0 sealed box in browser; ciphertext-only loopback; existing authenticated GitHub CLI REST update",
+    "plaintext_written": false,
+    "plaintext_transmitted_to_helper": false,
+    "explicit_owner_approval": true,
+    "automatic_approval_review_initially_blocked": true,
+    "automatic_review_block_resolved_by_explicit_credential_approval": true
+  },
+  "checks": {
+    "hosted_policy_files": 19,
+    "hosted_policy_assertions": 978,
+    "strict_public_private_database_lint": "passed",
+    "final_boundaries": {
+      "status": "passed",
+      "verified_at_utc": "2027-01-01T09:35:03.251Z",
+      "account_deletion_jobs": 0,
+      "all_public_application_tables_RLS": true,
+      "maintenance": false,
+      "original_audit_new_envelope_defaults": true,
+      "original_audit_rows": 451,
+      "settings_version": 1,
+      "rollback_fixtures_not_persisted": true
+    },
+    "production_SQL_policies_indexes_match_accepted_staging": true,
+    "function_ACL_comparison": "Exact grantee/privilege/grant-option/grantor entry sets; ordering alone is canonicalized.",
+    "original_audit_comparison": {
+      "original_fields_preserved": true,
+      "new_envelope_columns_excluded_from_old_row_digest": [
+        "event_version",
+        "actor_role",
+        "revision_id",
+        "conflict_owner_id"
+      ],
+      "reason": "Phase 5.5 adds these columns. Compare every original event field and ID against its pre-release digest; never ignore changes to an original column.",
+      "initial_shape_and_ACL_order_verifier_failures_retained": true
+    },
+    "rollback_only_fixtures": true,
+    "hosted_user_or_domain_test_records_committed": 0,
+    "Edge_source": {
+      "status": "passed",
+      "verified_at_utc": "2027-01-01T09:33:25.807Z",
+      "approved_source": "d4de616c2f0a9055e458f7f6f2afa89594392ee9",
+      "files": [
+        {
+          "file": "api/index.ts",
+          "executable_sha256": "fe4893c8f3934bf39fd270a34f894659ba14f01e372733f6ffbcd465d327f811"
+        },
+        {
+          "file": "retention/index.ts",
+          "executable_sha256": "5d863ef6e849d81da64e69cefca9aa29e66b0e03aad971ffd9c97649e864494c"
+        },
+        {
+          "file": "_shared/authorization.ts",
+          "executable_sha256": "a08c2b11621ea48e1feb465a176aece22d96222b34b206960aa212599f30379f"
+        },
+        {
+          "file": "_shared/validation.ts",
+          "executable_sha256": "b86472db5a7de059b8d6afde68bea414812f0d9fb6efbfde8dd3885ea1d2d63b"
+        },
+        {
+          "file": "_shared/public-listing.ts",
+          "executable_sha256": "f7d6bf40f33a080adbf451196d038e5daea88485879a11ea498998839652a730"
+        },
+        {
+          "file": "_shared/moderation-queue.ts",
+          "executable_sha256": "3bfb5e516999bf7157cfd42dac8293983106b440026389840a2e6cbf108d3e07"
+        },
+        {
+          "file": "_shared/moderation-decision.ts",
+          "executable_sha256": "eac2bdae78b4b2d78ce71b635754063c8412922e8b15cfabdc523002ecf58f9b"
+        },
+        {
+          "file": "_shared/audit-history.ts",
+          "executable_sha256": "1408f51d95984a0d8a3cac57dddf91256d61ac96e94c0599f5e0c3bf422933d3"
+        },
+        {
+          "file": "_shared/discovery.ts",
+          "executable_sha256": "536456c0a6ce0057409d333f06fd50434ec69c9fb604553b23d8227fd9cbe577"
+        },
+        {
+          "file": "media-processor/index.ts",
+          "executable_sha256": "647bc21886febdf370d787ebca77b3a2c4a92ab4c36987681e25f875ae96f8ab"
+        },
+        {
+          "file": "_shared/media/policy.ts",
+          "executable_sha256": "5da7a3d89c68d7e63c896090bbfb423a614661916743b336775c9af814271cc3"
+        },
+        {
+          "file": "_shared/media/io.ts",
+          "executable_sha256": "47e76e68588abf27eefdf2ceaaede1c46ee8bf1db9fda456e35eb5b28ecc94b4"
+        },
+        {
+          "file": "_shared/media/normalize.ts",
+          "executable_sha256": "f0aab10dbe7de3c41ea9e8ac4a5c7cdbb859c5392f08adbaccab4d799d44db0a"
+        },
+        {
+          "file": "_shared/media/srgb-profile.ts",
+          "executable_sha256": "778b834aceb4c54bde12b3711fceefc424818a7555bdbfe77eef4203daa06533"
+        },
+        {
+          "file": "_shared/media/cleanup.ts",
+          "executable_sha256": "a802e154fc5d0e9ae40ea595a2e03b9b9ee73db0326905d79d8e0b797d0bdb57"
+        },
+        {
+          "file": "_shared/application.ts",
+          "executable_sha256": "fb8407a720dd4f49a31052e27ea05b473a8fea99529a9a430675966e0505d1d6"
+        },
+        {
+          "file": "_shared/request-policy.ts",
+          "executable_sha256": "32f2c552082caade09fea3f6e197c00e3e89466849f75b3a6b6c1d5933dc69fd"
+        },
+        {
+          "file": "_shared/observability.ts",
+          "executable_sha256": "d0bdcd30625a854e824db9db0ecfb15e310f6e57bbf6d6e80a994e13878214d9"
+        },
+        {
+          "file": "_shared/account-deletion.ts",
+          "executable_sha256": "41a3585735cb7c4638c0d2b8f2906f72392c763e8b404161c1361abcdc782f33"
+        }
+      ],
+      "exact_WASM_sha256": "c4a8388424d5cd4989918ac953bb977d6c7ddccc1a76ad2a95fe3eeda86c0157"
+    },
+    "HTTP": {
+      "status": "passed",
+      "verified_at_utc": "2027-01-01T09:33:33.750Z",
+      "project_ref": "xlixjbcuvlpkdjdysqaw",
+      "cases": [
+        {
+          "name": "production Auth health",
+          "status": 200
+        },
+        {
+          "name": "production API health",
+          "status": 200
+        },
+        {
+          "name": "provider signup and login gates",
+          "status": 200
+        },
+        {
+          "name": "database-backed availability",
+          "status": 200
+        },
+        {
+          "name": "residential empty public discovery",
+          "status": 200
+        },
+        {
+          "name": "residential filter catalog",
+          "status": 200
+        },
+        {
+          "name": "shop empty public discovery",
+          "status": 200
+        },
+        {
+          "name": "shop filter catalog",
+          "status": 200
+        },
+        {
+          "name": "invalid discovery query",
+          "status": 400
+        },
+        {
+          "name": "missing publication",
+          "status": 404
+        },
+        {
+          "name": "anonymous denial /me",
+          "status": 401
+        },
+        {
+          "name": "anonymous denial /owner/listings",
+          "status": 401
+        },
+        {
+          "name": "anonymous denial /owner/enquiries",
+          "status": 401
+        },
+        {
+          "name": "anonymous denial /me/enquiries",
+          "status": 401
+        },
+        {
+          "name": "anonymous denial /me/reports",
+          "status": 401
+        },
+        {
+          "name": "anonymous denial /moderation/listings",
+          "status": 401
+        },
+        {
+          "name": "anonymous denial /moderation/reports",
+          "status": 401
+        },
+        {
+          "name": "anonymous denial /moderation/audit-events",
+          "status": 401
+        },
+        {
+          "name": "anonymous denial /admin/overview",
+          "status": 401
+        },
+        {
+          "name": "anonymous denial /admin/owners",
+          "status": 401
+        },
+        {
+          "name": "invalid bearer denial",
+          "status": 401
+        },
+        {
+          "name": "anonymous upload denial",
+          "status": 401
+        },
+        {
+          "name": "untrusted preflight has no grant",
+          "status": 204
+        },
+        {
+          "name": "provider queue schema excluded",
+          "status": 406
+        },
+        {
+          "name": "anonymous private table profiles",
+          "status": 401,
+          "private_records_returned": 0
+        },
+        {
+          "name": "anonymous private table staff_memberships",
+          "status": 401,
+          "private_records_returned": 0
+        },
+        {
+          "name": "anonymous private table enquiries",
+          "status": 401,
+          "private_records_returned": 0
+        },
+        {
+          "name": "anonymous private table enquiry_messages",
+          "status": 401,
+          "private_records_returned": 0
+        },
+        {
+          "name": "anonymous private table listing_reports",
+          "status": 401,
+          "private_records_returned": 0
+        }
+      ],
+      "real_login_signup_providers_disabled": true,
+      "uploads_disabled": "independently verified database gate",
+      "Pages": {
+        "url": "https://missingo01.github.io/room-point/",
+        "html_sha256": "88f2e27da8d2a6796c80396e0eca27af1dc8d0821ecdf01c285d101500695c14",
+        "bytes": 18989,
+        "unchanged": true
+      },
+      "test_users_created": 0,
+      "domain_records_written": 0,
+      "credentials_logged": false
+    },
+    "protected_retention": {
+      "status": "passed",
+      "verified_at_utc": "2027-01-01T09:33:35.1391695Z",
+      "project_ref": "xlixjbcuvlpkdjdysqaw",
+      "missing_credential_status": 404,
+      "authorized_status": 200,
+      "account_worker": {
+        "revoked": 0,
+        "purged": 0,
+        "retry": 0
+      },
+      "no_store": true,
+      "production_writes": true,
+      "secret_logged": false
+    },
+    "actual_scheduled_HTTP": {
+      "status": "passed",
+      "verified_at_utc": "2027-01-01T09:34:59.092Z",
+      "deployment_completed_after": "2027-01-01T09:28:20.000Z",
+      "source": "actual cron-triggered pg_net response after deployment; direct endpoint calls do not populate this table",
+      "cron": {
+        "ended_at": "2027-01-01T09:30:00.229827+00:00",
+        "started_at": "2027-01-01T09:30:00.205368+00:00",
+        "status": "succeeded"
+      },
+      "response": {
+        "accounts": {
+          "purged": 0,
+          "retry": 0,
+          "revoked": 0
+        },
+        "created_at": "2027-01-01T09:30:00.23685+00:00",
+        "has_transport_error": false,
+        "request_id": 452,
+        "status": 200,
+        "timed_out": false,
+        "timeout_summary": null
+      },
+      "scheduled": true,
+      "credential_or_queue_headers_read": false,
+      "production_writes": true
+    },
+    "staging_unchanged": true,
+    "source_manifest": {
+      "files": 293,
+      "digest": "b8b32b05682397c8c66c54eb32596c4791279a7f58ebcc62206ee1f828408b07"
+    }
+  },
+  "production": {
+    "project_ref": "xlixjbcuvlpkdjdysqaw",
+    "ledger": [
+      "20261223000000",
+      "20261224000000",
+      "20261225000000",
+      "20261225181556",
+      "20261226042054",
+      "20261226125804",
+      "20261227040000",
+      "20261227070000",
+      "20261227070100",
+      "20261227080000",
+      "20261227180000",
+      "20261228023000",
+      "20261228023500",
+      "20261228040000",
+      "20261228093400",
+      "20261228150000",
+      "20261229043000",
+      "20261231070000",
+      "20261231110000",
+      "20261231120000",
+      "20261231130000",
+      "20261231140000",
+      "20261231190000"
+    ],
+    "counts": {
+      "enquiries": 0,
+      "listings": 0,
+      "messages": 0,
+      "objects": 0,
+      "replies": 0,
+      "staff": 0,
+      "users": 0
+    },
+    "gate": {
+      "byte_limit": 750000000,
+      "project_ref": "xlixjbcuvlpkdjdysqaw",
+      "uploads_enabled": false
+    },
+    "private_buckets": true,
+    "Edge": [
+      {
+        "slug": "api",
+        "status": "ACTIVE",
+        "version": 5,
+        "updated_at": 1798795685477,
+        "ezbr_sha256": "51e035088265c7019dc3568b6689ffcd62be85cb6c90fceaa8bbaa23e39daa90"
+      },
+      {
+        "slug": "media-processor",
+        "status": "ACTIVE",
+        "version": 2,
+        "updated_at": 1798795691255,
+        "ezbr_sha256": "74059220157b00de310289e3b94658951d0747af6d4b70dbb899da71fb6ad4b6"
+      },
+      {
+        "slug": "retention",
+        "status": "ACTIVE",
+        "version": 3,
+        "updated_at": 1798795687195,
+        "ezbr_sha256": "679fe16a11f9e26fa482c8ffff5f23a7b1656f2cbd09c9fcd33dd3a7db25fe0a"
+      }
+    ],
+    "health": 200,
+    "cors": "https://missingo01.github.io",
+    "signup_disabled": true,
+    "enabled_providers": [],
+    "audit_count": 453,
+    "audit_manifest_sha256": "6ca4e2005b3b47d6d5e1108df0cbf5e99ddecc83fd25fd0953db31a57f36fd2d"
+  },
+  "staging": {
+    "project_ref": "ggoqxphkqmivoikxolgt",
+    "ledger": [
+      "20261223000000",
+      "20261224000000",
+      "20261225000000",
+      "20261225181556",
+      "20261226042054",
+      "20261226125804",
+      "20261227040000",
+      "20261227070000",
+      "20261227070100",
+      "20261227080000",
+      "20261227180000",
+      "20261228023000",
+      "20261228023500",
+      "20261228040000",
+      "20261228093400",
+      "20261228150000",
+      "20261229043000",
+      "20261231070000",
+      "20261231110000",
+      "20261231120000",
+      "20261231130000",
+      "20261231140000",
+      "20261231190000"
+    ],
+    "counts": {
+      "enquiries": 0,
+      "listings": 2,
+      "messages": 0,
+      "objects": 0,
+      "replies": 0,
+      "staff": 0,
+      "users": 1
+    },
+    "gate": {
+      "byte_limit": 50000000,
+      "project_ref": "ggoqxphkqmivoikxolgt",
+      "uploads_enabled": false
+    },
+    "private_buckets": true,
+    "Edge": [
+      {
+        "slug": "api",
+        "status": "ACTIVE",
+        "version": 10,
+        "updated_at": 1798742100424,
+        "ezbr_sha256": "51e035088265c7019dc3568b6689ffcd62be85cb6c90fceaa8bbaa23e39daa90"
+      },
+      {
+        "slug": "media-processor",
+        "status": "ACTIVE",
+        "version": 4,
+        "updated_at": 1798742105748,
+        "ezbr_sha256": "74059220157b00de310289e3b94658951d0747af6d4b70dbb899da71fb6ad4b6"
+      },
+      {
+        "slug": "retention",
+        "status": "ACTIVE",
+        "version": 5,
+        "updated_at": 1798742102339,
+        "ezbr_sha256": "679fe16a11f9e26fa482c8ffff5f23a7b1656f2cbd09c9fcd33dd3a7db25fe0a"
+      }
+    ],
+    "health": 200,
+    "cors": "http://localhost:3001",
+    "signup_disabled": true,
+    "enabled_providers": [],
+    "audit_count": 943,
+    "audit_manifest_sha256": "c6d9257096db56cdaf452e7d89f6e4646f04380293f1c624126a037d5bc15e07"
+  },
+  "backups": {
+    "before": {
+      "Phase": "before",
+      "VerifiedAtUtc": "2027-01-01T09:22:57.2104919Z",
+      "Environment": "production",
+      "Project": "xlixjbcuvlpkdjdysqaw",
+      "UtcTimestamp": "20270101T092113501Z",
+      "Files": [
+        {
+          "File": "roles.sql.dpapi",
+          "Bytes": 518,
+          "EncryptedSha256": "BD3FC97FF65CBED1A04FD6F40C836B9C9301F5AB4BD84754D62D82BAFAF572DD",
+          "DecryptedInMemory": true,
+          "SqlMarkersVerified": true
+        },
+        {
+          "File": "schema.sql.dpapi",
+          "Bytes": 154518,
+          "EncryptedSha256": "57258E768670022088F4013157FAF52F3998AA01BC208F7703BC213034B0AA88",
+          "DecryptedInMemory": true,
+          "SqlMarkersVerified": true
+        },
+        {
+          "File": "data.sql.dpapi",
+          "Bytes": 216582,
+          "EncryptedSha256": "C9F245D69148C14D2ACC3A3E9EF040A04DBC6D523AC0CAA0A7B14F1C4DC7C121",
+          "DecryptedInMemory": true,
+          "SqlMarkersVerified": true
+        }
+      ],
+      "PlaintextWritten": false,
+      "AccountBound": true,
+      "FullRestoreClaimed": false
+    },
+    "after": {
+      "Phase": "after",
+      "VerifiedAtUtc": "2027-01-01T09:34:07.0920883Z",
+      "Environment": "production",
+      "Project": "xlixjbcuvlpkdjdysqaw",
+      "UtcTimestamp": "20270101T093335202Z",
+      "Files": [
+        {
+          "File": "roles.sql.dpapi",
+          "Bytes": 518,
+          "EncryptedSha256": "F7421B2982DCDAD1F6DBA53845257BDB6DEB62E69F61AB9BB2A313BE23FB20E3",
+          "DecryptedInMemory": true,
+          "SqlMarkersVerified": true
+        },
+        {
+          "File": "schema.sql.dpapi",
+          "Bytes": 241190,
+          "EncryptedSha256": "B31EEBC8E42643411EBFF4289537F122CC83CADC1DA6F57DD98D8AF2A307821A",
+          "DecryptedInMemory": true,
+          "SqlMarkersVerified": true
+        },
+        {
+          "File": "data.sql.dpapi",
+          "Bytes": 316790,
+          "EncryptedSha256": "E8767938BB31690F3F5493DC427F97A397E6B8F733E70C003128DA594AA19774",
+          "DecryptedInMemory": true,
+          "SqlMarkersVerified": true
+        }
+      ],
+      "PlaintextWritten": false,
+      "AccountBound": true,
+      "FullRestoreClaimed": false
+    },
+    "plaintext_written": false,
+    "format": "Windows CurrentUser DPAPI encrypted SQL exports",
+    "limits": "Independent encrypted length/hash, in-memory decryption and schema/ledger checks. Account-bound exports; live off-site custody/automation and hosted restore are separate launch gates. CI/local synthetic portable recovery has its own recorded scope."
+  },
+  "gates": {
+    "real_login": false,
+    "public_signup": false,
+    "external_auth_providers": [],
+    "uploads": false,
+    "Pages_deployed": false,
+    "Pages_HTML_unchanged": true,
+    "Google": "excluded",
+    "custom_SMTP": "owner launch gate",
+    "live_off_site_backup_custody_and_automation": "owner launch gate",
+    "real_staff_policy_support_and_responsible_operator_onboarding": "owner launch gates"
+  },
+  "evidence_hashes": {
+    "deployment_log": "94d068a6d77ee953dfbd8759011a5c1e2d0b0c25ffdd396b0b37fa6eb71d63ef",
+    "policy_log": "1b1064238fe8a8a256d11a01f824de82d16c9eae541e58fcba4ef8f24e7d7caa",
+    "initial_audit_projection_failure": "06627f18d00fbb56e8aff983aa182d39c098baba6558bdb19e2c2954f62d02c5",
+    "initial_ACL_order_failure": "498a546a32325faeabbfce5d3d91247a7f3ef7366ad06050e69e83b31a03583c"
+  }
+}

@@ -1,6 +1,18 @@
 # Room Point Execution Flow
 
-### Current accepted staging scheduler flow — 1 January 2027
+### Current accepted production backend flow — 1 January 2027
+
+Owner approves full `d4de616` production release → verified isolated baseline / encrypted pre-export `20270101T092113501Z` → [protected production run 53118678525](https://github.com/missingo01/room-point/actions/runs/53118678525) resolves the immutable approved payload from main → all fifteen CI jobs pass → required owner review approves production only → apply thirteen forward migrations (10→23) → deploy **API v5, retention v3, media-processor v2** → retain existing Vault-backed retention credential / production project / 750000000-byte budget / uploads=false / fifteen-minute schedule. The workflow controller `0c7f505` is distinct from the tested/deployed payload `d4de616`.
+
+Expired production credential → automatic review pauses storage → explicit owner approval for the exact project/permissions/24-hour lifetime/GitHub destination → browser sealed-box encryption → ciphertext-only helper sends GitHub production secret update → timestamp verified → sensitive UI and helper closed. No credential is added to the repository or Pages artifact.
+
+Public external production API → current platform availability → approved-only residential/shop queries or catalog → empty real inventory, no demo fallback. Private application routes → verified bearer/profile/live membership/ownership/state/version predicates → actor-bound writers or JWT/RLS reads. Live Pages is unchanged, so this deployment opens no frontend session or upload gate.
+
+Hosted rollback-only policy acceptance → 978 assertions / strict lint → compare SQL source/security, exact ACL entry sets, policies/indexes and original records → nineteen deployed executable module/exact-WASM comparisons → 29 HTTP/private-table/CORS/schema-boundary checks → compare live Pages body digest → encrypted verified post-export `20270101T093335202Z` → final isolated readback and [production release evidence](instructions/evidence/FULL_STACK_PRODUCTION_RELEASE.json). Original audit digests retain every original field; the four newly added envelope fields are compared through their new-schema policy tests. Stored settings and synthetic data never persist from rollback fixtures.
+
+Natural cron → private dispatcher → same fixed production retention endpoint with Vault secret/empty body/60000 ms deadline → authenticated retention/media/account worker → independently inspect HTTP completion. Natural scheduled cleanup at **2027-01-01T09:30:00.205Z** returned **HTTP 200**, request **452**, with no timeout/transport error and zero account retries. Missing-secret retention returned 404 and the authorized empty worker returned 200. Real login, signup, external Auth providers and uploads remain disabled. No real staff or customer account was provisioned. Live Pages HTML is unchanged; no Pages approval or deployment was submitted. Staging data/schema/Edge boundaries remain unchanged. Google is excluded. Custom SMTP, off-site backup custody/automation, real staff/policy/support readiness, Pages promotion and responsible-operator onboarding approval remain owner launch gates.
+
+### Accepted staging scheduler flow — historical release checkpoint — 1 January 2027
 
 Owner-approved `d4de616` → fast-forward main → fifteen successful push CI jobs → verified encrypted pre-export `20270101T082710844Z` → [protected staging run 53113176485](https://github.com/missingo01/room-point/actions/runs/53113176485) → all seventeen jobs pass → apply only `20261231190000` → 23-entry staging ledger. Existing API10/retention5/processor4 bundles are unchanged.
 
