@@ -4,6 +4,8 @@
 - [Public and private environment configuration](../../instructions/ROOM_POINT_PHASE_1_STAGE_1_2_ENVIRONMENT_CONTRACT.md)
 - [Pages build and bundle boundary verification](../../instructions/ROOM_POINT_PHASE_1_STAGE_1_3_REPOSITORY_BOUNDARIES.md)
 - [Database migrations and recovery](migrations.md)
+- [Encrypted off-site backup, key custody and isolated recovery](offsite-backups.md)
+- [Full-stack incidents and release operations](full-stack-operations.md)
 - [Release gates and approval rehearsals](../../instructions/ROOM_POINT_PHASE_1_STAGE_1_5_PROTECTED_CI.md)
 - [Profiles, staff provisioning, revocation and recovery](staff-memberships.md)
 - [Authorization matrix and concurrency contract](../architecture/authorization-matrix.md)

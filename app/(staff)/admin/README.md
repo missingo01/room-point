@@ -1,10 +1,11 @@
-# Admin dashboard — temporary public demo
+# Admin dashboard and isolated public preview
 
 Routes:
-- `/admin/sign-in` — opens the clearly labelled browser-only demo entry.
-- `/admin` — temporary public demo dashboard with website preview settings, synthetic seller approvals, and local owner-listing review controls.
+- `/admin/sign-in` — existing gated staff sign-in; no credential bypass.
+- `/admin` — isolated public preview while real login is disabled; existing authenticated API administration when explicitly enabled.
+- `/admin/preview` — explicit public preview using fictional records and React memory only.
 
-**This is not authenticated or access-controlled. Anyone who knows the public GitHub Pages URL can open the demo.** Do not enter real customer data, real seller information, credentials, or use it for production moderation. Changes are stored only in the visitor's browser localStorage and are not shared with other visitors or reflected in the deployed public site.
+Anyone can open the preview. It has no production records, network capability, browser-storage authority or staff identity. All controls are simulations and reset on reload. Production admin endpoints remain authenticated, staff-authorized and audited; the preview cannot grant roles, upload, export accounts or change public availability. See [the preview boundary](../../../docs/architecture/admin-preview.md).
 
 There is no admin registration route. This temporary demo does not create an admin identity or session. The approved staff account must be provisioned in the backend before real admin access is enabled.
 

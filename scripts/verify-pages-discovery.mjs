@@ -10,6 +10,7 @@ import { consistencyBrowserAcceptance } from "../tests/integration/pages-consist
 import { shopBrowserAcceptance } from "../tests/integration/pages-shop-browser.mjs";
 import { browserMediaAcceptance, mockPagesAcceptance } from "../tests/integration/pages-media-browser.mjs";
 import { realLoginEnabled } from "../src/features/auth/provider.ts";
+import { adminPreviewAcceptance } from "../tests/integration/pages-admin-preview-browser.mjs";
 
 const root=fileURLToPath(new URL("../",import.meta.url)),out=join(root,"out"),args=process.argv.slice(2);
 assert.ok(args.every(a=>["--live-staging","--staging-only"].includes(a)));assert.equal(realLoginEnabled,false);
@@ -55,13 +56,14 @@ function build(mode){
 try{
   if(live){const {staticDiscoveryHarness}=await import("../tests/integration/pages-discovery-live.mjs");liveHarness=await staticDiscoveryHarness();}
   dirty=true;build("staging");await serve();
+  proof.staging_preview=await adminPreviewAcceptance("staging");proof.cases.push(...proof.staging_preview.cases);
   const staging=await discoveryBrowserAcceptance("staging",evidence);proof.cases.push(...staging.cases);proof.staging_browser=staging;
   const media=await browserMediaAcceptance({live:false});proof.cases.push(...media.cases);proof.retained_media=media;
   proof.cache_consistency=await consistencyBrowserAcceptance("staging");proof.cases.push(...proof.cache_consistency.cases);
   proof.shops=await shopBrowserAcceptance("staging",evidence);proof.cases.push(...proof.shops.cases);
   if(liveHarness){proof.live_staging=await liveHarness.accept({consistency:true,shops:true});proof.cases.push(...proof.live_staging.cases);}
   await stop();
-  if(!stagingOnly)for(const mode of ["production","invalid","missing"]){build(mode);await serve();const check=await discoveryBrowserAcceptance(mode,evidence);proof.cases.push(...check.cases);if(mode==="production"){proof.production_consistency=await consistencyBrowserAcceptance(mode);proof.cases.push(...proof.production_consistency.cases);}const shops=await shopBrowserAcceptance(mode,evidence);proof.cases.push(...shops.cases);proof[mode+"_shops"]=shops;await stop();}
+  if(!stagingOnly)for(const mode of ["production","invalid","missing"]){build(mode);await serve();const check=await discoveryBrowserAcceptance(mode,evidence);proof.cases.push(...check.cases);if(mode==="production"){proof.production_preview=await adminPreviewAcceptance(mode);proof.cases.push(...proof.production_preview.cases);proof.production_consistency=await consistencyBrowserAcceptance(mode);proof.cases.push(...proof.production_consistency.cases);}const shops=await shopBrowserAcceptance(mode,evidence);proof.cases.push(...shops.cases);proof[mode+"_shops"]=shops;await stop();}
 }catch(error){failed=error;}
 finally{
   await stop();if(liveHarness)try{proof.live_cleanup=await liveHarness.cleanup();}catch(error){failed=error;}

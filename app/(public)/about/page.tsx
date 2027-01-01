@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { isRealBackend } from "@/lib/backend/config";
 import styles from "./info.module.css";
 
 export default function AboutPage() {
@@ -21,7 +22,7 @@ export default function AboutPage() {
           for students who are relocating for study and need a simpler way to
           explore accommodation around their campus.
         </p>
-        <Link className={styles.button} href="/listings">Explore sample stays &#8599;</Link>
+        <Link className={styles.button} href="/listings">{isRealBackend ? "Explore published stays" : "Explore sample stays"} &#8599;</Link>
       </section>
 
       <section className={styles.body}>
@@ -42,7 +43,7 @@ export default function AboutPage() {
             Visitors can browse by locality, accommodation type and monthly
             rent, then review details such as deposit, occupancy, meals,
             furnishing, amenities, house rules and stated availability.
-            The prototype demonstrates discovery; it does not take bookings
+            The site supports discovery; it does not take bookings
             or payments.
           </p>
         </article>
@@ -50,11 +51,11 @@ export default function AboutPage() {
           <span>03 / TRANSPARENCY</span>
           <h2>Clear about what is and is not verified.</h2>
           <p>
-            The current website is a demonstration prototype using fictional
+            {isRealBackend ? "Public discovery reads only published listings from the real backend and may have no results. Account access and uploads remain closed. A publication review is not a guarantee of ownership, availability, price or safety. The admin preview is clearly labelled and uses only fictional records." : <>The current website is a demonstration prototype using fictional
             listings and illustrative sample photographs. Properties, owners,
             rent, availability and ownership have not been independently
             verified. A future publication review would not itself prove
-            property ownership.
+            property ownership.</>}
           </p>
         </article>
       </section>
@@ -64,8 +65,10 @@ export default function AboutPage() {
         <nav aria-label="Footer navigation">
           <Link href="/listings">Explore stays</Link>
           <Link href="/contact">Contact / support</Link>
+          <Link href="/privacy">Privacy</Link>
+          <Link href="/terms">Use and safety</Link>
         </nav>
-        <span>&#169; Room Point · Roommx prototype</span>
+        <span>&#169; Room Point · Roommx {isRealBackend ? "prelaunch" : "prototype"}</span>
       </footer>
     </main>
   );

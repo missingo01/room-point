@@ -1,6 +1,8 @@
 "use client";
 import { isRealBackend } from "../../../src/lib/backend/config";
 import { ApiAdmin } from "../../../src/features/workspace/admin";
+import { realLoginEnabled } from "../../../src/features/auth/provider";
+import AdminPreview from "../../../src/features/admin-preview/admin-preview";
 import AuthForm from "../../(auth)/auth-form";
 /* eslint-disable react-hooks/set-state-in-effect -- Load and persist static prototype admin state in this browser. */
 import Link from "next/link";
@@ -26,7 +28,7 @@ function write(key:string,value:unknown){try{localStorage.setItem(key,JSON.strin
 function Shell({children,active}:{children:React.ReactNode;active:string}){return <main className={styles.shell}><aside className={styles.sidebar}><Link className={styles.brand} href="/"><b>r.</b><span>Roommx <small>ADMIN CONSOLE</small></span></Link><p className={styles.label}>ADMINISTRATION</p><nav><Link className={active==="overview"?styles.active:""} href="/admin">Overview</Link><a className={active==="sellers"?styles.active:""} href="#sellers">Seller approvals</a><a className={active==="listings"?styles.active:""} href="#listings">Listing approvals</a><a className={active==="settings"?styles.active:""} href="#settings">Website settings</a></nav><div className={styles.sideBottom}><span>DEMO ADMIN SESSION</span><Link href="/">← Back to website</Link><Link href="/admin/sign-in">Sign out</Link></div></aside><section className={styles.main}><header className={styles.topbar}><span>Admin console / <b>{active}</b></span><span className={styles.pill}>● LOCAL DEMO</span></header><div className={styles.content}>{children}<footer>Roommx administration prototype · Browser-local changes only</footer></div></section></main>}
 function DemoAdminLogin(){return <main className={styles.loginPage}><section className={styles.loginCard}><Link href="/" className={styles.brand}><b>r.</b><span>Roommx <small>ADMIN CONSOLE</small></span></Link><p className={styles.eyebrow}>RESTRICTED AREA · NOT ENABLED</p><h1>Administrator access</h1><p className={styles.sub}>Admin access is intentionally unavailable on this static GitHub Pages prototype.</p><div className={styles.warning}><b>Backend authentication required</b><span>Only an account provisioned with the admin role by the backend may access platform controls. No public admin registration, password bypass or browser-local admin session is provided.</span></div><Link className={styles.back} href="/account">← Return to account options</Link></section></main>;}
 
-function DemoAdminUnavailable(){return <AdminLogin/>;}
+function DemoAdminUnavailable(){return <AdminPreview/>;}
 function DemoAdminDashboard(){const [config,setConfig]=useState<Config>(defaultConfig);const [sellers,setSellers]=useState<Seller[]>(seedSellers);const [listings,setListings]=useState<Listing[]>([]);const [sellerFilter,setSellerFilter]=useState("Pending");const [listingFilter,setListingFilter]=useState("Pending review");const [saved,setSaved]=useState("");const [ready,setReady]=useState(false);
 useEffect(()=>{setConfig(read(CONFIG_KEY,defaultConfig));setSellers(read(SELLER_KEY,seedSellers));const owner=read<{listings?:Listing[]}>(OWNER_KEY,{});setListings(Array.isArray(owner.listings)?owner.listings:[]);setReady(true);},[]);
 const persistConfig=(next:Config)=>{setConfig(next);write(CONFIG_KEY,next);window.dispatchEvent(new Event("roommx-config-updated"));setSaved("Website settings saved in this browser only.");};
@@ -44,5 +46,5 @@ return <Shell active="overview"><div className={styles.heading}><div><p classNam
 {saved&&<p className={styles.toast} role="status">{saved}</p>}<p className={styles.bottomNote}>Admin role provisioning, secure login, shared configuration storage, seller identity checks and immutable audit events are backend release requirements.</p></Shell>}
 
 export function AdminLogin(){return isRealBackend?<AuthForm mode="sign-in"/>:<DemoAdminLogin/>;}
-export function AdminUnavailable(){return isRealBackend?<ApiAdmin/>:<DemoAdminUnavailable/>;}
+export function AdminUnavailable(){return isRealBackend&&realLoginEnabled?<ApiAdmin/>:<DemoAdminUnavailable/>;}
 export function AdminDashboard(){return isRealBackend?<ApiAdmin/>:<DemoAdminDashboard/>;}

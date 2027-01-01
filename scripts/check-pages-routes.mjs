@@ -3,7 +3,7 @@ import { existsSync } from "node:fs";
 const routes = [
   "", "auth/callback/", "reset-password/", "listings/", "listings/view/", "shops/", "shops/view/",
   "moderation/listings/review/", "owner/enquiries/view/", "student/enquiries/view/",
-  "admin/", "admin/sign-in/",
+  "admin/", "admin/sign-in/", "admin/preview/", "privacy/", "terms/",
   "account/", "owner/listings/", "owner/listings/new/", "owner/listings/preview/",
   "student/enquiries/", "student/reports/", "owner/enquiries/", "moderation/reports/",
   "moderation/reports/review/", "moderation/audit/",

@@ -1,5 +1,7 @@
 # Full-stack operations and release runbook
 
+Current Pages `6613e5f` and backend `d4de616` are deployed and verified with gates closed. [Encrypted off-site recovery](offsite-backups.md) documents the locally proven 60-table recovery, unactivated protected destination/key custody, failure notifications and remaining limitations. The new backup/alert workflow is not operational until a successful protected run is recorded.
+
 Operator: repository owner `missingo01`. Review this assignment and the private support channel before onboarding. Google login is outside the current scope. Public signup and uploads remain closed until SMTP and final launch controls are accepted.
 
 ## Availability and incident triage

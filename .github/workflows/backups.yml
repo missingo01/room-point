@@ -1,0 +1,131 @@
+name: Encrypted production backup and recovery
+on:
+  schedule:
+    - cron: '7 2 * * *'
+  workflow_dispatch:
+    inputs:
+      action:
+        type: choice
+        options: [backup, restore]
+        default: backup
+        required: true
+      backup_run_id:
+        description: Successful backup run to recover in an isolated runner; no hosted restore
+        type: string
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: room-point-backend-production
+  cancel-in-progress: false
+jobs:
+  source:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      source_sha: ${{ steps.verify.outputs.source_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - id: verify
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/operations/verify-backup-ci.mjs
+  backup:
+    needs: source
+    if: inputs.action != 'restore'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production-backup
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.source.outputs.source_sha }}
+          persist-credentials: false
+      - uses: ./.github/actions/install-frontend
+      - uses: supabase/setup-cli@v3
+        with:
+          version: '3.8.0'
+      - shell: pwsh
+        run: ./scripts/operations/prepare-age.ps1
+      - name: Create a consistent encrypted export
+        id: export
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          ROOM_POINT_STORAGE_BACKUP_KEY: ${{ secrets.ROOM_POINT_STORAGE_BACKUP_KEY }}
+          ROOM_POINT_BACKUP_AGE_RECIPIENT: ${{ vars.ROOM_POINT_BACKUP_AGE_RECIPIENT }}
+          ROOM_POINT_BACKUP_DIRECTORY: ${{ runner.temp }}/room-point-encrypted-backups
+        run: node scripts/operations/export-offsite-backup.mjs production
+      - uses: actions/upload-artifact@v4
+        with:
+          name: production-age-backup-${{ github.run_id }}
+          path: ${{ steps.export.outputs.backup_directory }}
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+  recovery:
+    needs: source
+    if: inputs.action == 'restore'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.source.outputs.source_sha }}
+          persist-credentials: false
+      - uses: ./.github/actions/install-frontend
+      - name: Validate backup lineage
+        id: archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BACKUP_RUN_ID: ${{ inputs.backup_run_id }}
+        run: node scripts/operations/verify-backup-ci.mjs "$BACKUP_RUN_ID"
+      - uses: actions/download-artifact@v4
+        with:
+          name: production-age-backup-${{ steps.archive.outputs.backup_run_id }}
+          repository: missingo01/room-point
+          run-id: ${{ steps.archive.outputs.backup_run_id }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/room-point-recovery
+      - shell: pwsh
+        run: ./scripts/operations/prepare-age.ps1
+      - name: Recover only in an isolated no-network container
+        env:
+          ROOM_POINT_BACKUP_AGE_IDENTITY: ${{ secrets.BACKUP_AGE_IDENTITY }}
+          ROOM_POINT_RESTORE_DIRECTORY: ${{ runner.temp }}/room-point-recovery
+          ROOM_POINT_EXPECTED_BACKUP_RUN: ${{ steps.archive.outputs.backup_run_id }}
+          ROOM_POINT_BACKUP_SOURCE_SHA: ${{ steps.archive.outputs.source_sha }}
+        run: node scripts/operations/restore-offsite-backup.mjs production
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: production-recovery-receipt-${{ github.run_id }}
+          path: test-results/operations/offsite-recovery.json
+          if-no-files-found: error
+          retention-days: 30
+  notify:
+    needs: [source, backup, recovery]
+    if: always() && github.ref == 'refs/heads/main' && contains(needs.*.result, 'failure')
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Notify the owner through a redacted public issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ROOM_POINT_ALERT_CATEGORY: backup
+        run: node scripts/operations/notify-operator.mjs

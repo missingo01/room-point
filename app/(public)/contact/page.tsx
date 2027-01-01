@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { isRealBackend } from "@/lib/backend/config";
 import styles from "../about/info.module.css";
 
 const supportUrl = "https://github.com/missingo01/room-point/issues/new";
@@ -19,7 +20,7 @@ export default function ContactPage() {
         <p className={styles.kicker}>CONTACT THE ROOM POINT TEAM</p>
         <h1>Need help or want<br /><em>to share feedback?</em></h1>
         <p>
-          Room Point / Roommx is currently a prototype. The project maintainers
+          Room Point / Roommx is currently {isRealBackend ? "in prelaunch" : "a prototype"}. The project maintainers
           can be contacted through the official public GitHub issue tracker.
           Choose a clear title and describe the website issue or feedback.
         </p>
@@ -39,7 +40,7 @@ export default function ContactPage() {
           <h2>Report a bug or share feedback.</h2>
           <p>
             Use the issue tracker for website errors, accessibility problems,
-            broken links, suggestions or questions about the prototype. Include
+            broken links, suggestions or questions about the website. Include
             the page address and steps to reproduce a technical problem, but
             leave out private or identifying information.
           </p>
@@ -47,12 +48,12 @@ export default function ContactPage() {
         </article>
         <article>
           <span>02 / PROPERTY ENQUIRIES</span>
-          <h2>Sample listings are not available to rent.</h2>
+          <h2>{isRealBackend ? "Account and enquiry access is closed." : "Sample listings are not available to rent."}</h2>
           <p>
-            All property cards and details are fictional demonstration content.
+            {isRealBackend ? "Public discovery reads published records from the real backend and may have no listings. The site does not arrange visits, accept applications, process payments or accept new enquiries in this release. The admin preview uses fictional records and cannot change published listings." : <>All property cards and details are fictional demonstration content.
             They do not represent real homes or verified owners. The prototype
             cannot confirm availability, arrange visits, accept applications
-            or process payments.
+            or process payments.</>}
           </p>
         </article>
         <article>
@@ -72,8 +73,10 @@ export default function ContactPage() {
         <nav aria-label="Footer navigation">
           <Link href="/listings">Explore stays</Link>
           <Link href="/about">About</Link>
+          <Link href="/privacy">Privacy</Link>
+          <Link href="/terms">Use and safety</Link>
         </nav>
-        <span>&#169; Room Point · Roommx prototype</span>
+        <span>&#169; Room Point · Roommx {isRealBackend ? "prelaunch" : "prototype"}</span>
       </footer>
     </main>
   );

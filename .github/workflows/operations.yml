@@ -3,6 +3,11 @@ on:
   schedule:
     - cron: '17,47 * * * *'
   workflow_dispatch:
+    inputs:
+      notification_rehearsal:
+        description: Send a labelled owner-assigned public issue without simulating an outage
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -10,6 +15,9 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 3
+    permissions:
+      contents: read
+      issues: write
     steps:
       - uses: actions/checkout@v4
         with:
@@ -18,9 +26,18 @@ jobs:
         with:
           node-version: 24
       - run: node scripts/monitor-backend.mjs
+        id: probe
+      - name: Notify the responsible operator
+        if: failure() || inputs.notification_rehearsal
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ROOM_POINT_NOTIFICATION_REHEARSAL: ${{ inputs.notification_rehearsal && 'true' || 'false' }}
+        run: node scripts/operations/notify-operator.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: public-health-results
-          path: test-results/operations/health.json
+          path: |
+            test-results/operations/health.json
+            test-results/operations/operator-notification.json
           retention-days: 7

@@ -1,0 +1,245 @@
+{
+  "format": "room-point-pages-production-release-v1",
+  "recorded_at": "2027-01-01T13:55:07.272Z",
+  "status": "accepted_for_closed_gate_scope",
+  "source_sha": "6613e5fd6702998165c1b0e9d1c1030365509897",
+  "backend_payload": "d4de616c2f0a9055e458f7f6f2afa89594392ee9",
+  "workflow": {
+    "id": 53120766638,
+    "url": "https://github.com/missingo01/room-point/actions/runs/53120766638",
+    "conclusion": "success",
+    "completed_at": "2027-01-01T09:47:18Z",
+    "jobs": [
+      {
+        "id": 164495275158,
+        "name": "build",
+        "conclusion": "success"
+      },
+      {
+        "id": 164495471309,
+        "name": "deploy",
+        "conclusion": "success"
+      }
+    ],
+    "owner_review": [
+      {
+        "environments": [
+          "github-pages"
+        ],
+        "state": "approved",
+        "user": "missingo01"
+      }
+    ]
+  },
+  "artifact": {
+    "id": 18394326120,
+    "tar_sha256": "03eb598b95ac7ef5d12b2a3782ff31b19f96532cdccdaf213a99ec666c14e589",
+    "exported_files": 302,
+    "browser_chunks": 41,
+    "production_API_mode": true,
+    "real_login_enabled": false,
+    "prohibited_credentials_or_server_artifact": false,
+    "all_live_file_hashes_equal": true,
+    "live_verification_at": "2027-01-01T13:19:57.197Z"
+  },
+  "browser": {
+    "verified_at": "2027-01-01T13:15:46.710Z",
+    "cases": [
+      {
+        "name": "Home displays real empty inventory",
+        "passed": true
+      },
+      {
+        "name": "Meerut and 8000 budget GET filters retain /room-point base path",
+        "passed": true
+      },
+      {
+        "name": "Commercial inventory is separate and has no residential meals filter",
+        "passed": true
+      },
+      {
+        "name": "Sign-in is disabled and has no password input",
+        "passed": true
+      },
+      {
+        "name": "Anonymous owner editor has no file upload input",
+        "passed": true
+      },
+      {
+        "name": "Missing public listing shows unavailable without demo fallback",
+        "passed": true
+      },
+      {
+        "name": "390x844 mobile viewport has no horizontal overflow; Tab reaches Roommx navigation link",
+        "passed": true
+      },
+      {
+        "name": "Approved 6613 admin page still requires identity before the separately approved preview follow-up",
+        "passed": true
+      }
+    ],
+    "private_mutations": 0
+  },
+  "production_read_only_recheck": {
+    "verified_at": "2027-01-01T13:52:53.334Z",
+    "HTTP_cases": [
+      {
+        "name": "production Auth health",
+        "status": 200
+      },
+      {
+        "name": "production API health",
+        "status": 200
+      },
+      {
+        "name": "provider signup and login gates",
+        "status": 200
+      },
+      {
+        "name": "database-backed availability",
+        "status": 200
+      },
+      {
+        "name": "residential empty public discovery",
+        "status": 200
+      },
+      {
+        "name": "residential filter catalog",
+        "status": 200
+      },
+      {
+        "name": "shop empty public discovery",
+        "status": 200
+      },
+      {
+        "name": "shop filter catalog",
+        "status": 200
+      },
+      {
+        "name": "invalid discovery query",
+        "status": 400
+      },
+      {
+        "name": "missing publication",
+        "status": 404
+      },
+      {
+        "name": "anonymous denial /me",
+        "status": 401
+      },
+      {
+        "name": "anonymous denial /owner/listings",
+        "status": 401
+      },
+      {
+        "name": "anonymous denial /owner/enquiries",
+        "status": 401
+      },
+      {
+        "name": "anonymous denial /me/enquiries",
+        "status": 401
+      },
+      {
+        "name": "anonymous denial /me/reports",
+        "status": 401
+      },
+      {
+        "name": "anonymous denial /moderation/listings",
+        "status": 401
+      },
+      {
+        "name": "anonymous denial /moderation/reports",
+        "status": 401
+      },
+      {
+        "name": "anonymous denial /moderation/audit-events",
+        "status": 401
+      },
+      {
+        "name": "anonymous denial /admin/overview",
+        "status": 401
+      },
+      {
+        "name": "anonymous denial /admin/owners",
+        "status": 401
+      },
+      {
+        "name": "invalid bearer denial",
+        "status": 401
+      },
+      {
+        "name": "anonymous upload denial",
+        "status": 401
+      },
+      {
+        "name": "untrusted preflight has no grant",
+        "status": 204
+      },
+      {
+        "name": "provider queue schema excluded",
+        "status": 406
+      },
+      {
+        "name": "anonymous private table profiles",
+        "status": 401,
+        "private_records_returned": 0
+      },
+      {
+        "name": "anonymous private table staff_memberships",
+        "status": 401,
+        "private_records_returned": 0
+      },
+      {
+        "name": "anonymous private table enquiries",
+        "status": 401,
+        "private_records_returned": 0
+      },
+      {
+        "name": "anonymous private table enquiry_messages",
+        "status": 401,
+        "private_records_returned": 0
+      },
+      {
+        "name": "anonymous private table listing_reports",
+        "status": 401,
+        "private_records_returned": 0
+      }
+    ],
+    "Pages": {
+      "url": "https://missingo01.github.io/room-point/",
+      "html_sha256": "b8a558efd0e385980c58caf0e58c2f00b5d5b868d4be15f354377b6fe33bc80f",
+      "bytes": 9089,
+      "matches_approved_6613_artifact": true
+    },
+    "provider_signup_login_disabled": true,
+    "all_buckets_private": true,
+    "all_public_tables_RLS": true,
+    "auth_users": 0,
+    "latest_migration": "20261231190000",
+    "listings": 0,
+    "maintenance": false,
+    "migrations": 23,
+    "profiles": 0,
+    "staff_memberships": 0,
+    "storage_objects": 0,
+    "uploads_enabled": false
+  },
+  "local_stack_repair": {
+    "before_migrations": 4,
+    "after_migrations": 23,
+    "profiles_preserved": 1,
+    "drafts_preserved": 2,
+    "encrypted_pre_upgrade_snapshot_verified": true,
+    "local_API_tests_passed": 5
+  },
+  "scope": {
+    "SMTP": "owner deferred",
+    "Google": "excluded",
+    "real_login": false,
+    "uploads": false,
+    "admin_preview": "separate local follow-up, not in this 6613 artifact",
+    "production_backend_redeployed": false,
+    "real_staff_created": false,
+    "onboarding_approved": false
+  }
+}

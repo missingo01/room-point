@@ -1,0 +1,67 @@
+.shell { min-height: 100vh; background: #f4f7f7; color: #18343b; }
+.header { min-height: 78px; padding: 20px 4%; display: flex; align-items: center; justify-content: space-between; gap: 16px; background: #fff; border-bottom: 1px solid #dce6e7; }
+.brand { color: #173f48; font-size: 23px; font-weight: 800; text-decoration: none; }
+.brand span { color: #65797e; font-size: 14px; font-weight: 400; }
+.badge, .tag { display: inline-block; border-radius: 6px; padding: 8px 11px; font-size: 12px; font-weight: 700; }
+.badge { background: #fff1d5; color: #71470b; border: 1px solid #ebcf99; }
+.layout { display: grid; grid-template-columns: 230px minmax(0, 1fr); max-width: 1560px; margin: auto; }
+.sidebar { padding: 36px 24px; }
+.sidebar nav { display: grid; gap: 8px; }
+.sidebar nav a { border-radius: 8px; padding: 13px 10px; color: #294e57; font-size: 14px; font-weight: 700; text-decoration: none; }
+.sidebar nav a:hover { background: #e3edee; }
+.staffNote { border-top: 1px solid #d3e0e2; margin-top: 36px; padding-top: 24px; font-size: 13px; line-height: 1.7; }
+.staffNote a { color: #245b66; font-weight: 700; }
+.content { padding: 38px 4% 24px 20px; min-width: 0; }
+.heading, .panelHeading { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.heading { margin-bottom: 24px; }
+.heading h1 { font-size: clamp(30px, 4vw, 44px); letter-spacing: -1.5px; }
+.heading p, .panel p { color: #536b73; font-size: 14px; line-height: 1.7; }
+.eyebrow { margin: 0 0 10px; color: #536b73; font-size: 10px !important; font-weight: 800; letter-spacing: 1.1px; text-transform: uppercase; }
+.notice { border: 1px solid #dfc795; border-left: 4px solid #a16d1a; border-radius: 10px; padding: 19px 22px; background: #fff8e9; }
+.notice h2 { margin: 0 0 6px; font-size: 16px; color: #68470e; }
+.notice p { margin: 0; color: #6a542c; font-size: 14px; line-height: 1.7; }
+.metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 22px; }
+.metrics article { border: 1px solid #dce6e7; border-radius: 12px; padding: 22px; background: #fff; }
+.metrics span, .metrics small { display: block; color: #536b73; font-size: 12px; line-height: 1.6; }
+.metrics strong { display: block; margin: 9px 0; font-size: 34px; }
+.feedback { min-height: 44px; padding: 12px 0; margin: 8px 0; color: #245b66; font-size: 13px; line-height: 1.6; }
+.panel { padding: 24px; margin-bottom: 22px; background: #fff; border: 1px solid #dce6e7; border-radius: 12px; scroll-margin-top: 20px; }
+.panel h2 { font-size: 20px; margin: 0; }
+.panelHeading .eyebrow { margin-top: 0; }
+.tag, .status { background: #edf3f4; color: #315c66; }
+.records { margin-top: 16px; }
+.record { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; border-top: 1px solid #e3eaec; padding: 20px 0; }
+.record:last-child { padding-bottom: 0; }
+.record > div:first-child { flex: 1; min-width: 190px; }
+.record h3 { margin: 0 0 7px; font-size: 14px; }
+.record small { color: #61757c; font-size: 11px; overflow-wrap: anywhere; }
+.status { border-radius: 6px; padding: 7px 10px; font-size: 12px; text-transform: capitalize; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.shell button { border: 1px solid #245b66; border-radius: 7px; padding: 10px 13px; background: #245b66; color: #fff; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.shell button.secondary { color: #245b66; background: #fff; border-color: #bed0d4; }
+.shell button:disabled { background: #eef1f2; color: #65747a; border-color: #dae1e3; cursor: not-allowed; }
+.shell :is(button, a, input):focus-visible { outline: 3px solid #a76a11; outline-offset: 4px; }
+.filter { display: flex; gap: 8px; align-items: center; font-size: 13px; cursor: pointer; }
+.filter input { width: 17px; height: 17px; accent-color: #245b66; }
+.empty { padding: 12px 0; }
+.footer { padding: 8px 0 20px; color: #61757c; font-size: 12px; line-height: 1.7; }
+@media (max-width: 1050px) {
+  .layout { grid-template-columns: 190px minmax(0, 1fr); }
+  .sidebar { padding: 30px 16px; }
+  .record > div:first-child { flex-basis: 100%; }
+}
+@media (max-width: 720px) {
+  .header { align-items: flex-start; flex-direction: column; }
+  .layout { display: block; }
+  .sidebar { padding: 20px; border-bottom: 1px solid #dce6e7; }
+  .sidebar nav { display: flex; flex-wrap: wrap; gap: 2px; }
+  .sidebar nav a { padding: 10px 8px; font-size: 12px; }
+  .staffNote { margin-top: 16px; padding-top: 16px; }
+  .content { padding: 28px 16px; }
+  .heading, .panelHeading { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .metrics { gap: 8px; }
+  .metrics article { padding: 15px 10px; }
+  .metrics strong { font-size: 28px; }
+  .metrics span, .metrics small { font-size: 11px; }
+  .panel { padding: 20px 16px; }
+}

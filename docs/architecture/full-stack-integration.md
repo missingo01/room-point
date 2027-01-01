@@ -1,5 +1,7 @@
 # Full-stack integration contract
 
+Current frontend release: exact `6613e5f` is live on GitHub Pages in production API mode; all 302 served files match its protected artifact. Login/signup/providers/uploads remain closed. The separately implemented public `/admin` and `/admin/preview` follow-up selects only fictional memory state while login is disabled; production staff APIs and RLS retain full authorization. Explicit real-login activation restores the authenticated `/admin` workspace. The explicit preview never grants a live role. See [Pages evidence](../../instructions/evidence/PAGES_PRODUCTION_RELEASE.json) and [preview boundary](admin-preview.md).
+
 The application contract below is deployed to staging and production at approved payload `d4de616`. Both have 23 migrations, with matching tested executable Edge source and the explicit 60000 ms retention-dispatch deadline. Full protected production acceptance includes 978 hosted assertions, SQL/policy/index checks, actual scheduled HTTP 200 and unchanged live Pages content; see the [release record](../../instructions/evidence/FULL_STACK_PRODUCTION_RELEASE.json). Cron enqueue success remains distinct from actual HTTP completion. Provider-owned `net` objects remain outside the Data API, browser roles remain NOLOGIN, and direct schema access is denied with 406/PGRST106. No provider extension object or security boundary was weakened.
 
 

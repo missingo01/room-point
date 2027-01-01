@@ -1,5 +1,9 @@
 # Room Point implementation status
 
+**Current Pages release — 1 January 2027:** Exact owner-approved `6613e5f` is live in production API mode through [protected run 53120766638](https://github.com/missingo01/room-point/actions/runs/53120766638). Both jobs passed required owner review; all **302 live files** match the tested artifact, eight live UI cases and 29 fresh read-only production HTTP checks passed. Real login/signup/providers/uploads remain disabled; production has zero users/staff/listings/objects, all buckets are private and RLS remains enforced. The backend stays at accepted `d4de616`, with 23 migrations. [Sanitized Pages evidence](../instructions/evidence/PAGES_PRODUCTION_RELEASE.json).
+
+**Local follow-up:** A memory-only public admin preview preserves production authorization. Factual privacy/use notices, encrypted off-site export/recovery and redacted owner-assigned public alerts are implemented locally, with activation tracked separately. SMTP remains owner-deferred. [Recovery controls](runbooks/offsite-backups.md).
+
 ## Current accepted full production backend release — 1 January 2027
 
 Exact owner-approved `d4de616` deployed through [protected production run 53118678525](https://github.com/missingo01/room-point/actions/runs/53118678525): **17/17 jobs passed**, including fifteen CI checks and required owner review. Production advanced from ten to **23 migrations** through `20261231190000` and now runs **API v5, retention v3, media-processor v2**. Staging remains at its accepted 23-migration source/API10/retention5/processor4 boundary.
@@ -8,7 +12,7 @@ All **978 hosted policy assertions in nineteen rollback-only files**, strict pub
 
 Every original production audit field/ID is preserved; only the four new envelope columns are excluded from old-row digests. Exact ACL entry sets account for grant-order differences. No runtime fix or weaker policy assertion was introduced during verification. The source manifest remains the same 293 files; private fixtures are rolled back and production domain data remains empty.
 
-**Live Pages is unchanged. Login/signup/providers/uploads remain disabled.** Google is excluded. Pages promotion, SMTP, off-site backup custody/automation, real staff/policy/support readiness and responsible-operator onboarding remain owner launch gates. See the [completion handoff](../instructions/ROOM_POINT_FULL_STACK_COMPLETION_HANDOFF.md) and [production release evidence](../instructions/evidence/FULL_STACK_PRODUCTION_RELEASE.json). Earlier stage records below retain their historical scope.
+**Backend-release checkpoint:** Login/signup/providers/uploads remain disabled and Google is excluded. The later protected Pages promotion is accepted above. SMTP, off-site custody/automation, real staff/policy/support readiness and responsible-operator onboarding remain launch gates. See the [completion handoff](../instructions/ROOM_POINT_FULL_STACK_COMPLETION_HANDOFF.md) and [production release evidence](../instructions/evidence/FULL_STACK_PRODUCTION_RELEASE.json). Earlier stage records below retain their historical scope.
 
 ## Stage 7.1 enquiry schema
 

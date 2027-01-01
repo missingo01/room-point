@@ -3,7 +3,7 @@ import { test, expect, type Page } from "@playwright/test";
 const routes = [
   "/", "/listings", "/listings/sunrise-girls-pg-shastri-nagar",
   "/listings/bright-private-room-pallavpuram", "/listings/two-bedroom-flat-modipuram", "/listings/view?id=rmx-103",
-  "/shops", "/about", "/contact", "/account", "/sign-in", "/sign-in?role=seller",
+  "/shops", "/about", "/contact", "/privacy", "/terms", "/account", "/sign-in", "/sign-in?role=seller",
   "/register/student", "/register/owner", "/forgot-password", "/reset-password",
   "/student", "/student/enquiries", "/student/enquiries/view?id=enq-201", "/student/reports",
   "/owner", "/owner/listings", "/owner/listings/new", "/owner/listings/new?type=Shop",
@@ -34,12 +34,14 @@ test("residential browse only exposes approved listings and category filters wor
   await expect(page.getByRole("heading", { name: "Bright private room" })).toBeVisible();
 });
 
-test("admin routes never expose the browser-local admin dashboard", async ({ page }) => {
+test("admin preview does not expose the legacy browser-local administration store", async ({ page }) => {
   await page.goto("/admin/sign-in");
   await expect(page.getByText("Admin access is intentionally unavailable")).toBeVisible();
   await expect(page.getByRole("button", { name: /open admin demo/i })).toHaveCount(0);
   await page.goto("/admin");
-  await expect(page.getByText("Backend authentication required")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Admin preview", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Synthetic data only", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Save website settings", exact: true })).toHaveCount(0);
 });
 
 test("account previews and callback keep real Auth network calls disabled", async ({ page }) => {
